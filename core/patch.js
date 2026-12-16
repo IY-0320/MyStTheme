@@ -28,7 +28,7 @@ export function wrap(owner, obj, name, makeImpl, label = name) {
     }
     const others = ledger.filter((p) => p.obj === obj && p.name === name && p.layer.active);
     if (others.length) {
-        log.warn(`${owner} wraps ${label}, already wrapped by ${others.map((p) => p.owner).join(', ')}`);
+        log.info(`${owner} wraps ${label}, already wrapped by ${others.map((p) => p.owner).join(', ')}`);
     }
 
     const impl = makeImpl(original);

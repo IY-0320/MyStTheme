@@ -21,6 +21,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.3: 최적화 2차 4개 (bg-shrink, mobile-input, chat-guard, request-diet). 모두 기본 꺼짐.
 - 0.1.2 (처음엔 0.2.0으로 올렸다가 사용자 요청으로 0.1.2로 바꿈): 최적화 모듈 1차 4개 (long-chat, frame-pause, lazy-media, search-ime). 모두 기본 꺼짐.
 
 ### 사용자 환경 (알게 된 것)
@@ -48,10 +49,21 @@
   - `search-ime` (B-12): 캐릭터 검색창에서 한글·일본어 조합 중에는 검색을 안 돌리고, 조합이 끝나면 한 번만.
   - 자동 점검 `tests/speed.cjs` 추가 (300개 메시지 채팅을 만들어서 PC·아이폰·아이패드로 확인). 전부 통과. smoke도 통과.
 
+- 2026-12-16: 사용자가 0.1.2를 받아서 겹치는 기능을 원래 확장에서 끄고 MST 모듈로 바꿈 ("다 했어"). **자잘한 디자인·UI가 걸린다고 함 → 나중에 고치기로 하고 다음 진행** (어디가 걸리는지는 아직 안 들음. 2단계 테마 때 물어볼 것).
+- 2026-12-16 (0.1.3): 최적화 2차 4개.
+  - `bg-shrink` (B-4): `#bg1`의 배경 그림이 화면(긴 변 × 픽셀 비율, 최대 2배)보다 1.5배 넘게 크면 캔버스로 줄인 사본(WebP, 안 되면 JPEG, 투명하면 PNG)을 blob 주소로 보여 줌. 원래 값은 끌 때·실리태번이 배경을 바꿀 때 돌려놓음. gif/webp/apng/영상은 그대로.
+  - `mobile-input` (B-5, 기본 태블릿·폰만): ① 실리태번이 스스로 초점을 주는 칸(`#send_textarea`, `#select_chat_search`, `.edit_textarea`)에 사람이 그 칸을 누르지 않았는데 초점이 오면 바로 뺌. 글쇠(하드웨어 키보드)를 쓴 뒤거나 보내기·계속 버튼 뒤면 그대로 둠. ② 연필을 누른 뒤 1.5초 동안 그 메시지 첫머리를 제자리에 둠(채팅을 만지면 그만둠).
+  - `chat-guard` (B-8): 보던 채팅의 메시지 목록(얕은 사본)을 이벤트마다 들고 있다가, **같은 채팅** 다시 읽기 요청(`/api/chats/get`, `/api/chats/group/get`)이 실패(끊김·오류 응답·JSON 아님·목록 아님)하면 사본을 답으로 줌. 빈 목록([])은 실리태번 그대로.
+  - `request-diet` (B-13): ① 같은 출처 파일 GET(/api/ 제외)이 동시에 두 번이면 하나로. 캐시는 안 함. ② 밖(공인 주소)에서 접속하면 채팅 저장(32KB 이상)을 gzip으로. 서버(body-parser)가 알아서 풂. 거절(400/415)하면 압축 없이 다시 보내고 새로고침 전까지 끔. "집 안에서도 압축" 옵션(기본 꺼짐).
+  - `chat-guard`와 `request-diet`가 둘 다 `window.fetch`를 감쌈 → 우리끼리 겹치는 건 괜찮아서 가로채기 장부 알림을 WARN → INFO로 낮춤.
+  - 자동 점검 `tests/speed2.cjs` 추가. smoke, speed, speed2 모두 통과.
+
 ### 아직 안 한 것 / 열린 일
+- 사용자가 말한 "자잘한 디자인·UI 걸리는 것" 듣고 고치기 (나중에).
+- 폰 입력 다듬기는 크롬 흉내로만 확인 (헤드리스라 실제 키보드가 안 뜸). 실물 안드로이드 웹뷰 앱·아이패드에서 확인 필요.
 - 최적화 1차 4개는 **크롬으로만** 점검함(이 환경에 WebKit 없음). 실물 아이패드 사파리에서 긴 채팅 스크롤 확인 필요. 사파리는 스크롤 고정(overflow-anchor)이 없어서 접힐 때 위치 보정을 직접 함.
 - 번역 확장(LLM Translator, Interpres)과 같이 켰을 때 긴 메시지 접기가 맞는지 확인 필요 (번역문이 붙으면 MESSAGE_UPDATED가 오는지 모름).
-- 남은 최적화 모듈: B-4 배경 줄이기, B-5 폰 입력, B-6 채팅 파일 창, B-7 최근 채팅, B-8 채팅 날아감 방지, B-9 프롬프트 목록, B-10 정규식, B-11 월드인포, B-13 요청 줄이기.
+- 남은 최적화 모듈: B-6 채팅 파일 창, B-7 최근 채팅, B-9 프롬프트 목록, B-10 정규식, B-11 월드인포.
 - 실물 아이패드 사파리·PC에서 0.1.1 확인은 아직 (폰은 확인됨).
 - 2단계: 테마 기본 틀 (디자인 변수, 기기별 레이아웃, 폰 키보드·화면 높이 안정). **화면 방향은 사용자가 아직 구상 중** → 받으면 시작.
 - 3단계: 아래 B·C 모듈을 하나씩 구현.
@@ -127,8 +139,13 @@
 | `modules/frame-pause/` | 화면 밖 상태창 멈추기 (B-2) |
 | `modules/lazy-media/` | 그림 늦게 불러오기 (B-3) |
 | `modules/search-ime/` | 캐릭터 검색 한글 입력 (B-12) |
+| `modules/bg-shrink/` | 배경 이미지 줄이기 (B-4) |
+| `modules/mobile-input/` | 폰 입력 다듬기 (B-5) |
+| `modules/chat-guard/` | 채팅 날아감 방지 (B-8) |
+| `modules/request-diet/` | 요청 줄이기 (B-13) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
+| `tests/speed2.cjs` | 최적화 2차 점검 (speed.cjs를 먼저 돌려 채팅이 있어야 함, 큰 배경 `mst-big.png` 필요) |
 
 ## 2. 고칠 때 순서
 빌드 단계 없음 (그냥 JS). 고친 뒤 `node --check`, st-maker-skill의 `validate.py`, `tests/smoke.cjs` 순서로 확인.
@@ -161,6 +178,11 @@
 - 점검에서 스크롤 위치(`scrollTop`) 차이만 보면 접기 보정 때문에 크게 틀려 보임 → **화면에 보이는 메시지가 움직였는지**로 재야 함.
 - 테스트 채팅 파일은 캐릭터 폴더 이름이 아바타 파일 이름(`default_Seraphina`)과 같아야 열림. `tests/speed.cjs`는 `/api/chats/save`로 직접 만듦.
 
+- **jQuery `trigger('focus')` 도중(focusin 안에서) `blur()` 하면 jQuery가 곧바로 다시 초점을 줌** → `queueMicrotask`로 이벤트가 끝난 뒤에 뺄 것 (mobile-input).
+- 시험용 실리태번 서버를 `nohup … &`로 띄우면 셸 호출이 끝날 때 같이 죽을 때가 있음 → Bash의 run_in_background로 띄울 것.
+- 실리태번 서버는 gzip 요청 본문을 받아 줌 (`bodyParser.json`의 기본 inflate). 그래서 서버 플러그인 없이 저장 압축이 됨.
+- `$('#bg1').css('background-image')`를 읽는 곳이 하나 있음: 배경에서 테마 만들기(power-user.js). bg-shrink가 켜져 있으면 blob 주소를 읽게 됨 → 그 기능을 쓸 땐 bg-shrink를 끌 것 (아직 사용자에게 안 알림, 쓸 일 드묾).
+
 ## 5. 확인하는 방법
 1. 실리태번 staging을 받아 `npm install`.
 2. `public/scripts/extensions/third-party/MyStTheme`에 이 저장소를 연결 (심볼릭 링크 가능).
@@ -168,4 +190,5 @@
 4. `node server.js --port 8000` 후 `ST_URL=http://127.0.0.1:8000/ SHOT_DIR=<캡처 폴더> node tests/smoke.cjs`
    - Playwright가 설치된 곳에서 돌릴 것. 네 기기 모두 `ok`면 통과.
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
+   - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.

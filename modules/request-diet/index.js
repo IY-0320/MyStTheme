@@ -1,0 +1,117 @@
+// Fewer, smaller requests.
+//
+// 1. Same file asked twice at once → one download.
+//    Plain same-origin GET requests for files (not /api/) that are already on
+//    their way are shared: every caller gets its own copy of the one answer.
+//    Requests with a cancel signal, a body, a cache mode or extra headers
+//    are left alone. Nothing is kept after the answer arrives (no cache).
+// 2. Chat saves are sent gzip-compressed when SillyTavern is reached over the
+//    internet (not localhost / home network). Chat files are text and shrink
+//    to about a fifth, which matters on phone data and slow uplinks.
+//    SillyTavern's server unpacks gzip request bodies by itself (body-parser).
+//    If the server ever refuses it, the save is sent again uncompressed and
+//    compression stays off until the page is reloaded.
+
+const SAVE_PATHS = new Set(['/api/chats/save', '/api/chats/group/save']);
+const MIN_GZIP_BYTES = 32 * 1024;
+
+/** @type {null | { ctx: any, inflight: Map<string, Promise<Response>>, gzipBroken: boolean, saved: number }} */
+let s = null;
+
+function isPrivateHost(hostname) {
+    const h = hostname.replace(/^\[|\]$/g, '').toLowerCase();
+    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h === '::1') return true;
+    if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return true;
+    const m = /^172\.(\d+)\./.exec(h);
+    if (m && Number(m[1]) >= 16 && Number(m[1]) <= 31) return true;
+    if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true; // CGNAT / Tailscale
+    if (/^f[cd][0-9a-f]{2}:/.test(h) || /^fe80:/.test(h)) return true;
+    return false;
+}
+
+function plainGet(input, init) {
+    if (typeof input !== 'string' && !(input instanceof URL)) return null; // Request objects carry their own options
+    if (init && Object.keys(init).some((k) => !['method', 'credentials'].includes(k))) return null;
+    if (init?.method && init.method.toUpperCase() !== 'GET') return null;
+    const url = new URL(String(input), location.href);
+    if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return null;
+    return `${init?.credentials ?? ''}|${url.href}`;
+}
+
+async function gzip(text) {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Response(stream).blob();
+}
+
+function makeFetch(original) {
+    return async function (input, init) {
+        if (!s) return original.call(this, input, init);
+
+        // 1. shared GETs
+        let key = null;
+        try {
+            key = s.ctx.options.dedupe ? plainGet(input, init) : null;
+        } catch {
+            key = null;
+        }
+        if (key) {
+            let pending = s.inflight.get(key);
+            if (!pending) {
+                pending = original.call(this, input, init);
+                s.inflight.set(key, pending);
+                const forget = () => s?.inflight.delete(key);
+                pending.then(forget, forget);
+                const response = await pending;
+                return response.clone();
+            }
+            s.ctx.log.info(`shared a download: ${key.split('|')[1]}`);
+            return (await pending).clone();
+        }
+
+        // 2. compressed chat saves
+        if (s.ctx.options.gzipSave && !s.gzipBroken && typeof init?.body === 'string' && init.body.length >= MIN_GZIP_BYTES
+            && typeof CompressionStream === 'function' && (init.method ?? 'GET').toUpperCase() === 'POST') {
+            let url;
+            try {
+                url = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url, location.href);
+            } catch {
+                url = null;
+            }
+            const headers = new Headers(init.headers);
+            if (url && SAVE_PATHS.has(url.pathname) && !headers.has('Content-Encoding')
+                && (s.ctx.options.gzipLocal || !isPrivateHost(url.hostname))) {
+                const blob = await gzip(init.body);
+                headers.set('Content-Encoding', 'gzip');
+                if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+                const response = await original.call(this, input, { ...init, headers, body: blob });
+                if (response.status === 415 || response.status === 400) {
+                    // 400 can also be a real refusal (integrity); sending plain once more settles it.
+                    const plain = await original.call(this, input, init);
+                    if (plain.ok) {
+                        s.gzipBroken = true;
+                        s.ctx.log.warn(`server refused a compressed save (${response.status}); compression off until reload`);
+                    }
+                    return plain;
+                }
+                s.saved += init.body.length - blob.size;
+                s.ctx.log.info(`chat save ${Math.round(init.body.length / 1024)} KB → ${Math.round(blob.size / 1024)} KB`);
+                return response;
+            }
+        }
+
+        return original.call(this, input, init);
+    };
+}
+
+export async function enable(ctx) {
+    s = { ctx, inflight: new Map(), gzipBroken: false, saved: 0 };
+    ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
+}
+
+export async function disable() {
+    s = null;
+}
+
+export function onOptionChange() {
+    // Options are read on every request.
+}
