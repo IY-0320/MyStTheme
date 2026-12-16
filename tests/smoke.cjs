@@ -100,6 +100,17 @@ async function runCase(browser, c) {
     await page.locator('#mst-settings [data-role="enabled"][data-module="device-badge"]').check();
     await page.waitForSelector('.mst-device-badge', { timeout: 5000 }).catch(() => null);
     check(await page.locator('.mst-device-badge').count() === 1, 'badge appears when enabled');
+    // Every position must be inside the screen (SillyTavern's <html> has a transform and zero height,
+    // which pushes bottom-anchored fixed elements off screen).
+    for (const pos of ['bottom-left', 'bottom-right', 'top-left', 'top-right']) {
+        await page.evaluate((p) => { document.querySelector('.mst-device-badge').dataset.position = p; }, pos);
+        const inView = await page.evaluate(() => {
+            const r = document.querySelector('.mst-device-badge').getBoundingClientRect();
+            return r.width > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+        });
+        check(inView, `badge inside the screen at ${pos}`);
+    }
+    await page.evaluate(() => { document.querySelector('.mst-device-badge').dataset.position = 'bottom-left'; });
     check(requests.some((u) => u.includes(MODULE_PATH)), 'module downloaded only after enabling');
     check((await page.locator('[data-status-for="device-badge"]').textContent()) === '켜짐', 'status shows 켜짐');
 

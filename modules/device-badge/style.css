@@ -1,29 +1,27 @@
+/* SillyTavern puts a transform on <html> (Chromium/WebKit flicker fix) and
+   <html> has zero height, so fixed elements are positioned against a 0px-tall
+   box: anything anchored with `bottom` ends up above the screen. Anchor with
+   `top` and viewport units instead, and pull bottom badges up by their height. */
 .mst-device-badge {
-    position: fixed;
-    z-index: 99999;
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    top: calc(8px + env(safe-area-inset-top, 0px));
     padding: 4px 10px;
     border-radius: 999px;
     font: 12px/1.4 system-ui, sans-serif;
     color: #fff;
-    background: rgba(0, 0, 0, 0.65);
-    pointer-events: none;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    left: calc(8px + env(safe-area-inset-left, 0px));
+    background: rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
 }
 
+.mst-device-badge[data-position="bottom-left"],
 .mst-device-badge[data-position="bottom-right"] {
-    left: auto;
-    right: calc(8px + env(safe-area-inset-right, 0px));
+    top: calc(100vh - 8px - env(safe-area-inset-bottom, 0px));
+    top: calc(100dvh - 8px - env(safe-area-inset-bottom, 0px));
+    translate: 0 -100%;
 }
 
-.mst-device-badge[data-position="top-left"] {
-    bottom: auto;
-    top: calc(8px + env(safe-area-inset-top, 0px));
-}
-
+.mst-device-badge[data-position="bottom-right"],
 .mst-device-badge[data-position="top-right"] {
-    bottom: auto;
     left: auto;
-    top: calc(8px + env(safe-area-inset-top, 0px));
     right: calc(8px + env(safe-area-inset-right, 0px));
 }
