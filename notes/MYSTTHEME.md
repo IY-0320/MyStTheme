@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.10: 프리셋 스탬프에 Interpres 번역 모델 기록, 실리태번 토큰 수 설정이 꺼져 있어도 패널에서 토큰 수 셈. 답 정보 기능을 진짜 생성으로 모두 점검(`tests/conv4.cjs`).
 - 0.1.9: 사용자 확인 결과 고침. 답 끝나면 새 메시지 보기가 두 번째 답부터 안 되던 것, 고치는 칸 아래 버튼이 두 줄로 보이던 것, 긴 채팅 가볍게가 크롬·안드로이드에서 화면 위치를 두 번 보정하던 것.
 - 0.1.8: 편의 모듈 2차 2개 (preset-stamp 프리셋 스탬프, wi-fired 들어간 월드인포) + 설정 화면 새 옵션 종류 `checks`(여러 칸 체크). 모두 기본 꺼짐.
 - 0.1.7: 편의 모듈 1차 2개 (edit-helper 고치기 돕기, reply-focus 답 끝나면 새 답 첫 줄로). 모두 기본 꺼짐.
@@ -111,8 +112,15 @@
   - `edit-helper` 아래 버튼: 고치는 칸 옆(같은 부모)에 다른 확장 요소가 있으면 안 붙이고, 1.5초 안에 생기면 뗌. `position: sticky; bottom: 0`(긴 칸을 고칠 때 화면 아래에 붙어 따라옴), 순서 "취소, 확인". 사용자 화면의 다른 줄(동그란 "취소/확인")은 breeze 기본 동작(`lib/edit_bottom_buttons.js`, breeze 확장이 켜져 있으면 설정과 상관없이 붙음)으로 보았으나 사용자는 MST 것이라고 함 → 다음 확인 때 한 줄인지 볼 것.
   - `long-chat`: 접힌 메시지 높이만큼 직접 scrollTop을 빼던 보정을 **스크롤 고정(overflow-anchor)이 없는 브라우저(사파리)에서만** 함. 크롬·안드로이드는 브라우저가 이미 보정해서 두 번 빠짐(메시지를 보낼 때 scrollTop이 6141 → 97로 튐을 봄).
   - 가짜 AI 서버 `tests/fake-ai.cjs`(OpenAI 호환, 스트리밍)와 진짜 생성 점검 `tests/conv3.cjs`(PC·폰: 스트리밍/비스트리밍, 늦게 맨 아래로 내리는 다른 확장 흉내, 받는 동안 스크롤, 버튼 줄) 추가. 전부 통과. smoke·speed·conv1·conv2도 통과.
+- **0.1.10** (사용자가 "체크 항목을 네 환경에서 다 해 줘" + 번역기는 Interpres로):
+  - 사용자 번역기는 **Interpres Custom (ST-Interpres-Codeblocks)**. 번역 끝 신호가 없음 → `preset-stamp`가 #chat 변화를 공유 관찰자로 보다가 메시지의 `extra.interpres_codeblocks_src`(번역한 원문 해시)가 **열려 있는 동안 바뀌면** 새 번역으로 보고, 그때 Interpres 설정(`extensionSettings.interpres_codeblocks.apiMode`: current=지금 모델·연결 프로필 / profile=그 프로필의 model·api·name / custom=customApi.model / proxy=reverseProxy.model·provider)을 읽어 `extra.preset_stamp_translation`에 적음. 처음 본 해시는 기억만 함(옛 번역에 지금 설정을 잘못 적지 않게). Interpres는 새 답을 스스로 번역함(autoIn).
+  - 토큰 수: 실리태번은 "메시지 토큰 수" 설정이 켜져 있을 때만 `extra.token_count`를 저장 → 없으면 패널을 열 때 `getTokenCountAsync`로 세서 보여 줌(메시지 객체별 캐시, 글이 바뀌면 다시 셈).
+  - 사용자가 말한 "모델 아이콘 표시를 켜야 보인다"는 실리태번 자체 모델 아이콘. 스탬프는 아이콘 설정과 상관없이 연결 설정에서 모델을 읽음.
+  - `tests/conv4.cjs`: 가짜 AI를 custom 연결로 붙여 진짜로 답 받기 → 스탬프(모델·연결·엔드포인트·프리셋), 이름 누르면 알림, "…" → 도장 → 패널(화면 안), 토글 하나 바꾸면 "토글 1개 바뀜", 스와이프별 도장·표시, 월드인포 표시·목록·편집 창 열기 (PC·폰). interpres 단계: Interpres를 켜고 번역 → 번역 모델 기록·알림. breeze 단계: breeze를 켜고 답 받기(breeze가 도장·breeze_wi 기록) → breeze 끄고 MST로 보임. 전부 통과.
+  - 시험 실리태번 third-party에 `breeze`, `ST-Interpres-Codeblocks` 심볼릭 링크를 둠(평소엔 disabledExtensions로 꺼 둠, conv4가 단계마다 켰다 끔). `tests/fake-ai.cjs`는 번역 요청(번역/translat 글이 있는 비스트리밍)이면 한국어로, 원문 길이만큼 답함(Interpres가 언어·길이를 검사함).
 
 ### 아직 안 한 것 / 열린 일
+- Interpres를 custom·proxy 모드로 쓸 때의 기록은 코드만 있고 시험은 current 모드만 함(가짜 AI에 CORS가 없어 브라우저 직접 호출이 안 됨).
 - 사용자 폰에서 0.1.9 다시 확인: 답 끝나면 첫 줄로, 버튼 한 줄인지.
 - 프리셋 스탬프·들어간 월드인포는 생성 신호를 손으로 보내 확인함. 실제 답 받기·스와이프·이어 쓰기·번역에서 확인 필요.
 - 편의 3차~: 창 정리(채팅 파일 창, 캐릭터 목록, 프리셋 폴더, 연결 프로필, 요술봉 서랍) → 월드인포 찾아 바꾸기·층 관리기·문단 재생성 → 꾸미기(테마 때 사용자에게 물어봄).
@@ -216,6 +224,7 @@
 | `modules/wi-fired/` | 들어간 월드인포 (C 편의 2차) |
 | `tests/conv2.cjs` | 편의 2차 점검 |
 | `tests/conv3.cjs` | 진짜 생성으로 점검 (답 끝나면 새 메시지 보기, 긴 채팅 스크롤, 고치기 버튼 줄) |
+| `tests/conv4.cjs` | 답 정보(프리셋 스탬프·들어간 월드인포)를 진짜 생성으로 점검 + Interpres 번역 + breeze 옛 기록 |
 | `tests/fake-ai.cjs` | 시험용 가짜 AI 서버 (conv3가 스스로 띄움) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
@@ -289,6 +298,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 진짜 생성: `node tests/conv3.cjs` (가짜 AI를 5006 포트로 스스로 띄움).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.

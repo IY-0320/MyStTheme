@@ -253,6 +253,53 @@ function onTranslated(detail) {
     saveSoon();
 }
 
+// Interpres Custom sends no "translation done" signal. It writes the
+// translation into extra.display_text and the hash of the translated source
+// into extra.interpres_codeblocks_src, then redraws the message. When that hash
+// changes on a message while the chat is open, the translation is new: record
+// the model Interpres is set to use right now. Hashes already there when a
+// message is first seen are only remembered, never recorded (old translations
+// keep whatever record they have, or none).
+const INTERPRES = 'interpres_codeblocks';
+const seenSrc = new WeakMap(); // message → src hash seen
+
+function interpresModel(c) {
+    const is = c.extensionSettings?.[INTERPRES];
+    if (!is) return null;
+    const mode = is.apiMode || 'current';
+    if (mode === 'profile' && is.profileId) {
+        const p = c.extensionSettings?.connectionManager?.profiles?.find((x) => x.id === is.profileId);
+        if (p) return { model: String(p.model || ''), api: String(p.api || ''), profile: String(p.name || '') };
+    }
+    if (mode === 'custom') return { model: String(is.customApi?.model || ''), api: 'custom' };
+    if (mode === 'proxy') return { model: String(is.reverseProxy?.model || ''), api: String(is.reverseProxy?.provider || '') };
+    const profile = profileName();
+    return { model: currentModel(c), api: currentApi(c), ...(profile ? { profile } : {}) };
+}
+
+function checkInterpres(message) {
+    if (!message || message.is_user) return;
+    const src = message.extra?.interpres_codeblocks_src || '';
+    const before = seenSrc.get(message);
+    seenSrc.set(message, src);
+    if (!src || before === undefined || before === src) return; // first look, or nothing new
+    if (!message.extra.display_text) return;
+    const info = interpresModel(st());
+    if (info?.model) onTranslated({ messageId: st().chat.indexOf(message), translator: info });
+}
+
+function onChatMutations(records) {
+    if (!s) return;
+    const chat = st().chat;
+    const done = new Set();
+    for (const r of records) {
+        const el = r.target instanceof Element ? r.target.closest('#chat > .mes') : null;
+        if (!el || done.has(el)) continue;
+        done.add(el);
+        checkInterpres(chat?.[Number(el.getAttribute('mesid'))]);
+    }
+}
+
 /** Remove toggle lists that no stamp in this chat uses any more. */
 function sweepTable() {
     const c = st();
@@ -362,7 +409,8 @@ function infoRows(id, picked) {
     }
     if (has('time') && stamp?.at) add('생성 시작', new Date(stamp.at).toLocaleString('ko-KR'));
     if (has('duration')) add('걸린 시간', durationText(between(message.gen_started, message.gen_finished)));
-    if (has('tokens') && extra.token_count > 0) add('토큰 수', Number(extra.token_count).toLocaleString('ko-KR'));
+    const tokens = extra.token_count > 0 ? extra.token_count : countedTokens(message);
+    if (has('tokens') && tokens > 0) add('토큰 수', Number(tokens).toLocaleString('ko-KR'));
     if (has('reasoning') && stamp?.reasoning) add('추론 세기', EFFORT[stamp.reasoning] || stamp.reasoning);
     if (has('reasoning_time')) add('추론 시간', durationText(extra.reasoning_duration));
     const diff = stamp ? toggleDiff(previousAiStamp(c.chat, id), stamp) : null;
@@ -373,6 +421,28 @@ function infoRows(id, picked) {
         if (has('profile') && tr.profile) add('번역 연결 프로필', tr.profile);
     }
     return { rows, stamp, diff };
+}
+
+// SillyTavern saves token_count only with its "message token count" setting on.
+// Without it the panel counts the reply itself (only when the panel is opened).
+const tokenCache = new WeakMap(); // message → { text, count }
+
+function countedTokens(message) {
+    const hit = tokenCache.get(message);
+    return hit && hit.text === message.mes ? hit.count : 0;
+}
+
+async function countTokens(id) {
+    const c = st();
+    const message = c.chat?.[id];
+    if (!message || message.extra?.token_count > 0 || countedTokens(message) || typeof c.getTokenCountAsync !== 'function') return;
+    const text = message.mes;
+    try {
+        const count = await c.getTokenCountAsync(String(message.extra?.reasoning || '') + text);
+        if (!(count > 0)) return;
+        tokenCache.set(message, { text, count });
+        if (s?.panel && s.panelId === id) openPanel(id, true);
+    } catch { /* tokenizer not ready: leave the row out */ }
 }
 
 // ---------------------------------------------------------------- toast (name press)
@@ -392,8 +462,9 @@ function closePanel() {
     if (s) { s.panel = null; s.panelId = null; }
 }
 
-function openPanel(id) {
+function openPanel(id, refresh = false) {
     if (!s) return;
+    if (!refresh && (s.ctx.options.panel || []).includes('tokens')) countTokens(id);
     const { rows, stamp, diff } = infoRows(id, s.ctx.options.panel || []);
     if (!s.panel) {
         const el = document.createElement('div');
@@ -446,6 +517,7 @@ function ensureButton(mes) {
 function paint(mes) {
     if (!s || !mes?.isConnected) return;
     if (mes.getAttribute('is_user') === 'true') return;
+    checkInterpres(st().chat?.[Number(mes.getAttribute('mesid'))]);
     ensureButton(mes);
     const line = mes.querySelector('.ch_name .alignItemsBaseline') || mes.querySelector('.ch_name');
     if (!line) return;
@@ -547,7 +619,10 @@ export async function enable(ctx) {
     });
     addTemplateButton();
     const chat = document.getElementById('chat');
-    if (chat) ctx.listen(chat, 'click', onChatClick);
+    if (chat) {
+        ctx.listen(chat, 'click', onChatClick);
+        ctx.observe(chat, onChatMutations, { childList: true, subtree: true });
+    }
     ctx.listen(document, 'keydown', (e) => { if (e.key === 'Escape' && s?.panel) closePanel(); });
     ctx.cleanup(() => {
         closePanel();

@@ -14,6 +14,17 @@ http.createServer((req, res) => {
         }
         let json = {};
         try { json = JSON.parse(body || '{}'); } catch {}
+        // translation requests (Interpres, LLM Translator): answer in Korean, one line per paragraph
+        const all = (json.messages || []).map((m) => (typeof m.content === 'string' ? m.content : '')).join('\n');
+        if (/translat|번역/i.test(all) && !json.stream) {
+            const last = [...(json.messages || [])].reverse().find((m) => m.role === 'user');
+            const text = String(last?.content || '').replace(/^[\s\S]*?===\s*PASSAGE START\s*===\s*\n?/i, '').replace(/\n?===\s*PASSAGE END\s*===[\s\S]*$/i, '');
+            const paras = text.split(/\n\s*\n/).filter((x) => x.trim());
+            // about as long as the source, or the translator rejects it as cut off
+            const out = paras.map((p, i) => `${i + 1}번째 문단: ` + '비가 낡은 역 지붕 위로 계속 내리고 있었고 등불이 하나씩 깜빡였어요. '.repeat(Math.max(1, Math.ceil(p.length / 40)))).join('\n\n');
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }] }));
+        }
         if (!json.stream) {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: REPLY }, finish_reason: 'stop' }] }));
