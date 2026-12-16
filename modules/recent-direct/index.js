@@ -14,9 +14,95 @@
 //   so the full character is fetched first and the press is replayed.
 // - While a reply is being generated SillyTavern does not switch characters;
 //   then the press is left to SillyTavern untouched.
+//
+// Option "fastList": the home screen asks the server for the recent chats
+// list every time, and the list stays empty while the server reads all chat
+// files. The last list is kept in the browser and shown at once; the real
+// list is fetched behind it and, only if it differs, the home screen is drawn
+// once more with it. This needs SillyTavern's welcome-screen.js (internal file,
+// allowed by the user for this feature).
 
-/** @type {null | { ctx: any, replaying: Element | null }} */
+import { internal, expectFunctions } from '../../core/internal.js';
+
+const RECENT = '/api/chats/recent';
+const STORE = 'mst:recent-chats';
+
+/** @type {null | { ctx: any, replaying: Element | null, fresh: string | null }} */
 let s = null;
+
+const jsonReply = (text) => new Response(text, { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+function storeKey(body) {
+    return `${STORE}:${body}`;
+}
+
+function readStore(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function writeStore(key, text) {
+    try {
+        // Keep only the newest list (one key), so old variants do not pile up.
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(`${STORE}:`) && k !== key) localStorage.removeItem(k);
+        }
+        localStorage.setItem(key, text);
+    } catch {
+        // storage full or blocked: next visit just waits for the server
+    }
+}
+
+const onHome = () => s && s.ctx.st().getCurrentChatId?.() === undefined;
+
+async function redraw(text) {
+    if (!onHome()) return;
+    try {
+        const ws = await internal('scripts/welcome-screen.js');
+        expectFunctions(ws, ['openWelcomeScreen'], 'welcome-screen.js');
+        s.fresh = text;
+        await ws.openWelcomeScreen({ force: true });
+    } catch (err) {
+        s?.ctx.log.warn(`could not redraw the home screen: ${err.message}`);
+    } finally {
+        if (s) s.fresh = null;
+    }
+}
+
+function makeFetch(original) {
+    return async function (input, init) {
+        let path = '';
+        try {
+            path = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url, location.href).pathname;
+        } catch { /* not a URL we care about */ }
+        if (!s || !s.ctx.options.fastList || path !== RECENT || typeof init?.body !== 'string' || !onHome()) {
+            return original.call(this, input, init);
+        }
+        // The redraw below asks again: give it the list just fetched, no second request.
+        if (s.fresh !== null) return jsonReply(s.fresh);
+
+        const key = storeKey(init.body);
+        const cached = readStore(key);
+        if (cached === null) {
+            const res = await original.call(this, input, init);
+            if (res.ok) res.clone().text().then((t) => writeStore(key, t)).catch(() => {});
+            return res;
+        }
+        original.call(this, input, init).then(async (res) => {
+            if (!res.ok || !s) return;
+            const text = await res.text();
+            if (text === cached) return;
+            writeStore(key, text);
+            s.ctx.log.info('recent chats changed since last time: home screen redrawn');
+            await redraw(text);
+        }).catch(() => { /* keep showing the stored list */ });
+        return jsonReply(cached);
+    };
+}
 
 function generating() {
     const stop = document.getElementById('mes_stop');
@@ -24,7 +110,7 @@ function generating() {
 }
 
 async function onClick(event) {
-    if (!s) return;
+    if (!s || !s.ctx.options.direct) return;
     const item = event.target instanceof Element ? event.target.closest('#chat .recentChat') : null;
     if (!item || item.classList.contains('group')) return;
     // Buttons inside the row (rename, delete, pin) do their own thing.
@@ -63,11 +149,16 @@ async function onClick(event) {
 }
 
 export async function enable(ctx) {
-    s = { ctx, replaying: null };
+    s = { ctx, replaying: null, fresh: null };
+    ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
     // Window capture: runs before SillyTavern's own listener on the row.
     ctx.listen(window, 'click', onClick, true);
 }
 
 export async function disable() {
     s = null;
+}
+
+export function onOptionChange() {
+    // Options are read on every request / press.
 }

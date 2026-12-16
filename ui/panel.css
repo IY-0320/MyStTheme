@@ -258,3 +258,9 @@ html.mst-ios #mst-settings .mst-log {
         border-color: var(--mst-accent);
     }
 }
+
+#mst-settings .mst-internal {
+    margin: 4px 0;
+    font-size: 0.85em;
+    opacity: 0.85;
+}

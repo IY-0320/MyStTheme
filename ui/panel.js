@@ -105,6 +105,7 @@ function moduleHtml(meta) {
             <div class="mst-module-desc">${esc(meta.desc)}</div>
             <div class="mst-error" data-error-for="${esc(meta.id)}" hidden></div>
             <div class="mst-module-body" data-body-for="${esc(meta.id)}" hidden>
+                ${meta.internal ? '<div class="mst-internal"><i class="fa-solid fa-triangle-exclamation"></i> 실리태번 안쪽 파일을 직접 써요. 실리태번을 업데이트한 뒤 오류가 나면 이 모듈을 꺼 주세요.</div>' : ''}
                 ${meta.replaces?.length ? `<div class="mst-replaces"><b>같은 일을 하는 기능 (켜기 전에 꺼 주세요)</b><ul>${meta.replaces.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
                 <div class="mst-devices"><span>켜는 기기</span>${devices}</div>
                 ${options}

@@ -9,6 +9,7 @@
 //   enabled     default on/off
 //   devices     default per-device switches { pc, tablet, phone }
 //   requires    ids of modules that must also be running
+//   internal    true if the module uses SillyTavern internal files (core/internal.js); shown in the panel
 //   replaces    features of other extensions that do the same job (shown in the panel: switch those off first)
 //   options     settings of the module, drawn by the panel:
 //                 { key, type: 'bool'|'number'|'select', label, default, min, max, step, choices: [{value, label}] }
@@ -137,22 +138,35 @@ export const MODULES = [
     {
         id: 'recent-direct',
         name: '최근 채팅 바로 열기',
-        desc: '홈 화면의 최근 채팅을 누르면 그 캐릭터의 다른 채팅을 먼저 그리지 않고 누른 채팅을 바로 열어요. 긴 채팅을 두 번 기다리지 않아요.',
-        replaces: ['breeze: 최근 채팅 바로 열기', '바이바이 보물상자: 최근 채팅 바로 열기'],
+        desc: '홈 화면의 최근 채팅을 누르면 그 캐릭터의 다른 채팅을 먼저 그리지 않고 누른 채팅을 바로 열어요. 지난번 최근 채팅 목록을 먼저 보여 주고, 바뀐 게 있으면 한 번 다시 그려요.',
+        replaces: ['breeze: 최근 채팅 바로 열기, 홈 화면 최근 채팅 빨리 띄우기', '바이바이 보물상자: 최근 채팅 바로 열기'],
         category: 'speed',
         css: false,
         enabled: false,
         devices: ALL_DEVICES,
+        internal: true,
+        options: [
+            { key: 'direct', type: 'bool', label: '누른 채팅 바로 열기', default: true },
+            { key: 'fastList', type: 'bool', label: '최근 채팅 목록 먼저 띄우기', default: true },
+        ],
     },
     {
         id: 'prompt-list-lite',
         name: '프롬프트 목록 가볍게',
-        desc: '프리셋의 프롬프트 목록에서 안 보이는 줄은 그리지 않아요. 끌어서 옮기거나 고치는 줄은 그대로 그려요.',
-        replaces: ['바이바이 보물상자: 프리셋 화면 스크롤 최적화', 'Performance Optimizer: 프롬프트 최적화'],
+        desc: '프리셋의 프롬프트 목록을 가볍게 해요. 목록이 닫혀 있으면 다시 그리기를 열 때까지 미루고, 켜고 끌 때 그 줄만 바꿔요. 끌 때는 다른 줄이 밀려나지 않고 놓일 자리에 선만 보여요. 폰에서는 줄을 꾹 눌러 끌 수 있어요.',
+        replaces: ['바이바이 보물상자: 프리셋 화면 스크롤 최적화, 프리셋 빠른 조작, 프리셋 항목 끌기 최적화, 폰 프리셋 항목 통째로 끌기', 'Performance Optimizer: 프롬프트 최적화', 'breeze: 프롬프트 목록 나중에 그리기'],
         category: 'speed',
         css: true,
         enabled: false,
         devices: ALL_DEVICES,
+        internal: true,
+        options: [
+            { key: 'lazyRender', type: 'bool', label: '목록이 닫혀 있으면 다시 그리기 미루기', default: true },
+            { key: 'lazyDrag', type: 'bool', label: '끌기 준비는 목록을 누를 때', default: true },
+            { key: 'quickToggle', type: 'bool', label: '켜고 끌 때 그 줄만 바꾸기', default: true },
+            { key: 'dragLine', type: 'bool', label: '끌 때 놓일 자리만 선으로 보이기', default: true },
+            { key: 'rowDrag', type: 'bool', label: '폰·태블릿: 줄을 꾹 눌러 끌기', default: true },
+        ],
     },
     {
         id: 'regex-lite',
@@ -167,12 +181,16 @@ export const MODULES = [
     {
         id: 'worldinfo-lite',
         name: '월드인포 창 가볍게',
-        desc: '항목이 많은 월드인포 편집 창에서 안 보이는 항목은 그리지 않아요. 고치는 항목은 그대로 그려요.',
+        desc: '항목이 많은 월드인포 편집 창에서 안 보이는 항목은 그리지 않아요. 고치는 항목은 그대로 그려요. 굴릴 때마다 모든 항목의 자동완성 메뉴를 닫던 일을, 지금 쓰는 칸 하나만 닫게 바꿔요.',
         replaces: ['breeze: 월드인포 창 가볍게', '바이바이 보물상자: 기본 월드인포 최적화'],
         category: 'speed',
         css: true,
         enabled: false,
         devices: ALL_DEVICES,
+        internal: true,
+        options: [
+            { key: 'autocompleteScroll', type: 'bool', label: '굴릴 때 자동완성은 쓰는 칸만 닫기', default: true },
+        ],
     },
     {
         id: 'device-badge',

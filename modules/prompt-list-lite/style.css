@@ -9,3 +9,30 @@
 #completion_prompt_manager_list > li.completion_prompt_manager_prompt:focus-within {
     content-visibility: visible;
 }
+
+/* dragLine: the drop spot is a thin line instead of a row-sized gap */
+#completion_prompt_manager_list > li.mst-pm-drop {
+    height: 3px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden;
+    content-visibility: visible;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    border-radius: 2px;
+}
+#completion_prompt_manager_list > li.mst-pm-drop > * {
+    display: none !important;
+}
+
+/* rowDrag: no text selection / callout menu while holding a row on touch screens */
+html.mst-pm.mst-touch #completion_prompt_manager_list > li.completion_prompt_manager_prompt {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+#completion_prompt_manager_list > li.mst-pm-holding {
+    outline: 2px solid var(--SmartThemeQuoteColor, #e18a24);
+    outline-offset: -2px;
+}

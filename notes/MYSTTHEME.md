@@ -13,6 +13,7 @@
 - 사용자는 개발자가 아님. 쉬운 말, 단계별 설명.
 - 코드 짜기 전에 구성안을 먼저 보여 주고 확인받기 (처음 요청).
 - 버전은 뒷자리만 올린다 (사용자 요청, 2026-12-16).
+- **실리태번 내부 파일 import 예외 허용** (2026-12-16 사용자: "다 넣자! 나중에 쓰다가 필요없으면 빼면 되니까! 지금 쓰는 최적화 확장들 안 쓰는 게 목표니까"). 원래 확장들을 안 쓰는 게 목표라, getContext로 안 되는 기능도 넣는다. 규칙: 내부 import는 꼭 `core/internal.js`의 `internal()`을 거치고, 받은 것은 `expectFunctions`로 확인, 레지스트리에 `internal: true`(설정 화면에 경고 줄이 뜸). getContext로 되는 건 계속 getContext로.
 - 긴 메시지 접기(600px)는 **그대로 켜 둔다** (사용자 확인).
 - 꾸미기(테마별 스크립트, 로딩 화면, 브라우저 탭 그림)는 **PC·태블릿 기본 켜짐, 폰 기본 꺼짐** (폰은 웹뷰 앱이 해 줌).
 - **작업한 내용은 다음 세션을 위해 이 파일에 꼼꼼히 기록한다** (2026-12-16 사용자 요청). 바꿀 때마다 같은 커밋에서 0번 칸(상태·한 일·열린 일)과 4번 칸(겪은 문제)을 고칠 것. 사용자가 새로 정해 준 것은 바로 여기 "꼭 지킬 것"에 적을 것.
@@ -21,6 +22,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.5: 줄인 판이던 기능 채움 (최근 채팅 목록 먼저 띄우기, 프롬프트 빠른 켜고 끄기·나중에 그리기·끌기 선·폰 꾹 눌러 끌기, 월드인포 자동완성). 실리태번 내부 파일 사용 시작 (`core/internal.js`).
 - 0.1.4: 최적화 3차 5개 (chat-files-lite, recent-direct, prompt-list-lite, regex-lite, worldinfo-lite). **이로써 B 목록 13개 모두 첫 판 완성** (일부는 줄인 판, 아래 참고).
 - 0.1.3: 최적화 2차 4개 (bg-shrink, mobile-input, chat-guard, request-diet). 모두 기본 꺼짐.
 - 0.1.2 (처음엔 0.2.0으로 올렸다가 사용자 요청으로 0.1.2로 바꿈): 최적화 모듈 1차 4개 (long-chat, frame-pause, lazy-media, search-ime). 모두 기본 꺼짐.
@@ -68,8 +70,22 @@
   - `worldinfo-lite` (B-11): 월드인포 항목에 content-visibility (초점 있는 항목·select2 열린 항목 제외). **줄인 판**: 굴릴 때 자동완성 닫기 처리 바꾸기, 무거운 칸 늦게 만들기는 내부 함수 필요해서 안 넣음.
   - 자동 점검 `tests/speed3.cjs` 추가. 모든 점검(speed/2/3)이 시작할 때 모듈을 전부 끄고 시작하게 고침.
 
+- 2026-12-16 (0.1.5): 사용자가 줄인 판 기능도 다 넣자고 함 → 넣음.
+  - `core/internal.js`: `internal('scripts/openai.js')`처럼 실리태번 파일을 불러옴. 주소는 확장 폴더에서 네 칸 위(`/scripts/...`)라 실리태번이 쓰는 것과 같은 모듈(같은 URL이어야 같은 객체). 실패하면 알아보기 쉬운 오류로 모듈만 멈춤.
+  - `recent-direct` 옵션 `fastList`(기본 켬)·`direct`(기본 켬): 홈 화면이 `/api/chats/recent`를 물으면 지난 목록(localStorage `mst:recent-chats:<요청 본문>`, 하나만 보관)을 바로 주고 뒤에서 진짜를 받아 다르면 저장 + `welcome-screen.js`의 `openWelcomeScreen({force:true})`로 다시 그림(그 다시 그리기의 요청엔 방금 받은 걸 줘서 요청은 한 번). 홈 화면일 때만.
+  - `prompt-list-lite` (이제 JS도 있음, 옵션 5개 모두 기본 켬): `openai.js`의 `promptManager`를 씀.
+    - lazyRender: `render`, `renderDebounced`를 감쌈. 목록이 든 `.drawer-content`(왼쪽 `#left-nav-panel`)가 `openDrawer`/`pinnedOpen`이 아니면 "다시 그려야 함"만 적고, 패널이 열리면(class 감시) 한 번 그림.
+    - lazyDrag: `makeDraggable`을 감싸서 목록을 처음 누를 때(document capture mousedown/touchstart) 붙임. 같은 목록에 이미 sortable이 있으면 다시 안 붙임.
+    - quickToggle: 켜기/끄기 아이콘을 window capture로 가로채서 `getPromptOrderEntry(...).enabled` 바꾸고 그 줄 class·아이콘만 고침 → `saveServiceSettings` → 1.2초 뒤 `render()` 한 번(토큰 수 갱신).
+    - dragLine: sortable `placeholder: 'mst-pm-drop'` + CSS로 3px 선.
+    - rowDrag(터치 기기, 실리태번이 손잡이로만 끌게 해 둔 곳=폰): 줄을 0.45초 누르고 있으면 그 줄 `.drag-handle`에 가짜 mousedown → touchmove마다 mousemove(스크롤 막음) → touchend에 mouseup. 0.45초 전에 10px 넘게 움직이면 그냥 스크롤. 끝난 뒤 손을 떼는 게 탭이 되지 않게 touchend preventDefault (안 그러면 프롬프트 보기 창이 열림). sortable `delay`는 그동안만 0.
+  - `worldinfo-lite` 옵션 `autocompleteScroll`(기본 켬): `$._data(#WorldInfo,'events').scroll`에서 내용에 autocomplete·automationId·close가 든 실리태번 처리기를 찾아 `off` 하고, 초점 있는 칸 하나만 닫는 처리기를 붙임. 끄면 원래 것 다시 붙임. 못 찾으면 아무것도 안 함.
+  - 설정 화면: `internal: true` 모듈에 "실리태번 안쪽 파일을 직접 써요. 업데이트 뒤 오류가 나면 이 모듈을 꺼 주세요." 줄.
+  - 자동 점검 `tests/speed4.cjs` 추가 (API를 잠깐 Chat Completion으로 바꿨다가 되돌림). 전부 통과. smoke/speed/2/3도 통과.
+
 ### 아직 안 한 것 / 열린 일
-- **줄인 판으로 남은 것**(내부 함수가 있어야 하는 것): 최근 채팅 목록 먼저 띄우기, 프롬프트 빠른 조작·끌기 개선·폰 줄 전체 끌기, 월드인포 자동완성 처리. 사용자에게 알리고, 필요하면 "이 기능만 내부 import 허용"을 사용자에게 물어볼 것 (아직 안 물어봄).
+- 프리셋 화면 접기(잘 안 쓰는 설정 칸 접기, 柏 预设界面折叠)는 2단계 테마에서.
+- 폰 꾹 눌러 끌기는 크롬 흉내(CDP 터치)로만 확인. 실물 안드로이드 웹뷰·아이패드에서 스크롤과 안 부딪히는지 확인 필요. (아이패드 사파리는 실리태번 isMobile이 false라 원래 줄 전체가 끌리는 상태 → rowDrag는 안 끼어듦.)
 - 사용자가 말한 "자잘한 디자인·UI 걸리는 것" 듣고 고치기 (나중에).
 - 폰 입력 다듬기는 크롬 흉내로만 확인 (헤드리스라 실제 키보드가 안 뜸). 실물 안드로이드 웹뷰 앱·아이패드에서 확인 필요.
 - 최적화 1차 4개는 **크롬으로만** 점검함(이 환경에 WebKit 없음). 실물 아이패드 사파리에서 긴 채팅 스크롤 확인 필요. 사파리는 스크롤 고정(overflow-anchor)이 없어서 접힐 때 위치 보정을 직접 함.
@@ -156,11 +172,13 @@
 | `modules/request-diet/` | 요청 줄이기 (B-13) |
 | `modules/chat-files-lite/` | 채팅 파일 창 가볍게 (B-6) |
 | `modules/recent-direct/` | 최근 채팅 바로 열기 (B-7) |
-| `modules/prompt-list-lite/` | 프롬프트 목록 가볍게 (B-9, CSS만) |
+| `modules/prompt-list-lite/` | 프롬프트 목록 가볍게 (B-9, 내부 파일 씀) |
 | `modules/regex-lite/` | 정규식 켜고 끄기 가볍게 (B-10) |
-| `modules/worldinfo-lite/` | 월드인포 창 가볍게 (B-11, CSS만) |
+| `modules/worldinfo-lite/` | 월드인포 창 가볍게 (B-11, jQuery 처리기 목록 씀) |
+| `core/internal.js` | 실리태번 내부 파일 불러오기 (허용된 모듈만) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
+| `tests/speed4.cjs` | 내부 파일 쓰는 기능 점검 (최근 채팅 먼저 띄우기, 프롬프트 목록, 월드인포 자동완성) |
 | `tests/speed3.cjs` | 최적화 3차 점검 (Seraphina 채팅 2개 이상 필요) |
 | `tests/speed2.cjs` | 최적화 2차 점검 (speed.cjs를 먼저 돌려 채팅이 있어야 함, 큰 배경 `mst-big.png` 필요) |
 
@@ -205,6 +223,11 @@
 - 실리태번 정규식 켜기/끄기 아이콘은 jQuery `.on('click')`이 아이콘에 직접 붙어 있음 → window capture에서 `stopPropagation` 하면 거기까지 안 감. (jQuery `trigger('input')`은 네이티브 리스너를 안 부름: 체크박스 input 이벤트로는 못 가로챔.)
 - 홈 화면(웰컴) 다시 그리기는 내부 함수뿐: CHAT_CHANGED 때 `openWelcomeScreen`이 불리지만 `chat`에 도우미 메시지가 있으면 바로 돌아감.
 
+- 프롬프트 이름은 `<a class="prompt-manager-inspect-action">`(누르면 보기 창). 꾹 눌러 끌기에서 `a`를 빼면 이름 위에서 시작이 안 됨 → 빼지 말 것. 대신 끌고 난 뒤 touchend를 preventDefault.
+- 시험에서 프롬프트 이름을 마우스로 누르면 실리태번 자체 오류(캐릭터 없을 때 handleInspect의 `hasItemWithIdentifier`)가 남 → 시험은 토큰 칸을 눌러서 끔.
+- 홈 화면 "먼저 띄우기" 점검은 다 그려진 뒤에 보면 이미 다시 그려진 뒤라 거짓 실패 → `addInitScript`로 처음부터 목록을 기록해서 첫 목록을 봄.
+- CDP로 터치를 흉내 낼 때 스와이프 뒤엔 목록이 굴러가 있으니 위치를 다시 잴 것.
+
 ## 5. 확인하는 방법
 1. 실리태번 staging을 받아 `npm install`.
 2. `public/scripts/extensions/third-party/MyStTheme`에 이 저장소를 연결 (심볼릭 링크 가능).
@@ -213,5 +236,6 @@
    - Playwright가 설치된 곳에서 돌릴 것. 네 기기 모두 `ok`면 통과.
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
+   - 내부 파일 기능: `node tests/speed4.cjs`.
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
