@@ -72,15 +72,32 @@ function onTextClick(event) {
 
 // --- buttons under the edit box
 
+/** Another extension (breeze, for one) already put its own bar next to the edit box. */
+function foreignBar(box) {
+    for (const el of box.parentElement?.children ?? []) {
+        if (el !== box && !el.classList.contains('mst-eh-buttons')) return true;
+    }
+    return false;
+}
+
 function addBottomButtons() {
     if (!s?.ctx.options.bottomButtons) return;
     const box = editor();
     if (!box || box.nextElementSibling?.classList.contains('mst-eh-buttons')) return;
+    if (foreignBar(box)) return;
     const bar = document.createElement('div');
     bar.className = 'mst-eh-buttons';
-    bar.innerHTML = '<div class="menu_button mst-eh-done" title="확인"><i class="fa-solid fa-check"></i> 확인</div>'
-        + '<div class="menu_button mst-eh-cancel" title="취소"><i class="fa-solid fa-xmark"></i> 취소</div>';
+    bar.innerHTML = '<div class="menu_button mst-eh-cancel" title="취소"><i class="fa-solid fa-xmark"></i> 취소</div>'
+        + '<div class="menu_button mst-eh-done" title="확인"><i class="fa-solid fa-check"></i> 확인</div>';
     box.after(bar);
+    // the other bar can come a moment later: step aside if it does
+    let frames = 0;
+    const check = () => {
+        if (!bar.isConnected) return;
+        if (foreignBar(box)) { bar.remove(); return; }
+        if (++frames < 90) requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
 }
 
 function onBottomButton(event) {

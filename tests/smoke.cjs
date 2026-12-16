@@ -116,7 +116,7 @@ async function runCase(browser, c) {
 
     // Option change (live, no restart).
     await page.locator('[data-more="device-badge"]').click();
-    await page.locator('#mst-settings select[data-key="position"]').selectOption('top-right');
+    await page.locator('#mst-settings select[data-module="device-badge"][data-key="position"]').selectOption('top-right');
     check(await page.locator('.mst-device-badge').getAttribute('data-position') === 'top-right', 'option change applied live');
 
     if (SHOT_DIR) {

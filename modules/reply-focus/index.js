@@ -2,30 +2,26 @@
 //
 // SillyTavern keeps the chat at the bottom while a reply comes in, so a long
 // reply ends with only its last lines on screen.
-// If the chat was at the bottom when the reply started and the person did not
-// scroll during it, then once the reply is finished the chat is moved so the
+// If the person did not touch / scroll the chat while the reply came in
+// (the chat may be anywhere when it starts: SillyTavern scrolls to the bottom
+// itself when a message is sent), then once the reply is finished the chat is moved so the
 // start of the new message is near the middle of the chat area (or near the
 // top, by option). A message that already fits on screen is left alone.
 // Quiet (background) generations and dry runs are ignored.
-// For a short time afterwards, if something scrolls back to the bottom, the
-// message start is put back once more; any touch / wheel ends this.
+// For a few seconds afterwards the start is held in place: SillyTavern and
+// other extensions finish their own work after the reply (re-render, scroll to
+// the bottom, ...). Any touch / wheel / key / pointer press on the chat ends this.
 
-const BOTTOM_PX = 60;
-const REASSERT_MS = 700;
+const HOLD_MS = 3000;
+const DRIFT_PX = 24;
 
-/** @type {null | { ctx: any, armed: boolean, manual: boolean, startLen: number, hold: any }} */
+/** @type {null | { ctx: any, armed: boolean, manual: boolean, waiting: boolean, hold: any }} */
 let s = null;
 
 const chatEl = () => document.getElementById('chat');
 
-function atBottom(chat) {
-    return chat.scrollHeight - chat.scrollTop - chat.clientHeight < BOTTOM_PX;
-}
-
 function onUserScroll() {
-    if (!s) return;
-    if (s.armed) s.manual = true;
-    stopHold();
+    onUserInput();
 }
 
 function onKeyScroll(event) {
@@ -36,7 +32,10 @@ function onStart(type, _options, dryRun) {
     if (!s || dryRun || type === 'quiet') return;
     const chat = chatEl();
     stopHold();
-    s.armed = !!chat && atBottom(chat);
+    s.waiting = false;
+    // SillyTavern scrolls to the bottom itself when a message is sent, so the
+    // place before the reply does not matter; only touching the chat during it does.
+    s.armed = !!chat;
     s.manual = false;
 }
 
@@ -65,35 +64,59 @@ function stopHold() {
     h.chat.removeEventListener('scroll', h.onScroll);
 }
 
+function placeNow() {
+    if (!s) return;
+    const chat = chatEl();
+    if (!chat || document.getElementById('curEditTextarea')) return;
+    const mes = target(chat);
+    if (!mes || !place(chat, mes)) return;
+    if (s.hold) return;
+    // Keep the start where it was put while things settle.
+    const onScroll = () => {
+        if (!s?.hold || !mes.isConnected) return;
+        const box = chat.getBoundingClientRect();
+        const want = s.ctx.options.position === 'top' ? 12 : box.height * 0.45;
+        const now = mes.getBoundingClientRect().top - box.top;
+        if (Math.abs(now - want) > DRIFT_PX) place(chat, mes);
+    };
+    s.hold = { chat, onScroll, timer: setTimeout(stopHold, HOLD_MS) };
+    chat.addEventListener('scroll', onScroll, { passive: true });
+}
+
 function onEnd() {
     if (!s) return;
     const armed = s.armed && !s.manual;
     s.armed = false;
     if (!armed) return;
-    const chat = chatEl();
-    if (!chat || document.getElementById('curEditTextarea')) return;
-    // Let SillyTavern finish its own last scroll first.
-    requestAnimationFrame(() => setTimeout(() => {
-        if (!s) return;
-        const mes = target(chat);
-        if (!mes || !place(chat, mes)) return;
-        const onScroll = () => {
-            if (s?.hold && atBottom(chat)) place(chat, mes);
-        };
-        s.hold = { chat, onScroll, timer: setTimeout(stopHold, REASSERT_MS) };
-        chat.addEventListener('scroll', onScroll, { passive: true });
-    }, 60));
+    s.waiting = true;
+    // SillyTavern scrolls once more right after the end: place after that,
+    // then again when the reply is reported received / rendered.
+    requestAnimationFrame(() => setTimeout(() => { if (s?.waiting) placeNow(); }, 60));
+    setTimeout(() => { if (s) s.waiting = false; }, HOLD_MS);
+}
+
+function onRendered() {
+    if (s?.waiting) requestAnimationFrame(() => { if (s?.waiting) placeNow(); });
+}
+
+function onUserInput() {
+    if (!s) return;
+    if (s.armed) s.manual = true;
+    s.waiting = false;
+    stopHold();
 }
 
 export async function enable(ctx) {
-    s = { ctx, armed: false, manual: false, startLen: 0, hold: null };
+    s = { ctx, armed: false, manual: false, waiting: false, hold: null };
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStart);
     ctx.on(t.GENERATION_ENDED, onEnd);
     ctx.on(t.GENERATION_STOPPED, () => { if (s) s.armed = false; });
+    ctx.on(t.MESSAGE_RECEIVED, onRendered);
+    ctx.on(t.CHARACTER_MESSAGE_RENDERED, onRendered);
     const chat = chatEl();
     if (chat) {
-        for (const type of ['wheel', 'touchmove']) ctx.listen(chat, type, onUserScroll, { passive: true });
+        for (const type of ['wheel', 'touchstart', 'touchmove', 'pointerdown']) ctx.listen(chat, type, onUserScroll, { passive: true });
     }
     ctx.listen(document, 'keydown', onKeyScroll, true);
     ctx.cleanup(stopHold);

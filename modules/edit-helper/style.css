@@ -1,9 +1,14 @@
-/* Second Confirm / Cancel pair under the edit box */
+/* Cancel / Confirm under the edit box. Sticky: while a long edit box is on
+   screen the bar stays at the bottom of the chat area, and stops right under
+   the box at its end (sticky only moves inside .mes_text). */
 #chat .mst-eh-buttons {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
     display: flex;
     justify-content: flex-end;
     gap: 6px;
-    margin-top: 6px;
+    padding: 6px 0 4px;
 }
 #chat .mst-eh-buttons .menu_button {
     margin: 0;
@@ -14,4 +19,6 @@
     align-items: center;
     gap: 6px;
     font-size: 0.9em;
+    background-color: var(--SmartThemeBlurTintColor, #222);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 25%);
 }

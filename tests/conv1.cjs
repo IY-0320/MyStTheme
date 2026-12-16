@@ -172,8 +172,10 @@ async function run(cs) {
     const res2 = await page.evaluate(async () => {
         const c = SillyTavern.getContext();
         const chat = document.getElementById('chat');
-        chat.scrollTop = 0; // reading somewhere else
         await c.eventSource.emit(c.eventTypes.GENERATION_STARTED, 'normal', {}, false);
+        // the person scrolls up while the reply comes in
+        chat.dispatchEvent(new WheelEvent('wheel', { deltaY: -300, bubbles: true }));
+        chat.scrollTop = 0;
         const msg = { name: 'Seraphina', is_user: false, send_date: Date.now(), mes: 'SECOND. ' + 'Long reply line. '.repeat(400) };
         c.chat.push(msg);
         c.addOneMessage(msg, { scroll: false });
@@ -181,7 +183,7 @@ async function run(cs) {
         await new Promise((r) => setTimeout(r, 400));
         return chat.scrollTop;
     });
-    check('not at the bottom when it started: left alone', res2 === 0, String(res2));
+    check('scrolled during the reply: left alone', res2 === 0, String(res2));
 
     await setModules(page, {});
     await page.waitForTimeout(2600);

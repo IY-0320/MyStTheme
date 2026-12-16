@@ -15,6 +15,7 @@
 // 3. SillyTavern's "messages to load" can be capped (power_user.chat_truncation).
 //    The original value is kept and restored when the module is switched off.
 
+const NATIVE_ANCHOR = typeof CSS !== 'undefined' && CSS.supports?.('overflow-anchor', 'auto');
 const SKIP = 'mst-lc-skip';
 const COLLAPSED = 'mst-lc-collapsed';
 const TOGGLE = 'mst-lc-toggle';
@@ -99,6 +100,9 @@ function update() {
     for (const { mes, text } of toCollapse) collapse(mes, text);
 
     // Keep the view still when something above it got shorter.
+    // Browsers with scroll anchoring (Chrome, Android, Firefox) already do this;
+    // doing it again there jumps the view. Safari has no scroll anchoring.
+    if (NATIVE_ANCHOR) return;
     let shift = 0;
     for (const { mes, above, before } of toCollapse) {
         if (above) shift += before - mes.getBoundingClientRect().height;
