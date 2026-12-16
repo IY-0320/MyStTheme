@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.7: 편의 모듈 1차 2개 (edit-helper 고치기 돕기, reply-focus 답 끝나면 새 답 첫 줄로). 모두 기본 꺼짐.
 - 0.1.6: 설정 화면 "같은 일을 하는 기능" 안내 문구를 원래 확장 화면에 실제로 나오는 이름으로 고침 (사용자가 "PO: 네트워크 요청 합치기"를 못 찾음 → 실제 이름은 "🌐 네트워크 최적화"). 확장 이름은 안 바꿈.
 - 0.1.5: 줄인 판이던 기능 채움 (최근 채팅 목록 먼저 띄우기, 프롬프트 빠른 켜고 끄기·나중에 그리기·끌기 선·폰 꾹 눌러 끌기, 월드인포 자동완성). 실리태번 내부 파일 사용 시작 (`core/internal.js`).
 - 0.1.4: 최적화 3차 5개 (chat-files-lite, recent-direct, prompt-list-lite, regex-lite, worldinfo-lite). **이로써 B 목록 13개 모두 첫 판 완성** (일부는 줄인 판, 아래 참고).
@@ -84,8 +85,18 @@
   - `worldinfo-lite` 옵션 `autocompleteScroll`(기본 켬): `$._data(#WorldInfo,'events').scroll`에서 내용에 autocomplete·automationId·close가 든 실리태번 처리기를 찾아 `off` 하고, 초점 있는 칸 하나만 닫는 처리기를 붙임. 끄면 원래 것 다시 붙임. 못 찾으면 아무것도 안 함.
   - 설정 화면: `internal: true` 모듈에 "실리태번 안쪽 파일을 직접 써요. 업데이트 뒤 오류가 나면 이 모듈을 꺼 주세요." 줄.
   - 자동 점검 `tests/speed4.cjs` 추가 (API를 잠깐 Chat Completion으로 바꿨다가 되돌림). 전부 통과. smoke/speed/2/3도 통과.
+- **0.1.7 편의 1차** (category `convenience`, 기본 꺼짐):
+  - `edit-helper` (CSS 있음). 옵션:
+    - `tapEdit` '3'/'2'/'0' (세 번/두 번 눌러 고치기/끔, 기본 3): document bubble click으로 `#chat .mes .mes_text` 누름을 셈(0.45초 안, 30px 안). 버튼·링크·입력칸·고치는 칸 위 누름은 안 셈. N번째에 글 선택 지우고 `.mes_edit` 누름.
+    - `bottomButtons`: `#curEditTextarea` 뒤에 `.mst-eh-buttons`(확인/취소) 붙임 → 실리태번 `.mes_edit_done`/`.mes_edit_cancel`을 누름. 연필/↑키 뒤 rAF로 40프레임까지 고치는 칸을 찾음.
+    - `deleteThenEdit`: `#dialogue_del_mes_ok` 누른 뒤 MESSAGE_DELETED 전(저장 중, 실리태번이 `is_delete_mode`라 연필을 무시하는 동안) 누른 연필을 막고 기억 → MESSAGE_DELETED 뒤 다시 누르고 화면 위치를 되돌림. 8초 넘으면 잊음.
+    - `commitBeforeSend`: 고치는 칸이 열린 채 보내기·다시 생성·이어 쓰기·대신 쓰기를 누르면(window capture) 먼저 `.mes_edit_done` → 칸이 닫히면(3초까지) 누른 것을 다시 실행. Enter 보내기(`shouldSendOnEnter`, Shift 없음)도 같음. 못 닫히면 실행 안 하고 알림.
+  - `reply-focus` 옵션 `position` middle/top: GENERATION_STARTED(dryRun·quiet 빼고) 때 채팅이 맨 아래 근처(60px)면 준비 → 사용자가 휠·터치로 움직이면 취소 → GENERATION_ENDED 때 새 답이 화면에 다 안 들어오면 답 첫 줄을 채팅 높이 45%(가운데) 또는 12px(위)에 둠. 0.7초 동안 실리태번이 맨 아래로 다시 내리면 또 맞춤. GENERATION_STOPPED는 취소.
+  - 자동 점검 `tests/conv1.cjs` (PC·폰, 채팅 `mst-edittest`를 새로 만들어 씀). 전부 통과. smoke·speed도 통과.
 
 ### 아직 안 한 것 / 열린 일
+- 편의 2차~: 프리셋 스탬프·들어간 월드인포(breeze) → 창 정리(채팅 파일 창, 캐릭터 목록, 프리셋 폴더, 연결 프로필, 요술봉 서랍) → 월드인포 찾아 바꾸기·층 관리기·문단 재생성 → 꾸미기(테마 때 사용자에게 물어봄).
+- reply-focus는 시험에서 이벤트를 손으로 보내 확인 (시험 실리태번에 AI 없음). 실제 생성·스트리밍에서 확인 필요.
 - 프리셋 화면 접기(잘 안 쓰는 설정 칸 접기, 柏 预设界面折叠)는 2단계 테마에서.
 - 폰 꾹 눌러 끌기는 크롬 흉내(CDP 터치)로만 확인. 실물 안드로이드 웹뷰·아이패드에서 스크롤과 안 부딪히는지 확인 필요. (아이패드 사파리는 실리태번 isMobile이 false라 원래 줄 전체가 끌리는 상태 → rowDrag는 안 끼어듦.)
 - 사용자가 말한 "자잘한 디자인·UI 걸리는 것" 듣고 고치기 (나중에).
@@ -178,6 +189,9 @@
 | `modules/regex-lite/` | 정규식 켜고 끄기 가볍게 (B-10) |
 | `modules/worldinfo-lite/` | 월드인포 창 가볍게 (B-11, jQuery 처리기 목록 씀) |
 | `core/internal.js` | 실리태번 내부 파일 불러오기 (허용된 모듈만) |
+| `modules/edit-helper/` | 고치기 돕기 (C 편의 1차) |
+| `modules/reply-focus/` | 답 끝나면 새 답 첫 줄로 (C 편의 1차) |
+| `tests/conv1.cjs` | 편의 1차 점검 |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
 | `tests/speed4.cjs` | 내부 파일 쓰는 기능 점검 (최근 채팅 먼저 띄우기, 프롬프트 목록, 월드인포 자동완성) |
@@ -231,6 +245,8 @@
 - CDP로 터치를 흉내 낼 때 스와이프 뒤엔 목록이 굴러가 있으니 위치를 다시 잴 것.
 
 - **겹치는 기능 안내 문구(`replaces`)는 지어내지 말고 원래 확장 코드에서 화면 글자를 그대로 가져올 것.** PO는 `index.js`의 `<b>` 제목(이모지 포함), breeze는 `features.js`의 `name`, 바이바이는 `src/settings.html`의 `<span>`(중국어 원문 + 괄호에 한국어 뜻). 바이바이 "原版世界书优化"는 우리가 안 하는 일(무거운 칸 늦게 만들기)도 해서 끄고 느려지면 다시 켜라고 안내함. 바이바이 "管理聊天文件请求加速"는 MST에 아직 없음 → 켜 둬도 됨.
+- 시험 실리태번은 AI가 연결 안 돼서 `#send_but`이 숨어 있고(`displayNone`), 보내기를 눌러도 `Generate`가 바로 돌아가서 메시지가 안 생김 → 보내기 시험은 버튼을 보이게 하고 "버튼까지 누름이 갔는지"를 셈.
+- 지운 뒤 바로 고치기: 실리태번은 지우기 확인 → 저장 → MESSAGE_DELETED → `is_delete_mode=false` 순서. 저장하는 동안 누른 연필은 실리태번이 무시함 → 그걸 기억했다가 다시 누르는 게 이 기능.
 - 설명 없이 고치기를 시작하면 사용자가 무엇을 바꾸는지 몰라 멈춤 ("내 확장 이름 고치지마" 오해). 먼저 설명할 것.
 
 ## 5. 확인하는 방법
@@ -242,5 +258,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
+   - 편의 1차: `node tests/conv1.cjs`.
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
