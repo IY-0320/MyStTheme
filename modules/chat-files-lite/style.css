@@ -1,0 +1,7 @@
+/* Rows outside the visible part of the chat files window are not laid out or painted.
+   "auto" keeps the real height once a row has been seen, so the scrollbar stays steady. */
+#select_chat_div > .select_chat_block_wrapper {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 76px;
+    flex-shrink: 0;
+}

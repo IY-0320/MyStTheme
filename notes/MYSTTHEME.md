@@ -21,6 +21,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.4: 최적화 3차 5개 (chat-files-lite, recent-direct, prompt-list-lite, regex-lite, worldinfo-lite). **이로써 B 목록 13개 모두 첫 판 완성** (일부는 줄인 판, 아래 참고).
 - 0.1.3: 최적화 2차 4개 (bg-shrink, mobile-input, chat-guard, request-diet). 모두 기본 꺼짐.
 - 0.1.2 (처음엔 0.2.0으로 올렸다가 사용자 요청으로 0.1.2로 바꿈): 최적화 모듈 1차 4개 (long-chat, frame-pause, lazy-media, search-ime). 모두 기본 꺼짐.
 
@@ -58,12 +59,22 @@
   - `chat-guard`와 `request-diet`가 둘 다 `window.fetch`를 감쌈 → 우리끼리 겹치는 건 괜찮아서 가로채기 장부 알림을 WARN → INFO로 낮춤.
   - 자동 점검 `tests/speed2.cjs` 추가. smoke, speed, speed2 모두 통과.
 
+- 2026-12-16 (0.1.4): 최적화 3차 5개.
+  - `chat-files-lite` (B-6): 채팅 파일 관리 창 줄(`#select_chat_div > .select_chat_block_wrapper`)에 content-visibility. 창이 닫히면(`#shadow_select_chat_popup` display none) 목록 비움 — 실리태번이 열 때마다 다시 채움.
+  - `recent-direct` (B-7): 홈 화면 최근 채팅을 누르는 순간(window capture) 그 캐릭터의 `chat`(마지막 채팅)을 누른 채팅으로 적어 둠 → 채팅 한 번만 불러옴(시험: 2번 → 1번). 그룹은 그대로. 요약본 캐릭터(`shallow`)면 `getOneCharacter`로 먼저 받고 다시 누름. 답 생성 중이면 손 안 댐.
+    - **"최근 채팅 목록 먼저 띄우기"(적어 둔 목록 바로 보여 주기)는 안 넣음**: 달라졌을 때 홈 화면을 다시 그리려면 실리태번 내부 함수(`openWelcomeScreen`)를 import 해야 함(breeze가 그렇게 함). 우리 규칙상 안 함. 2단계에서 홈 화면을 테마가 직접 그리게 되면 그때 넣을 것.
+  - `prompt-list-lite` (B-9): 프롬프트 줄에 content-visibility (끄는 중·초점 있는 줄은 제외). **줄인 판**: 빠른 조작(켜고 끌 때 목록 전체 다시 그리지 않기), 끌기 개선, 폰 줄 전체 끌기, 화면 접기는 안 넣음 — `promptManager`가 getContext에 없어서 내부 import 없이는 못 함. 화면 접기는 테마(2단계) 일로.
+  - `regex-lite` (B-10): 정규식 줄의 켜기/끄기 아이콘 누름을 window capture로 가로채서 우리가 `disabled`를 바꾸고 실리태번과 같은 길로 저장(전역: `extensionSettings.regex` + saveSettingsDebounced, 캐릭터: `writeExtensionField(characterId,'regex_scripts')`, 프리셋: `getPresetManager().writePresetExtensionField`). 그 줄 체크박스만 고침. 정규식 칸이 화면에서 사라지면(0.5초마다, 미룬 게 있을 때만 확인) `reloadCurrentChat` 한 번. 시험: 3번 누름 → 다시 읽기 3번 → 0번, 닫을 때 1번. 편집·지우기·옮기기·한꺼번에는 실리태번 그대로.
+  - `worldinfo-lite` (B-11): 월드인포 항목에 content-visibility (초점 있는 항목·select2 열린 항목 제외). **줄인 판**: 굴릴 때 자동완성 닫기 처리 바꾸기, 무거운 칸 늦게 만들기는 내부 함수 필요해서 안 넣음.
+  - 자동 점검 `tests/speed3.cjs` 추가. 모든 점검(speed/2/3)이 시작할 때 모듈을 전부 끄고 시작하게 고침.
+
 ### 아직 안 한 것 / 열린 일
+- **줄인 판으로 남은 것**(내부 함수가 있어야 하는 것): 최근 채팅 목록 먼저 띄우기, 프롬프트 빠른 조작·끌기 개선·폰 줄 전체 끌기, 월드인포 자동완성 처리. 사용자에게 알리고, 필요하면 "이 기능만 내부 import 허용"을 사용자에게 물어볼 것 (아직 안 물어봄).
 - 사용자가 말한 "자잘한 디자인·UI 걸리는 것" 듣고 고치기 (나중에).
 - 폰 입력 다듬기는 크롬 흉내로만 확인 (헤드리스라 실제 키보드가 안 뜸). 실물 안드로이드 웹뷰 앱·아이패드에서 확인 필요.
 - 최적화 1차 4개는 **크롬으로만** 점검함(이 환경에 WebKit 없음). 실물 아이패드 사파리에서 긴 채팅 스크롤 확인 필요. 사파리는 스크롤 고정(overflow-anchor)이 없어서 접힐 때 위치 보정을 직접 함.
 - 번역 확장(LLM Translator, Interpres)과 같이 켰을 때 긴 메시지 접기가 맞는지 확인 필요 (번역문이 붙으면 MESSAGE_UPDATED가 오는지 모름).
-- 남은 최적화 모듈: B-6 채팅 파일 창, B-7 최근 채팅, B-9 프롬프트 목록, B-10 정규식, B-11 월드인포.
+- 최적화 모듈(B)은 첫 판 다 만듦. 다음은 C(편의 모듈) 또는 2단계 테마.
 - 실물 아이패드 사파리·PC에서 0.1.1 확인은 아직 (폰은 확인됨).
 - 2단계: 테마 기본 틀 (디자인 변수, 기기별 레이아웃, 폰 키보드·화면 높이 안정). **화면 방향은 사용자가 아직 구상 중** → 받으면 시작.
 - 3단계: 아래 B·C 모듈을 하나씩 구현.
@@ -143,8 +154,14 @@
 | `modules/mobile-input/` | 폰 입력 다듬기 (B-5) |
 | `modules/chat-guard/` | 채팅 날아감 방지 (B-8) |
 | `modules/request-diet/` | 요청 줄이기 (B-13) |
+| `modules/chat-files-lite/` | 채팅 파일 창 가볍게 (B-6) |
+| `modules/recent-direct/` | 최근 채팅 바로 열기 (B-7) |
+| `modules/prompt-list-lite/` | 프롬프트 목록 가볍게 (B-9, CSS만) |
+| `modules/regex-lite/` | 정규식 켜고 끄기 가볍게 (B-10) |
+| `modules/worldinfo-lite/` | 월드인포 창 가볍게 (B-11, CSS만) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
+| `tests/speed3.cjs` | 최적화 3차 점검 (Seraphina 채팅 2개 이상 필요) |
 | `tests/speed2.cjs` | 최적화 2차 점검 (speed.cjs를 먼저 돌려 채팅이 있어야 함, 큰 배경 `mst-big.png` 필요) |
 
 ## 2. 고칠 때 순서
@@ -183,6 +200,11 @@
 - 실리태번 서버는 gzip 요청 본문을 받아 줌 (`bodyParser.json`의 기본 inflate). 그래서 서버 플러그인 없이 저장 압축이 됨.
 - `$('#bg1').css('background-image')`를 읽는 곳이 하나 있음: 배경에서 테마 만들기(power-user.js). bg-shrink가 켜져 있으면 blob 주소를 읽게 됨 → 그 기능을 쓸 땐 bg-shrink를 끌 것 (아직 사용자에게 안 알림, 쓸 일 드묾).
 
+- `content-visibility: auto`는 화면 안에 있을 때도 **paint containment**가 걸려서 칸 밖으로 튀어나오는 메뉴(select2, 자동완성)가 잘림 → 초점 있는 칸·열린 메뉴가 있는 칸은 `visible`로 풀 것.
+- 시험 순서 함정: 앞 단계에서 입력칸에 이미 초점이 있으면 "키보드 안 뜸" 점검이 거짓 실패함 → 점검 전에 blur. 그리고 앞선 시험이 켜 둔 모듈이 설정에 남음 → 시험 시작 때 전부 끄기.
+- 실리태번 정규식 켜기/끄기 아이콘은 jQuery `.on('click')`이 아이콘에 직접 붙어 있음 → window capture에서 `stopPropagation` 하면 거기까지 안 감. (jQuery `trigger('input')`은 네이티브 리스너를 안 부름: 체크박스 input 이벤트로는 못 가로챔.)
+- 홈 화면(웰컴) 다시 그리기는 내부 함수뿐: CHAT_CHANGED 때 `openWelcomeScreen`이 불리지만 `chat`에 도우미 메시지가 있으면 바로 돌아감.
+
 ## 5. 확인하는 방법
 1. 실리태번 staging을 받아 `npm install`.
 2. `public/scripts/extensions/third-party/MyStTheme`에 이 저장소를 연결 (심볼릭 링크 가능).
@@ -190,5 +212,6 @@
 4. `node server.js --port 8000` 후 `ST_URL=http://127.0.0.1:8000/ SHOT_DIR=<캡처 폴더> node tests/smoke.cjs`
    - Playwright가 설치된 곳에서 돌릴 것. 네 기기 모두 `ok`면 통과.
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
+   - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.

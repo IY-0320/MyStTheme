@@ -1,0 +1,11 @@
+/* Prompt rows outside the visible part of the prompt manager are not laid out or painted.
+   Rows being dragged, edited or holding an open menu are always drawn normally. */
+#completion_prompt_manager_list > li.completion_prompt_manager_prompt {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40px;
+    flex-shrink: 0;
+}
+#completion_prompt_manager_list:has(.ui-sortable-helper) > li.completion_prompt_manager_prompt,
+#completion_prompt_manager_list > li.completion_prompt_manager_prompt:focus-within {
+    content-visibility: visible;
+}

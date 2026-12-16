@@ -69,6 +69,12 @@ async function run(cs) {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(ST_URL);
     await page.waitForSelector('#mst-settings', { state: 'attached', timeout: 60000 });
+    // Start from a clean state: every module off (earlier runs may have left some on).
+    await page.evaluate(async (BASE) => {
+        const c = SillyTavern.getContext();
+        for (const rec of Object.values(c.extensionSettings.MyStTheme.modules)) rec.enabled = false;
+        await (await import(`${BASE}/core/loader.js`)).syncModules();
+    }, BASE);
     await makeChat(page);
 
     const before = await page.evaluate(() => SillyTavern.getContext().powerUserSettings.chat_truncation);

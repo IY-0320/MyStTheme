@@ -42,6 +42,12 @@ async function run(cs) {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(ST_URL);
     await page.waitForSelector('#mst-settings', { state: 'attached', timeout: 60000 });
+    // Start from a clean state: every module off (earlier runs may have left some on).
+    await page.evaluate(async (BASE) => {
+        const c = SillyTavern.getContext();
+        for (const rec of Object.values(c.extensionSettings.MyStTheme.modules)) rec.enabled = false;
+        await (await import(`${BASE}/core/loader.js`)).syncModules();
+    }, BASE);
 
     // --- bg-shrink
     const st = await setModule(page, 'bg-shrink', true);
@@ -103,8 +109,10 @@ async function run(cs) {
     // --- mobile-input (touch only)
     if (cs.name === 'iphone') {
         await setModule(page, 'mobile-input', true);
-        await openLongChat(page);
-        await page.waitForTimeout(1500);
+        // The input may still hold focus from earlier steps (module was off then).
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.evaluate(() => SillyTavern.getContext().reloadCurrentChat());
+        await page.waitForTimeout(2500); // SillyTavern focuses the input a moment after the chat is drawn
         check('chat open: keyboard not opened by itself', (await page.evaluate(() => document.activeElement?.id)) !== 'send_textarea');
         await page.tap('#send_textarea');
         await page.waitForTimeout(200);

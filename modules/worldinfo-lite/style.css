@@ -1,0 +1,12 @@
+/* World info entries outside the visible part of the editor are not laid out or painted.
+   Entries being edited or with an open dropdown are always drawn normally,
+   because paint containment would clip menus that hang out of the entry. */
+#world_popup_entries_list > .world_entry {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 60px;
+    flex-shrink: 0;
+}
+#world_popup_entries_list > .world_entry:focus-within,
+#world_popup_entries_list > .world_entry:has(.select2-container--open) {
+    content-visibility: visible;
+}
