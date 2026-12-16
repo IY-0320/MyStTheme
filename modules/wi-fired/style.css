@@ -1,0 +1,82 @@
+/* World info used by a reply: name-line mark and list popup. */
+
+#chat .mst-wi-chip {
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--SmartThemeBorderColor, currentColor);
+    border-radius: 999px;
+    opacity: 0.85;
+    font-size: 0.8em;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* top-anchored on purpose (notes section 4) */
+.mst-wi-pop {
+    position: fixed;
+    z-index: 9000;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px 8px 8px;
+    border: 1px solid var(--SmartThemeBorderColor, #555);
+    border-radius: 8px;
+    background: var(--SmartThemeBlurTintColor, #222);
+    color: var(--SmartThemeBodyColor, #ddd);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+    font-size: calc(var(--mainFontSize, 15px) * 0.92);
+}
+
+.mst-wi-book {
+    margin: 6px 0 2px;
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+.mst-wi-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .mst-wi-item:hover {
+        background: rgb(127 127 127 / 18%);
+    }
+}
+
+.mst-wi-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.mst-wi-dot.is-const {
+    background: #5b8def;
+}
+
+.mst-wi-dot.is-key {
+    background: #4caf72;
+}
+
+.mst-wi-legend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    opacity: 0.7;
+}
+
+.mst-wi-legend .mst-wi-dot:last-of-type {
+    margin-left: 8px;
+}
+
+.world_entry.mst-wi-flash {
+    outline: 2px solid var(--SmartThemeQuoteColor, #e0a040);
+    outline-offset: -2px;
+}

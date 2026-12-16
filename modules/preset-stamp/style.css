@@ -1,0 +1,143 @@
+/* Preset stamp: message button, name-line mark, panel. */
+
+#chat .mes[is_user="true"] .mst-stamp-btn {
+    display: none;
+}
+
+#chat .mst-stamp-chip {
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--SmartThemeQuoteColor, currentColor);
+    border-radius: 999px;
+    color: var(--SmartThemeQuoteColor, inherit);
+    font-size: 0.8em;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#chat .ch_name .name_text {
+    cursor: pointer;
+}
+
+/* Floating panel. Placed from the top (fixed elements anchored to the bottom
+   go off screen in SillyTavern, see notes section 4). */
+.mst-stamp-panel {
+    position: fixed;
+    z-index: 9000;
+    top: calc(var(--topBarBlockSize, 40px) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(460px, calc(100vw - 16px));
+    max-height: calc(100dvh - var(--topBarBlockSize, 40px) - 40px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--SmartThemeBorderColor, #555);
+    border-radius: 10px;
+    background: var(--SmartThemeBlurTintColor, #222);
+    color: var(--SmartThemeBodyColor, #ddd);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 35%);
+    font-size: calc(var(--mainFontSize, 15px) * 0.95);
+}
+
+.mst-stamp-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.mst-stamp-head .mst-stamp-sub {
+    flex: 1;
+    overflow: hidden;
+    opacity: 0.7;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-stamp-head .mst-stamp-close {
+    margin: 0;
+    padding: 4px 8px;
+}
+
+.mst-stamp-rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+}
+
+.mst-stamp-row {
+    display: contents;
+}
+
+.mst-stamp-row span {
+    opacity: 0.75;
+}
+
+.mst-stamp-row b {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.mst-stamp-empty {
+    opacity: 0.8;
+}
+
+.mst-stamp-toggles {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--SmartThemeBorderColor, #555);
+}
+
+.mst-stamp-title {
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.mst-stamp-toggles ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mst-stamp-toggles li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+}
+
+.mst-stamp-toggles li.is-off {
+    opacity: 0.55;
+}
+
+.mst-stamp-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.mst-stamp-toggles li.is-off .mst-stamp-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.mst-stamp-tag {
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 0.85em;
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.mst-stamp-tag.on {
+    background: rgb(80 170 110 / 30%);
+}
+
+.mst-stamp-tag.off {
+    background: rgb(200 90 90 / 30%);
+}

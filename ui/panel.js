@@ -81,6 +81,12 @@ function optionHtml(meta, opt, value) {
                 <select id="${name}" class="text_pole" ${data} data-type="select">
                     ${opt.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === value ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
                 </select></label>`;
+        case 'checks': {
+            const picked = Array.isArray(value) ? value : [];
+            return `<div class="mst-opt mst-opt-checks"><span>${esc(opt.label)}</span><div class="mst-opt-checks-list">
+                ${opt.choices.map((c) => `<label class="checkbox_label"><input type="checkbox" ${data} data-type="checks" data-value="${esc(c.value)}" ${picked.includes(c.value) ? 'checked' : ''}><span>${esc(c.label)}</span></label>`).join('')}
+                </div></div>`;
+        }
         default:
             return '';
     }
@@ -282,7 +288,13 @@ export async function mountPanel(env) {
             return;
         }
         if (el.dataset.key) {
-            const value = el.dataset.type === 'bool' ? el.checked : el.dataset.type === 'number' ? Number(el.value) : el.value;
+            let value;
+            if (el.dataset.type === 'checks') {
+                const group = el.closest('.mst-opt-checks-list');
+                value = [...group.querySelectorAll('input[data-type="checks"]')].filter((i) => i.checked).map((i) => i.dataset.value);
+            } else {
+                value = el.dataset.type === 'bool' ? el.checked : el.dataset.type === 'number' ? Number(el.value) : el.value;
+            }
             const stored = setModuleOption(el.dataset.module, el.dataset.key, value);
             if (el.dataset.type === 'number' && String(stored) !== el.value) el.value = String(stored);
             notifyOptionChange(el.dataset.module, el.dataset.key);

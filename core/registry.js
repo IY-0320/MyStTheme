@@ -12,7 +12,8 @@
 //   internal    true if the module uses SillyTavern internal files (core/internal.js); shown in the panel
 //   replaces    features of other extensions that do the same job (shown in the panel: switch those off first)
 //   options     settings of the module, drawn by the panel:
-//                 { key, type: 'bool'|'number'|'select', label, default, min, max, step, choices: [{value, label}] }
+//                 { key, type: 'bool'|'number'|'select'|'checks', label, default, min, max, step, choices: [{value, label}] }
+//                 ('checks': several checkboxes; the value is the list of picked choice values)
 //
 // Module file contract (modules/<id>/index.js)
 //   export async function enable(ctx)      required. Start working. Register everything through ctx.
@@ -239,6 +240,73 @@ export const MODULES = [
                 ],
             },
         ],
+    },
+    {
+        id: 'preset-stamp',
+        name: '프리셋 스탬프 (답 정보)',
+        desc: '답마다 어떤 모델·프리셋으로 만들었는지 적어 둬요. AI 이름을 누르면 알림으로, 메시지 버튼(도장)을 누르면 자세히 보여요. 이 기능을 켜기 전에 breeze로 받은 답의 기록도 그대로 보여요.',
+        replaces: ['breeze: 프리셋 스탬프'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+        options: [
+            { key: 'nameToast', type: 'bool', label: 'AI 이름을 누르면 알림으로 보기', default: true },
+            { key: 'chip', type: 'bool', label: '이전 답에서 토글이 바뀌면 이름 줄에 표시', default: true },
+            {
+                key: 'toast',
+                type: 'checks',
+                label: '알림에 보일 것',
+                default: ['model', 'profile', 'preset', 'templates', 'toggles', 'translation'],
+                choices: [
+                    { value: 'model', label: '모델' },
+                    { value: 'api', label: '연결 종류 (openai 등)' },
+                    { value: 'profile', label: '연결 프로필' },
+                    { value: 'endpoint', label: '엔드포인트 (커스텀 연결)' },
+                    { value: 'preset', label: '프리셋' },
+                    { value: 'templates', label: '텍스트 완성 템플릿' },
+                    { value: 'time', label: '생성 시작 시각' },
+                    { value: 'duration', label: '걸린 시간' },
+                    { value: 'tokens', label: '토큰 수' },
+                    { value: 'reasoning', label: '추론 세기' },
+                    { value: 'reasoning_time', label: '추론 시간' },
+                    { value: 'toggles', label: '토글' },
+                    { value: 'translation', label: '번역 모델' },
+                ],
+            },
+            {
+                key: 'panel',
+                type: 'checks',
+                label: '자세히 보기(도장 버튼)에 보일 것',
+                default: ['profile', 'endpoint', 'preset', 'templates', 'duration', 'tokens', 'reasoning', 'reasoning_time', 'toggles', 'translation'],
+                choices: [
+                    { value: 'model', label: '모델' },
+                    { value: 'api', label: '연결 종류 (openai 등)' },
+                    { value: 'profile', label: '연결 프로필' },
+                    { value: 'endpoint', label: '엔드포인트 (커스텀 연결)' },
+                    { value: 'preset', label: '프리셋' },
+                    { value: 'templates', label: '텍스트 완성 템플릿' },
+                    { value: 'time', label: '생성 시작 시각' },
+                    { value: 'duration', label: '걸린 시간' },
+                    { value: 'tokens', label: '토큰 수' },
+                    { value: 'reasoning', label: '추론 세기' },
+                    { value: 'reasoning_time', label: '추론 시간' },
+                    { value: 'toggles', label: '토글' },
+                    { value: 'translation', label: '번역 모델' },
+                ],
+            },
+        ],
+    },
+    {
+        id: 'wi-fired',
+        name: '들어간 월드인포',
+        desc: '답 이름 줄에 "월드인포 n"을 띄워요. 누르면 그 답을 만들 때 들어간 항목이 보이고, 항목을 누르면 월드인포 창에서 열어요. breeze로 받은 답의 기록도 보여요.',
+        replaces: ['breeze: 들어간 월드인포'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+        options: [],
     },
     {
         id: 'device-badge',

@@ -43,6 +43,11 @@ function sanitizeOption(opt, value) {
         }
         case 'select':
             return opt.choices.some((c) => c.value === value) ? value : opt.default;
+        case 'checks':
+            // a list of picked choice values, in choice order
+            return Array.isArray(value)
+                ? opt.choices.map((c) => c.value).filter((v) => value.includes(v))
+                : structuredClone(opt.default);
         default:
             return value ?? opt.default;
     }

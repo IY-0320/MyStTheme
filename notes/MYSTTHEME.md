@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.8: 편의 모듈 2차 2개 (preset-stamp 프리셋 스탬프, wi-fired 들어간 월드인포) + 설정 화면 새 옵션 종류 `checks`(여러 칸 체크). 모두 기본 꺼짐.
 - 0.1.7: 편의 모듈 1차 2개 (edit-helper 고치기 돕기, reply-focus 답 끝나면 새 답 첫 줄로). 모두 기본 꺼짐.
 - 0.1.6: 설정 화면 "같은 일을 하는 기능" 안내 문구를 원래 확장 화면에 실제로 나오는 이름으로 고침 (사용자가 "PO: 네트워크 요청 합치기"를 못 찾음 → 실제 이름은 "🌐 네트워크 최적화"). 확장 이름은 안 바꿈.
 - 0.1.5: 줄인 판이던 기능 채움 (최근 채팅 목록 먼저 띄우기, 프롬프트 빠른 켜고 끄기·나중에 그리기·끌기 선·폰 꾹 눌러 끌기, 월드인포 자동완성). 실리태번 내부 파일 사용 시작 (`core/internal.js`).
@@ -93,9 +94,21 @@
     - `commitBeforeSend`: 고치는 칸이 열린 채 보내기·다시 생성·이어 쓰기·대신 쓰기를 누르면(window capture) 먼저 `.mes_edit_done` → 칸이 닫히면(3초까지) 누른 것을 다시 실행. Enter 보내기(`shouldSendOnEnter`, Shift 없음)도 같음. 못 닫히면 실행 안 하고 알림.
   - `reply-focus` 옵션 `position` middle/top: GENERATION_STARTED(dryRun·quiet 빼고) 때 채팅이 맨 아래 근처(60px)면 준비 → 사용자가 휠·터치로 움직이면 취소 → GENERATION_ENDED 때 새 답이 화면에 다 안 들어오면 답 첫 줄을 채팅 높이 45%(가운데) 또는 12px(위)에 둠. 0.7초 동안 실리태번이 맨 아래로 다시 내리면 또 맞춤. GENERATION_STOPPED는 취소.
   - 자동 점검 `tests/conv1.cjs` (PC·폰, 채팅 `mst-edittest`를 새로 만들어 씀). 전부 통과. smoke·speed도 통과.
+- **0.1.8 편의 2차** (기본 꺼짐, 내부 파일 안 씀: 전부 getContext):
+  - 설정 옵션 새 종류 `checks`: `{ key, type: 'checks', label, default: [값...], choices }` → 값은 고른 값 목록(choices 순서). `core/settings.js` sanitize, `ui/panel.js` 그리기·저장, `ui/panel.css`.
+  - `preset-stamp` (CSS 있음). 옵션 nameToast(AI 이름 누르면 알림, 켬), chip(토글 바뀌면 이름 줄 "토글 n개 바뀜", 켬), toast/panel(checks, 13칸. 기본값은 사용자 breeze 설정 그대로: 알림=모델·연결 프로필·프리셋·템플릿·토글·번역 모델 / 패널=연결 프로필·엔드포인트·프리셋·템플릿·걸린 시간·토큰 수·추론 세기·추론 시간·토글·번역 모델).
+    - **기록 형식은 breeze와 같게 둠** (사용자가 breeze로 받은 옛 답도 보이게): `extra.preset_stamp` {model, api, preset, profile?, endpoint?, context?, instruct?, sysprompt?, reasoning?, toggles_key?, at, via}, 토글 목록은 `chat_metadata.preset_stamp_toggles[열쇠]` = [[identifier, 이름, 1|0]] 한 번만, 번역 `extra.preset_stamp_translation`. 열쇠 만드는 방법(해시)은 우리 것(`m...`), breeze 것(`t...`)도 그대로 읽음.
+    - GENERATION_STARTED(dryRun·quiet·impersonate 빼고)에 도장 → MESSAGE_RECEIVED에 그 메시지와 지금 스와이프 extra에 씀. continue는 첫 도장 유지. MESSAGE_RECEIVED 없이 끝나면 1.5초 뒤 마지막 AI 답의 gen_started가 이번 생성 뒤면 찍음. 채팅을 연 3초 뒤 안 쓰는 토글 목록 지움.
+    - 모델: openai는 `getChatCompletionModel()`, textgen은 `onlineStatus`. 토글은 `chatCompletionSettings.prompt_order`에서 character_id 100001(실리태번 global 순서) 것. 엔드포인트는 커스텀 주소의 호스트만.
+    - 번역 모델: `EXTENSION_LLM_TRANSLATE_DONE` 신호. 공개판 LLM Translator는 신호에 모델을 안 실어서 `extensionSettings['llm-translator-custom']`의 llm_model(custom이면 custom_model)·llm_provider를 읽음. 번역문(extra.display_text)이 있을 때만 보임.
+    - 보이기: 메시지 "…" 버튼 줄에 도장 버튼(#message_template에도 넣어 새 메시지에 따라옴) → 위에서 띄우는 패널(바뀐 토글 먼저, "새로 켬/끔/프리셋에서 빠짐" 표시). 패널 끌어 옮기기·크기 바꾸기는 아직 없음.
+  - `wi-fired` (CSS 있음): WORLD_INFO_ACTIVATED 목록을 그 생성의 답에 `extra.mst_wi` [{w, u, c, t}]로 씀(breeze `extra.breeze_wi`도 읽음). 이름 줄 "월드인포 n" → 책별 목록(파랑=항상, 초록=키워드) → 누르면 월드인포 창 열고 `#world_editor_select`를 그 책으로, `.world_entry[uid]`를 찾아 펼치고 잠깐 테두리. 그 쪽에 없으면 알림.
+    - breeze에 있던 "예전 답은 남은 프롬프트 기록에서 찾기"와 "늦게 붙는 답" 처리는 안 넣음.
+  - 자동 점검 `tests/conv2.cjs` (PC·폰, 채팅 `mst-stamptest`, 월드인포 `MST Test Book` 만듦, API를 잠깐 Chat Completion으로). 전부 통과. smoke·conv1·speed4도 통과.
 
 ### 아직 안 한 것 / 열린 일
-- 편의 2차~: 프리셋 스탬프·들어간 월드인포(breeze) → 창 정리(채팅 파일 창, 캐릭터 목록, 프리셋 폴더, 연결 프로필, 요술봉 서랍) → 월드인포 찾아 바꾸기·층 관리기·문단 재생성 → 꾸미기(테마 때 사용자에게 물어봄).
+- 프리셋 스탬프·들어간 월드인포는 생성 신호를 손으로 보내 확인함. 실제 답 받기·스와이프·이어 쓰기·번역에서 확인 필요.
+- 편의 3차~: 창 정리(채팅 파일 창, 캐릭터 목록, 프리셋 폴더, 연결 프로필, 요술봉 서랍) → 월드인포 찾아 바꾸기·층 관리기·문단 재생성 → 꾸미기(테마 때 사용자에게 물어봄).
 - reply-focus는 시험에서 이벤트를 손으로 보내 확인 (시험 실리태번에 AI 없음). 실제 생성·스트리밍에서 확인 필요.
 - 프리셋 화면 접기(잘 안 쓰는 설정 칸 접기, 柏 预设界面折叠)는 2단계 테마에서.
 - 폰 꾹 눌러 끌기는 크롬 흉내(CDP 터치)로만 확인. 실물 안드로이드 웹뷰·아이패드에서 스크롤과 안 부딪히는지 확인 필요. (아이패드 사파리는 실리태번 isMobile이 false라 원래 줄 전체가 끌리는 상태 → rowDrag는 안 끼어듦.)
@@ -192,6 +205,9 @@
 | `modules/edit-helper/` | 고치기 돕기 (C 편의 1차) |
 | `modules/reply-focus/` | 답 끝나면 새 답 첫 줄로 (C 편의 1차) |
 | `tests/conv1.cjs` | 편의 1차 점검 |
+| `modules/preset-stamp/` | 프리셋 스탬프 (C 편의 2차, breeze와 같은 기록 형식) |
+| `modules/wi-fired/` | 들어간 월드인포 (C 편의 2차) |
+| `tests/conv2.cjs` | 편의 2차 점검 |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
 | `tests/speed4.cjs` | 내부 파일 쓰는 기능 점검 (최근 채팅 먼저 띄우기, 프롬프트 목록, 월드인포 자동완성) |
@@ -247,6 +263,8 @@
 - **겹치는 기능 안내 문구(`replaces`)는 지어내지 말고 원래 확장 코드에서 화면 글자를 그대로 가져올 것.** PO는 `index.js`의 `<b>` 제목(이모지 포함), breeze는 `features.js`의 `name`, 바이바이는 `src/settings.html`의 `<span>`(중국어 원문 + 괄호에 한국어 뜻). 바이바이 "原版世界书优化"는 우리가 안 하는 일(무거운 칸 늦게 만들기)도 해서 끄고 느려지면 다시 켜라고 안내함. 바이바이 "管理聊天文件请求加速"는 MST에 아직 없음 → 켜 둬도 됨.
 - 시험 실리태번은 AI가 연결 안 돼서 `#send_but`이 숨어 있고(`displayNone`), 보내기를 눌러도 `Generate`가 바로 돌아가서 메시지가 안 생김 → 보내기 시험은 버튼을 보이게 하고 "버튼까지 누름이 갔는지"를 셈.
 - 지운 뒤 바로 고치기: 실리태번은 지우기 확인 → 저장 → MESSAGE_DELETED → `is_delete_mode=false` 순서. 저장하는 동안 누른 연필은 실리태번이 무시함 → 그걸 기억했다가 다시 누르는 게 이 기능.
+- 다른 확장 기능을 옮길 때 그 확장이 메시지에 남긴 기록 형식(키 이름·모양)은 맞춰 두면 사용자가 예전 답의 정보를 잃지 않음 (코드가 아니라 데이터 형식이라 새로 써도 됨). 프리셋 스탬프·들어간 월드인포가 그렇게 함.
+- 프롬프트 토글은 내부 파일 없이 `chatCompletionSettings.prompts` / `prompt_order`(character_id 100001)로 읽을 수 있음.
 - 설명 없이 고치기를 시작하면 사용자가 무엇을 바꾸는지 몰라 멈춤 ("내 확장 이름 고치지마" 오해). 먼저 설명할 것.
 
 ## 5. 확인하는 방법
@@ -258,6 +276,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`.
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`.
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.

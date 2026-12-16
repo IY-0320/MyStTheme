@@ -264,3 +264,16 @@ html.mst-ios #mst-settings .mst-log {
     font-size: 0.85em;
     opacity: 0.85;
 }
+
+#mst-settings .mst-opt-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+}
+#mst-settings .mst-opt-checks-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-left: 6px;
+}
