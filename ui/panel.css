@@ -151,6 +151,16 @@
     display: none;
 }
 
+#mst-settings .mst-replaces {
+    font-size: 0.85em;
+    color: var(--mst-muted);
+}
+
+#mst-settings .mst-replaces ul {
+    margin: 2px 0 0;
+    padding-left: 1.2em;
+}
+
 #mst-settings .mst-devices {
     display: flex;
     align-items: center;

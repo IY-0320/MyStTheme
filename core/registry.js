@@ -9,6 +9,7 @@
 //   enabled     default on/off
 //   devices     default per-device switches { pc, tablet, phone }
 //   requires    ids of modules that must also be running
+//   replaces    features of other extensions that do the same job (shown in the panel: switch those off first)
 //   options     settings of the module, drawn by the panel:
 //                 { key, type: 'bool'|'number'|'select', label, default, min, max, step, choices: [{value, label}] }
 //
@@ -28,6 +29,52 @@ export const CATEGORIES = [
 const ALL_DEVICES = Object.freeze({ pc: true, tablet: true, phone: true });
 
 export const MODULES = [
+    {
+        id: 'long-chat',
+        name: '긴 채팅 가볍게',
+        desc: '화면에서 먼 메시지는 브라우저가 그리지 않게 하고, 긴 답은 접어 둬요. 처음 불러올 메시지 수도 줄일 수 있어요.',
+        replaces: ['바이바이 보물상자: 긴 채팅 렌더링 최적화, 불러올 메시지 수 줄이기', 'Performance Optimizer: 채팅 가상화, DOM 최적화, 메시지 콘텐츠 최적화, 프레임 최적화', 'breeze: 보이는 메시지만 그리기'],
+        category: 'speed',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+        options: [
+            { key: 'tail', type: 'number', label: '항상 그려 둘 최근 메시지 수', default: 5, min: 1, max: 50, step: 1 },
+            { key: 'buffer', type: 'number', label: '화면 위아래로 더 그려 둘 메시지 수', default: 4, min: 0, max: 20, step: 1 },
+            { key: 'collapsePx', type: 'number', label: '이보다 긴 답은 접기 (px, 0이면 안 접음)', default: 600, min: 0, max: 5000, step: 50 },
+            { key: 'loadCount', type: 'number', label: '채팅을 열 때 불러올 메시지 수 (0이면 실리태번 설정 그대로)', default: 10, min: 0, max: 500, step: 1 },
+        ],
+    },
+    {
+        id: 'frame-pause',
+        name: '화면 밖 상태창 멈추기',
+        desc: '안 보이는 상태창(메시지 안 카드)의 움직임을 멈췄다가 다시 보이면 이어서 움직여요.',
+        replaces: ['breeze: 화면 밖 상태창 멈추기'],
+        category: 'speed',
+        css: false,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
+    {
+        id: 'lazy-media',
+        name: '프로필 사진·그림 늦게 불러오기',
+        desc: '캐릭터·페르소나 목록과 채팅의 사진을 화면에 가까워질 때 불러와요. 목록이 길어도 빨리 열려요.',
+        replaces: ['바이바이 보물상자: 아바타 썸네일 지연 로딩', 'Performance Optimizer: 아바타 로딩 최적화', 'breeze: 보이는 프로필 사진만 불러오기'],
+        category: 'speed',
+        css: false,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
+    {
+        id: 'search-ime',
+        name: '캐릭터 검색 입력 다듬기',
+        desc: '한글·일본어를 입력하는 도중에는 검색하지 않고, 글자가 완성되면 한 번만 찾아요.',
+        replaces: ['바이바이 보물상자: 캐릭터 검색창 최적화'],
+        category: 'speed',
+        css: false,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
     {
         id: 'device-badge',
         name: '기기 표시',

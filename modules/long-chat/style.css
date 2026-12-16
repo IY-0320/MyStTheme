@@ -1,0 +1,26 @@
+/* Far messages: the browser skips layout and paint. The measured height
+   (set inline as contain-intrinsic-size) keeps the scrollbar steady.
+   #chat is a flex column: without flex-shrink: 0 a size-contained message
+   shrinks to its padding and the whole chat collapses. */
+#chat > .mes.mst-lc-skip {
+    content-visibility: auto;
+    flex-shrink: 0;
+}
+
+/* Collapsed long message */
+#chat > .mes.mst-lc-collapsed .mes_text {
+    max-height: var(--mst-lc-max, 600px);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 4em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 4em), transparent);
+}
+
+#chat > .mes .mst-lc-toggle {
+    display: block;
+    width: fit-content;
+    margin: 6px auto 2px;
+    padding: 4px 16px;
+    min-height: 32px;
+    font-size: 0.9em;
+    opacity: 0.85;
+}

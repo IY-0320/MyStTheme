@@ -105,6 +105,7 @@ function moduleHtml(meta) {
             <div class="mst-module-desc">${esc(meta.desc)}</div>
             <div class="mst-error" data-error-for="${esc(meta.id)}" hidden></div>
             <div class="mst-module-body" data-body-for="${esc(meta.id)}" hidden>
+                ${meta.replaces?.length ? `<div class="mst-replaces"><b>같은 일을 하는 기능 (켜기 전에 꺼 주세요)</b><ul>${meta.replaces.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
                 <div class="mst-devices"><span>켜는 기기</span>${devices}</div>
                 ${options}
             </div>

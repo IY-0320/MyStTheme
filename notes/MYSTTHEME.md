@@ -19,6 +19,7 @@
 ### 버전
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.2.0: 최적화 모듈 1차 4개 (long-chat, frame-pause, lazy-media, search-ime). 모두 기본 꺼짐.
 
 ### 사용자 환경 (알게 된 것)
 - 폰: 안드로이드로 보임(상태 표시줄·네이버 키보드 화면). 폰에서는 **웹뷰 앱**으로 실리태번을 씀. 너비 384px.
@@ -37,7 +38,18 @@
   - `tests/smoke.cjs`에 "네 위치 모두 화면 안" 점검 추가.
 - 2026-12-16: **0.1.1 사용자 폰(실물, 안드로이드 웹뷰 앱)에서 확인 완료** — 왼쪽 아래에 "MST · 폰 · 384px" 잘 보임. 확장 창이 열린 상태에서도 위에 뜸.
 
+- 2026-12-16: 화면 방향은 사용자가 구상 중 → 그동안 **최적화 모듈(B)부터** 만들기로 (사용자 요청).
+- 2026-12-16 (0.2.0): 최적화 1차 4개. 설정 화면 모듈 칸에 "같은 일을 하는 기능 (켜기 전에 꺼 주세요)" 목록(`replaces`)도 보이게 함.
+  - `long-chat` (B-1): 먼 메시지 `content-visibility:auto` + 잰 높이를 `contain-intrinsic-size`로. 가까운 것·마지막 N개·편집 중은 그대로. 긴 메시지 접기 + 펼치기/접기 버튼(가장 새 메시지는 안 접음). 실리태번 "불러올 메시지 수"(`power_user.chat_truncation`)를 N개로 줄이고 끌 때 원래 값으로 돌려놓음.
+  - `frame-pause` (B-2): 화면 밖 상태창(iframe)의 CSS 애니메이션을 멈추고 영상·소리 일시정지, 돌아오면 다시 재생. 같은 출처 iframe만 가능.
+  - `lazy-media` (B-3): 캐릭터·페르소나·그룹 목록 틀(template)의 img와 메시지 안 img에 `loading=lazy`, `decoding=async`. 원래 있던 값은 안 건드림.
+  - `search-ime` (B-12): 캐릭터 검색창에서 한글·일본어 조합 중에는 검색을 안 돌리고, 조합이 끝나면 한 번만.
+  - 자동 점검 `tests/speed.cjs` 추가 (300개 메시지 채팅을 만들어서 PC·아이폰·아이패드로 확인). 전부 통과. smoke도 통과.
+
 ### 아직 안 한 것 / 열린 일
+- 최적화 1차 4개는 **크롬으로만** 점검함(이 환경에 WebKit 없음). 실물 아이패드 사파리에서 긴 채팅 스크롤 확인 필요. 사파리는 스크롤 고정(overflow-anchor)이 없어서 접힐 때 위치 보정을 직접 함.
+- 번역 확장(LLM Translator, Interpres)과 같이 켰을 때 긴 메시지 접기가 맞는지 확인 필요 (번역문이 붙으면 MESSAGE_UPDATED가 오는지 모름).
+- 남은 최적화 모듈: B-4 배경 줄이기, B-5 폰 입력, B-6 채팅 파일 창, B-7 최근 채팅, B-8 채팅 날아감 방지, B-9 프롬프트 목록, B-10 정규식, B-11 월드인포, B-13 요청 줄이기.
 - 실물 아이패드 사파리·PC에서 0.1.1 확인은 아직 (폰은 확인됨).
 - 2단계: 테마 기본 틀 (디자인 변수, 기기별 레이아웃, 폰 키보드·화면 높이 안정). **화면 방향은 사용자가 아직 구상 중** → 받으면 시작.
 - 3단계: 아래 B·C 모듈을 하나씩 구현.
@@ -109,7 +121,12 @@
 | `core/log.js` | 오류 기록 (폰에서 볼 수 있게) |
 | `ui/panel.js`, `ui/panel.css` | 설정 화면 |
 | `modules/device-badge/` | 시험용 모듈: 기기 종류·너비 표시 |
+| `modules/long-chat/` | 긴 채팅 가볍게 (B-1) |
+| `modules/frame-pause/` | 화면 밖 상태창 멈추기 (B-2) |
+| `modules/lazy-media/` | 그림 늦게 불러오기 (B-3) |
+| `modules/search-ime/` | 캐릭터 검색 한글 입력 (B-12) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
+| `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
 
 ## 2. 고칠 때 순서
 빌드 단계 없음 (그냥 JS). 고친 뒤 `node --check`, st-maker-skill의 `validate.py`, `tests/smoke.cjs` 순서로 확인.
@@ -137,10 +154,16 @@
 - `document.elementFromPoint`는 `pointer-events: none` 요소를 건너뜀 → 가려짐을 진단할 때는 잠깐 `auto`로 바꿔서 잴 것.
 - 자동 점검이 "있다(count)"만 보면 화면 밖에 있어도 통과함 → 보여야 하는 것은 **화면 안에 있는지(getBoundingClientRect)** 까지 볼 것.
 
+- **`#chat`은 세로 flex 상자다.** `content-visibility:auto`로 건너뛴 메시지는 크기 봉쇄(size containment) 때문에 flex가 줄여 버려서 높이가 패딩(10px)만 남음 → 채팅 전체 높이가 무너짐. `flex-shrink: 0` 꼭 같이 줄 것 (long-chat/style.css).
+- 메시지 높이는 **건너뛰기 직전, 아직 그려져 있을 때** 재서 넣음. 한 번도 잰 적 없는 메시지는 건너뛰지 않음.
+- 점검에서 스크롤 위치(`scrollTop`) 차이만 보면 접기 보정 때문에 크게 틀려 보임 → **화면에 보이는 메시지가 움직였는지**로 재야 함.
+- 테스트 채팅 파일은 캐릭터 폴더 이름이 아바타 파일 이름(`default_Seraphina`)과 같아야 열림. `tests/speed.cjs`는 `/api/chats/save`로 직접 만듦.
+
 ## 5. 확인하는 방법
 1. 실리태번 staging을 받아 `npm install`.
 2. `public/scripts/extensions/third-party/MyStTheme`에 이 저장소를 연결 (심볼릭 링크 가능).
 3. `data/default-user/settings.json`에서 `firstRun: false`(처음 한 번 켠 뒤), 인터넷 없는 곳이면 `main_api`를 `textgenerationwebui`로.
 4. `node server.js --port 8000` 후 `ST_URL=http://127.0.0.1:8000/ SHOT_DIR=<캡처 폴더> node tests/smoke.cjs`
    - Playwright가 설치된 곳에서 돌릴 것. 네 기기 모두 `ok`면 통과.
+   - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
