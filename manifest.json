@@ -1,0 +1,10 @@
+{
+    "display_name": "MyStTheme",
+    "loading_order": 5,
+    "js": "index.js",
+    "css": "ui/panel.css",
+    "author": "iy-0320",
+    "version": "0.1.0",
+    "homePage": "https://github.com/iy-0320/MyStTheme",
+    "auto_update": false
+}

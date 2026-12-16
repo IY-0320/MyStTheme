@@ -1,0 +1,10 @@
+# MST (MyStTheme)
+
+이 저장소에서 작업을 이어갈 때는 먼저 `notes/MYSTTHEME.md`를 읽으세요. 지금 상태, 사용자 규칙, 통합할 모듈 목록과 기본값, 구조, 시험 방법이 다 들어 있어요.
+
+- 사용자와는 한국어로, 쉬운 말로 이야기해요. 코드 주석은 영어, 설정 화면 글은 한국어.
+- 참고 확장(breeze, PerformanceOptimizer, 柏宝箱, cocktail-plus)의 코드는 복사하지 않고 새로 써요. 막힐 때 동작만 참고해요 (breeze는 AGPL, 나머지는 라이선스 없음).
+- 실리태번 내부 파일을 직접 import 하지 말고 `SillyTavern.getContext()`와 이벤트만 써요. 함수 가로채기는 꼭 `ctx.wrap`(core/patch.js)으로.
+- 모듈은 `modules/<id>/` + `core/registry.js` 등록. 꺼진 모듈은 불러오지 않는 구조를 지켜요.
+- 바꾼 뒤에는 `tests/smoke.cjs`로 PC·아이폰·아이패드 점검을 돌리고, 같은 커밋에서 `notes/MYSTTHEME.md` 0번 칸을 고쳐요.
+- 푸시는 사용자가 정해 준 작업 브랜치에만 해요.

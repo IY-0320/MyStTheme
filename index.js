@@ -1,0 +1,54 @@
+// MyStTheme entry point. Kept small: it reads settings, detects the device and
+// starts the loader, which imports only the modules switched on for this device.
+
+import { captureGlobalErrors, createLogger } from './core/log.js';
+import { checkSafeMode, markBootStable } from './core/safe-mode.js';
+import { loadSettings, getSettings } from './core/settings.js';
+import { detectDevice, resolveKind, applyDeviceClasses, watchWidthClasses } from './core/device.js';
+import { initLoader, syncModules } from './core/loader.js';
+
+const BASE_URL = new URL('./', import.meta.url).href;
+const log = createLogger('core');
+
+/** Shared, mutable device info (kind changes when the override changes). */
+const device = { ...detectDevice(), kind: 'pc' };
+
+/** Apply the device override from settings and restart modules accordingly. */
+export function applyDeviceOverride() {
+    device.kind = resolveKind(device, getSettings().device);
+    applyDeviceClasses(device, device.kind);
+    return syncModules();
+}
+
+async function main() {
+    captureGlobalErrors(BASE_URL);
+    const safe = checkSafeMode();
+    loadSettings();
+
+    device.kind = resolveKind(device, getSettings().device);
+    applyDeviceClasses(device, device.kind);
+    watchWidthClasses();
+    document.documentElement.classList.toggle('mst-safe-mode', safe.active);
+
+    initLoader({ baseUrl: BASE_URL, device, safe: safe.active });
+    log.info(`start: device=${device.kind} (detected ${device.detectedKind}), safe=${safe.active ? safe.reason : 'off'}`);
+
+    // Modules start right away (before the app is ready) so optimizations can
+    // act on the first chat render.
+    const modulesStarted = syncModules();
+
+    const { eventSource, eventTypes } = SillyTavern.getContext();
+    // APP_READY fires immediately for listeners added after it happened.
+    eventSource.on(eventTypes.APP_READY, async () => {
+        try {
+            const { mountPanel } = await import('./ui/panel.js');
+            await mountPanel({ baseUrl: BASE_URL, device, safe, applyDeviceOverride });
+        } catch (error) {
+            log.error('Settings panel failed to load', error);
+        }
+        await modulesStarted;
+        if (!safe.active) markBootStable();
+    });
+}
+
+main().catch((error) => log.error('Start failed', error));

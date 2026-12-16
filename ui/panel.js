@@ -1,0 +1,388 @@
+// Settings panel inside SillyTavern's Extensions drawer.
+
+import { CATEGORIES, MODULES } from '../core/registry.js';
+import { getSettings, getModuleRecord, saveSettings, setModuleOption, exportSettings, importSettings } from '../core/settings.js';
+import { DEVICE_KINDS, DEVICE_LABELS } from '../core/device.js';
+import { syncModules, getModuleState, onModuleState, notifyOptionChange, shouldRun } from '../core/loader.js';
+import { setSafeModeAndReload, SAFE_REASON_TEXT } from '../core/safe-mode.js';
+import { getEntries, clearEntries, formatEntries, onLog, createLogger } from '../core/log.js';
+import { listPatches } from '../core/patch.js';
+import { observerCount } from '../core/observer.js';
+
+const log = createLogger('panel');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function toast(kind, text) {
+    globalThis.toastr?.[kind]?.(text, 'MyStTheme');
+}
+
+/** Clipboard with a fallback for http:// pages (e.g. a LAN address on an iPad). */
+async function copyText(text) {
+    try {
+        if (window.isSecureContext && navigator.clipboard) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch { /* fall through */ }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    area.remove();
+    return ok;
+}
+
+function downloadText(filename, text) {
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function statusInfo(id, deviceKind, safe) {
+    if (safe) return { cls: 'off', text: '세이프 모드' };
+    const state = getModuleState(id);
+    const record = getModuleRecord(id);
+    switch (state?.status) {
+        case 'on': return { cls: 'on', text: '켜짐' };
+        case 'loading': return { cls: 'loading', text: '불러오는 중' };
+        case 'error': return { cls: 'error', text: '오류' };
+        case 'needs-reload': return { cls: 'reload', text: '새로고침하면 꺼져요' };
+        default:
+            if (record.enabled && !record.devices[deviceKind]) return { cls: 'off', text: `${DEVICE_LABELS[deviceKind]}에서는 꺼짐` };
+            if (record.enabled && !shouldRun(id)) return { cls: 'off', text: '필요한 모듈이 꺼져 있음' };
+            return { cls: 'off', text: '꺼짐' };
+    }
+}
+
+function optionHtml(meta, opt, value) {
+    const name = `mst-opt-${meta.id}-${opt.key}`;
+    const data = `data-module="${esc(meta.id)}" data-key="${esc(opt.key)}"`;
+    switch (opt.type) {
+        case 'bool':
+            return `<label class="checkbox_label mst-opt"><input type="checkbox" ${data} data-type="bool" ${value ? 'checked' : ''}><span>${esc(opt.label)}</span></label>`;
+        case 'number':
+            return `<label class="mst-opt mst-opt-row" for="${name}"><span>${esc(opt.label)}</span>
+                <input id="${name}" class="text_pole" type="number" inputmode="decimal" ${data} data-type="number"
+                    value="${esc(value)}" ${opt.min !== undefined ? `min="${opt.min}"` : ''} ${opt.max !== undefined ? `max="${opt.max}"` : ''} ${opt.step !== undefined ? `step="${opt.step}"` : ''}></label>`;
+        case 'select':
+            return `<label class="mst-opt mst-opt-row" for="${name}"><span>${esc(opt.label)}</span>
+                <select id="${name}" class="text_pole" ${data} data-type="select">
+                    ${opt.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === value ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+                </select></label>`;
+        default:
+            return '';
+    }
+}
+
+function moduleHtml(meta) {
+    const record = getModuleRecord(meta.id);
+    const devices = DEVICE_KINDS.map((k) => `<button type="button" class="mst-chip" data-module="${esc(meta.id)}" data-device="${k}" aria-pressed="${record.devices[k]}">${DEVICE_LABELS[k]}</button>`).join('');
+    const options = (meta.options ?? []).map((opt) => optionHtml(meta, opt, record.options[opt.key])).join('');
+    return `
+        <div class="mst-module" data-module-row="${esc(meta.id)}">
+            <div class="mst-module-head">
+                <label class="checkbox_label mst-module-name">
+                    <input type="checkbox" data-module="${esc(meta.id)}" data-role="enabled" ${record.enabled ? 'checked' : ''}>
+                    <span>${esc(meta.name)}</span>
+                </label>
+                <span class="mst-status" data-status-for="${esc(meta.id)}"></span>
+                <button type="button" class="mst-more" data-more="${esc(meta.id)}" aria-expanded="false" title="자세히">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+            </div>
+            <div class="mst-module-desc">${esc(meta.desc)}</div>
+            <div class="mst-error" data-error-for="${esc(meta.id)}" hidden></div>
+            <div class="mst-module-body" data-body-for="${esc(meta.id)}" hidden>
+                <div class="mst-devices"><span>켜는 기기</span>${devices}</div>
+                ${options}
+            </div>
+        </div>`;
+}
+
+function categoriesHtml() {
+    return CATEGORIES.map((cat) => {
+        const mods = MODULES.filter((m) => m.category === cat.key);
+        if (!mods.length) return '';
+        return `
+            <div class="mst-category">
+                <div class="mst-category-title"><i class="fa-solid ${esc(cat.icon)}"></i> ${esc(cat.name)}</div>
+                ${mods.map(moduleHtml).join('')}
+            </div>`;
+    }).join('');
+}
+
+function panelHtml({ device, safe, version }) {
+    const settings = getSettings();
+    const deviceOptions = [['auto', `자동 (${DEVICE_LABELS[device.detectedKind]})`], ...DEVICE_KINDS.map((k) => [k, DEVICE_LABELS[k]])]
+        .map(([v, l]) => `<option value="${v}" ${settings.device === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+    const safeBox = safe.active ? `
+        <div class="mst-safe">
+            <b><i class="fa-solid fa-shield-halved"></i> 세이프 모드</b>
+            <div>${esc(SAFE_REASON_TEXT[safe.reason] ?? '')} 모든 모듈을 끈 채로 시작했어요. 모듈 설정은 그대로 남아 있어요.</div>
+            <button type="button" class="menu_button" data-action="safe-off">세이프 모드 끄고 다시 불러오기</button>
+        </div>` : '';
+
+    return `
+    <div id="mst-settings" class="mst-settings extension_settings">
+        <div class="inline-drawer">
+            <div class="inline-drawer-toggle inline-drawer-header">
+                <b>MyStTheme</b>
+                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+            </div>
+            <div class="inline-drawer-content">
+                ${safeBox}
+                <div class="mst-summary" data-role="summary"></div>
+
+                <label class="mst-opt mst-opt-row" for="mst-device">
+                    <span>기기 종류</span>
+                    <select id="mst-device" class="text_pole" data-role="device">${deviceOptions}</select>
+                </label>
+
+                <div class="mst-modules">${categoriesHtml()}</div>
+
+                <details class="mst-tools">
+                    <summary>설정 옮기기</summary>
+                    <div class="mst-tools-body">
+                        <div class="mst-hint">PC에서 맞춘 설정을 폰이나 아이패드로 옮길 때 써요.</div>
+                        <div class="mst-buttons">
+                            <button type="button" class="menu_button" data-action="export-copy">복사하기</button>
+                            <button type="button" class="menu_button" data-action="export-file">파일로 저장</button>
+                            <button type="button" class="menu_button" data-action="import-paste">붙여넣어 가져오기</button>
+                            <button type="button" class="menu_button" data-action="import-file">파일에서 가져오기</button>
+                            <input type="file" accept=".json,application/json" data-role="import-file" hidden>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="mst-tools">
+                    <summary>오류 기록 <span class="mst-log-count" data-role="log-count"></span></summary>
+                    <div class="mst-tools-body">
+                        <div class="mst-hint">문제가 생기면 여기 내용을 복사해서 보내 주세요.</div>
+                        <textarea class="text_pole mst-log" data-role="log" readonly rows="8"></textarea>
+                        <div class="mst-buttons">
+                            <button type="button" class="menu_button" data-action="log-copy">복사하기</button>
+                            <button type="button" class="menu_button" data-action="log-clear">지우기</button>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="mst-tools">
+                    <summary>문제 해결</summary>
+                    <div class="mst-tools-body">
+                        <div class="mst-hint">화면이 깨져서 설정을 못 열 때는 주소 끝에 <code>?mst-safe</code>를 붙여 열면 모든 모듈이 꺼진 채로 시작해요.</div>
+                        <div class="mst-buttons">
+                            ${safe.active ? '' : '<button type="button" class="menu_button" data-action="safe-on">세이프 모드로 다시 시작</button>'}
+                        </div>
+                        <div class="mst-diag" data-role="diag"></div>
+                    </div>
+                </details>
+
+                <div class="mst-version">MyStTheme ${esc(version)}</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+/**
+ * @param {{ baseUrl: string, device: any, safe: {active: boolean, reason: string|null}, applyDeviceOverride: () => Promise<void> }} env
+ */
+export async function mountPanel(env) {
+    const { device, safe } = env;
+    const host = document.getElementById('extensions_settings2') ?? document.getElementById('extensions_settings');
+    if (!host) {
+        log.warn('Extensions panel not found');
+        return;
+    }
+
+    let version = '';
+    try {
+        version = (await (await fetch(new URL('manifest.json', env.baseUrl))).json()).version ?? '';
+    } catch { /* version is only informative */ }
+
+    host.insertAdjacentHTML('beforeend', panelHtml({ device, safe, version }));
+    const root = /** @type {HTMLElement} */ (host.querySelector('#mst-settings'));
+    const $ = (sel) => root.querySelector(sel);
+
+    function refreshModule(id) {
+        const info = statusInfo(id, device.kind, safe.active);
+        const badge = root.querySelector(`[data-status-for="${CSS.escape(id)}"]`);
+        if (badge) {
+            badge.textContent = info.text;
+            badge.dataset.state = info.cls;
+        }
+        const errorBox = root.querySelector(`[data-error-for="${CSS.escape(id)}"]`);
+        const state = getModuleState(id);
+        if (errorBox) {
+            errorBox.hidden = !(state?.status === 'error' && state.error);
+            errorBox.textContent = state?.error ? `오류: ${state.error}` : '';
+        }
+    }
+
+    function refreshSummary() {
+        const running = MODULES.filter((m) => getModuleState(m.id)?.status === 'on').length;
+        const width = Math.round(window.innerWidth);
+        $('[data-role="summary"]').innerHTML =
+            `<span><i class="fa-solid fa-display"></i> ${esc(DEVICE_LABELS[device.kind])}${device.isIPad ? ' (아이패드)' : device.isIOS ? ' (iOS)' : ''} · 너비 ${width}px</span>` +
+            `<span><i class="fa-solid fa-cubes"></i> 켜진 모듈 ${running}/${MODULES.length}</span>`;
+        const patches = listPatches();
+        $('[data-role="diag"]').textContent =
+            `감시 ${observerCount()}개 · 가로채기 ${patches.length}개${patches.length ? ` (${patches.map((p) => `${p.owner}: ${p.label}`).join(', ')})` : ''}`;
+    }
+
+    function refreshLog() {
+        const entries = getEntries();
+        const errors = entries.filter((e) => e.level === 'error').length;
+        $('[data-role="log"]').value = formatEntries();
+        $('[data-role="log-count"]').textContent = errors ? `(${errors})` : '';
+    }
+
+    function refreshAll() {
+        for (const m of MODULES) refreshModule(m.id);
+        refreshSummary();
+    }
+
+    refreshAll();
+    refreshLog();
+    onModuleState((id) => {
+        refreshModule(id);
+        refreshSummary();
+    });
+    onLog(() => refreshLog());
+    window.addEventListener('resize', () => refreshSummary(), { passive: true });
+
+    // Module switches, device chips, options
+    root.addEventListener('change', (event) => {
+        const el = /** @type {HTMLInputElement} */ (event.target);
+        if (el.dataset.role === 'enabled') {
+            getModuleRecord(el.dataset.module).enabled = el.checked;
+            saveSettings();
+            syncModules().then(refreshAll);
+            refreshModule(el.dataset.module);
+            return;
+        }
+        if (el.dataset.role === 'device') {
+            getSettings().device = el.value;
+            saveSettings();
+            env.applyDeviceOverride().then(refreshAll);
+            return;
+        }
+        if (el.dataset.key) {
+            const value = el.dataset.type === 'bool' ? el.checked : el.dataset.type === 'number' ? Number(el.value) : el.value;
+            const stored = setModuleOption(el.dataset.module, el.dataset.key, value);
+            if (el.dataset.type === 'number' && String(stored) !== el.value) el.value = String(stored);
+            notifyOptionChange(el.dataset.module, el.dataset.key);
+        }
+    });
+
+    root.addEventListener('click', async (event) => {
+        const target = /** @type {HTMLElement} */ (event.target);
+
+        const chip = target.closest('[data-device]');
+        if (chip instanceof HTMLElement && chip.dataset.module) {
+            const record = getModuleRecord(chip.dataset.module);
+            const kind = chip.dataset.device;
+            record.devices[kind] = !record.devices[kind];
+            chip.setAttribute('aria-pressed', String(record.devices[kind]));
+            saveSettings();
+            syncModules().then(refreshAll);
+            refreshModule(chip.dataset.module);
+            return;
+        }
+
+        const more = target.closest('[data-more]');
+        if (more instanceof HTMLElement) {
+            const body = root.querySelector(`[data-body-for="${CSS.escape(more.dataset.more)}"]`);
+            if (body instanceof HTMLElement) {
+                body.hidden = !body.hidden;
+                more.setAttribute('aria-expanded', String(!body.hidden));
+            }
+            return;
+        }
+
+        const action = target.closest('[data-action]')?.getAttribute('data-action');
+        if (!action) return;
+        try {
+            await runAction(action);
+        } catch (error) {
+            log.error(`Action ${action} failed`, error);
+            toast('error', error?.message ?? String(error));
+        }
+    });
+
+    $('[data-role="import-file"]').addEventListener('change', async (event) => {
+        const input = /** @type {HTMLInputElement} */ (event.target);
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file) return;
+        try {
+            applyImport(await file.text());
+        } catch (error) {
+            toast('error', `가져오지 못했어요: ${error?.message ?? error}`);
+        }
+    });
+
+    function applyImport(text) {
+        importSettings(text);
+        // Rebuild the module list so every control shows the imported values.
+        $('.mst-modules').innerHTML = categoriesHtml();
+        $('[data-role="device"]').value = getSettings().device;
+        env.applyDeviceOverride().then(refreshAll);
+        refreshAll();
+        toast('success', '설정을 가져왔어요.');
+    }
+
+    async function runAction(action) {
+        switch (action) {
+            case 'export-copy': {
+                const ok = await copyText(exportSettings());
+                toast(ok ? 'success' : 'warning', ok ? '설정을 복사했어요.' : '복사하지 못했어요. 파일로 저장을 써 주세요.');
+                break;
+            }
+            case 'export-file':
+                downloadText('MyStTheme-settings.json', exportSettings());
+                break;
+            case 'import-paste': {
+                const { callGenericPopup, POPUP_TYPE } = SillyTavern.getContext();
+                const text = await callGenericPopup('복사해 둔 MyStTheme 설정을 붙여넣어 주세요.', POPUP_TYPE.INPUT, '', { rows: 10 });
+                if (typeof text === 'string' && text.trim()) {
+                    try {
+                        applyImport(text);
+                    } catch (error) {
+                        toast('error', `가져오지 못했어요: ${error?.message ?? error}`);
+                    }
+                }
+                break;
+            }
+            case 'import-file':
+                $('[data-role="import-file"]').click();
+                break;
+            case 'log-copy': {
+                const ok = await copyText(formatEntries() || '(기록 없음)');
+                toast(ok ? 'success' : 'warning', ok ? '오류 기록을 복사했어요.' : '복사하지 못했어요. 칸을 길게 눌러 직접 복사해 주세요.');
+                break;
+            }
+            case 'log-clear':
+                clearEntries();
+                break;
+            case 'safe-on':
+                setSafeModeAndReload(true);
+                break;
+            case 'safe-off':
+                setSafeModeAndReload(false);
+                break;
+        }
+    }
+}

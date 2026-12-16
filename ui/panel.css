@@ -1,0 +1,250 @@
+/* MyStTheme settings panel. Scoped to #mst-settings; uses SillyTavern theme colors. */
+
+#mst-settings {
+    --mst-gap: 8px;
+    --mst-radius: 8px;
+    --mst-border: var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.4));
+    --mst-muted: color-mix(in srgb, var(--SmartThemeBodyColor, #ccc) 65%, transparent);
+    --mst-accent: var(--SmartThemeQuoteColor, #4a90d9);
+}
+
+#mst-settings .inline-drawer-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mst-gap);
+}
+
+/* iOS Safari zooms into inputs with a font smaller than 16px. */
+#mst-settings input,
+#mst-settings select,
+#mst-settings textarea {
+    font-size: max(16px, 1em);
+}
+
+#mst-settings .mst-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--mst-muted);
+    font-size: 0.9em;
+}
+
+#mst-settings .mst-safe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--mst-accent);
+    border-radius: var(--mst-radius);
+}
+
+#mst-settings .mst-opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mst-gap);
+}
+
+#mst-settings .mst-opt-row select,
+#mst-settings .mst-opt-row input {
+    width: auto;
+    min-width: 8em;
+    max-width: 60%;
+    margin: 0;
+}
+
+#mst-settings .mst-category {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+#mst-settings .mst-category-title {
+    font-weight: bold;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--mst-border);
+}
+
+#mst-settings .mst-module {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--mst-border);
+    border-radius: var(--mst-radius);
+}
+
+#mst-settings .mst-module-head {
+    display: flex;
+    align-items: center;
+    gap: var(--mst-gap);
+    min-height: 36px;
+}
+
+#mst-settings .mst-module-name {
+    flex: 1 1 auto;
+    margin: 0;
+    font-weight: 600;
+}
+
+#mst-settings .mst-status {
+    flex: 0 0 auto;
+    font-size: 0.8em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--mst-border);
+    color: var(--mst-muted);
+    white-space: nowrap;
+}
+
+#mst-settings .mst-status[data-state="on"] {
+    color: var(--SmartThemeBodyColor);
+    border-color: var(--mst-accent);
+}
+
+#mst-settings .mst-status[data-state="error"],
+#mst-settings .mst-error {
+    color: #e5534b;
+    border-color: #e5534b;
+}
+
+#mst-settings .mst-status[data-state="reload"] {
+    border-style: dashed;
+}
+
+#mst-settings .mst-more {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    border-radius: var(--mst-radius);
+}
+
+#mst-settings .mst-more[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+#mst-settings .mst-module-desc,
+#mst-settings .mst-hint {
+    color: var(--mst-muted);
+    font-size: 0.9em;
+}
+
+#mst-settings .mst-error {
+    font-size: 0.9em;
+}
+
+#mst-settings .mst-module-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--mst-border);
+}
+
+#mst-settings .mst-module-body[hidden],
+#mst-settings .mst-error[hidden] {
+    display: none;
+}
+
+#mst-settings .mst-devices {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#mst-settings .mst-devices > span {
+    margin-right: auto;
+}
+
+#mst-settings .mst-chip {
+    min-width: 56px;
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--mst-border);
+    background: transparent;
+    color: var(--mst-muted);
+    cursor: pointer;
+}
+
+#mst-settings .mst-chip[aria-pressed="true"] {
+    color: var(--SmartThemeBodyColor);
+    border-color: var(--mst-accent);
+    background: color-mix(in srgb, var(--mst-accent) 20%, transparent);
+}
+
+html.mst-device-pc #mst-settings .mst-chip[data-device="pc"],
+html.mst-device-tablet #mst-settings .mst-chip[data-device="tablet"],
+html.mst-device-phone #mst-settings .mst-chip[data-device="phone"] {
+    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#mst-settings .mst-tools {
+    border: 1px solid var(--mst-border);
+    border-radius: var(--mst-radius);
+    padding: 6px 10px;
+}
+
+#mst-settings .mst-tools > summary {
+    cursor: pointer;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#mst-settings .mst-tools-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 0 4px;
+}
+
+#mst-settings .mst-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#mst-settings .mst-buttons .menu_button {
+    margin: 0;
+    width: auto;
+    padding: 6px 12px;
+}
+
+#mst-settings .mst-log {
+    width: 100%;
+    min-height: 8em;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+/* Keep 16px on touch devices to prevent the iOS zoom. */
+html.mst-ios #mst-settings .mst-log {
+    font-size: 16px;
+}
+
+#mst-settings .mst-diag,
+#mst-settings .mst-version {
+    color: var(--mst-muted);
+    font-size: 0.8em;
+}
+
+#mst-settings .mst-version {
+    text-align: right;
+}
+
+@media (hover: hover) {
+    #mst-settings .mst-chip:hover,
+    #mst-settings .mst-more:hover {
+        border-color: var(--mst-accent);
+    }
+}

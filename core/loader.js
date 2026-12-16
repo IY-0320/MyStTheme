@@ -1,0 +1,179 @@
+// Module loader. Decides which modules should run on this device, imports only
+// those, and starts / stops them when settings change.
+
+import { MODULES, getModuleMeta } from './registry.js';
+import { getModuleRecord } from './settings.js';
+import { createContext } from './context.js';
+import { createLogger } from './log.js';
+
+const log = createLogger('loader');
+
+/**
+ * Module states
+ *   off           not loaded
+ *   loading       importing / enabling
+ *   on            running
+ *   error         failed; stays off until the next change or reload
+ *   needs-reload  switched off in settings, but the module cannot stop by itself
+ * @typedef {'off'|'loading'|'on'|'error'|'needs-reload'} ModuleStatus
+ */
+
+/** @type {Map<string, {status: ModuleStatus, mod?: any, ctx?: any, link?: HTMLLinkElement, error?: string}>} */
+const states = new Map(MODULES.map((m) => [m.id, { status: 'off' }]));
+const listeners = new Set();
+
+/** @type {{ baseUrl: string, device: any, safe: boolean }} */
+let env = null;
+let syncing = Promise.resolve();
+
+function setState(id, patch) {
+    const next = { ...states.get(id), ...patch };
+    states.set(id, next);
+    for (const fn of listeners) {
+        try { fn(id, next); } catch { /* ignore */ }
+    }
+}
+
+function toast(kind, text) {
+    globalThis.toastr?.[kind]?.(text, 'MyStTheme');
+}
+
+/** @param {{ baseUrl: string, device: any, safe: boolean }} environment */
+export function initLoader(environment) {
+    env = environment;
+}
+
+/** Should this module run right now (settings, device, requirements)? */
+export function shouldRun(id, seen = new Set()) {
+    if (!env || env.safe) return false;
+    const meta = getModuleMeta(id);
+    const record = getModuleRecord(id);
+    if (!meta || !record?.enabled) return false;
+    if (!record.devices[env.device.kind]) return false;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return (meta.requires ?? []).every((req) => shouldRun(req, seen));
+}
+
+function loadCss(meta) {
+    if (!meta.css) return Promise.resolve(null);
+    return new Promise((resolve, reject) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = new URL(`modules/${meta.id}/style.css`, env.baseUrl).href;
+        link.dataset.mstModule = meta.id;
+        link.onload = () => resolve(link);
+        link.onerror = () => {
+            link.remove();
+            reject(new Error(`style.css of ${meta.id} could not be loaded`));
+        };
+        document.head.appendChild(link);
+    });
+}
+
+async function start(meta) {
+    setState(meta.id, { status: 'loading', error: undefined });
+    let ctx = null;
+    let link = null;
+    try {
+        const [mod, cssLink] = await Promise.all([
+            import(new URL(`modules/${meta.id}/index.js`, env.baseUrl).href),
+            loadCss(meta),
+        ]);
+        link = cssLink;
+        if (typeof mod.enable !== 'function') throw new Error('index.js has no enable()');
+        ctx = createContext(meta, { baseUrl: env.baseUrl, device: env.device });
+        await mod.enable(ctx);
+        setState(meta.id, { status: 'on', mod, ctx, link });
+        log.info(`${meta.id} on`);
+    } catch (error) {
+        log.error(`${meta.id} failed to start`, error);
+        await ctx?.dispose();
+        link?.remove();
+        setState(meta.id, { status: 'error', mod: undefined, ctx: undefined, link: undefined, error: error?.message ?? String(error) });
+        toast('error', `'${meta.name}' 모듈을 켜지 못했어요. 이번에는 꺼 둘게요.`);
+    }
+}
+
+async function stop(meta) {
+    const state = states.get(meta.id);
+    if (typeof state.mod?.disable !== 'function') {
+        setState(meta.id, { status: 'needs-reload' });
+        return;
+    }
+    try {
+        await state.mod.disable(state.ctx);
+    } catch (error) {
+        log.error(`${meta.id} disable() failed`, error);
+    }
+    await state.ctx?.dispose();
+    state.link?.remove();
+    setState(meta.id, { status: 'off', mod: undefined, ctx: undefined, link: undefined });
+    log.info(`${meta.id} off`);
+}
+
+async function runSync() {
+    for (const meta of MODULES) {
+        const state = states.get(meta.id);
+        const want = shouldRun(meta.id);
+        if (want && (state.status === 'off' || state.status === 'error')) {
+            await start(meta);
+        } else if (want && state.status === 'needs-reload') {
+            // Switched back on before the reload: it never stopped.
+            setState(meta.id, { status: 'on' });
+        } else if (!want && state.status === 'on') {
+            await stop(meta);
+        }
+    }
+}
+
+/**
+ * Bring running modules in line with the settings. Calls are queued, so it is
+ * safe to call after every change.
+ */
+export function syncModules() {
+    syncing = syncing.then(runSync, runSync);
+    return syncing;
+}
+
+/** Restart a running module (e.g. after an option change it has no handler for). */
+export function restartModule(id) {
+    syncing = syncing.then(async () => {
+        const meta = getModuleMeta(id);
+        const state = states.get(id);
+        if (!meta || state.status !== 'on') return;
+        if (typeof state.mod?.disable !== 'function') {
+            setState(id, { status: 'needs-reload' });
+            return;
+        }
+        await stop(meta);
+        if (shouldRun(id)) await start(meta);
+    });
+    return syncing;
+}
+
+/** Tell a running module that one of its options changed. */
+export function notifyOptionChange(id, key) {
+    const state = states.get(id);
+    if (state?.status !== 'on') return;
+    if (typeof state.mod?.onOptionChange === 'function') {
+        try {
+            state.mod.onOptionChange(state.ctx, key);
+        } catch (error) {
+            log.error(`${id} onOptionChange() failed`, error);
+        }
+    } else {
+        restartModule(id);
+    }
+}
+
+/** @param {string} id */
+export function getModuleState(id) {
+    return states.get(id);
+}
+
+/** @param {(id: string, state: object) => void} fn */
+export function onModuleState(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+}
