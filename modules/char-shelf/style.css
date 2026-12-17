@@ -1,0 +1,589 @@
+/* Character list window. Colors come from the theme, so dark and light themes both read. */
+
+.mst-cs {
+    --cs-ink: var(--SmartThemeBodyColor, #ddd);
+    --cs-base: var(--SmartThemeBlurTintColor, #222);
+    --cs-accent: var(--SmartThemeQuoteColor, #e18a24);
+    --cs-soft: color-mix(in srgb, var(--cs-ink) 8%, transparent);
+    --cs-line: color-mix(in srgb, var(--cs-ink) 12%, transparent);
+    --cs-dim: color-mix(in srgb, var(--cs-ink) 55%, transparent);
+    position: fixed;
+    z-index: 9300;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--cs-ink);
+    /* theme tints are often see-through; the window itself should not be */
+    background: var(--cs-solid, var(--cs-base));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 60%, transparent);
+    border-radius: 28px;
+    box-shadow: 0 14px 40px rgb(0 0 0 / 28%);
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    transform: scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    font-size: var(--mainFontSize, 15px);
+}
+
+.mst-cs.mst-cs-show {
+    opacity: 1;
+    transform: none;
+}
+
+.mst-cs.mst-cs-moving {
+    transition: none;
+    user-select: none;
+}
+
+/* the character button looks pressed while our window is open */
+html.mst-cs-open #rightNavDrawerIcon {
+    opacity: 1;
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.mst-cs button {
+    color: inherit;
+}
+
+/* icon-only buttons keep Font Awesome's font */
+.mst-cs button:not(.fa-solid) {
+    font: inherit;
+}
+
+/* --- top */
+
+.mst-cs-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px 2px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.mst-cs-grow {
+    flex: 1;
+}
+
+.mst-cs-handle {
+    width: 44px;
+    height: 5px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--cs-ink) 25%, transparent);
+}
+
+.mst-cs-tool {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.05em;
+    cursor: pointer;
+}
+
+.mst-cs-tool:hover,
+.mst-cs-tool:focus-visible {
+    background: var(--cs-soft);
+}
+
+.mst-cs-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 10px;
+}
+
+.mst-cs-search {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: var(--cs-soft);
+    color: var(--cs-dim);
+}
+
+.mst-cs-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--cs-ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+.mst-cs-layouts {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--cs-soft);
+}
+
+.mst-cs-layout {
+    width: 38px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--cs-dim) !important;
+    cursor: pointer;
+}
+
+.mst-cs-layout[aria-pressed="true"] {
+    background: var(--cs-base);
+    color: var(--cs-ink) !important;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+}
+
+.mst-cs-chips {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--cs-line);
+}
+
+.mst-cs-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.mst-cs-chipslot:empty {
+    display: none;
+}
+
+.mst-cs-chipslot:empty + .mst-cs-body {
+    border-top: 1px solid var(--cs-line);
+}
+
+.mst-cs-chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--cs-line);
+    border-radius: 99px;
+    background: transparent;
+    white-space: nowrap;
+    font-size: 0.9em !important;
+    cursor: pointer;
+}
+
+.mst-cs-chip i {
+    color: var(--cs-tag, inherit);
+    font-size: 0.9em;
+}
+
+.mst-cs-chip.mst-cs-on {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--cs-ink) 85%, transparent);
+    color: var(--cs-base) !important;
+}
+
+.mst-cs-chip.mst-cs-out {
+    text-decoration: line-through;
+    opacity: 0.75;
+    border-style: dashed;
+}
+
+/* --- body */
+
+.mst-cs-body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 0 20px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mst-cs-faces,
+.mst-cs-slide {
+    display: flex;
+    gap: 14px;
+    padding: 4px 16px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.mst-cs-faces::-webkit-scrollbar,
+.mst-cs-slide::-webkit-scrollbar {
+    display: none;
+}
+
+.mst-cs-faces {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--cs-line);
+}
+
+.mst-cs-face {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 76px;
+    cursor: pointer;
+}
+
+.mst-cs-face .mst-cs-face-pic {
+    width: 70px;
+    height: 70px;
+    border: 2px solid color-mix(in srgb, var(--cs-ink) 45%, transparent);
+}
+
+.mst-cs-face .mst-cs-name {
+    max-width: 100%;
+    font-size: 0.85em;
+}
+
+.mst-cs-sec {
+    padding-top: 14px;
+}
+
+.mst-cs-title {
+    margin: 0 16px 8px;
+    font-size: 1.05em;
+    font-weight: 700;
+}
+
+.mst-cs-slide .mst-cs-card {
+    flex: none;
+    width: 120px;
+}
+
+.mst-cs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 14px 12px;
+    padding: 0 16px;
+}
+
+.mst-cs-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+    cursor: pointer;
+    outline: none;
+}
+
+.mst-cs-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 2.7;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--cs-soft);
+}
+
+.mst-cs-card:focus-visible .mst-cs-cover,
+.mst-cs-face:focus-visible .mst-cs-face-pic,
+.mst-cs-line:focus-visible {
+    outline: 2px solid var(--cs-accent);
+    outline-offset: 2px;
+}
+
+.mst-cs-cur .mst-cs-cover,
+.mst-cs-face.mst-cs-cur .mst-cs-face-pic,
+.mst-cs-line.mst-cs-cur .mst-cs-face-pic {
+    box-shadow: 0 0 0 3px var(--cs-accent);
+}
+
+.mst-cs-img,
+.mst-cs-collage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.mst-cs-collage {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    gap: 1px;
+}
+
+.mst-cs-collage.mst-cs-n2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.mst-cs-collage.mst-cs-n3,
+.mst-cs-collage.mst-cs-n4 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+}
+
+.mst-cs-collage.mst-cs-n3 img:first-child {
+    grid-row: span 2;
+}
+
+.mst-cs-initial,
+.mst-cs-folder-icon {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: hsl(var(--cs-hue, 220) 45% 55%);
+    color: #fff;
+    font-size: 1.8em;
+    font-weight: 700;
+}
+
+.mst-cs-folder-icon {
+    background: color-mix(in srgb, var(--cs-tag, var(--cs-ink)) 22%, transparent);
+    color: var(--cs-tag, var(--cs-dim));
+}
+
+.mst-cs-name {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mst-cs-sub {
+    color: var(--cs-dim);
+    font-size: 0.82em;
+}
+
+.mst-cs-star {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgb(255 255 255 / 92%) !important;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%));
+    cursor: pointer;
+}
+
+.mst-cs-star.mst-cs-on {
+    color: #f2b632 !important;
+}
+
+.mst-cs-groupmark {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    color: #fff;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
+}
+
+.mst-cs-fbadge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    color: var(--cs-tag, #fff);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
+}
+
+.mst-cs-lock {
+    margin-left: 6px;
+    color: var(--cs-dim);
+    font-size: 0.8em;
+}
+
+/* --- list */
+
+.mst-cs-lines {
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px;
+}
+
+.mst-cs-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 6px 8px;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.mst-cs-line:hover {
+    background: var(--cs-soft);
+}
+
+.mst-cs-face-pic {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--cs-soft);
+}
+
+.mst-cs-face-pic .mst-cs-initial,
+.mst-cs-face-pic .mst-cs-folder-icon {
+    font-size: 1.1em;
+}
+
+.mst-cs-text {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.mst-cs-line .mst-cs-groupmark,
+.mst-cs-fmark {
+    position: static;
+    margin-right: 6px;
+    color: var(--cs-tag, var(--cs-dim));
+    filter: none;
+    font-size: 0.85em;
+}
+
+.mst-cs-line .mst-cs-star {
+    position: static;
+    flex: none;
+    color: color-mix(in srgb, var(--cs-ink) 45%, transparent) !important;
+    filter: none;
+}
+
+.mst-cs-line .mst-cs-star.mst-cs-on {
+    color: #e0a31c !important;
+}
+
+.mst-cs-chev {
+    color: var(--cs-dim);
+    padding-right: 6px;
+}
+
+.mst-cs-fhead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 16px 14px;
+    font-size: 1.1em;
+}
+
+.mst-cs-fhead i {
+    color: var(--cs-tag, var(--cs-accent));
+}
+
+.mst-cs-fhead small {
+    color: var(--cs-dim);
+}
+
+.mst-cs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 48px 16px;
+    color: var(--cs-dim);
+    text-align: center;
+}
+
+.mst-cs-empty i {
+    font-size: 2em;
+}
+
+/* --- menus */
+
+.mst-cs-menu {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    min-width: 200px;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid var(--cs-line);
+    border-radius: 18px;
+    background: var(--cs-base);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+}
+
+.mst-cs-mi {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mst-cs-mi i {
+    width: 20px;
+    color: var(--cs-dim);
+    text-align: center;
+}
+
+.mst-cs-mi:hover,
+.mst-cs-mi.mst-cs-on {
+    background: var(--cs-soft);
+}
+
+.mst-cs-corner {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 22px;
+    height: 22px;
+    cursor: nwse-resize;
+    touch-action: none;
+    background: linear-gradient(135deg, transparent 55%, color-mix(in srgb, var(--cs-ink) 35%, transparent) 55% 62%, transparent 62% 72%, color-mix(in srgb, var(--cs-ink) 35%, transparent) 72% 79%, transparent 79%);
+    border-bottom-right-radius: 24px;
+}
+
+/* --- narrow screens */
+
+.mst-cs-narrow .mst-cs-slide .mst-cs-card {
+    width: 108px;
+}
+
+.mst-cs-narrow .mst-cs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 10px;
+}
+
+.mst-cs-narrow .mst-cs-bar {
+    padding-inline: 12px;
+}
+
+.mst-cs-narrow .mst-cs-layout {
+    width: 34px;
+}

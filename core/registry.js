@@ -462,6 +462,16 @@ export const MODULES = [
         devices: ALL_DEVICES,
     },
     {
+        id: 'char-shelf',
+        name: '캐릭터 목록 창',
+        desc: '맨 위 캐릭터 버튼을 누르면 오른쪽 서랍 대신 캐릭터 목록 창이 떠요. 선반·목록·격자 보기, 이름 찾기(초성도 돼요), 정렬, 즐겨찾기·그룹·태그로 거르기, 태그 폴더를 써요. 실리태번 원래 화면은 창 위쪽 카드 버튼으로 열어요.',
+        replaces: ['breeze: 캐릭터 목록 창'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
+    {
         id: 'device-badge',
         name: '기기 표시',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',

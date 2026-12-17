@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.16: 편의 3차 다섯째 모듈 char-shelf(캐릭터 목록 창) 1부 — 맨 위 캐릭터 버튼 → 떠 있는 창, 선반·목록·격자, 초성 찾기, 정렬 6가지, 즐겨찾기만·그룹만·폴더만·태그(켜기/빼기) 거르기, 태그 폴더(실리태번 '태그를 폴더로 쓰기'), 즐겨찾기 별, + 메뉴(실리태번 원래 버튼), 카드 버튼 = 실리태번 서랍. 기본 꺼짐.
 - 0.1.15: 편의 3차 넷째 모듈 wand-drawer(요술봉 앱 서랍) — 요술봉 목록 대신 아이콘 서랍 창, 폴더로 묶기, 끌어서 순서, 이름·그림·색 바꾸기, 숨기기, 고정, 늘 떠 있는 줄(dock), 모양·색·투명·흐림·크기, breeze 순서·폴더·이름·아이콘 가져오기. 기본 꺼짐.
 - 0.1.14: 편의 3차 셋째 모듈 chat-files(채팅 파일 창 정리) — 줄마다 언제·메시지 수·며칠 동안·지금 표시, ∨ 열지 않고 처음·끝 두 마디, 정렬, 여러 개 내보내기(zip)·지우기, 보관함(지운 채팅·메시지 빠지기 전 채팅, 7일, 되돌리기), breeze 보관함 가져오기. 기본 꺼짐.
 - 0.1.13: 프리셋 폴더 2부 — 자세히 보기 창(detail.js, 열 때만 불러옴): 폴더 만들기·이름·위 폴더·색·메모·지우기, 프리셋 줄 펼쳐 이름 바꾸기·폴더 옮기기·메모(쓰는 대로 저장)·즐겨찾기·쓰기·휴지통, 끌어 옮기기(마우스는 조금 움직이면, 폰은 0.4초 꾹), 여러 개 고르기(폴더로·즐겨찾기·이름 정리 미리보기·휴지통), 휴지통(7일, 되살리기·아주 지우기), 같은 내용 찾기, 지난 버전 한 번에 고르기, 폴더 밖 프리셋 이름별 폴더 만들기. 프리셋 칸 옆 폴더 버튼, 목록 머리 버튼. 자료·바꾸기는 model.js로 나눔.
@@ -164,11 +165,20 @@
   - `tests/conv9.cjs` (PC·폰): 줄 읽기, 목록 숨김, 화면 안, breeze 순서·이름·숨김·폴더 가져오기, 누르기·폴더 안 누르기, 고정, 바깥 닫기, 편집·여러 색·크기·숨기기·되살리기·이름·그림, dock, 끌어서 순서·폴더(마우스, CDP 터치), Escape, 끄기 → 실리태번 목록 다시 열림. 전부 통과. smoke 통과.
   - 고른 탭·버튼 글이 안 보이던 것 고침(아래 4번 칸).
 
+- **0.1.16** (사용자가 breeze 캐릭터 목록 창 캡처 8장을 줌: 선반(즐겨찾기 얼굴 줄·최근에 이야기한·대화가 많은), 목록(별·태그·정보 버튼), 격자, 고르기(즐겨찾기·태그·복제·페르소나·삭제), + 메뉴 4개, 폴더 관리(태그 8, 끌어서 차례, '태그로만', '태그를 폴더로 쓰기' 꺼짐), 정보 버튼 → 창 안 카드 편집):
+  - **1부만** 만듦. 2부 = 정보 화면, 창 안 카드·그룹 편집(채팅을 연 채 캐릭터 버튼 → 지금 캐릭터 편집부터), 폴더 관리, 고르기(여러 개 일), 줄·카드의 태그 버튼.
+  - `modules/char-shelf/data.js`: 캐릭터·그룹을 한 꼴로(entries), 태그·폴더(`powerUserSettings.bogus_folders`, folder_type OPEN·CLOSED, 닫힌 폴더 구성원은 폴더 안에서만), 정렬, 거르기, 선반 줄(최근·대화 많은·한동안 안 본·아직 이야기 안 한, 줄마다 12), 열기(캐릭터 = `selectCharacterById`, 그룹 = 숨긴 `.group_select`를 눌러 실리태번 문서 처리기 `openGroupById`로), 즐겨찾기(캐릭터 `/api/characters/merge-attributes` = 실리태번 여러 개 고르기와 같은 요청, 그룹 `/api/groups/edit`), 실리태번 목록 다시 그리기 = `#character_search_bar`에 input 신호. breeze `options.character_shelf`(layout, place) 한 번 가져오기.
+  - `view.js`(HTML), `index.js`(창·자리·누름), `style.css`. 찾기 함수는 `core/search.js`로 옮겨 프리셋 폴더와 같이 씀(logic.js는 다시 내보냄).
+  - 캐릭터 버튼은 `isTrusted`인 누름만 가로챔 → 실리태번·다른 확장이 스크립트로 누르면 원래 서랍. 실리태번 서랍이 열려 있으면 버튼은 그 서랍을 닫음.
+  - + 메뉴: 파일로·주소로 가져오기는 기다리지 않고 바로 원래 버튼을 누름(사파리는 사용자 누름 안에서만 파일 창이 열림). 새 캐릭터·새 그룹은 서랍을 연 뒤 누름.
+  - `tests/conv10.cjs` (PC·폰): 시험 캐릭터 3·그룹 1·태그 2를 만들고 지움. breeze 보기 가져오기, 버튼 → 창(서랍 안 열림), 화면 안, 선반, 별 → 서버 저장, 목록·정렬 둘·초성 찾기(입력칸 포커스 유지)·거르기 셋·태그 켜기/빼기, 닫힌 폴더·폴더 열기·뒤로, 캐릭터·그룹 열기, 지금 채팅 표시, + 메뉴 → 새 캐릭터 칸, 서랍 닫기, 카드 버튼, 스크립트 누름 → 서랍, Escape, 바깥 누르기, 자리 기억(PC), 끄기. 전부 통과. conv6·smoke 통과.
+
 ### 아직 안 한 것 / 열린 일
+- 캐릭터 목록 창 1부 사용자 확인: 폰·아이패드에서 캐릭터 버튼 → 창, 그룹 열기, 즐겨찾기 별이 실리태번 목록에도 맞게 보이는지, 사용자 테마(밝은 색)에서 글자가 읽히는지. **다음: 2부**(정보 화면, 창 안 카드·그룹 편집, 폴더 관리, 고르기, 태그 버튼).
 - 요술봉 서랍 사용자 확인: 폰에서 목록 대신 서랍이 뜨는지, breeze 순서·폴더·이름이 넘어왔는지, 누르기가 되는지(그림 생성처럼 옆 메뉴를 여는 것 포함), 폰에서 꾹 눌러 끌기.
 - 채팅 파일 창 정리 사용자 확인: 안드로이드 웹뷰 앱에서 zip 내려받기가 되는지(실리태번 원래 내보내기와 같은 방식), breeze 보관함 24묶음이 보이고 되돌려지는지, 메시지 지울 때 사본이 10분에 하나만 생기는지.
 - 프리셋 폴더 1·2부 사용자 확인 (사용자는 "체크는 나중에 한번에"). 실물 폰에서 꾹 눌러 끌기가 스크롤·글 고르기와 부딪히지 않는지.
-- 다음: 캐릭터 목록 창 (차례가 되면 breeze 세부 설정 캡처를 사용자에게 부탁).
+- 다음: 캐릭터 목록 창 2부 → 편의 4차.
 - 연결 프로필 목록: 사용자 실물 확인 필요 (안드로이드 웹뷰에서 프로필 칸을 눌렀을 때 기본 선택 창이 안 뜨는지, 아이패드 사파리도). breeze 버튼 자리가 "입력창 줄"이 아니었으면 추가.
 - Interpres를 custom·proxy 모드로 쓸 때의 기록은 코드만 있고 시험은 current 모드만 함(가짜 AI에 CORS가 없어 브라우저 직접 호출이 안 됨).
 - 사용자 폰에서 0.1.9 다시 확인: 답 끝나면 첫 줄로, 버튼 한 줄인지.
@@ -280,6 +290,9 @@
 | `tests/conv6.cjs` | 프리셋 폴더 점검 (시험 프리셋을 만들었다 지움) |
 | `modules/chat-files/` | 채팅 파일 창 정리 (C 편의 3차, archive.js = 보관함, index.js = 요청 지켜보기·창 꾸미기) |
 | `modules/wand-drawer/` | 요술봉 앱 서랍 (C 편의 3차, menu.js = 원래 목록 읽기·누르기, model.js = 자료·breeze 가져오기, index.js = 창·dock, edit.js = 편집) |
+| `modules/char-shelf/` | 캐릭터 목록 창 (C 편의 3차, data.js = 실리태번 자료·일, view.js = HTML, index.js = 창) |
+| `core/search.js` | 초성·덜 친 글자 찾기 (프리셋 폴더·캐릭터 목록 창이 같이 씀) |
+| `tests/conv10.cjs` | 캐릭터 목록 창 1부 점검 (시험 캐릭터·그룹·태그를 만들었다 지움) |
 | `tests/conv9.cjs` | 요술봉 서랍 점검 (시험 줄 두 개를 목록에 넣음) |
 | `tests/conv8.cjs` | 채팅 파일 창 정리 점검 (시험 채팅·보관 파일을 만들었다 지움, Seraphina 필요) |
 | `tests/conv7.cjs` | 프리셋 폴더 자세히 보기 창 점검 (시험 프리셋·휴지통 사본을 만들었다 지움) |
@@ -359,6 +372,10 @@
 - `deleteLastMessage`(getContext)는 저장하지 않음 → 시험에서 `saveChat()`을 같이 부를 것.
 - 메시지 id를 보낸 시각으로 잡으면 같은 시각 메시지가 겹침 → 개수로 셈. 스와이프는 마지막 메시지 시각을 바꾸니 마지막 것은 빼고 봄.
 - 고른 탭에 `color: 바탕색` + `background: color-mix(currentColor …)`를 같이 쓰면 currentColor가 바뀐 글 색(바탕색)을 따라가서 탭이 바탕과 같아짐 → 배경은 `--SmartThemeBodyColor`처럼 이름 있는 색으로 (요술봉 서랍에서 겪음).
+- 창 요소에 `data-layout`처럼 안쪽 버튼과 같은 이름의 data 속성을 달면 `closest('[data-layout]')`가 창 자체를 잡아 모든 누름이 그 처리로 감 → 창에는 다른 이름(`data-look`) (캐릭터 목록 창에서 겪음).
+- `button { font: inherit }`를 아이콘 버튼(`class="fa-solid …"`)에도 주면 Font Awesome 글꼴이 덮여 네모로 보임 → `:not(.fa-solid)`.
+- 여는 동안 `transform: scale()` 애니메이션이 걸린 창을 getBoundingClientRect로 재서 html transform 보정을 하면 몇 px 틀림 → 잴 때만 transform·transition을 끔.
+- 테마의 `--SmartThemeBlurTintColor`는 반투명이라 떠 있는 창 바탕으로 쓰면 뒤 글이 비침 → 열 때 계산된 색의 rgb만 꺼내 불투명하게(`--cs-solid`).
 - 이 작업 환경의 백그라운드 실행은 시간 제한이 있어서 시험 실리태번 서버가 저절로 꺼짐 → 점검 명령 안에서 서버를 켜고 끝나면 끄는 방식이 안전.
 
 ## 5. 확인하는 방법
@@ -370,6 +387,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
