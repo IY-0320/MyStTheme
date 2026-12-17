@@ -4,9 +4,15 @@
 //                 editor (same as pressing the pencil). Buttons, links, inputs,
 //                 folding headers, code copy buttons and status frames are
 //                 skipped. Nothing happens while an editor is already open.
+//                 Taps are timed from the finger going down (pointerdown) and
+//                 caught on the way down (window, capture), so a slow script
+//                 that also reacts to taps on the text (a translation viewer
+//                 that opens the original under a paragraph) cannot stretch the
+//                 gaps between taps.
 // bottomButtons   The edit box gets a second "Confirm" / "Cancel" pair under
 //                 it, so a long message does not have to be scrolled back up.
-//                 They press SillyTavern's own buttons.
+//                 They press SillyTavern's own buttons. breeze always adds its
+//                 own pair (not switchable), so that one is hidden while ours is on.
 // deleteThenEdit  After confirming a delete, SillyTavern keeps "delete mode"
 //                 until the chat is saved, and a pencil pressed in that time
 //                 does nothing. Such a press is remembered and replayed as soon
@@ -47,6 +53,11 @@ async function until(test, ms) {
 
 // --- tap to edit
 
+function onPointerDown(event) {
+    if (!s || !event.isTrusted || !event.isPrimary) return;
+    s.down = { t: event.timeStamp, x: event.clientX, y: event.clientY };
+}
+
 function onTextClick(event) {
     if (!s || !event.isTrusted) return;
     const need = Number(s.ctx.options.tapEdit);
@@ -58,11 +69,16 @@ function onTextClick(event) {
         return;
     }
     const mes = text.closest('.mes');
-    const now = performance.now();
+    // the finger's own time: the click itself can be delivered late
+    const d = s.down;
+    const now = d && event.timeStamp - d.t < 2000 ? d.t : event.timeStamp;
+    const x = d ? d.x : event.clientX;
+    const y = d ? d.y : event.clientY;
+    s.down = null;
     const t = s.taps;
-    const near = Math.hypot(event.clientX - t.x, event.clientY - t.y) <= TAP_PX;
+    const near = Math.hypot(x - t.x, y - t.y) <= TAP_PX;
     if (t.mes === mes && now - t.t <= TAP_MS && near) t.n += 1;
-    else s.taps = { mes, n: 1, t: now, x: event.clientX, y: event.clientY };
+    else s.taps = { mes, n: 1, t: now, x, y };
     s.taps.t = now;
     if (s.taps.n < need) return;
     s.taps.n = 0;
@@ -75,6 +91,7 @@ function onTextClick(event) {
 /** Another extension (breeze, for one) already put its own bar next to the edit box. */
 function foreignBar(box) {
     for (const el of box.parentElement?.children ?? []) {
+        if (el.classList.contains('etk-edit-bottom')) continue; // breeze's: hidden by our css
         if (el !== box && !el.classList.contains('mst-eh-buttons')) return true;
     }
     return false;
@@ -227,11 +244,14 @@ export async function enable(ctx) {
     ctx.listen(window, 'click', onPencil, true);
     ctx.listen(window, 'click', onSendPress, true);
     ctx.listen(window, 'click', onBottomButton, true);
-    ctx.listen(document, 'click', onTextClick, false);
+    ctx.listen(window, 'pointerdown', onPointerDown, true);
+    ctx.listen(window, 'click', onTextClick, true);
     ctx.listen(window, 'keydown', onSendKey, true);
     ctx.listen(document, 'keydown', onHotkey, false);
     ctx.on(ctx.st().eventTypes.MESSAGE_DELETED, () => { if (s?.deleting) finishDelete(); });
     ctx.cleanup(() => clearTimeout(s?.deleteTimer));
+    syncOwnBar(ctx);
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-eh-own'));
 }
 
 export async function disable() {
@@ -239,8 +259,14 @@ export async function disable() {
     s = null;
 }
 
+/** While our pair is on, breeze's pair (always on in breeze) is hidden: one pair only. */
+function syncOwnBar(ctx) {
+    document.documentElement.classList.toggle('mst-eh-own', !!ctx.options.bottomButtons);
+}
+
 export function onOptionChange(ctx, key) {
     if (key === 'bottomButtons') {
+        syncOwnBar(ctx);
         if (ctx.options.bottomButtons) addBottomButtons();
         else document.querySelectorAll('.mst-eh-buttons').forEach((el) => el.remove());
     }
