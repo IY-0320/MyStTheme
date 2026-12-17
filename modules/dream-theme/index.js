@@ -14,8 +14,15 @@
 //   - Phone feel: no tap delay, no tap flash, calmer scrolling, no blur behind
 //     panels and no text shadow (both repaint on every scroll), fewer transitions.
 //
+// Stage 2-1: the chat screen (chat.js + chat.css): bubbles, the bottom row
+// (regenerate, dial, continue), the input pill, a long-press menu on bubbles,
+// and a steady screen height with the keyboard lifting only the input (kb.js).
+//
 // Everything is scoped under html.mst-dream, so switching the module off
 // removes all of it at once.
+
+import { startChat } from './chat.js';
+import { startKeyboard } from './kb.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
 
@@ -47,6 +54,33 @@ function applyOptions(ctx) {
     root.toggle('mst-dream-still', !ctx.options.motion);
 }
 
+// The keyboard part can be switched on and off on its own: it runs with its own
+// cleanup list so turning the option off undoes only that part.
+let kbPart = null;
+
+function syncKeyboard(ctx) {
+    if (ctx.options.kbStable && !kbPart) {
+        const disposers = [];
+        const sub = Object.create(ctx);
+        sub.cleanup = (fn) => (disposers.push(fn), fn);
+        sub.listen = (target, type, handler, options) => {
+            target.addEventListener(type, handler, options);
+            return sub.cleanup(() => target.removeEventListener(type, handler, options));
+        };
+        sub.rootClass = (name) => {
+            document.documentElement.classList.add(name);
+            return sub.cleanup(() => document.documentElement.classList.remove(name));
+        };
+        startKeyboard(sub);
+        kbPart = () => {
+            while (disposers.length) disposers.pop()();
+        };
+    } else if (!ctx.options.kbStable && kbPart) {
+        kbPart();
+        kbPart = null;
+    }
+}
+
 export async function enable(ctx) {
     ctx.rootClass('mst-dream');
     ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still'));
@@ -67,12 +101,20 @@ export async function enable(ctx) {
     if (bg?.parentElement) bg.after(scene);
     else document.body.prepend(scene);
     ctx.cleanup(() => scene.remove());
+
+    startChat(ctx);
+    syncKeyboard(ctx);
+    ctx.cleanup(() => {
+        kbPart?.();
+        kbPart = null;
+    });
 }
 
 export async function disable() {
     // Everything registered through ctx is removed by the loader.
 }
 
-export function onOptionChange(ctx) {
-    applyOptions(ctx);
+export function onOptionChange(ctx, key) {
+    if (key === 'kbStable') syncKeyboard(ctx);
+    else applyOptions(ctx);
 }

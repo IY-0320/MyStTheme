@@ -1,0 +1,73 @@
+// Dreamcore theme: steady screen height on phones, and the keyboard.
+//
+// Phone browsers change the page height when the keyboard opens and when the
+// address bar slides in and out. SillyTavern sizes the chat, the panels and the
+// background from that height, so all of them are laid out again each time.
+// Here the height is measured once and kept while typing; when the keyboard
+// opens only the input (and the row above it) is lifted by the keyboard's
+// height, and the chat gets the same room at its bottom.
+// The height is measured again when the screen turns, and whenever it grows
+// or nothing is being typed.
+
+function typing() {
+    const a = document.activeElement;
+    if (!a) return false;
+    if (a.isContentEditable || a.tagName === 'TEXTAREA') return true;
+    return a.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|color|file|image)$/i.test(a.type);
+}
+
+export function startKeyboard(ctx) {
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const chat = document.getElementById('chat');
+    let H = 0;
+    let kb = -1;
+    let frame = 0;
+    let stopped = false;
+
+    function update(force) {
+        frame = 0;
+        if (stopped) return;
+        const h = Math.round(Math.max(window.innerHeight, vv ? vv.height : 0));
+        if (force || !H || h > H || !typing()) H = h;
+        const visibleBottom = vv ? vv.height + vv.offsetTop : window.innerHeight;
+        const next = Math.max(0, Math.round(H - visibleBottom));
+        root.style.setProperty('--mst-app-h', `${H}px`);
+        if (next === kb) return;
+        const stick = chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+        kb = next;
+        root.style.setProperty('--mst-kb', `${kb}px`);
+        if (stick) chat.scrollTop = chat.scrollHeight;
+    }
+    const later = () => {
+        if (!frame) frame = requestAnimationFrame(() => update(false));
+    };
+
+    ctx.rootClass('mst-dream-kb');
+    update(true);
+    ctx.cleanup(() => {
+        stopped = true;
+        cancelAnimationFrame(frame);
+        root.style.removeProperty('--mst-app-h');
+        root.style.removeProperty('--mst-kb');
+    });
+
+    if (vv) {
+        ctx.listen(vv, 'resize', later);
+        ctx.listen(vv, 'scroll', later);
+    }
+    ctx.listen(window, 'resize', later);
+    ctx.listen(document, 'focusin', later);
+    ctx.listen(document, 'focusout', () => setTimeout(later, 100));
+    ctx.listen(window, 'orientationchange', () => setTimeout(() => update(true), 350));
+
+    return {
+        get height() {
+            return H;
+        },
+        get keyboard() {
+            return kb;
+        },
+        update,
+    };
+}

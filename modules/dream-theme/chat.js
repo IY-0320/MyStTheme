@@ -1,0 +1,284 @@
+// Dreamcore theme, chat screen (stage 2-1).
+//
+//   - Bottom row over the chat: new reply as a new swipe (↻), dial, continue (→). Until the
+//     dial gets its own half-moon menu (stage 3) it opens SillyTavern's own
+//     ≡ menu, placed above the dial. The buttons press SillyTavern's own menu
+//     items, so everything SillyTavern checks before generating still applies.
+//   - Tap a bubble and a small ⋯ shows at its top (like SillyTavern's icons);
+//     tap the ⋯ for the menu: edit, copy, every message icon SillyTavern or
+//     another extension shows for it, delete. Selecting text still works as
+//     before (a drag or a selection does not count as a tap).
+//   - Group chats: a class on <html> so the CSS can show a small face by the name.
+
+// Parts of a bubble that keep their own tap (the ⋯ does not show for them).
+const OWN_TAP = [
+    '.mes_edit_buttons', '.swipe_left', '.swipe_right', '.swipes-counter', '.mst-dc-more', '.avatar',
+    'textarea', 'input', 'select', 'button', 'a', 'summary', '.mes_img', '.mes_media_wrapper img', '[contenteditable="true"]',
+].join(',');
+
+/** Tap an element the way a finger would: some SillyTavern buttons listen to pointerup, most to click. */
+function press(el) {
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch' }));
+    el.click();
+}
+
+/** SillyTavern's html transform shifts fixed elements: measure and correct. */
+function fixTransform(el, left, top) {
+    const r = el.getBoundingClientRect();
+    const dx = r.left - left;
+    const dy = r.top - top;
+    if (Math.abs(dx) > 0.5) el.style.left = `${Math.round(left - dx)}px`;
+    if (Math.abs(dy) > 0.5) el.style.top = `${Math.round(top - dy)}px`;
+}
+
+function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+}
+
+function iconClasses(btn) {
+    const fa = [...btn.classList].filter(c => c.startsWith('fa'));
+    return fa.length ? fa.join(' ') : 'fa-solid fa-circle-dot';
+}
+
+function labelOf(btn) {
+    return (btn.getAttribute('title') || btn.dataset.tooltip || btn.getAttribute('aria-label') || btn.textContent || '').split('\n')[0].trim();
+}
+
+function isEditing(mes) {
+    return !!mes.querySelector('#curEditTextarea');
+}
+
+export function startChat(ctx) {
+    const root = document.documentElement;
+    const st = () => ctx.st();
+
+    /* ---------- group class ---------- */
+
+    const syncGroup = () => root.classList.toggle('mst-dream-group', !!st().groupId);
+    syncGroup();
+    ctx.on(st().eventTypes.CHAT_CHANGED, syncGroup);
+    ctx.cleanup(() => root.classList.remove('mst-dream-group'));
+
+    /* ---------- bottom row ---------- */
+
+    const formSheld = document.getElementById('form_sheld');
+    if (formSheld) {
+        const row = document.createElement('div');
+        row.id = 'mst-dc-row';
+        row.innerHTML = `
+            <button type="button" class="mst-dc-round" data-act="regen" title="새 답 받기 (스와이프로 추가)"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" class="mst-dc-dial" data-act="dial" title="다이얼 (메뉴)"><i class="fa-solid fa-cloud"></i><span>다이얼</span></button>
+            <button type="button" class="mst-dc-round" data-act="cont" title="이어 쓰기"><i class="fa-solid fa-arrow-right"></i></button>`;
+        formSheld.prepend(row);
+        ctx.cleanup(() => row.remove());
+
+        ctx.listen(row, 'click', (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            e.stopPropagation();
+            const act = btn.dataset.act;
+            if (act === 'regen') newReply().catch(err => ctx.log.error('New reply failed', err));
+            else if (act === 'cont') $('#option_continue').trigger('click');
+            else if (act === 'dial') openStMenu(btn);
+        });
+    }
+
+    /**
+     * ↻: a new reply as a new swipe, so the old replies stay (‹ › in the bubble goes back to them).
+     * Goes to the last swipe first, then swipes right, which asks for a new one.
+     * If the last message is mine, SillyTavern's regenerate answers it.
+     */
+    async function newReply() {
+        const c = st();
+        const last = c.chat?.[c.chat.length - 1];
+        if (!last || last.is_user || last.is_system || !c.swipe?.right) {
+            $('#option_regenerate').trigger('click');
+            return;
+        }
+        const n = Array.isArray(last.swipes) ? last.swipes.length : 1;
+        if ((last.swipe_id ?? 0) < n - 1) await c.swipe.to(null, 'right', { forceSwipeId: n - 1, forceDuration: 0 });
+        await c.swipe.right();
+    }
+
+    const menuProps = ['position', 'left', 'top', 'right', 'bottom', 'inset', 'transform', 'margin'];
+    ctx.cleanup(() => {
+        const menu = document.getElementById('options');
+        if (menu) for (const p of menuProps) menu.style.removeProperty(p);
+    });
+
+    /** Open SillyTavern's ≡ menu (its button is hidden) and put it above the dial. */
+    function openStMenu(dial) {
+        const menu = document.getElementById('options');
+        const wasOpen = menu && getComputedStyle(menu).display !== 'none';
+        // triggerHandler: a bubbling click would reach SillyTavern's "click outside closes it" at once.
+        $('#options_button').triggerHandler('click');
+        if (!menu || wasOpen) return;
+        requestAnimationFrame(() => {
+            const d = dial.getBoundingClientRect();
+            menu.style.setProperty('position', 'fixed', 'important');
+            menu.style.setProperty('inset', 'auto', 'important');
+            menu.style.setProperty('transform', 'none', 'important');
+            menu.style.setProperty('margin', '0', 'important');
+            const w = menu.offsetWidth;
+            const h = menu.offsetHeight;
+            const left = clamp(d.left + d.width / 2 - w / 2, 8, window.innerWidth - w - 8);
+            const top = Math.max(8, d.top - h - 8);
+            menu.style.setProperty('left', `${left}px`, 'important');
+            menu.style.setProperty('top', `${top}px`, 'important');
+            const r = menu.getBoundingClientRect();
+            if (Math.abs(r.left - left) > 0.5) menu.style.setProperty('left', `${Math.round(2 * left - r.left)}px`, 'important');
+            if (Math.abs(r.top - top) > 0.5) menu.style.setProperty('top', `${Math.round(2 * top - r.top)}px`, 'important');
+        });
+    }
+
+    /* ---------- ⋯ in each bubble ---------- */
+
+    const chat = document.getElementById('chat');
+    if (!chat) return;
+
+    function addMore(mes) {
+        if (mes.querySelector(':scope > .mst-dc-more')) return;
+        const more = document.createElement('div');
+        more.className = 'mst-dc-more fa-solid fa-ellipsis';
+        more.title = '메뉴';
+        mes.appendChild(more);
+    }
+    const addAll = () => chat.querySelectorAll(':scope > .mes').forEach(addMore);
+    addAll();
+    ctx.observe(chat, (records) => {
+        for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains('mes')) addMore(n);
+    }, { childList: true });
+    ctx.cleanup(() => chat.querySelectorAll('.mst-dc-more').forEach(el => el.remove()));
+
+    ctx.listen(chat, 'click', (e) => {
+        const more = e.target.closest('.mst-dc-more');
+        if (!more) return;
+        e.stopPropagation();
+        const r = more.getBoundingClientRect();
+        openMenu(more.closest('.mes'), r.right, r.bottom);
+    });
+
+    /* ---------- tap shows the ⋯ ---------- */
+
+    let shown = null;
+    const hideMore = () => {
+        shown?.classList.remove('mst-dc-show');
+        shown = null;
+    };
+    ctx.cleanup(hideMore);
+    ctx.on(st().eventTypes.CHAT_CHANGED, hideMore);
+
+    ctx.listen(chat, 'click', (e) => {
+        if (e.target.closest('.mst-dc-more')) return;
+        const mes = e.target.closest('.mes');
+        if (!mes || e.target.closest(OWN_TAP) || isEditing(mes)) return;
+        // a drag that selected text is not a tap
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed && String(sel).trim()) return;
+        if (shown === mes) return;
+        hideMore();
+        shown = mes;
+        mes.classList.add('mst-dc-show');
+    });
+    // a tap anywhere outside the chat bubbles hides it again
+    ctx.listen(document, 'click', (e) => {
+        if (shown && !shown.contains(e.target) && !e.target.closest('#mst-dc-menu, #mst-dc-menu-shade')) hideMore();
+    });
+
+    /* ---------- the menu ---------- */
+
+    let menuEl = null;
+    let shadeEl = null;
+
+    function closeMenu() {
+        menuEl?.remove();
+        shadeEl?.remove();
+        menuEl = null;
+        shadeEl = null;
+    }
+    ctx.cleanup(closeMenu);
+    ctx.on(st().eventTypes.CHAT_CHANGED, closeMenu);
+    ctx.listen(document, 'keydown', (e) => {
+        if (e.key === 'Escape' && menuEl) closeMenu();
+    });
+
+    /** Message icons that are really available for this bubble right now. */
+    function extraButtons(mes) {
+        mes.classList.add('mst-dc-probe');
+        const list = [...mes.querySelectorAll('.extraMesButtons > *, .mes_buttons > .mes_bookmark, .mes_buttons > :not(.extraMesButtonsHint):not(.extraMesButtons):not(.mes_edit):not(.mes_bookmark)')]
+            .filter(b => !b.matches('.mes_copy') && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden');
+        mes.classList.remove('mst-dc-probe');
+        return list;
+    }
+
+    function openMenu(mes, x, y) {
+        closeMenu();
+        if (!mes || isEditing(mes)) return;
+        const id = Number(mes.getAttribute('mesid'));
+        const msg = st().chat?.[id];
+        if (!msg) return;
+
+        const items = [];
+        const edit = mes.querySelector('.mes_edit');
+        if (edit) items.push({ icon: 'fa-solid fa-pencil', label: '고치기', run: () => edit.click() });
+        const copy = mes.querySelector('.mes_copy');
+        if (copy) items.push({ icon: 'fa-solid fa-copy', label: '복사', run: () => press(copy) });
+        const extras = extraButtons(mes);
+        if (extras.length) items.push('hr');
+        for (const b of extras) {
+            const label = labelOf(b);
+            if (label) items.push({ icon: iconClasses(b), label, run: () => press(b) });
+        }
+        items.push('hr');
+        const swipes = Array.isArray(msg.swipes) ? msg.swipes.length : 0;
+        items.push({
+            icon: 'fa-solid fa-trash-can', label: swipes > 1 ? '지우기 (이 스와이프 또는 메시지)' : '지우기', danger: true,
+            run: () => st().deleteMessage(id, swipes > 1 ? (msg.swipe_id ?? 0) : undefined, true),
+        });
+
+        shadeEl = document.createElement('div');
+        shadeEl.id = 'mst-dc-menu-shade';
+        shadeEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            closeMenu();
+        });
+        menuEl = document.createElement('div');
+        menuEl.id = 'mst-dc-menu';
+        menuEl.setAttribute('role', 'menu');
+        const runs = [];
+        menuEl.innerHTML = items.map((it) => {
+            if (it === 'hr') return '<hr>';
+            runs.push(it.run);
+            const safe = it.label.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+            return `<button type="button" role="menuitem" class="mst-dc-item${it.danger ? ' mst-dc-danger' : ''}" data-i="${runs.length - 1}"><i class="${it.icon}"></i><span>${safe}</span></button>`;
+        }).join('').replace(/^<hr>|<hr>(?=<hr>)|<hr>$/g, '');
+        menuEl.addEventListener('click', (e) => {
+            const b = e.target.closest('.mst-dc-item');
+            if (!b) return;
+            e.stopPropagation();
+            const run = runs[Number(b.dataset.i)];
+            closeMenu();
+            try {
+                const out = run();
+                if (out?.catch) out.catch(err => ctx.log.error('Menu action failed', err));
+            } catch (err) {
+                ctx.log.error('Menu action failed', err);
+            }
+        });
+        document.body.append(shadeEl, menuEl);
+
+        const w = menuEl.offsetWidth;
+        const h = menuEl.offsetHeight;
+        const vw = window.innerWidth;
+        const vh = window.visualViewport?.height ?? window.innerHeight;
+        const left = clamp(x - w / 2, 8, vw - w - 8);
+        const top = y + 8 + h < vh - 8 ? y + 8 : clamp(y - h - 8, 8, vh - h - 8);
+        menuEl.style.left = `${left}px`;
+        menuEl.style.top = `${top}px`;
+        fixTransform(menuEl, left, top);
+        fixTransform(shadeEl, 0, 0);
+    }
+
+    // Small hooks for tests.
+    return { openMenu, closeMenu };
+}

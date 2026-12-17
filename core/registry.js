@@ -34,8 +34,8 @@ export const MODULES = [
     {
         id: 'dream-theme',
         name: '드림코어 테마 (하늘 복도)',
-        desc: '실리태번 화면을 하늘 복도 드림코어 테마로 바꿔요. 지금은 폰에서만 켜져요. 끄면 쓰시던 실리태번 테마로 그대로 돌아가요. MST 창들도 이 테마 색을 따라가요. 지금 판: 색·글꼴·배경·기본 창 모양·폰 터치 다듬기 (채팅 화면·다이얼은 다음 판에서).',
-        replaces: ['Performance Optimizer: 🤟 모바일 터치 최적화, 🎬 모바일 렌더링 최적화 (이 테마를 켰을 때만)'],
+        desc: '실리태번 화면을 하늘 복도 드림코어 테마로 바꿔요. 지금은 폰에서만 켜져요. 끄면 쓰시던 실리태번 테마로 그대로 돌아가요. MST 창들도 이 테마 색을 따라가요. 지금 판: 색·글꼴·배경·기본 창 모양·폰 터치 다듬기, 채팅 화면(말풍선, 아래 줄 ↻·다이얼·→, 입력칸, 말풍선을 누르면 위에 ⋯ → 메뉴). 다이얼은 지금은 실리태번의 ≡ 메뉴를 열어요 (반달 메뉴는 다음 판). 왼쪽 캐릭터 칸도 다음 판.',
+        replaces: ['Performance Optimizer: 🤟 모바일 터치 최적화, 🎬 모바일 렌더링 최적화 (이 테마를 켰을 때만)', 'Performance Optimizer: 📱 모바일 레이아웃 안정화 (이 테마의 "화면 높이 고정" 옵션을 켰을 때만)'],
         category: 'look',
         css: true,
         enabled: false,
@@ -47,6 +47,7 @@ export const MODULES = [
             },
             { key: 'scene', type: 'bool', label: '바닥·아치 문·무지개·작은 그림 그리기', default: true },
             { key: 'motion', type: 'bool', label: '빛 번짐·반짝임 움직이기', default: true },
+            { key: 'kbStable', type: 'bool', label: '화면 높이 고정 + 키보드가 열리면 입력칸만 올리기', default: true },
         ],
     },
     {

@@ -1,0 +1,439 @@
+/*
+ * Dreamcore theme, chat screen (stage 2-1). Imported by style.css.
+ *
+ * 1. Messages as rounded bubbles: name on top, time and swipes in a footer line.
+ * 2. Bottom row floating over the chat: regenerate, dial, continue.
+ * 3. Input as a white pill with a round send button.
+ * 4. Message menu (tap a bubble, then its ⋯).
+ * 5. Stable height and keyboard lift (html.mst-dream-kb, set by kb.js).
+ */
+
+/* ---------- 1. bubbles ---------- */
+
+html.mst-dream #chat {
+    padding: 12px 0 70px;
+    border: 0;
+}
+
+html.mst-dream #chat .mes {
+    align-self: stretch;
+    width: auto;
+    margin: 0 12px 10px 12px;
+    padding: 12px 14px 30px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background-color: var(--SmartThemeBotMesBlurTintColor);
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.06);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+html.mst-dream #chat .mes[is_user="true"] {
+    margin-left: 40px;
+    background-color: var(--SmartThemeUserMesBlurTintColor);
+}
+
+html.mst-dream #chat .mes[is_system="true"] {
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+html.mst-dream #chat .last_mes {
+    margin-bottom: 10px !important;
+}
+
+/* No big picture next to each bubble. Group chats get a small face by the name. */
+html.mst-dream #chat .mesAvatarWrapper {
+    display: none;
+}
+
+html.mst-dream.mst-dream-group #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
+    display: block;
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    padding: 0;
+    margin: 0;
+}
+
+html.mst-dream.mst-dream-group #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 12px;
+    flex: none;
+}
+
+html.mst-dream.mst-dream-group #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar img {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+html.mst-dream.mst-dream-group #chat .mes:not([is_user="true"]) .mesAvatarWrapper> :not(.avatar) {
+    display: none;
+}
+
+html.mst-dream.mst-dream-group #chat .mes:not([is_user="true"]) .ch_name {
+    padding-left: 30px;
+}
+
+html.mst-dream #chat .mes_block {
+    padding-left: 0;
+    overflow: visible;
+}
+
+html.mst-dream #chat .ch_name .name_text {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mst-text-dim);
+}
+
+html.mst-dream #chat .mes_text {
+    padding: 2px 0 0 0;
+    line-height: 1.7;
+}
+
+/* Footer line: time on the left, ‹ 2/3 › on the right. */
+html.mst-dream #chat .mes .timestamp {
+    position: absolute;
+    left: 14px;
+    bottom: 8px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--mst-text-dim);
+    white-space: nowrap;
+    max-width: calc(100% - 140px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.mst-dream #chat .mes[is_user="true"] .timestamp {
+    left: auto;
+    right: 14px;
+    max-width: calc(100% - 28px);
+}
+
+html.mst-dream #chat .mes .swipe_left,
+html.mst-dream #chat .mes .swipe_right {
+    width: 24px;
+    height: 20px;
+    font-size: 12px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.6;
+    color: var(--mst-text-dim);
+}
+
+html.mst-dream #chat .mes .swipe_left {
+    position: absolute;
+    left: auto;
+    right: 76px;
+    bottom: 6px;
+    top: auto;
+}
+
+html.mst-dream #chat .mes .swipeRightBlock {
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    flex-direction: row-reverse;
+    align-items: center;
+}
+
+html.mst-dream #chat .mes .swipes-counter {
+    min-width: 0;
+    width: 42px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    font-size: 11px;
+    opacity: 0.8;
+    color: var(--mst-text-dim);
+}
+
+/* SillyTavern's small icons above each message: reached through the long-press menu instead. */
+html.mst-dream #chat .mes .mes_buttons {
+    display: none;
+}
+
+/* The small "⋯" in the top-right corner: shows after a tap on the bubble, opens the menu. */
+html.mst-dream .mst-dc-more {
+    position: absolute;
+    right: 8px;
+    top: 6px;
+    width: 30px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    color: var(--mst-text-dim);
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+}
+
+/* Shown after a tap on the bubble. */
+html.mst-dream #chat .mes.mst-dc-show .mst-dc-more {
+    opacity: 0.75;
+    pointer-events: auto;
+    background: rgba(238, 232, 246, 0.9);
+}
+
+html.mst-dream #chat .mes:has(#curEditTextarea) .mst-dc-more {
+    display: none;
+}
+
+/* Used for a moment by chat.js to find which of the hidden icons are really available. */
+html.mst-dream #chat .mes.mst-dc-probe .mes_buttons,
+html.mst-dream #chat .mes.mst-dc-probe .extraMesButtons {
+    display: flex !important;
+}
+
+/* While a message is being edited, keep its edit buttons readable. */
+html.mst-dream #chat .mes .mes_edit_buttons .menu_button {
+    border-radius: 12px;
+}
+
+/* ---------- 2. bottom row ---------- */
+
+html.mst-dream #form_sheld {
+    position: relative;
+    padding: 0 12px 12px;
+    overflow: visible;
+}
+
+#mst-dc-row {
+    display: none;
+}
+
+html.mst-dream #mst-dc-row {
+    display: flex;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 100%;
+    height: 64px;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 31;
+}
+
+html.mst-dream #mst-dc-row>button {
+    pointer-events: auto;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.55);
+    color: #3A4560;
+    font-family: inherit;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.06);
+}
+
+html.mst-dream #mst-dc-row .mst-dc-round {
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+html.mst-dream #mst-dc-row .mst-dc-dial {
+    width: 112px;
+    height: 56px;
+    border-radius: 56px 56px 0 0;
+    border-bottom: 0;
+    margin-bottom: 6px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+html.mst-dream #mst-dc-row .mst-dc-dial i {
+    font-size: 16px;
+}
+
+html.mst-dream #mst-dc-row button:active {
+    background: rgba(238, 232, 246, 0.95);
+}
+
+html.mst-dream #mst-dc-row button[disabled] {
+    opacity: 0.45;
+}
+
+/* SillyTavern's menu opened from the dial: placed above the dial by chat.js. */
+html.mst-dream #options .options-content {
+    border-radius: 18px;
+    background-color: rgba(250, 249, 252, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 40px rgba(58, 69, 96, 0.16);
+}
+
+/* ---------- 3. input pill ---------- */
+
+html.mst-dream #send_form {
+    min-height: 54px;
+    border-radius: 27px;
+    border: 1px solid #E6DEEF;
+    background-color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.06);
+    padding: 5px 5px 5px 10px;
+}
+
+html.mst-dream #nonQRFormItems {
+    align-items: center;
+}
+
+html.mst-dream #send_textarea {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #3A4560;
+    padding: 8px 6px;
+}
+
+html.mst-dream #send_textarea::placeholder {
+    color: var(--mst-text-dim);
+}
+
+/* Moved to the row and the dial. */
+html.mst-dream #options_button,
+html.mst-dream #mes_continue,
+html.mst-dream #mes_impersonate {
+    display: none !important;
+}
+
+html.mst-dream #rightSendForm>#send_but,
+html.mst-dream #send_form .mes_stop {
+    width: 42px;
+    height: 42px;
+    border-radius: 21px;
+    background:
+        radial-gradient(80% 100% at 20% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 65%),
+        radial-gradient(80% 100% at 85% 80%, rgba(230, 236, 242, 0.9), rgba(230, 236, 242, 0) 65%),
+        linear-gradient(160deg, #F4F0EE, #EEEBF0);
+    color: #3A4560;
+    font-size: 16px;
+    opacity: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+html.mst-dream #send_but::before {
+    content: "\f062";
+}
+
+/* ---------- 4. message menu ---------- */
+
+#mst-dc-menu {
+    position: fixed;
+    z-index: 10050;
+    min-width: 180px;
+    max-width: calc(100vw - 24px);
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(250, 249, 252, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 40px rgba(58, 69, 96, 0.18);
+    color: #3A4560;
+    font-family: var(--mainFontFamily);
+    font-size: 14px;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#mst-dc-menu .mst-dc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#mst-dc-menu .mst-dc-item:active,
+#mst-dc-menu .mst-dc-item:hover {
+    background: rgba(238, 232, 246, 0.95);
+}
+
+#mst-dc-menu .mst-dc-item i {
+    width: 18px;
+    text-align: center;
+    opacity: 0.7;
+}
+
+#mst-dc-menu .mst-dc-item.mst-dc-danger {
+    color: #C0485A;
+}
+
+#mst-dc-menu hr {
+    border: 0;
+    border-top: 1px solid rgba(58, 69, 96, 0.1);
+    margin: 4px 8px;
+}
+
+/* inset: 0 would give no height: SillyTavern's html (transform, height 0) is the box fixed elements size from. */
+#mst-dc-menu-shade {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10049;
+    background: transparent;
+}
+
+/* ---------- 5. stable height + keyboard ---------- */
+
+html.mst-dream.mst-dream-kb body {
+    height: var(--mst-app-h) !important;
+}
+
+html.mst-dream.mst-dream-kb #bg1,
+html.mst-dream.mst-dream-kb #bg_custom,
+html.mst-dream.mst-dream-kb #mst-dream-scene {
+    height: var(--mst-app-h) !important;
+}
+
+html.mst-dream.mst-dream-kb #sheld {
+    height: calc(var(--mst-app-h) - 36px) !important;
+    max-height: calc(var(--mst-app-h) - 36px) !important;
+}
+
+html.mst-dream.mst-dream-kb .drawer-content {
+    max-height: calc(var(--mst-app-h) - 45px) !important;
+}
+
+html.mst-dream.mst-dream-kb .scrollableInner {
+    max-height: calc(var(--mst-app-h) - 90px) !important;
+}
+
+/* Keyboard open: lift the input and the row, give the chat the same room. */
+html.mst-dream.mst-dream-kb #form_sheld {
+    transform: translateY(calc(-1 * var(--mst-kb, 0px)));
+}
+
+html.mst-dream.mst-dream-kb #chat {
+    margin-bottom: var(--mst-kb, 0px);
+}
