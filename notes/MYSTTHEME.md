@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.13: 프리셋 폴더 2부 — 자세히 보기 창(detail.js, 열 때만 불러옴): 폴더 만들기·이름·위 폴더·색·메모·지우기, 프리셋 줄 펼쳐 이름 바꾸기·폴더 옮기기·메모(쓰는 대로 저장)·즐겨찾기·쓰기·휴지통, 끌어 옮기기(마우스는 조금 움직이면, 폰은 0.4초 꾹), 여러 개 고르기(폴더로·즐겨찾기·이름 정리 미리보기·휴지통), 휴지통(7일, 되살리기·아주 지우기), 같은 내용 찾기, 지난 버전 한 번에 고르기, 폴더 밖 프리셋 이름별 폴더 만들기. 프리셋 칸 옆 폴더 버튼, 목록 머리 버튼. 자료·바꾸기는 model.js로 나눔.
 - 0.1.12: 편의 3차 둘째 모듈 preset-folders(프리셋 폴더) 1부 — 목록 창(내 폴더·이름별, 즐겨찾기, 초성 찾기, 지난 버전 접기, 폴더 색·아이콘, 입력창 버튼). 자세히 보기 창(폴더 만들기·옮기기·이름 바꾸기·휴지통·메모)은 2부. 기본 꺼짐.
 - 0.1.11: 편의 3차 첫 모듈 connection-list(연결 프로필 목록) + 공용 목록 창 `ui/select-popup.js` + 모듈 저장 자료 `ctx.data()`. 기본 꺼짐.
 - 0.1.10: 프리셋 스탬프에 Interpres 번역 모델 기록, 실리태번 토큰 수 설정이 꺼져 있어도 패널에서 토큰 수 셈. 답 정보 기능을 진짜 생성으로 모두 점검(`tests/conv4.cjs`).
@@ -133,9 +134,16 @@
   - `index.js`: `#settings_preset_openai`(옵션 글 = 프리셋 이름)을 누르면 목록. 고르면 jQuery로 val + change(실리태번이 불러옴). 머리: 내 폴더/이름별, 모두 접기, 두 단. 찾기 칸. 입력창 버튼(`#rightSendForm` 맨 앞, 전개지시 `.dm-compact--button`이 있으면 그 왼쪽)에서 열면 짧은 목록(찾기 + 줄, 한 단). 지금 프리셋까지 가는 폴더는 이번에만 열어 보여 줌. 연 폴더는 저장. 새 프리셋은 같은 계열이 가장 많은 내 폴더 맨 앞에 자동으로(breeze와 같음). 프리셋 목록이 바뀌면(옵션 변화 관찰) 다시 그림.
   - `tests/conv6.cjs` (PC·폰): 시험 프리셋 10개 저장(끝에 지움), breeze 자료 복사, 폴더·즐겨찾기·폴더 밖, 화면 안, 지금 표시, 이모지 색, 지난 버전 접기·펼치기, 하위 폴더, 연 폴더 기억, 고르기, 초성 찾기+폴더 이름 힌트, 별, 이름별 보기, 두 단, 바깥 누르기, 입력창 버튼 짧은 목록, 끄기. 전부 통과. smoke·conv5도 통과.
 
+- **0.1.13** (사용자: "응 2부 진행하자~"):
+  - `model.js`: 자료(D, save, onChange 알림)와 모든 바꾸기(폴더 만들기·옮기기·지우기, 프리셋 옮기기, 즐겨찾기, 메모)를 index.js에서 떼어 냄. 목록 창과 자세히 보기 창이 같은 것을 씀.
+  - **프리셋 파일은 내부 파일 없이 다룸**: `getContext().getPresetManager('openai').getPresetList()`가 살아 있는 `{presets, preset_names, settings}`를 줌. 이름 바꾸기 = `/api/presets/save`(새 이름) → `PRESET_RENAMED_BEFORE` → `/api/presets/delete`(옛 이름) → preset_names·옵션 글·`preset_settings_openai`·연결 프로필의 preset 고치기 → 폴더·즐겨찾기·메모 이름도 옮김 → `PRESET_RENAMED`. `manager.savePreset`은 그 프리셋을 골라 버려서(쓰던 바뀐 설정이 날아감) 안 씀.
+  - **휴지통** = 지우기 전에 `/api/files/upload`로 `user/files/mst-preset-trash-<id>.json`({name, at, preset}) 사본 → 지우기 → `d.trash`에 {id,name,at,path}. 되살리기는 사본을 읽어 save + 옵션 추가. 7일 지나면 목록을 열 때 사본 파일까지 지움. 지금 쓰는 프리셋은 휴지통으로 못 보냄.
+  - `detail.js`: PC = 왼쪽 폴더 + 오른쪽 프리셋, 위 막대로 옮기고 오른쪽 아래로 크기 바꿈(화면 폭 200px 단위마다 따로 기억). 폰(700px 아래) = 아래에서 올라오는 판, 위 손잡이로 높이, 위쪽 옆으로 미는 줄에 전체·즐겨찾기·폴더 펼치기·**모든 폴더**·폴더 밖(꾹 눌러 끈 프리셋을 그 위에 놓을 수 있게). 창 안 누름은 위로 안 보냄(서랍 안 닫힘). 글 쓰는 중·끄는 중에는 다시 그리지 않음.
+  - `tests/conv7.cjs` (PC·폰): 버튼으로 열기·화면 안·서랍 유지, 새 폴더·이름·색·메모, 찾기, 메뉴로 옮기기, 메모 자동 저장, 이름 바꾸기(서버 파일까지·메모·폴더 따라감), 끌어 옮기기(PC 마우스, 폰 CDP 터치 꾹), 별, 휴지통·되살리기(서버 파일까지)·아주 지우기(사본 파일까지), 이름 정리 미리보기·바꾸기·즐겨찾기 따라감, 같은 내용 찾기, 닫기, 목록 머리 버튼, 끄기. 전부 통과. conv6·conv5·smoke도 통과.
+
 ### 아직 안 한 것 / 열린 일
-- 프리셋 폴더 2부: 자세히 보기 창 (폴더 만들기·이름·색·메모·지우기, 프리셋 끌어 옮기기, 프리셋 이름 바꾸기·휴지통 = 실리태번 /api/presets/save·delete + 사본 보관, 여러 개 이름 정리, 프리셋 칸 옆 폴더 버튼).
-- 프리셋 폴더 1부 사용자 확인 (사용자는 "체크는 나중에 한번에").
+- 프리셋 폴더 1·2부 사용자 확인 (사용자는 "체크는 나중에 한번에"). 실물 폰에서 꾹 눌러 끌기가 스크롤·글 고르기와 부딪히지 않는지.
+- 다음: 채팅 파일 창 정리 → 요술봉 서랍 → 캐릭터 목록 창 (차례가 되면 breeze 세부 설정 캡처를 사용자에게 부탁).
 - 연결 프로필 목록: 사용자 실물 확인 필요 (안드로이드 웹뷰에서 프로필 칸을 눌렀을 때 기본 선택 창이 안 뜨는지, 아이패드 사파리도). breeze 버튼 자리가 "입력창 줄"이 아니었으면 추가.
 - Interpres를 custom·proxy 모드로 쓸 때의 기록은 코드만 있고 시험은 current 모드만 함(가짜 AI에 CORS가 없어 브라우저 직접 호출이 안 됨).
 - 사용자 폰에서 0.1.9 다시 확인: 답 끝나면 첫 줄로, 버튼 한 줄인지.
@@ -243,8 +251,9 @@
 | `tests/conv3.cjs` | 진짜 생성으로 점검 (답 끝나면 새 메시지 보기, 긴 채팅 스크롤, 고치기 버튼 줄) |
 | `modules/connection-list/` | 연결 프로필 목록 (C 편의 3차) |
 | `ui/select-popup.js` | 공용 목록 창 (select 대신 뜨는 창, 버튼에서 여는 창) |
-| `modules/preset-folders/` | 프리셋 폴더 (C 편의 3차, logic.js = 계산, index.js = 목록 창·버튼) |
+| `modules/preset-folders/` | 프리셋 폴더 (C 편의 3차, logic.js = 계산, model.js = 자료·바꾸기·파일(이름 바꾸기·휴지통), index.js = 목록 창·버튼, detail.js = 자세히 보기 창) |
 | `tests/conv6.cjs` | 프리셋 폴더 점검 (시험 프리셋을 만들었다 지움) |
+| `tests/conv7.cjs` | 프리셋 폴더 자세히 보기 창 점검 (시험 프리셋·휴지통 사본을 만들었다 지움) |
 | `tests/conv5.cjs` | 연결 프로필 목록 점검 (시험 프로필을 만들었다 지움) |
 | `tests/conv4.cjs` | 답 정보(프리셋 스탬프·들어간 월드인포)를 진짜 생성으로 점검 + Interpres 번역 + breeze 옛 기록 |
 | `tests/fake-ai.cjs` | 시험용 가짜 AI 서버 (conv3가 스스로 띄움) |
@@ -313,6 +322,10 @@
 - select를 누를 때 기본 선택 창을 막으려면: 마우스는 mousedown에서 preventDefault, 손가락은 움직이지 않은 touchend에서 preventDefault(touchstart에서 막으면 스크롤이 안 됨). window 캡처 단계에서 받아야 실리태번보다 먼저 받음.
 - 목록 창 안에서 누른 것(mousedown·touchstart·pointerdown)은 위로 안 보내야 실리태번 서랍이 안 닫힘. 반대로 목록 창의 "바깥 누르면 닫기"는 실리태번 대화창(dialog, .popup) 안 누르기는 빼야 이름 바꾸기 중에 목록이 안 닫힘.
 - 시험에서 모듈을 끈 직후 페이지를 다시 불러오면 `saveSettingsDebounced`가 아직 안 써서 다시 켜진 채로 뜸 → 다시 불러온 뒤에 한 번 더 끌 것 (conv6에서 겪음).
+- 파일을 나눌 때(index.js → model.js) 옛 이름(selectEl)이 하나 남아 모듈이 안 켜졌는데 `node --check`는 못 잡음 → `npx eslint@8 --no-eslintrc --env browser,es2022 --parser-options=sourceType:module,ecmaVersion:2022 --rule '{"no-undef":"error"}'`로 없는 이름을 찾을 것.
+- `/api/files/upload`가 주는 path는 `/user/files/...`처럼 `/`로 시작함. 앞에 `/`를 또 붙이면 `//user/...`가 되어 다른 주소로 감(fetch 실패).
+- 시험이 중간에 멈추면 시험 프리셋·모듈 자료가 남아 다음 시험이 "같은 이름이 이미 있어요"로 실패 → 시험 시작에 남은 것을 먼저 지울 것 (conv7이 그렇게 함).
+- 폰 판에서 "지금 폴더만" 위쪽 줄에 두면 꾹 눌러 끈 프리셋을 놓을 폴더가 없음 → 위쪽 줄에 모든 폴더를 둠.
 - 이 작업 환경의 백그라운드 실행은 시간 제한이 있어서 시험 실리태번 서버가 저절로 꺼짐 → 점검 명령 안에서 서버를 켜고 끝나면 끄는 방식이 안전.
 
 ## 5. 확인하는 방법
@@ -324,6 +337,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.

@@ -11,182 +11,34 @@
 // end. Older versions of one preset fold into "지난 버전 n개". Search matches
 // Korean initials (ㅊㄱ -> 책갈피).
 //
-// Saved data (module data), same shape as breeze's preset folders so it can be
-// copied over once:
-//   view 'mine'|'name', two, folders [{ id, name, parentId, color, memo }],
-//   items { folderId: [names] }, favorites [names], notes { name: memo },
-//   open { mine: [ids], name: [keys] }, nameFixed { name: key|'' }, nameOrder [keys],
-//   nameItems { key: [names] }, nameLabels { key: label }, nameNotes { key: memo },
-//   nameColors { key: color }, autoHues { id: color }, seen [names], imported
-//
-// Folder editing (make, move, rename presets, trash, memos) comes with the
-// detail window in the next part.
+// Saved data and all changes live in model.js (shape matches breeze's preset
+// folders so it can be copied over once). The detail window (detail.js, loaded
+// only when opened) makes and edits folders, moves presets, renames them and
+// keeps a trash.
 
 import { createSelectPopup, takeSelect, POPUP_CSS } from '../../ui/select-popup.js';
-import {
-    nameView, folderTree, foldVersions, autoGroups, assignColors, emojiColor, searchText, searchHit,
-} from './logic.js';
+import { foldVersions } from './logic.js';
+import * as M from './model.js';
 
-const SELECT_ID = 'settings_preset_openai';
 const BTN_ID = 'mst-pf-button';
-const FAV = ':fav';
-const LOOSE = '';
+const DETAIL_BTN_ID = 'mst-pf-detail-button';
+const { FAV, LOOSE } = M;
 
-/** @type {null | { ctx: any, popup: any, from: Element | null, query: string, olderOpen: Set<string>, forceOpen: Set<string>, texts: Map<string, string> }} */
+/** @type {null | { ctx: any, popup: any, from: Element | null, query: string, olderOpen: Set<string>, forceOpen: Set<string>, detail: any }} */
 let s = null;
 
-const st = () => s.ctx.st();
-const selectEl = () => /** @type {HTMLSelectElement | null} */ (document.getElementById(SELECT_ID));
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const D = () => M.D();
+const save = () => M.save();
+const names = () => M.names();
+const current = () => M.current();
+const build = (v) => M.build(v);
+const choose = (n) => M.choose(n);
 
-// --- data
-
-function D() {
-    const d = s.ctx.data();
-    d.view = d.view === 'name' ? 'name' : 'mine';
-    d.two = d.two === true;
-    for (const k of ['folders', 'favorites', 'nameOrder', 'seen']) if (!Array.isArray(d[k])) d[k] = [];
-    for (const k of ['items', 'notes', 'nameFixed', 'nameItems', 'nameLabels', 'nameNotes', 'nameColors', 'autoHues']) if (!isObj(d[k])) d[k] = {};
-    if (!isObj(d.open)) d.open = {};
-    for (const k of ['mine', 'name']) if (!Array.isArray(d.open[k])) d.open[k] = [];
-    return d;
-}
-const save = () => s.ctx.saveData();
-
-/** Copy breeze's preset folder data and options once. breeze's copy is only read. */
-function importBreeze() {
-    const d = s.ctx.data();
-    if (d.imported) return;
-    d.imported = true;
-    try {
-        const o = st().extensionSettings?.breeze?.options?.preset_folders;
-        if (isObj(o)) {
-            const keys = ['view', 'two', 'folders', 'items', 'favorites', 'notes', 'open', 'nameFixed', 'nameOrder', 'nameItems', 'nameLabels', 'nameNotes', 'nameColors', 'autoHues', 'seen'];
-            for (const k of keys) if (o[k] !== undefined) d[k] = structuredClone(o[k]);
-            if (typeof o.fold === 'boolean') s.ctx.setOption('fold', o.fold);
-            if (typeof o.noIcon === 'boolean') s.ctx.setOption('folderIcon', !o.noIcon);
-            if (typeof o.noColor === 'boolean') s.ctx.setOption('folderColor', !o.noColor);
-            if (typeof o.quick === 'boolean') s.ctx.setOption('button', o.quick);
-            if (typeof o.icon === 'string') s.ctx.setOption('icon', o.icon);
-        }
-    } catch (error) {
-        s.ctx.log.warn('breeze import skipped', error);
-    }
-    D();
-    save();
-}
-
-// --- SillyTavern presets
-
-const names = () => [...(selectEl()?.options ?? [])].map((o) => o.textContent);
-const current = () => selectEl()?.selectedOptions?.[0]?.textContent ?? '';
-
-function choose(name) {
-    const sel = selectEl();
-    const opt = sel && [...sel.options].find((o) => o.textContent === name);
-    if (!opt) return;
-    if (!opt.selected) $(sel).val(opt.value).trigger('change');
-}
-
-// --- building the view
-
-/** { favorites, folders: [{ id, label, depth, parentId, items, color, memo }], loose } for presets that exist now */
-function build(view = D().view) {
-    const d = D();
-    const all = names();
-    const present = new Set(all);
-    const favorites = d.favorites.filter((n) => present.has(n));
-    let folders;
-    let loose;
-    if (view === 'name') {
-        const v = nameView(all, { fixed: d.nameFixed, order: d.nameOrder, itemOrder: d.nameItems, labels: d.nameLabels });
-        folders = v.groups.map((g) => ({ id: g.key, label: g.label, depth: 0, parentId: '', items: g.items, own: d.nameColors[g.key] || '', memo: d.nameNotes[g.key] || '' }));
-        loose = v.loose;
-    } else {
-        const tree = folderTree(d.folders);
-        const placed = new Set();
-        folders = tree.ordered.map((f) => {
-            const items = (d.items[f.id] ?? []).filter((n) => present.has(n) && !placed.has(n));
-            for (const n of items) placed.add(n);
-            return { id: f.id, label: f.name, depth: tree.depth.get(f.id), parentId: tree.parentOf.get(f.id), items, own: f.color || '', memo: f.memo || '' };
-        });
-        loose = all.filter((n) => !placed.has(n));
-    }
-    for (const f of folders) {
-        f.emoji = emojiColor(f.label);
-        f.color = f.own || f.emoji || d.autoHues[f.id] || '';
-    }
-    return { favorites, folders, loose };
-}
-
-/** Give new folders (both views) an automatic color, saved once. */
-function paintNew() {
-    if (!names().length) return;
-    const d = D();
-    let changed = false;
-    for (const view of ['mine', 'name']) {
-        const list = build(view).folders.map((f) => ({ id: f.id, ownColor: f.own || f.emoji }));
-        changed = assignColors(list, d.autoHues) || changed;
-    }
-    if (changed) save();
-}
-
-/** New presets (not seen last time) go to the top of the folder that holds most of their family (mine view). */
-function placeNew() {
-    const d = D();
-    const all = names();
-    if (!all.length) return;
-    const seen = new Set(d.seen);
-    const fresh = d.seen.length ? all.filter((n) => !seen.has(n)) : [];
-    let placed = 0;
-    if (fresh.length && d.folders.length) {
-        const { groups } = autoGroups(all);
-        const data = build('mine');
-        const folderOf = (n) => data.folders.find((f) => f.items.includes(n))?.id ?? '';
-        for (const n of fresh) {
-            if (folderOf(n)) continue;
-            const mates = groups.find((g) => g.items.includes(n))?.items.filter((m) => m !== n) ?? [];
-            const count = new Map();
-            for (const m of mates) {
-                const id = folderOf(m);
-                if (id) count.set(id, (count.get(id) ?? 0) + 1);
-            }
-            const best = [...count].sort((a, b) => b[1] - a[1])[0];
-            if (!best) continue;
-            d.items[best[0]] = [n, ...(d.items[best[0]] ?? []).filter((x) => x !== n)];
-            data.folders.find((f) => f.id === best[0])?.items.unshift(n);
-            placed++;
-        }
-    }
-    const changed = all.length !== seen.size || all.some((n) => !seen.has(n));
-    d.seen = all;
-    if (placed || changed) save();
-}
-
-/** Folders on the way to a preset (opened while the list is open). */
-function pathTo(data, name) {
-    const out = new Set();
-    if (!name || data.favorites.includes(name)) return out;
-    const f = data.folders.find((x) => x.items.includes(name));
-    if (!f) {
-        if (data.loose.includes(name)) out.add(LOOSE);
-        return out;
-    }
-    const byId = new Map(data.folders.map((x) => [x.id, x]));
-    for (let cur = f; cur; cur = byId.get(cur.parentId)) out.add(cur.id);
-    return out;
-}
-
-const isOpenFolder = (id) => D().open[D().view].includes(id) || s.forceOpen.has(id);
-
+const isOpenFolder = (id) => M.isOpen(id) || s.forceOpen.has(id);
 function setOpenFolder(id, open) {
-    const list = D().open[D().view];
-    const i = list.indexOf(id);
-    if (open && i < 0) list.push(id);
-    if (!open && i >= 0) list.splice(i, 1);
     if (!open) s.forceOpen.delete(id);
-    save();
+    M.setOpen(id, open);
 }
 
 // --- drawing
@@ -266,22 +118,15 @@ function treeHtml(data, cur) {
     return html;
 }
 
-function textOf(name) {
-    let t = s.texts.get(name);
-    if (t === undefined) s.texts.set(name, (t = searchText(name)));
-    return t;
-}
-
 function drawBody(box) {
     const body = box.querySelector('.mst-pf-body');
     if (!body) return;
     const cur = current();
     const data = build();
     const top = body.scrollTop;
-    const q = searchText(s.query);
-    if (q) {
+    if (s.query.trim()) {
         const where = (n) => (data.favorites.includes(n) ? '즐겨찾기' : data.folders.find((f) => f.items.includes(n))?.label ?? '');
-        const hits = names().filter((n) => searchHit(textOf(n), q));
+        const hits = names().filter(M.matcher(s.query));
         body.innerHTML = hits.length
             ? hits.map((n) => presetRow(n, cur, where(n))).join('')
             : '<div class="mst-pf-empty">맞는 프리셋이 없어요</div>';
@@ -309,6 +154,7 @@ function render(box) {
                 <span class="mst-pf-grow"></span>
                 <button type="button" class="mst-pf-tool fa-solid fa-angles-up" data-act="collapse" title="모두 접기"></button>
                 <button type="button" class="mst-pf-tool fa-solid fa-table-columns" data-act="two" aria-pressed="${d.two}" title="두 단으로 보기"></button>
+                <button type="button" class="mst-pf-tool fa-solid fa-folder-tree" data-act="detail" title="자세히 보기 (폴더 정리)"></button>
             </div>`}
             <label class="mst-pf-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="프리셋 찾기" aria-label="프리셋 찾기" autocomplete="off"></label>
         </div><div class="mst-pf-body"></div>`;
@@ -340,9 +186,9 @@ function open(from) {
     s.from = from?.id === BTN_ID ? from : null;
     s.query = '';
     s.olderOpen.clear();
-    placeNew();
-    paintNew();
-    s.forceOpen = pathTo(build(), current());
+    M.placeNew();
+    M.paintNew();
+    s.forceOpen = M.pathTo(build(), current());
     s.popup.open(from);
     const box = s.popup.element();
     if (!box) return;
@@ -359,9 +205,9 @@ function onClick(e) {
     const view = t.closest('[data-view]');
     if (view) {
         D().view = view.dataset.view === 'name' ? 'name' : 'mine';
-        save();
-        paintNew();
-        s.forceOpen = pathTo(build(), current());
+        M.save();
+        M.paintNew();
+        s.forceOpen = M.pathTo(build(), current());
         s.popup.refresh();
         return;
     }
@@ -374,6 +220,11 @@ function onClick(e) {
         s.popup.refresh();
         return;
     }
+    if (act === 'detail') {
+        s.popup.close();
+        void openDetail();
+        return;
+    }
     if (act === 'two') {
         D().two = !D().two;
         save();
@@ -382,19 +233,15 @@ function onClick(e) {
     }
     const star = t.closest('.mst-pf-star');
     if (star) {
-        const name = star.closest('[data-name]').dataset.name;
-        const d = D();
-        const on = !d.favorites.includes(name);
-        d.favorites = d.favorites.filter((n) => n !== name);
-        if (on) d.favorites.push(name);
-        save();
+        M.toggleFav(star.closest('[data-name]').dataset.name);
         s.popup.refresh();
         return;
     }
     const memo = t.closest('.mst-pf-memo');
     if (memo) {
         const name = memo.closest('[data-name]').dataset.name;
-        toastr.info(esc(D().notes[name] ?? '').replace(/\n/g, '<br>'), name, { escapeHtml: false, timeOut: 8000 });
+        s.popup.close();
+        void openDetail({ name });
         return;
     }
     const older = t.closest('[data-older]');
@@ -466,11 +313,37 @@ function onButton(e) {
     else open(btn);
 }
 
+// --- detail window (loaded on first use)
+
+async function openDetail(opts = {}) {
+    if (!s) return;
+    if (!s.detail) {
+        s.detail = await import('./detail.js');
+        if (!s) return;
+    }
+    s.detail.open(s.ctx, opts);
+}
+
+function syncDetailButton() {
+    if (document.getElementById(DETAIL_BTN_ID)) return;
+    const sel = M.select();
+    if (!sel) return;
+    const btn = document.createElement('div');
+    btn.id = DETAIL_BTN_ID;
+    btn.className = 'menu_button fa-solid fa-folder-tree interactable';
+    btn.title = '프리셋 폴더 자세히 보기';
+    btn.tabIndex = 0;
+    btn.setAttribute('role', 'button');
+    btn.addEventListener('click', () => void openDetail());
+    sel.after(btn);
+}
+
 // --- module
 
 export async function enable(ctx) {
-    s = { ctx, popup: null, from: null, query: '', olderOpen: new Set(), forceOpen: new Set(), texts: new Map() };
-    importBreeze();
+    s = { ctx, popup: null, from: null, query: '', olderOpen: new Set(), forceOpen: new Set(), detail: null };
+    M.init(ctx);
+    M.importBreeze();
     ctx.addStyle(POPUP_CSS);
     s.popup = createSelectPopup({
         className: 'mst-pf-pop',
@@ -478,7 +351,7 @@ export async function enable(ctx) {
         width: (a) => (a.id === BTN_ID ? 300 : Math.max(a.getBoundingClientRect().width, D().two ? 460 : 320)),
         onClose: () => { if (s) { s.query = ''; s.from = null; } },
     });
-    const undo = takeSelect(selectEl, (sel) => {
+    const undo = takeSelect(M.select, (sel) => {
         if (s.popup.isOpen() && s.popup.anchor() === sel) s.popup.close();
         else open(sel);
     });
@@ -494,18 +367,24 @@ export async function enable(ctx) {
         if (s.popup.isOpen()) s.popup.refresh();
     };
     if (t.OAI_PRESET_CHANGED_AFTER) ctx.on(t.OAI_PRESET_CHANGED_AFTER, changed);
+    // folders changed in the detail window
+    ctx.cleanup(M.onChange(() => { if (s?.popup.isOpen()) s.popup.refresh(); }));
     // presets added, renamed or deleted rebuild the box's options
-    const sel = selectEl();
+    const sel = M.select();
     if (sel) {
-        ctx.observe(sel, () => { if (s) { s.texts.clear(); changed(); } }, { childList: true, subtree: true, characterData: true });
+        ctx.observe(sel, () => { if (s) { M.forgetTexts(); changed(); } }, { childList: true, subtree: true, characterData: true });
     }
     syncButton();
+    syncDetailButton();
+    ctx.cleanup(() => document.getElementById(DETAIL_BTN_ID)?.remove());
     ctx.interval(() => { if (s?.ctx.options.button && !document.getElementById(BTN_ID)) syncButton(); }, 2000);
     ctx.cleanup(() => document.getElementById(BTN_ID)?.remove());
 }
 
 export async function disable() {
     s?.popup.close();
+    s?.detail?.close();
+    M.done();
     s = null;
 }
 

@@ -456,3 +456,53 @@ export function memoHtml(text, esc) {
         .join('')
         .replace(/\n/g, '<br>');
 }
+
+// --- renaming many at once
+
+const BAD_CHARS = /[\\/:*?"<>|\u0000-\u001f\u0080-\u009f]/;
+const RESERVED = /^(\.+|(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?)$/i;
+/** A name the server would refuse or change as a file name. */
+export const badName = (s) => BAD_CHARS.test(s) || RESERVED.test(s) || /[. ]$/.test(s) || new TextEncoder().encode(s).length > 255;
+
+/** Apply tidy rules: emoji (remove), underscore (to space), copy (drop a trailing "(1)"), find -> replace. */
+export function tidyName(name, { emoji = false, underscore = false, copy = false, find = '', replace = '' } = {}) {
+    let t = String(name);
+    if (find) {
+        const n = nfc(t);
+        const f = nfc(find);
+        if (n.includes(f)) t = n.split(f).join(replace);
+    }
+    if (emoji) t = t.replace(PICTO, '');
+    if (underscore) t = t.replace(/_+/g, ' ');
+    if (copy) t = t.replace(/\s*\(\d+\)\s*$/, '');
+    return t.replace(/\s+/g, ' ').trim();
+}
+
+/** Plan for renaming `chosen` with `rule`: [{ from, to, problem }] (problem: '' | 'empty' | 'bad' | 'taken' | 'clash'). */
+export function renamePlan(chosen, all, rule, fixedTo = null) {
+    const others = new Set(all.filter((n) => !chosen.includes(n)).map(sameKey));
+    const plan = chosen.map((from) => ({ from, to: fixedTo ?? tidyName(from, rule), problem: '' }));
+    const count = new Map();
+    for (const p of plan) count.set(sameKey(p.to), (count.get(sameKey(p.to)) ?? 0) + 1);
+    for (const p of plan) {
+        if (!p.to) p.problem = 'empty';
+        else if (badName(p.to)) p.problem = 'bad';
+        else if (others.has(sameKey(p.to)) && sameKey(p.to) !== sameKey(p.from)) p.problem = 'taken';
+        else if (count.get(sameKey(p.to)) > 1) p.problem = 'clash';
+    }
+    return plan;
+}
+
+/** All but the newest of each family (pick old versions at once). */
+export function olderVersions(names) {
+    const families = new Map();
+    for (const n of names) {
+        const k = familyKey(n);
+        if (!k) continue;
+        if (!families.has(k)) families.set(k, []);
+        families.get(k).push(n);
+    }
+    const out = [];
+    for (const list of families.values()) if (list.length > 1) out.push(...list.slice().sort(newerFirst).slice(1));
+    return out;
+}
