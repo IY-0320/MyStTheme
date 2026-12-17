@@ -243,11 +243,12 @@ export function infoHtml(e, x) {
         <div class="mst-cs-iacts">
             <button type="button" class="mst-cs-btn mst-cs-primary" data-act="openchat"><i class="fa-solid fa-comments"></i>${x.current ? '대화로 가기' : '대화 열기'}</button>
             <button type="button" class="mst-cs-btn" data-act="edit"><i class="fa-solid fa-pen"></i>${group ? '그룹 편집' : '카드 편집'}</button>
+            ${group || x.current ? '' : '<button type="button" class="mst-cs-btn" data-act="card"><i class="fa-solid fa-file-lines"></i>디스크립션 보기</button>'}
             <button type="button" class="mst-cs-btn${e.fav ? ' mst-cs-on' : ''}" data-act="fav" aria-pressed="${e.fav}"><i class="fa-solid fa-star"></i>즐겨찾기</button>
             ${group ? '' : '<button type="button" class="mst-cs-btn" data-act="dupe"><i class="fa-solid fa-clone"></i>복제</button>'}
             ${group || x.current ? '' : '<button type="button" class="mst-cs-btn mst-cs-danger" data-act="delete"><i class="fa-solid fa-trash-can"></i>삭제</button>'}
         </div>
-        ${x.current ? '' : '<small class="mst-cs-dim mst-cs-pad">카드 편집을 누르면 이 대화를 연 다음 편집 칸을 보여 줘요.</small>'}
+        ${x.current || group ? '' : '<small class="mst-cs-dim mst-cs-pad">디스크립션 보기는 대화를 바꾸지 않고 카드 글을 보고 고쳐요. 카드 편집은 이 대화를 연 다음 실리태번 편집 칸을 보여 줘요.</small>'}
         ${members}
         <div class="mst-cs-isec"><h4>태그</h4><div class="mst-cs-tagchips">${chips}<button type="button" class="mst-cs-chip" data-act="tags"><i class="fa-solid fa-plus"></i>태그</button></div></div>
         ${x.notes ? `<div class="mst-cs-isec"><h4>제작자 메모</h4><div class="mst-cs-notes">${textHtml(x.notes)}</div></div>` : ''}

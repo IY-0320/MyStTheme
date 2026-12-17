@@ -2,7 +2,8 @@
 // window in place of SillyTavern's right drawer. One window, three looks
 // (shelf, list, grid), search, sorting, filters, favorites and tag folders;
 // an info screen, SillyTavern's card editor lent into the window (editor.js),
-// a folder manager (manage.js), and picking many for one job.
+// a folder manager (manage.js), a card text window that reads and saves any
+// character's card without opening its chat (card.js), and picking many.
 //
 // The window draws from SillyTavern's data (data.js) and hands every real
 // job back to SillyTavern: opening a chat, saving a favorite, the "new" and
@@ -15,6 +16,7 @@ import * as V from './view.js';
 import * as T from './tags.js';
 import * as E from './editor.js';
 import * as M from './manage.js';
+import * as C from './card.js';
 
 /** @type {null | any} */
 let s = null;
@@ -59,7 +61,7 @@ function render() {
     }
     const back = true;
     const title = s.mode === 'manage' ? '' : (D.byKey(s.info)?.name ?? '');
-    s.win.innerHTML = V.topHtml({ back, manage: false, title: s.mode === 'editor' ? title : '' }) + '<div class="mst-cs-body"></div>' + corner;
+    s.win.innerHTML = V.topHtml({ back, manage: false, title: s.mode === 'editor' || s.mode === 'card' ? title : '' }) + '<div class="mst-cs-body"></div>' + corner;
     renderBody();
 }
 
@@ -88,6 +90,12 @@ function renderBody({ keepScroll = false } = {}) {
     }
     if (s.mode === 'editor') {
         if (!body.querySelector('.mst-cs-host')) body.innerHTML = '<div class="mst-cs-host"></div>';
+        return;
+    }
+    if (s.mode === 'card') {
+        body.innerHTML = C.html({ ...s.card, others: cardOthers() });
+        body.scrollTop = keepScroll ? top : 0;
+        body.querySelectorAll('textarea[data-card]').forEach(grow);
         return;
     }
     const d = D.D();
@@ -167,7 +175,110 @@ async function goEditor(e, from = 'main') {
     }
 }
 
+// --- card text window
+
+/** Characters for the card picker, by name. */
+function cardOthers() {
+    return D.sortList(D.entries().filter((e) => e.kind === 'char'), 'name').map((e) => ({ avatar: e.tagKey, name: e.name }));
+}
+
+function grow(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = `${Math.min(ta.scrollHeight + 2, Math.round(window.innerHeight * 0.7))}px`;
+}
+
+/** Any character's card text, without opening its chat (the open chat's card uses the full editor). */
+async function goCard(e, from = 'main') {
+    if (e.kind !== 'char') return;
+    if (D.isCurrent(e)) {
+        await editEntry(e);
+        return;
+    }
+    leaveCard();
+    s.mode = 'card';
+    s.info = e.key;
+    s.backTo = from;
+    s.card = { avatar: e.tagKey, name: e.name, values: null, open: new Set(), saving: false, error: '' };
+    render();
+    const avatar = e.tagKey;
+    try {
+        const got = await C.load(avatar);
+        if (!s?.win || s.mode !== 'card' || s.card.avatar !== avatar) return;
+        s.card.values = got.values;
+        if (got.name) s.card.name = got.name;
+        // fields with a draft open as text boxes again
+        for (const id of Object.keys(C.draftOf(avatar))) s.card.open.add(id);
+    } catch (err) {
+        s.ctx.log.warn('card load failed', err);
+        if (!s?.win || s.mode !== 'card' || s.card.avatar !== avatar) return;
+        s.card.error = '카드를 불러오지 못했어요';
+    }
+    renderBody();
+}
+
+/** Leaving the card screen keeps its drafts; say so once. */
+function leaveCard() {
+    if (s?.mode === 'card' && s.card && C.dirty(s.card.avatar)) {
+        toast()?.info('저장하지 않은 고침은 다시 열면 그대로 있어요');
+    }
+}
+
+/** After typing: the field's mark, its length and the save bar, without redrawing the text boxes. */
+function cardTyped(ta) {
+    const c = s.card;
+    if (!c?.values) return;
+    const id = ta.dataset.card;
+    C.setDraft(c.avatar, id, ta.value, c.values[id]);
+    grow(ta);
+    const sec = ta.closest('[data-sec]');
+    const changed = id in C.draftOf(c.avatar);
+    sec?.classList.toggle('mst-cs-changed', changed);
+    const h = sec?.querySelector('h4');
+    if (h) {
+        const label = C.FIELDS.find((f) => f.id === id)?.label ?? '';
+        h.innerHTML = `${label}${changed ? ' <small class="mst-cs-changedmark">고침</small>' : ''}<span class="mst-cs-grow"></span><small class="mst-cs-dim">${ta.value.length.toLocaleString()}자</small>`;
+    }
+    const n = Object.keys(C.draftOf(c.avatar)).length;
+    const foot = s.win.querySelector('.mst-cs-cardfoot');
+    if (foot) {
+        foot.classList.toggle('mst-cs-show', n > 0);
+        foot.querySelector('small').textContent = n ? `고친 칸 ${n}개` : '';
+        foot.querySelectorAll('button').forEach((b) => { b.disabled = !n || c.saving; });
+    }
+}
+
+async function cardSave() {
+    const c = s.card;
+    const changes = C.draftOf(c.avatar);
+    if (!c?.values || !Object.keys(changes).length || c.saving) return;
+    c.saving = true;
+    renderBody({ keepScroll: true });
+    try {
+        await C.save(c.avatar, c.name, changes);
+        if (!s?.card || s.card.avatar !== c.avatar) return;
+        Object.assign(c.values, changes);
+        c.open = new Set();
+        toast()?.success('카드를 저장했어요');
+    } catch (err) {
+        s.ctx.log.warn('card save failed', err);
+        toast()?.error('카드를 저장하지 못했어요');
+    } finally {
+        c.saving = false;
+        if (s?.win && s.mode === 'card') renderBody({ keepScroll: true });
+    }
+}
+
 function goBack() {
+    if (s.mode === 'card') {
+        leaveCard();
+        const e = s.backTo === 'info' && s.info ? D.byKey(s.info) : null;
+        if (e) {
+            goInfo(e);
+            return;
+        }
+        goMain();
+        return;
+    }
     if (s.mode === 'editor' && s.backTo === 'info' && s.info) {
         const e = D.byKey(s.info);
         E.giveBack();
@@ -323,6 +434,7 @@ function paintSolid(win) {
 
 function close() {
     if (!s?.win) return;
+    leaveCard();
     clearTimeout(s.typing);
     // the editor goes back to the drawer before the window goes
     E.giveBack();
@@ -497,6 +609,11 @@ async function onClick(e) {
         onManageClick(t);
         return;
     }
+    const cardOpen = t.closest('[data-cardopen]')?.dataset.cardopen;
+    if (cardOpen && s.mode === 'card') {
+        openCardField(cardOpen);
+        return;
+    }
     const lay = t.closest('[data-layout]')?.dataset.layout;
     if (lay) {
         D.D().layout = lay;
@@ -600,6 +717,25 @@ async function doAct(act, el, t) {
             return;
         case 'edit':
             if (ent) await editEntry(ent);
+            return;
+        case 'card':
+            if (ent) await goCard(ent, s.mode === 'info' ? 'info' : 'main');
+            return;
+        case 'cardall': {
+            const c = s.card;
+            if (!c?.values) return;
+            c.open = c.open.size ? new Set(Object.keys(C.draftOf(c.avatar))) : new Set(C.FIELDS.map((f) => f.id));
+            renderBody({ keepScroll: true });
+            return;
+        }
+        case 'cardsave':
+            await cardSave();
+            return;
+        case 'carddrop':
+            if (!s.card) return;
+            C.dropDraft(s.card.avatar);
+            s.card.open = new Set();
+            renderBody({ keepScroll: true });
             return;
         case 'dupe':
             if (!ent) return;
@@ -718,8 +854,19 @@ async function runJob(fn) {
     }
 }
 
+function openCardField(id) {
+    s.card.open.add(id);
+    renderBody({ keepScroll: true });
+    const ta = s.win.querySelector(`textarea[data-card="${id}"]`);
+    ta?.focus({ preventScroll: true });
+}
+
 function onInput(e) {
     if (inHost(e.target)) return;
+    if (e.target.dataset?.card) {
+        cardTyped(e.target);
+        return;
+    }
     if (e.target.dataset?.field !== 'query') return;
     s.query = e.target.value;
     clearTimeout(s.typing);
@@ -739,6 +886,9 @@ function onChange(e) {
         }
     } else if (f === 'bogus') {
         T.setFoldersOn(t.checked);
+    } else if (f === 'cardpick') {
+        const next = D.entries().find((x) => x.kind === 'char' && x.tagKey === t.value);
+        if (next) goCard(next, s.backTo);
     }
 }
 
@@ -752,6 +902,16 @@ function onKeyIn(e) {
     if (e.key === 'Enter' && e.target.dataset?.field === 'tname') {
         e.preventDefault();
         e.target.blur();
+        return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.cardopen) {
+        e.preventDefault();
+        openCardField(e.target.dataset.cardopen);
+        return;
+    }
+    if ((e.key === 's' || e.key === 'S') && (e.ctrlKey || e.metaKey) && s.mode === 'card') {
+        e.preventDefault();
+        cardSave();
         return;
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role="button"]')) {
@@ -834,9 +994,10 @@ function onKey(e) {
 
 let redrawTimer = 0;
 function redrawSoon() {
-    if (!isOpen() || s.mode === 'editor') return;
+    // the editor is SillyTavern's own and the card screen holds text boxes: neither is redrawn
+    if (!isOpen() || s.mode === 'editor' || s.mode === 'card') return;
     clearTimeout(redrawTimer);
-    redrawTimer = setTimeout(() => isOpen() && s.mode !== 'editor' && renderBody({ keepScroll: true }), 120);
+    redrawTimer = setTimeout(() => isOpen() && s.mode !== 'editor' && s.mode !== 'card' && renderBody({ keepScroll: true }), 120);
 }
 
 function onChatChanged() {
@@ -854,10 +1015,11 @@ export async function enable(ctx) {
     s = {
         ctx, win: null, mode: 'main', info: null, infoData: null, backTo: 'main', openTag: null,
         folder: null, query: '', fav: false, groups: false, onlyFolders: false, tagState: {},
-        menu: null, anchor: null, tagKeys: null, typing: 0, dragged: false, picking: false, pick: new Set(), shown: [], busy: false, lending: false,
+        card: null, menu: null, anchor: null, tagKeys: null, typing: 0, dragged: false, picking: false, pick: new Set(), shown: [], busy: false, lending: false,
     };
     D.init(ctx);
     T.init(ctx);
+    C.init(ctx);
     if (D.importBreeze()) ctx.log.info('copied breeze character window place');
     ctx.listen(window, 'click', onButton, true);
     ctx.listen(document, 'pointerdown', onOutside, true);
@@ -879,6 +1041,7 @@ export async function disable() {
     close();
     E.giveBack();
     T.done();
+    C.done();
     D.done();
     s = null;
 }

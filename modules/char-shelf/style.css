@@ -1199,3 +1199,127 @@ html.mst-cs-open #rightNavDrawerIcon {
 .mst-cs-narrow .mst-cs-pickbtn span {
     display: none;
 }
+
+/* --- card text window (card.js) */
+
+.mst-cs[data-mode="card"] .mst-cs-body {
+    padding-bottom: 0;
+}
+
+.mst-cs-cardhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 10px;
+}
+
+.mst-cs-cardpick {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--cs-line);
+    border-radius: 12px;
+    background: var(--cs-soft);
+}
+
+.mst-cs-cardpick select {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+}
+
+.mst-cs-cardpick select option {
+    background: var(--cs-solid, var(--cs-base));
+    color: var(--cs-ink);
+}
+
+.mst-cs-cardsecs {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 16px 16px;
+}
+
+.mst-cs-cardsec h4 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0 0 6px;
+    font-size: 0.95em;
+}
+
+.mst-cs-changedmark {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--cs-accent) 25%, transparent);
+    font-weight: normal;
+}
+
+.mst-cs-cardread,
+.mst-cs-cardtext {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cs-line);
+    border-radius: 12px;
+    background: var(--cs-soft);
+    color: inherit;
+    font: inherit;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mst-cs-cardread {
+    max-height: 14em;
+    overflow: auto;
+    cursor: text;
+}
+
+.mst-cs-cardtext {
+    display: block;
+    min-height: 6em;
+    margin: 0;
+    resize: vertical;
+    outline: none;
+}
+
+.mst-cs-cardtext:focus {
+    border-color: color-mix(in srgb, var(--cs-ink) 40%, transparent);
+}
+
+.mst-cs-changed .mst-cs-cardread,
+.mst-cs-changed .mst-cs-cardtext {
+    border-color: color-mix(in srgb, var(--cs-accent) 60%, transparent);
+}
+
+/* the save bar sticks to the bottom of the scrolling body once something changed */
+.mst-cs-cardfoot {
+    position: sticky;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--cs-line);
+    background: var(--cs-solid, var(--cs-base));
+}
+
+.mst-cs-cardfoot.mst-cs-show {
+    display: flex;
+}
+
+.mst-cs-cardfoot .mst-cs-btn[disabled] {
+    opacity: 0.5;
+    cursor: default;
+}
