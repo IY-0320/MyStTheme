@@ -1022,6 +1022,11 @@ export async function enable(ctx) {
     C.init(ctx);
     if (D.importBreeze()) ctx.log.info('copied breeze character window place');
     ctx.listen(window, 'click', onButton, true);
+    // the dream theme's half moon ("서재") asks for this window
+    ctx.listen(window, 'mst:char-shelf-open', (e) => {
+        if (e.detail) e.detail.handled = true;
+        if (!isOpen()) open();
+    });
     ctx.listen(document, 'pointerdown', onOutside, true);
     ctx.listen(document, 'keydown', onKey, true);
     ctx.listen(window, 'resize', () => {

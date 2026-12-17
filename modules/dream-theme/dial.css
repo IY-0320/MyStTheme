@@ -1,0 +1,243 @@
+/* Dreamcore theme stage 3: the dial's half moon and the toolbox (dial.js),
+   and the hidden top bar. The layer is one fixed box with a real height
+   (top / left + width / height, then fixTransform), so its children can use
+   bottom inside it. */
+
+#mst-dial {
+    display: none;
+}
+
+html.mst-dream #mst-dial:not([hidden]) {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: var(--mst-app-h, 100vh);
+    z-index: 4000;
+    overflow: hidden;
+    color: #3A4560;
+    font-family: inherit;
+}
+
+#mst-dial .mst-dial-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(248, 232, 246, 0.5);
+}
+
+#mst-dial .mst-dial-moon {
+    position: absolute;
+    left: -40px;
+    right: -40px;
+    bottom: -306px;
+    height: 560px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 -8px 30px rgba(58, 69, 96, 0.08);
+    pointer-events: none;
+}
+
+#mst-dial .mst-dial-b {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    border-radius: 31px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: #F7F1FA;
+    color: #3A4560;
+    font-family: inherit;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+}
+
+#mst-dial .mst-dial-b i {
+    font-size: 16px;
+}
+
+#mst-dial .mst-dial-b[data-act="tools"],
+#mst-dial .mst-dial-b.on {
+    background:
+        radial-gradient(80% 100% at 20% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 65%),
+        radial-gradient(80% 100% at 85% 80%, rgba(230, 236, 242, 0.9), rgba(230, 236, 242, 0) 65%),
+        linear-gradient(160deg, #F4F0EE, #EEEBF0);
+}
+
+#mst-dial .mst-dial-b.on {
+    box-shadow: inset 0 0 0 2px #C9B8E3;
+}
+
+#mst-dial .mst-dial-write {
+    position: absolute;
+    left: calc(50% - 45px);
+    bottom: 0;
+    width: 90px;
+    height: 90px;
+    border-radius: 45px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background:
+        radial-gradient(80% 100% at 20% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 65%),
+        radial-gradient(80% 100% at 85% 80%, rgba(230, 236, 242, 0.9), rgba(230, 236, 242, 0) 65%),
+        linear-gradient(160deg, #F4F0EE, #EEEBF0);
+    color: #7C8399;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ---------- toolbox ---------- */
+
+#mst-dial .mst-dial-tools {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 40px;
+    max-height: calc(100% - 40px - 250px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 16px 16px 6px;
+    box-shadow: 0 10px 30px rgba(58, 69, 96, 0.16);
+    box-sizing: border-box;
+}
+
+#mst-dial .mst-dial-tools[hidden] {
+    display: none;
+}
+
+#mst-dial .mst-dial-head {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 8px;
+}
+
+#mst-dial .mst-dial-head b {
+    flex-grow: 1;
+    font-weight: 400;
+    color: #7C8399;
+    font-size: 17px;
+}
+
+#mst-dial .mst-dial-head small {
+    font-size: 12px;
+    color: #5B6681;
+}
+
+#mst-dial .mst-dial-find {
+    width: 100%;
+    height: 38px;
+    border-radius: 12px;
+    border: 0;
+    background: #F7F1FA;
+    color: #3A4560;
+    padding: 0 12px;
+    margin: 0 0 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#mst-dial .mst-dial-group {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid #E8DDF0;
+}
+
+#mst-dial .mst-dial-group[hidden] {
+    display: none;
+}
+
+#mst-dial .mst-dial-gname {
+    width: 58px;
+    flex: none;
+    font-size: 13px;
+    color: #8A90A6;
+    padding-top: 7px;
+}
+
+#mst-dial .mst-dial-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+#mst-dial .mst-dial-chip {
+    height: 34px;
+    max-width: 100%;
+    padding: 0 12px;
+    border-radius: 17px;
+    border: 0;
+    margin: 0;
+    background: #F7F1FA;
+    color: #3A4560;
+    font-family: inherit;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+#mst-dial .mst-dial-chip[hidden] {
+    display: none;
+}
+
+#mst-dial .mst-dial-chip i {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+#mst-dial .mst-dial-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-dial .mst-dial-empty {
+    padding: 10px 0;
+    font-size: 13px;
+    color: #8A90A6;
+}
+
+/* ---------- top bar hidden (option topBar off) ---------- */
+/* Only the icons and the bar go: the drawers inside stay and open from the toolbox. */
+
+html.mst-dream.mst-dream-notop #top-bar {
+    display: none !important;
+}
+
+html.mst-dream.mst-dream-notop #top-settings-holder {
+    height: 0 !important;
+    overflow: visible;
+}
+
+html.mst-dream.mst-dream-notop #top-settings-holder > .drawer > .drawer-toggle {
+    display: none !important;
+}
+
+html.mst-dream.mst-dream-notop #sheld {
+    top: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+}
+
+html.mst-dream.mst-dream-notop.mst-dream-kb #sheld {
+    height: var(--mst-app-h) !important;
+    max-height: var(--mst-app-h) !important;
+}
+
+/* the wand button moves into the toolbox */
+html.mst-dream.mst-dream-notop #extensionsMenuButton {
+    display: none !important;
+}

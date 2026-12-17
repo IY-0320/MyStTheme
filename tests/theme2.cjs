@@ -181,19 +181,14 @@ async function run(browser) {
     await page.waitForTimeout(200);
     check('tap outside closes it', !(await page.$('#mst-dc-menu')));
 
-    // dial -> SillyTavern menu above the dial
+    // dial -> half moon (stage 3, checked in detail by theme5)
     await page.click('#mst-dc-row .mst-dc-dial');
-    await page.waitForTimeout(500);
-    const om = await page.evaluate(() => {
-        const m = document.getElementById('options');
-        return { shown: getComputedStyle(m).display !== 'none', box: m.getBoundingClientRect().toJSON(), dial: document.querySelector('.mst-dc-dial').getBoundingClientRect().toJSON() };
-    });
-    check('dial opens SillyTavern menu', om.shown);
-    check('menu sits above the dial, on screen', om.box.bottom <= om.dial.top + 1 && om.box.top >= 0 && om.box.left >= 0, `${JSON.stringify(om.box)}`);
+    await page.waitForTimeout(300);
+    check('dial opens the half moon', await page.evaluate(() => !document.getElementById('mst-dial').hidden));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/t2-dial.png` });
     await page.mouse.click(200, 150);
-    await page.waitForTimeout(600);
-    check('menu closes on tap outside', await page.evaluate(() => getComputedStyle(document.getElementById('options')).display === 'none'));
+    await page.waitForTimeout(300);
+    check('half moon closes on tap outside', await page.evaluate(() => document.getElementById('mst-dial').hidden));
 
     // regenerate and continue through the fake AI
     const textBefore = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).mes);

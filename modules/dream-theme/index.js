@@ -22,12 +22,16 @@
 // image or clip, expression image from the latest reply's {{img::…}} tag),
 // name, 바꾸기, four shortcuts, ‹ to close.
 //
+// Stage 3: the dial opens a half moon of seven buttons and a toolbox (dial.js +
+// dial.css). The top bar is hidden (option): everything on it is in the toolbox.
+
 // Everything is scoped under html.mst-dream, so switching the module off
 // removes all of it at once.
 
 import { startChat } from './chat.js';
 import { startKeyboard } from './kb.js';
 import { startSide } from './side.js';
+import { startDial } from './dial.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
 
@@ -58,6 +62,7 @@ function applyOptions(ctx) {
     root.toggle('mst-dream-noscene', !ctx.options.scene);
     root.toggle('mst-dream-still', !ctx.options.motion);
     root.toggle('mst-dream-noswipe', ctx.options.swipes === false);
+    root.toggle('mst-dream-notop', !ctx.options.topBar);
 }
 
 // The keyboard part can be switched on and off on its own: it runs with its own
@@ -89,7 +94,7 @@ function syncKeyboard(ctx) {
 
 export async function enable(ctx) {
     ctx.rootClass('mst-dream');
-    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe'));
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe', 'mst-dream-notop'));
     applyOptions(ctx);
 
     const font = document.createElement('link');
@@ -108,8 +113,10 @@ export async function enable(ctx) {
     else document.body.prepend(scene);
     ctx.cleanup(() => scene.remove());
 
-    startChat(ctx);
-    startSide(ctx);
+    const chat = startChat(ctx);
+    const side = startSide(ctx);
+    const dial = startDial(ctx, side);
+    if (chat?.hooks) chat.hooks.onDial = () => dial.open();
     syncKeyboard(ctx);
     ctx.cleanup(() => {
         kbPart?.();
