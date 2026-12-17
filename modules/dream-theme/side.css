@@ -1,0 +1,318 @@
+/*
+ * Dreamcore theme, left side panel of the chat screen (stage 2-2). Imported by style.css.
+ * The panel sits inside #sheld; while it is open #sheld gets the same room on the left,
+ * so the chat, the bottom row and the input move right with it.
+ */
+
+#mst-side,
+#mst-side-tab {
+    display: none;
+}
+
+html.mst-dream.mst-side-open #mst-side {
+    display: flex;
+}
+
+html.mst-dream #mst-side {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 104px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 8px 10px;
+    background: rgba(255, 255, 255, 0.6);
+    border-right: 1px solid rgba(255, 255, 255, 0.9);
+    z-index: 32;
+    color: #3A4560;
+    font-family: var(--mainFontFamily);
+}
+
+html.mst-dream.mst-side-open #sheld {
+    padding-left: 104px !important;
+}
+
+/* picture in an arch frame */
+html.mst-dream #mst-side .mst-side-photo {
+    position: relative;
+    flex: none;
+    height: clamp(150px, 38vh, 320px);
+    border-radius: 52px 52px 16px 16px;
+    overflow: hidden;
+    background:
+        radial-gradient(80% 60% at 30% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 70%),
+        linear-gradient(180deg, #E6EAF0, #F1EEF4);
+}
+
+html.mst-dream #mst-side .mst-side-photo::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+    pointer-events: none;
+}
+
+html.mst-dream #mst-side .mst-side-photo :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%;
+}
+
+html.mst-dream #mst-side .mst-side-name {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.15;
+    color: #7C8399;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+html.mst-dream #mst-side button {
+    font-family: inherit;
+    cursor: pointer;
+    margin: 0;
+}
+
+html.mst-dream #mst-side .mst-side-change {
+    flex: none;
+    margin: 12px 6px 0;
+    height: 30px;
+    border: 0;
+    border-radius: 15px;
+    background: #F7F1FA;
+    color: #5B6681;
+    font-size: 12px;
+}
+
+html.mst-dream #mst-side .mst-side-short {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 0 2px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+html.mst-dream #mst-side .mst-side-short>button {
+    flex: none;
+    height: 58px;
+    border: 0;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+    color: #3A4560;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+html.mst-dream #mst-side .mst-side-short>button:active {
+    background:
+        radial-gradient(80% 100% at 20% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 65%),
+        radial-gradient(80% 100% at 85% 80%, rgba(230, 236, 242, 0.9), rgba(230, 236, 242, 0) 65%),
+        linear-gradient(160deg, #F4F0EE, #EEEBF0);
+}
+
+html.mst-dream #mst-side .mst-side-short svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #3A4560;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html.mst-dream #mst-side .mst-side-short>.mst-side-more {
+    height: 30px;
+    border-radius: 15px;
+    border: 1px dashed #C9BEDD;
+    background: transparent;
+    box-shadow: none;
+    color: #5B6681;
+}
+
+/* ‹ handle hanging off the right edge */
+html.mst-dream #mst-side .mst-side-close {
+    position: absolute;
+    right: -12px;
+    top: calc(100% - 150px);
+    width: 12px;
+    height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 14px 14px 0;
+    background: rgba(255, 255, 255, 0.85);
+    color: #5B6681;
+    font-size: 14px;
+    box-shadow: 2px 0 8px rgba(58, 69, 96, 0.08);
+}
+
+/* a bigger invisible area for the finger */
+html.mst-dream #mst-side .mst-side-close::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: -8px;
+    width: 30px;
+    height: 70px;
+}
+
+/* closed: a small tab on the left edge */
+html.mst-dream.mst-side-closed #mst-side-tab {
+    display: flex;
+    position: absolute;
+    left: 0;
+    top: 42%;
+    width: 22px;
+    height: 84px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 18px 18px 0;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 2px 0 10px rgba(58, 69, 96, 0.1);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    z-index: 32;
+    color: #5B6681;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+html.mst-dream #mst-side-tab .mst-side-face {
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    background: #E6EAF0 center / cover no-repeat;
+    box-shadow: inset 0 0 0 1px #FFFFFF;
+}
+
+/* "빠른" hides / shows the quick reply bar */
+html.mst-dream.mst-side-qr-hidden #qr--bar {
+    display: none !important;
+}
+
+/* ---------- 바꾸기 window ---------- */
+
+#mst-side-shade {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10049;
+    background: rgba(58, 69, 96, 0.18);
+}
+
+#mst-side-pick {
+    position: fixed;
+    z-index: 10050;
+    width: min(92vw, 380px);
+    max-height: 80vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border-radius: 24px;
+    background: rgba(250, 249, 252, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 40px rgba(58, 69, 96, 0.18);
+    color: #3A4560;
+    font-family: var(--mainFontFamily);
+    font-size: 14px;
+}
+
+#mst-side-pick .mst-side-pick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+#mst-side-pick .mst-side-x {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: #5B6681;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#mst-side-pick .mst-side-pick-sub {
+    margin: 10px 0 6px;
+    font-size: 12px;
+    color: #7C8399;
+}
+
+#mst-side-pick .mst-side-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+#mst-side-pick .mst-side-cell {
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #E6EAF0;
+    cursor: pointer;
+}
+
+#mst-side-pick .mst-side-cell.on {
+    border-color: #8C78AE;
+}
+
+#mst-side-pick .mst-side-cell :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%;
+}
+
+#mst-side-pick .mst-side-note {
+    grid-column: 1 / -1;
+    padding: 10px 4px;
+    font-size: 12px;
+    color: #7C8399;
+    line-height: 1.5;
+}
+
+#mst-side-pick .mst-side-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5B6681;
+}
+
+#mst-side-pick .mst-side-tag {
+    font-family: monospace;
+    font-size: 11px;
+    color: #8C78AE;
+    white-space: nowrap;
+}

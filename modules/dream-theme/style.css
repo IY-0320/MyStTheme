@@ -8,10 +8,12 @@
  * 3. Background layer (#bg1 + #mst-dream-scene).
  * 4. SillyTavern's own boxes (drawers, popups, inputs, buttons) in the new shape.
  * 5. Phone feel.
- * The chat screen (bubbles, bottom row, input, keyboard) is in chat.css.
+ * The chat screen (bubbles, bottom row, input, keyboard) is in chat.css,
+ * the left side panel in side.css.
  */
 
 @import url('chat.css');
+@import url('side.css');
 
 /* ---------- 1. colors ---------- */
 html.mst-dream {

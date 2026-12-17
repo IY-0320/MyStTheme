@@ -18,11 +18,16 @@
 // (regenerate, dial, continue), the input pill, a long-press menu on bubbles,
 // and a steady screen height with the keyboard lifting only the input (kb.js).
 //
+// Stage 2-2: the left side panel (side.js + side.css): picture (card, gallery
+// image or clip, expression image from the latest reply's {{img::…}} tag),
+// name, 바꾸기, four shortcuts, ‹ to close.
+//
 // Everything is scoped under html.mst-dream, so switching the module off
 // removes all of it at once.
 
 import { startChat } from './chat.js';
 import { startKeyboard } from './kb.js';
+import { startSide } from './side.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
 
@@ -104,6 +109,7 @@ export async function enable(ctx) {
     ctx.cleanup(() => scene.remove());
 
     startChat(ctx);
+    startSide(ctx);
     syncKeyboard(ctx);
     ctx.cleanup(() => {
         kbPart?.();

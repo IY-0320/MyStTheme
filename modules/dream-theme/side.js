@@ -1,0 +1,388 @@
+// Dreamcore theme, left side panel of the chat screen (stage 2-2).
+//
+//   - Picture in an arch frame, the character's name, "바꾸기", four shortcuts.
+//   - Picture: when the latest reply has an image tag {{img::happy.png}}, the
+//     matching expression image from the character's sprite folder (the same
+//     folder SillyTavern's expressions and the Character Assets extension use,
+//     including that extension's linked folder and asset preset). Otherwise the
+//     picture picked with "바꾸기": the card picture or a gallery image / clip
+//     (GIF, animated WebP, mp4/webm play muted in a loop).
+//   - ‹ closes the panel, a small tab opens it again. Open/closed is remembered.
+//   - Group chats: the character who spoke last.
+
+const IC = {
+    cloud: 'M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z',
+    sparkle: 'M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z',
+    moon: 'M15 4a8 8 0 1 0 5 13 7 7 0 0 1-5-13z',
+    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+};
+
+// Shortcuts until stage 4 lets the person choose them.
+const SHORTCUTS = [
+    { id: 'menu', label: '메뉴', icon: 'cloud', title: '확장 메뉴' },
+    { id: 'quick', label: '빠른', icon: 'sparkle', title: '퀵리플 줄 보이기/숨기기' },
+    { id: 'preset', label: '프리셋', icon: 'moon', title: 'AI 응답 설정' },
+    { id: 'char', label: '캐릭터', icon: 'heart', title: '캐릭터 카드' },
+];
+
+const TAG_RE = /\{\{img::\s*([^}]+?)\s*\}\}/gi;
+const VIDEO_RE = /\.(mp4|webm|m4v|mov)(\?|$)/i;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const norm = (s) => String(s ?? '').toLowerCase().replace(/\.(png|webp|gif|jpe?g|avif|bmp)$/i, '').replace(/[\s_\-.]/g, '');
+const svg = (d, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${d}"></path></svg>`;
+
+function fileOf(path) {
+    try {
+        return decodeURIComponent(String(path).split('?')[0].split('/').pop());
+    } catch {
+        return String(path).split('?')[0].split('/').pop();
+    }
+}
+
+/** SillyTavern's html transform shifts fixed elements: measure and correct. */
+function fixTransform(el, left, top) {
+    const r = el.getBoundingClientRect();
+    const dx = r.left - left;
+    const dy = r.top - top;
+    if (Math.abs(dx) > 0.5) el.style.left = `${Math.round(left - dx)}px`;
+    if (Math.abs(dy) > 0.5) el.style.top = `${Math.round(top - dy)}px`;
+}
+
+export function startSide(ctx) {
+    const st = () => ctx.st();
+    const root = document.documentElement;
+    const sheld = document.getElementById('sheld');
+    if (!sheld) return null;
+
+    const data = ctx.data();
+    if (!data.side || typeof data.side !== 'object') data.side = {};
+    const side = data.side;
+    if (typeof side.open !== 'boolean') side.open = true;
+    if (typeof side.followTags !== 'boolean') side.followTags = true;
+    if (!side.pick || typeof side.pick !== 'object') side.pick = {};
+
+    /* ---------- DOM ---------- */
+
+    const panel = document.createElement('div');
+    panel.id = 'mst-side';
+    panel.innerHTML = `
+        <div class="mst-side-photo" data-src=""></div>
+        <div class="mst-side-name"></div>
+        <button type="button" class="mst-side-change">바꾸기</button>
+        <div class="mst-side-short">
+            ${SHORTCUTS.map(s => `<button type="button" data-short="${s.id}" title="${esc(s.title)}">${svg(IC[s.icon])}<span>${esc(s.label)}</span></button>`).join('')}
+            <button type="button" class="mst-side-more" data-short="more" title="바로가기 고르기는 다음 판에서">＋ 꺼내기</button>
+        </div>
+        <button type="button" class="mst-side-close" aria-label="세로창 닫기" title="세로창 닫기">‹</button>`;
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.id = 'mst-side-tab';
+    tab.setAttribute('aria-label', '세로창 열기');
+    tab.title = '세로창 열기';
+    tab.innerHTML = '<span class="mst-side-face"></span><span>›</span>';
+    sheld.prepend(panel, tab);
+    ctx.cleanup(() => {
+        panel.remove();
+        tab.remove();
+    });
+
+    const photo = panel.querySelector('.mst-side-photo');
+    const nameEl = panel.querySelector('.mst-side-name');
+    const face = tab.querySelector('.mst-side-face');
+
+    function setOpen(open) {
+        side.open = open;
+        root.classList.toggle('mst-side-open', open);
+        root.classList.toggle('mst-side-closed', !open);
+        ctx.saveData();
+    }
+    root.classList.toggle('mst-side-open', side.open);
+    root.classList.toggle('mst-side-closed', !side.open);
+    ctx.cleanup(() => root.classList.remove('mst-side-open', 'mst-side-closed'));
+
+    ctx.listen(panel.querySelector('.mst-side-close'), 'click', () => setOpen(false));
+    ctx.listen(tab, 'click', () => setOpen(true));
+    ctx.listen(panel.querySelector('.mst-side-change'), 'click', (e) => {
+        e.stopPropagation();
+        openPicker();
+    });
+    ctx.listen(panel.querySelector('.mst-side-short'), 'click', (e) => {
+        const b = e.target.closest('button[data-short]');
+        if (!b) return;
+        e.stopPropagation();
+        runShortcut(b.dataset.short);
+    });
+
+    /* ---------- shortcuts ---------- */
+
+    function openDrawer(iconId) {
+        const icon = document.getElementById(iconId);
+        if (!icon) return;
+        // SillyTavern opens drawers on the toggle around the icon
+        (icon.closest('.drawer-toggle') ?? icon).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
+
+    function runShortcut(id) {
+        if (id === 'menu') {
+            const wand = document.getElementById('extensionsMenuButton');
+            if (wand) $(wand).triggerHandler('click');
+            else toastr.info('확장 메뉴가 없어요.');
+        } else if (id === 'quick') {
+            const bar = document.getElementById('qr--bar');
+            if (!bar) {
+                toastr.info('퀵리플이 꺼져 있거나 버튼이 없어요.');
+                return;
+            }
+            root.classList.toggle('mst-side-qr-hidden');
+        } else if (id === 'preset') {
+            openDrawer('leftNavDrawerIcon');
+        } else if (id === 'char') {
+            openDrawer('rightNavDrawerIcon');
+        } else if (id === 'more') {
+            toastr.info('바로가기 고르기(꺼내기)는 다음 판에서 만들어요.');
+        }
+    }
+    ctx.cleanup(() => root.classList.remove('mst-side-qr-hidden'));
+
+    /* ---------- who and which picture ---------- */
+
+    function speaker() {
+        const c = st();
+        if (c.groupId) {
+            for (let i = c.chat.length - 1; i >= 0; i--) {
+                const m = c.chat[i];
+                if (!m || m.is_user || m.is_system) continue;
+                const ch = c.characters.find(x => x.avatar === m.original_avatar) ?? c.characters.find(x => x.name === m.name);
+                if (ch) return { ch, msg: m };
+            }
+            const group = c.groups?.find(g => g.id === c.groupId);
+            const first = group?.members?.[0];
+            const ch = c.characters.find(x => x.avatar === first);
+            return ch ? { ch, msg: null } : null;
+        }
+        const ch = c.characters?.[c.characterId];
+        if (!ch) return null;
+        let msg = null;
+        for (let i = c.chat.length - 1; i >= 0; i--) {
+            const m = c.chat[i];
+            if (m && !m.is_user && !m.is_system) {
+                msg = m;
+                break;
+            }
+        }
+        return { ch, msg };
+    }
+
+    /** Sprite folder: Character Assets link / preset, then SillyTavern's expression override, then the name. */
+    function spriteFolder(ch) {
+        const es = st().extensionSettings;
+        const ca = es['character-assets']?.characterAssets?.[ch.name];
+        if (ca) {
+            const base = String(ca.linkedCharacter || '').trim() || ch.name;
+            return ca.activeAssetPreset ? `${base}/${ca.activeAssetPreset}` : base;
+        }
+        const avatarName = String(ch.avatar || '').replace(/\.[^/.]+$/, '');
+        const override = es.expressionOverrides?.find?.(e => e.name === avatarName);
+        return override?.path || ch.name;
+    }
+
+    const spriteCache = new Map();
+    async function sprites(folder) {
+        if (spriteCache.has(folder)) return spriteCache.get(folder);
+        const job = fetch(`/api/sprites/get?name=${encodeURIComponent(folder)}`, { cache: 'no-cache' })
+            .then(r => (r.ok ? r.json() : []))
+            .then(list => (Array.isArray(list) ? list : []))
+            .catch(() => []);
+        spriteCache.set(folder, job);
+        return job;
+    }
+
+    function lastTag(msg) {
+        if (!msg?.mes) return null;
+        let last = null;
+        for (const m of String(msg.mes).matchAll(TAG_RE)) last = m[1];
+        return last;
+    }
+
+    function matchSprite(list, tag) {
+        const want = norm(tag);
+        if (!want) return null;
+        const named = list.map(s => ({ s, n: norm(fileOf(s.path)) }));
+        return (named.find(x => x.n === want)
+            ?? list.map(s => ({ s, n: norm(s.label) })).find(x => x.n === want)
+            ?? named.find(x => x.n.startsWith(want) && /^\d*$/.test(x.n.slice(want.length)))
+        )?.s ?? null;
+    }
+
+    const cardUrl = (ch) => `/characters/${encodeURIComponent(ch.avatar)}`;
+    const thumbUrl = (ch) => st().getThumbnailUrl?.('avatar', ch.avatar) ?? cardUrl(ch);
+
+    function galleryFolder(ch) {
+        return st().extensionSettings.gallery?.folders?.[ch.avatar] ?? ch.name;
+    }
+
+    async function sanitized(name) {
+        try {
+            const r = await fetch('/api/files/sanitize-filename', { method: 'POST', headers: st().getRequestHeaders(), body: JSON.stringify({ fileName: name }) });
+            if (r.ok) return (await r.json()).fileName || name;
+        } catch { /* use the name as is */ }
+        return name;
+    }
+
+    async function galleryItems(ch) {
+        const folder = galleryFolder(ch);
+        try {
+            const r = await fetch('/api/images/list', {
+                method: 'POST',
+                headers: st().getRequestHeaders(),
+                body: JSON.stringify({ folder, type: 0b011, sortField: 'date', sortOrder: 'desc' }),
+            });
+            const files = r.ok ? await r.json() : [];
+            const safe = await sanitized(folder);
+            return (Array.isArray(files) ? files : []).map(f => ({ file: f, url: `user/images/${encodeURIComponent(safe)}/${encodeURIComponent(f)}` }));
+        } catch {
+            return [];
+        }
+    }
+
+    function pickedUrl(ch) {
+        const p = side.pick[ch.avatar];
+        if (p?.src === 'gallery' && p.url) return p.url;
+        return cardUrl(ch);
+    }
+
+    function showMedia(url) {
+        if (photo.dataset.src === url) return;
+        photo.dataset.src = url;
+        const video = VIDEO_RE.test(url);
+        photo.innerHTML = video
+            ? `<video src="${esc(url)}" autoplay muted loop playsinline></video>`
+            : `<img src="${esc(url)}" alt="" decoding="async">`;
+    }
+
+    let seq = 0;
+    async function refresh() {
+        const my = ++seq;
+        const who = speaker();
+        if (!who) {
+            nameEl.textContent = '';
+            photo.dataset.src = '';
+            photo.innerHTML = '';
+            face.style.backgroundImage = '';
+            panel.classList.add('mst-side-empty');
+            return;
+        }
+        panel.classList.remove('mst-side-empty');
+        const { ch, msg } = who;
+        nameEl.textContent = ch.name;
+        face.style.backgroundImage = `url("${thumbUrl(ch)}")`;
+        let url = pickedUrl(ch);
+        const tag = side.followTags ? lastTag(msg) : null;
+        if (tag) {
+            const hit = matchSprite(await sprites(spriteFolder(ch)), tag);
+            if (my !== seq) return;
+            if (hit) url = hit.path;
+        }
+        showMedia(url);
+    }
+
+    let timer = 0;
+    const later = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => refresh().catch(err => ctx.log.error('Side panel refresh failed', err)), 60);
+    };
+    ctx.cleanup(() => clearTimeout(timer));
+    const ev = st().eventTypes;
+    ctx.on(ev.CHAT_CHANGED, () => {
+        spriteCache.clear();
+        later();
+    });
+    for (const name of ['MESSAGE_RECEIVED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_UPDATED', 'GENERATION_ENDED', 'CHARACTER_EDITED']) {
+        if (ev[name]) ctx.on(ev[name], later);
+    }
+    refresh().catch(err => ctx.log.error('Side panel refresh failed', err));
+
+    /* ---------- 바꾸기 ---------- */
+
+    let pickerEl = null;
+    let shadeEl = null;
+    function closePicker() {
+        pickerEl?.remove();
+        shadeEl?.remove();
+        pickerEl = null;
+        shadeEl = null;
+    }
+    ctx.cleanup(closePicker);
+    ctx.on(ev.CHAT_CHANGED, closePicker);
+
+    async function openPicker() {
+        closePicker();
+        const who = speaker();
+        if (!who) {
+            toastr.info('캐릭터를 먼저 골라 주세요.');
+            return;
+        }
+        const { ch } = who;
+        const cur = side.pick[ch.avatar];
+        shadeEl = document.createElement('div');
+        shadeEl.id = 'mst-side-shade';
+        shadeEl.addEventListener('click', closePicker);
+        pickerEl = document.createElement('div');
+        pickerEl.id = 'mst-side-pick';
+        pickerEl.innerHTML = `
+            <div class="mst-side-pick-head"><b>${esc(ch.name)} 그림 바꾸기</b><button type="button" class="mst-side-x" aria-label="닫기">✕</button></div>
+            <div class="mst-side-pick-sub">카드 사진</div>
+            <div class="mst-side-grid"><button type="button" class="mst-side-cell${!cur || cur.src !== 'gallery' ? ' on' : ''}" data-src="card"><img src="${esc(thumbUrl(ch))}" alt=""></button></div>
+            <div class="mst-side-pick-sub">갤러리 <small>(움짤·짧은 영상도 돼요)</small></div>
+            <div class="mst-side-grid mst-side-gallery"><div class="mst-side-note">불러오는 중…</div></div>
+            <label class="mst-side-check"><input type="checkbox" ${side.followTags ? 'checked' : ''}> 답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</label>`;
+        document.body.append(shadeEl, pickerEl);
+        place();
+
+        pickerEl.querySelector('.mst-side-x').addEventListener('click', closePicker);
+        pickerEl.querySelector('.mst-side-check input').addEventListener('change', (e) => {
+            side.followTags = e.target.checked;
+            ctx.saveData();
+            later();
+        });
+        pickerEl.addEventListener('click', (e) => {
+            const cell = e.target.closest('.mst-side-cell');
+            if (!cell) return;
+            side.pick[ch.avatar] = cell.dataset.src === 'gallery' ? { src: 'gallery', url: cell.dataset.url } : { src: 'card' };
+            ctx.saveData();
+            closePicker();
+            later();
+        });
+
+        const items = await galleryItems(ch);
+        if (!pickerEl) return;
+        const box = pickerEl.querySelector('.mst-side-gallery');
+        box.innerHTML = items.length
+            ? items.map(it => {
+                const on = cur?.src === 'gallery' && cur.url === it.url ? ' on' : '';
+                const media = VIDEO_RE.test(it.file)
+                    ? `<video src="${esc(it.url)}" muted loop playsinline autoplay></video>`
+                    : `<img src="${esc(it.url)}" alt="" loading="lazy" decoding="async">`;
+                return `<button type="button" class="mst-side-cell${on}" data-src="gallery" data-url="${esc(it.url)}" title="${esc(it.file)}">${media}</button>`;
+            }).join('')
+            : '<div class="mst-side-note">갤러리가 비어 있어요. 캐릭터 카드의 ⋯ → 갤러리에서 그림을 올리면 여기 나와요.</div>';
+        place();
+    }
+
+    function place() {
+        if (!pickerEl) return;
+        const vw = window.innerWidth;
+        const vh = window.visualViewport?.height ?? window.innerHeight;
+        const w = pickerEl.offsetWidth;
+        const h = pickerEl.offsetHeight;
+        const left = Math.max(8, (vw - w) / 2);
+        const top = Math.max(8, (vh - h) / 2);
+        pickerEl.style.left = `${left}px`;
+        pickerEl.style.top = `${top}px`;
+        fixTransform(pickerEl, left, top);
+        fixTransform(shadeEl, 0, 0);
+    }
+
+    return { refresh, openPicker, closePicker, runShortcut, setOpen };
+}
