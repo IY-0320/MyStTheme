@@ -5,7 +5,7 @@
 import { createLogger } from './log.js';
 import { observe as sharedObserve } from './observer.js';
 import { wrap as ledgerWrap } from './patch.js';
-import { getModuleRecord, setModuleOption } from './settings.js';
+import { getModuleRecord, saveSettings, setModuleOption } from './settings.js';
 
 /**
  * @param {object} meta registry entry
@@ -35,6 +35,15 @@ export function createContext(meta, env) {
             return getModuleRecord(meta.id).options;
         },
         setOption: (key, value) => setModuleOption(meta.id, key, value),
+
+        /** The module's own saved data (lists, orders), kept in its settings record. Live object. */
+        data() {
+            const record = getModuleRecord(meta.id);
+            if (!record.data || typeof record.data !== 'object' || Array.isArray(record.data)) record.data = {};
+            return record.data;
+        },
+        /** Save after changing data(). */
+        saveData: () => saveSettings(),
 
         /** Run fn when the module is switched off. */
         cleanup(fn) {

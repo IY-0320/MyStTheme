@@ -1,6 +1,6 @@
 # MST (MyStTheme) 작업 기록 (다른 세션에서 이어서 하기)
 
-## 0. 지금 상태 (2026-12-16 기준, 먼저 읽기)
+## 0. 지금 상태 (2026-12-17 기준, 먼저 읽기)
 
 ### 이게 뭔가
 실리태번(SillyTavern) 확장 하나에 **테마(화면 구조를 크게 바꾸는 CSS)** 와 **지금 쓰는 최적화·구조 변경 확장들의 기능**을 모듈로 나눠 담는 프로젝트.
@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.11: 편의 3차 첫 모듈 connection-list(연결 프로필 목록) + 공용 목록 창 `ui/select-popup.js` + 모듈 저장 자료 `ctx.data()`. 기본 꺼짐.
 - 0.1.10: 프리셋 스탬프에 Interpres 번역 모델 기록, 실리태번 토큰 수 설정이 꺼져 있어도 패널에서 토큰 수 셈. 답 정보 기능을 진짜 생성으로 모두 점검(`tests/conv4.cjs`).
 - 0.1.9: 사용자 확인 결과 고침. 답 끝나면 새 메시지 보기가 두 번째 답부터 안 되던 것, 고치는 칸 아래 버튼이 두 줄로 보이던 것, 긴 채팅 가볍게가 크롬·안드로이드에서 화면 위치를 두 번 보정하던 것.
 - 0.1.8: 편의 모듈 2차 2개 (preset-stamp 프리셋 스탬프, wi-fired 들어간 월드인포) + 설정 화면 새 옵션 종류 `checks`(여러 칸 체크). 모두 기본 꺼짐.
@@ -118,12 +119,20 @@
   - 사용자가 말한 "모델 아이콘 표시를 켜야 보인다"는 실리태번 자체 모델 아이콘. 스탬프는 아이콘 설정과 상관없이 연결 설정에서 모델을 읽음.
   - `tests/conv4.cjs`: 가짜 AI를 custom 연결로 붙여 진짜로 답 받기 → 스탬프(모델·연결·엔드포인트·프리셋), 이름 누르면 알림, "…" → 도장 → 패널(화면 안), 토글 하나 바꾸면 "토글 1개 바뀜", 스와이프별 도장·표시, 월드인포 표시·목록·편집 창 열기 (PC·폰). interpres 단계: Interpres를 켜고 번역 → 번역 모델 기록·알림. breeze 단계: breeze를 켜고 답 받기(breeze가 도장·breeze_wi 기록) → breeze 끄고 MST로 보임. 전부 통과.
   - 시험 실리태번 third-party에 `breeze`, `ST-Interpres-Codeblocks` 심볼릭 링크를 둠(평소엔 disabledExtensions로 꺼 둠, conv4가 단계마다 켰다 끔). `tests/fake-ai.cjs`는 번역 요청(번역/translat 글이 있는 비스트리밍)이면 한국어로, 원문 길이만큼 답함(Interpres가 언어·길이를 검사함).
+- **0.1.11** (편의 3차 창 정리 시작. 순서: 연결 프로필 목록 → 프리셋 폴더 → 채팅 파일 창 정리 → 요술봉 앱 서랍 → 캐릭터 목록 창. 사용자: "캡처 필요한 거 생기면 그때 그때 말해줘"):
+  - `connection-list`: `#connection_profiles`를 누르면(마우스는 mousedown, 손가락은 움직이지 않은 touchend에서 막음) 기본 선택 창 대신 목록. 줄을 누르면 select 값을 바꾸고 change를 보냄(불러오기는 실리태번이 함). "편집": 손잡이로 끌어 순서(포인터 이벤트, `touch-action: none`), 구분선 넣기·이름·지우기, 프로필 이름 바꾸기·복사(원본 바로 아래)·지우기(확인 창). 프로필을 고칠 때 `extensionSettings.connectionManager`를 바꾸고 select의 option도 직접 고친 뒤 CONNECTION_PROFILE_UPDATED/CREATED/DELETED를 보냄(실리태번의 다시 그리기 함수는 내부라 안 씀). 입력창 옆 버튼(`#rightSendForm` 맨 앞, 아이콘 옵션 8개).
+  - 저장: 모듈 기록의 `data` = `{ order: [{p:id}|{s:id,label}], imported }`. 목록에 없는 프로필은 이름순으로 끝에. **breeze 자료는 처음 한 번만 복사**(`extensionSettings.breeze.options.connection_list`의 order·quick→button·icon). breeze 쪽은 읽기만.
+  - `ui/select-popup.js`: 목록 창 공용(프리셋 폴더도 쓸 것). 위 기준으로 놓고 실제 위치를 재서 보정(html transform), 아래 자리가 모자라면 위로. 안에서 누른 것은 위로 안 보냄(실리태번 서랍이 닫히지 않게). 바깥 누르기·Esc로 닫힘, 실리태번 대화창(이름 입력·확인)이 떠 있는 동안은 안 닫힘.
+  - `ctx.data()` / `ctx.saveData()`: 모듈이 목록·순서 같은 자료를 자기 설정 기록 안(`modules[id].data`)에 둠. 설정 내보내기·가져오기에 같이 따라감.
+  - `tests/conv5.cjs` (PC·폰): breeze 자료 가져오기, 순서, 화면 안, 고르기, 프로필 칸에서 열기·서랍 유지, 편집(이름·복사·구분선·끌기·지우기), 바깥 누르기, 버튼 옵션, 모듈 끄기. 전부 통과. smoke 통과.
+  - breeze의 버튼 자리 옵션(`quick_place.cp.place`: 입력창 줄/떠 있는 버튼/띠)은 아직 "입력창 줄"만 함. 사용자가 다른 자리를 썼으면 추가.
 
 ### 아직 안 한 것 / 열린 일
+- 연결 프로필 목록: 사용자 실물 확인 필요 (안드로이드 웹뷰에서 프로필 칸을 눌렀을 때 기본 선택 창이 안 뜨는지, 아이패드 사파리도). breeze 버튼 자리가 "입력창 줄"이 아니었으면 추가.
 - Interpres를 custom·proxy 모드로 쓸 때의 기록은 코드만 있고 시험은 current 모드만 함(가짜 AI에 CORS가 없어 브라우저 직접 호출이 안 됨).
 - 사용자 폰에서 0.1.9 다시 확인: 답 끝나면 첫 줄로, 버튼 한 줄인지.
 - 프리셋 스탬프·들어간 월드인포는 생성 신호를 손으로 보내 확인함. 실제 답 받기·스와이프·이어 쓰기·번역에서 확인 필요.
-- 편의 3차~: 창 정리(채팅 파일 창, 캐릭터 목록, 프리셋 폴더, 연결 프로필, 요술봉 서랍) → 월드인포 찾아 바꾸기·층 관리기·문단 재생성 → 꾸미기(테마 때 사용자에게 물어봄).
+- 편의 3차~: 창 정리(프리셋 폴더, 채팅 파일 창, 요술봉 서랍, 캐릭터 목록 — 연결 프로필은 0.1.11에서 함) → 월드인포 찾아 바꾸기·층 관리기·문단 재생성 → 꾸미기(테마 때 사용자에게 물어봄).
 - reply-focus는 시험에서 이벤트를 손으로 보내 확인 (시험 실리태번에 AI 없음). 실제 생성·스트리밍에서 확인 필요.
 - 프리셋 화면 접기(잘 안 쓰는 설정 칸 접기, 柏 预设界面折叠)는 2단계 테마에서.
 - 폰 꾹 눌러 끌기는 크롬 흉내(CDP 터치)로만 확인. 실물 안드로이드 웹뷰·아이패드에서 스크롤과 안 부딪히는지 확인 필요. (아이패드 사파리는 실리태번 isMobile이 false라 원래 줄 전체가 끌리는 상태 → rowDrag는 안 끼어듦.)
@@ -224,6 +233,9 @@
 | `modules/wi-fired/` | 들어간 월드인포 (C 편의 2차) |
 | `tests/conv2.cjs` | 편의 2차 점검 |
 | `tests/conv3.cjs` | 진짜 생성으로 점검 (답 끝나면 새 메시지 보기, 긴 채팅 스크롤, 고치기 버튼 줄) |
+| `modules/connection-list/` | 연결 프로필 목록 (C 편의 3차) |
+| `ui/select-popup.js` | 공용 목록 창 (select 대신 뜨는 창, 버튼에서 여는 창) |
+| `tests/conv5.cjs` | 연결 프로필 목록 점검 (시험 프로필을 만들었다 지움) |
 | `tests/conv4.cjs` | 답 정보(프리셋 스탬프·들어간 월드인포)를 진짜 생성으로 점검 + Interpres 번역 + breeze 옛 기록 |
 | `tests/fake-ai.cjs` | 시험용 가짜 AI 서버 (conv3가 스스로 띄움) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
@@ -288,6 +300,8 @@
 - 크롬은 스크롤 고정(overflow-anchor)으로 위쪽 내용이 줄어도 화면을 지켜 줌. 직접 scrollTop을 고치면 두 번 고쳐짐 → `CSS.supports('overflow-anchor','auto')`면 하지 말 것.
 - 두 모듈이 같은 옵션 키(`position`)를 쓰면 시험 선택자에 `data-module`을 같이 넣을 것 (smoke가 그래서 멈췄음).
 - 설명 없이 고치기를 시작하면 사용자가 무엇을 바꾸는지 몰라 멈춤 ("내 확장 이름 고치지마" 오해). 먼저 설명할 것.
+- select를 누를 때 기본 선택 창을 막으려면: 마우스는 mousedown에서 preventDefault, 손가락은 움직이지 않은 touchend에서 preventDefault(touchstart에서 막으면 스크롤이 안 됨). window 캡처 단계에서 받아야 실리태번보다 먼저 받음.
+- 목록 창 안에서 누른 것(mousedown·touchstart·pointerdown)은 위로 안 보내야 실리태번 서랍이 안 닫힘. 반대로 목록 창의 "바깥 누르면 닫기"는 실리태번 대화창(dialog, .popup) 안 누르기는 빼야 이름 바꾸기 중에 목록이 안 닫힘.
 
 ## 5. 확인하는 방법
 1. 실리태번 staging을 받아 `npm install`.
@@ -298,6 +312,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
