@@ -472,6 +472,19 @@ export const MODULES = [
         devices: ALL_DEVICES,
     },
     {
+        id: 'para-regen',
+        name: '문단 재생성',
+        desc: '마지막 답에서 고른 문단만 다시 써서 새 스와이프로 넣어요. 원래 답은 그대로 남아서 왼쪽으로 넘기면 돌아가요. 답의 "…" 버튼 줄의 ↻ 버튼이나, 답의 글을 드래그하면 뜨는 버튼으로 열어요. 프롬프트는 지금 프리셋으로 짜고, 연결은 지금 연결이나 연결 프로필 중에 골라요 (채팅 완성 연결만).',
+        replaces: ['breeze: 문단 재생성'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+        options: [
+            { key: 'selButton', type: 'bool', label: '답의 글을 드래그하면 문단 재생성 버튼 띄우기', default: true },
+        ],
+    },
+    {
         id: 'device-badge',
         name: '기기 표시',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',

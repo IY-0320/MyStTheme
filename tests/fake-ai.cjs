@@ -3,6 +3,8 @@
 const http = require('http');
 const PORT = Number(process.env.PORT || 5005);
 const para = (i) => `Paragraph ${i}. The rain kept falling on the old station roof while the lamps flickered one by one. `.repeat(3);
+let lastTask = null;
+let rounds = 0;
 const REPLY = Array.from({ length: 14 }, (_, i) => para(i + 1)).join('\n\n');
 http.createServer((req, res) => {
     let body = '';
@@ -14,6 +16,19 @@ http.createServer((req, res) => {
         }
         let json = {};
         try { json = JSON.parse(body || '{}'); } catch {}
+        if (req.url.endsWith('/last')) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify(lastTask));
+        }
+        // paragraph rewrite task (MST para-regen): answer the asked paragraphs in tags
+        const lastUser = [...(json.messages || [])].reverse().find((m) => m.role === 'user');
+        if (/Paragraph rewrite task/.test(String(lastUser?.content || ''))) {
+            lastTask = json;
+            const nums = (String(lastUser.content).match(/Rewrite ONLY these paragraphs: ([^.]*)\./)?.[1] || '').match(/\d+/g) || [];
+            const out = nums.map((n) => `<p${n}>\nRewritten paragraph ${n}, round ${++rounds}.\n</p${n}>`).join('\n');
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }] }));
+        }
         // translation requests (Interpres, LLM Translator): answer in Korean, one line per paragraph
         const all = (json.messages || []).map((m) => (typeof m.content === 'string' ? m.content : '')).join('\n');
         if (/translat|번역/i.test(all) && !json.stream) {

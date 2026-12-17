@@ -1,0 +1,300 @@
+/* Paragraph regeneration. Colors come from the theme. */
+
+/* only the last AI reply gets the button */
+#chat .mes:not(.last_mes) .mst-pr-btn,
+#chat .mes[is_user="true"] .mst-pr-btn,
+#chat .mes[is_system="true"] .mst-pr-btn {
+    display: none !important;
+}
+
+.mst-pr-selbtn {
+    position: fixed;
+    z-index: 9400;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 18%, transparent);
+    border-radius: 999px;
+    background: var(--SmartThemeBlurTintColor, #222);
+    color: var(--SmartThemeBodyColor, #ddd);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.mst-pr {
+    --pr-ink: var(--SmartThemeBodyColor, #ddd);
+    --pr-base: var(--SmartThemeBlurTintColor, #222);
+    --pr-accent: var(--SmartThemeQuoteColor, #e18a24);
+    --pr-soft: color-mix(in srgb, var(--pr-ink) 7%, transparent);
+    --pr-line: color-mix(in srgb, var(--pr-ink) 14%, transparent);
+    --pr-dim: color-mix(in srgb, var(--pr-ink) 55%, transparent);
+    position: fixed;
+    z-index: 9350;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    padding: 14px 16px 16px;
+    overflow: hidden;
+    color: var(--pr-ink);
+    background: var(--pr-base);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 60%, transparent);
+    border-radius: 24px;
+    box-shadow: 0 14px 40px rgb(0 0 0 / 28%);
+    font-size: var(--mainFontSize, 15px);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mst-pr button {
+    color: inherit;
+}
+
+/* keep Font Awesome's own font on icon buttons */
+.mst-pr button:not(.fa-solid) {
+    font: inherit;
+}
+
+.mst-pr-foot .mst-pr-grow {
+    min-width: 0;
+}
+
+.mst-pr-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.mst-pr-sheet .mst-pr-head {
+    cursor: default;
+}
+
+.mst-pr-grow {
+    flex: 1;
+}
+
+.mst-pr-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.mst-pr-icon[disabled] {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.mst-pr-picks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.mst-pr-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--pr-line);
+    border-radius: 14px;
+    background: var(--pr-soft);
+}
+
+.mst-pr-pick small {
+    color: var(--pr-dim);
+    white-space: nowrap;
+}
+
+.mst-pr-pick select,
+.mst-pr-pick b {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    outline: none;
+}
+
+.mst-pr-pick select option {
+    background: var(--pr-base);
+    color: var(--pr-ink);
+}
+
+.mst-pr-list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mst-pr-para {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0;
+    padding: 10px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.mst-pr-para.mst-pr-on {
+    background: var(--pr-soft);
+}
+
+.mst-pr-para input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 2px 0 0;
+    cursor: pointer;
+    accent-color: var(--pr-accent);
+}
+
+.mst-pr-ptext {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mst-pr-tr,
+.mst-pr-old {
+    color: var(--pr-dim);
+    font-size: 0.9em;
+}
+
+.mst-pr-old {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--pr-ink) 30%, transparent);
+}
+
+.mst-pr-fresh {
+    padding-left: 10px;
+    border-left: 3px solid var(--pr-accent);
+}
+
+.mst-pr-error {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, #d9534f 18%, transparent);
+    font-size: 0.92em;
+}
+
+.mst-pr-wish {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--pr-line);
+    border-radius: 14px;
+    background: var(--pr-soft);
+    color: inherit;
+    font: inherit;
+    outline: none;
+}
+
+.mst-pr-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mst-pr-foot > small {
+    color: var(--pr-dim);
+}
+
+.mst-pr-acts {
+    display: inline-flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.mst-pr-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mst-pr-btn2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--pr-line);
+    border-radius: 14px;
+    background: var(--pr-soft);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mst-pr-btn2.mst-pr-main {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--pr-ink) 80%, transparent);
+    color: var(--pr-base) !important;
+}
+
+.mst-pr-btn2[disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.mst-pr-busy .mst-pr-main i {
+    animation: mst-pr-pulse 1s ease-in-out infinite;
+}
+
+@keyframes mst-pr-pulse {
+    50% { opacity: 0.3; }
+}
+
+.mst-pr-corner {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 18px;
+    height: 18px;
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+.mst-pr-sheet .mst-pr-corner {
+    display: none;
+}

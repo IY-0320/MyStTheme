@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.19: 편의 4차 첫째 — 문단 재생성 모듈(마지막 답에서 고른 문단만 다시 써서 새 스와이프로).
 - 0.1.18: 캐릭터 목록 창에 디스크립션 보기 창 — 대화를 바꾸지 않고 다른 캐릭터 카드 글(디스크립션·성격 요약·시나리오·첫 메시지·예시 대화·캐릭터 노트·크리에이터 노트)을 보고 고침.
 - 0.1.17: 캐릭터 목록 창 2부 — 정보 화면(ⓘ), 창 안 카드·그룹 편집(실리태번 편집 칸을 빌려 옴, 채팅 중이면 버튼 → 편집부터), 태그 메뉴(🏷, 붙이기·떼기·새 태그), 고르기(즐겨찾기·태그·복제·삭제), 폴더 관리(이름·색·종류·지우기·끌어서 차례·새 폴더·태그를 폴더로 쓰기).
 - 0.1.16: 편의 3차 다섯째 모듈 char-shelf(캐릭터 목록 창) 1부 — 맨 위 캐릭터 버튼 → 떠 있는 창, 선반·목록·격자, 초성 찾기, 정렬 6가지, 즐겨찾기만·그룹만·폴더만·태그(켜기/빼기) 거르기, 태그 폴더(실리태번 '태그를 폴더로 쓰기'), 즐겨찾기 별, + 메뉴(실리태번 원래 버튼), 카드 버튼 = 실리태번 서랍. 기본 꺼짐.
@@ -175,6 +176,13 @@
   - + 메뉴: 파일로·주소로 가져오기는 기다리지 않고 바로 원래 버튼을 누름(사파리는 사용자 누름 안에서만 파일 창이 열림). 새 캐릭터·새 그룹은 서랍을 연 뒤 누름.
   - `tests/conv10.cjs` (PC·폰): 시험 캐릭터 3·그룹 1·태그 2를 만들고 지움. breeze 보기 가져오기, 버튼 → 창(서랍 안 열림), 화면 안, 선반, 별 → 서버 저장, 목록·정렬 둘·초성 찾기(입력칸 포커스 유지)·거르기 셋·태그 켜기/빼기, 닫힌 폴더·폴더 열기·뒤로, 캐릭터·그룹 열기, 지금 채팅 표시, + 메뉴 → 새 캐릭터 칸, 서랍 닫기, 카드 버튼, 스크립트 누름 → 서랍, Escape, 바깥 누르기, 자리 기억(PC), 끄기. 전부 통과. conv6·smoke 통과.
 
+- **0.1.19** (편의 4차 첫째: 문단 재생성 `modules/para-regen/`, 사용자가 breeze 캡처 3장 보냄, 프리셋은 "지금 프리셋으로!"):
+  - 여는 곳: 마지막 AI 답의 "…" 버튼 줄 ↻(`.extraMesButtons`, 다른 답은 CSS `.mes:not(.last_mes)`로 숨김), 마지막 답 글을 드래그하면 뜨는 "문단 재생성" 버튼(옵션 selButton, 처음 켜짐). 고른 글이 걸친 문단이 체크된 채로 열림. 화면에 보이는 글이 Interpres 번역(`extra.display_text`)이어도, 번역을 같은 방식으로 나눠 문단 수가 같으면 같은 자리 문단을 체크.
+  - `text.js`: 빈 줄로 문단 나누기, 코드 블록(``` 안 빈 줄 포함)과 태그만 있는 블록은 못 고름. 견줄 땐 글자·숫자만. 지시(영어): 모든 문단을 `<pN>` 태그로, 다시 쓸 것은 `<pN rewrite>`로 보내고 `<pN>…</pN>`만 받음. 하나만 골랐는데 태그 없이 오면 통째로 씀.
+  - `request.js`: **프롬프트는 실리태번이 짬** — `generate('swipe', {}, true)`(dry run, swipe라 마지막 답이 빠짐)에서 `CHAT_COMPLETION_PROMPT_READY`(dryRun: true)로 받은 chat을 복사, 끝의 assistant(프리필)는 뺌, 지시를 user로 붙임. 보내기: "지금 연결"은 `generateRaw({prompt: 배열})`, 연결 프로필은 `ConnectionManagerRequestService.sendRequest(id, messages, max, {stream:false, extractData:true, includePreset:true})` — **실리태번 연결을 바꾸지 않음**(breeze는 프로필을 잠깐 바꿨음). 채팅 완성(openai)만.
+  - 창: 연결 고르기 + 프리셋(지금 프리셋 이름만 보임), 문단 체크, 번역 한 줄, "더 바라는 점", 결과 여러 개 ‹ 1/2 ›, 새 문단은 강조 + 원래 글 취소선. PC는 끌어 옮기기·크기(data.place), 폰은 아래에서 올라오는 판(top으로 놓음). 폰은 바깥 누르면 닫힘.
+  - 넣기: `swipes`·`swipe_info`에 새 칸(extra는 복사하되 번역·스탬프·토큰 수 같은 그 스와이프만의 것은 뺌, `extra.mst_para_regen` 남김) → `swipe.to(null,'right',{source:'swipe_picker', forceSwipeId})`로 실리태번이 넘기고 저장, MESSAGE_SWIPED가 나가서 Interpres가 새 글을 번역. 받는 중·그 답 고치는 중·창 연 뒤 답이 바뀌면 안 넣음.
+  - `tests/conv13.cjs` (PC·폰, 가짜 AI 5006): 버튼은 마지막 답만, 코드 블록 빠진 4문단, 번역 글을 드래그해 열기, 지시가 끝에·카드와 기록은 실리태번 것·답 자체는 기록에 없음, 결과 2개 넘기기, 넣기 → 새 스와이프·나머지 그대로·원래 스와이프 남음·파일 저장·왼쪽으로 넘기면 원래 글. 전부 통과. smoke·conv3 통과. `tests/fake-ai.cjs`가 "Paragraph rewrite task"에 `<pN>`으로 답하고 `/v1/last`로 마지막 요청을 돌려줌.
 - **0.1.18** (디스크립션 보기 창, 사용자: 채팅을 안 바꾸는 카드 편집은 실리태번 안쪽이 필요해서 대신 "다른 캐 디스크립션을 열 수 있게" — AU 짜느라 캐릭터를 왔다 갔다 할 때 씀):
   - `card.js`: `/api/characters/get`으로 카드 전체를 서버에서 읽고, `/api/characters/merge-attributes`로 고친 칸만 저장(위쪽 칸과 `data.*` 둘 다, 크리에이터 노트는 `creatorcomment`도, 캐릭터 노트는 `data.extensions.depth_prompt.prompt`). 저장 뒤 실리태번이 기억하는 카드(`characters[]`)도 같게 고침 — 프롬프트는 메모리 카드로 만들고, 원래 편집 칸이 나중에 옛 글로 덮어쓰지 않게.
   - 정보 화면(ⓘ)의 "디스크립션 보기" 버튼(그룹·지금 대화 중인 캐릭터에는 없음). 위쪽 고르는 칸으로 다른 캐릭터로 바로 바꿈. 지금 대화 중인 캐릭터를 고르면 원래 편집 칸(편집 화면)으로.
@@ -197,7 +205,8 @@
 - 요술봉 서랍 사용자 확인: 폰에서 목록 대신 서랍이 뜨는지, breeze 순서·폴더·이름이 넘어왔는지, 누르기가 되는지(그림 생성처럼 옆 메뉴를 여는 것 포함), 폰에서 꾹 눌러 끌기.
 - 채팅 파일 창 정리 사용자 확인: 안드로이드 웹뷰 앱에서 zip 내려받기가 되는지(실리태번 원래 내보내기와 같은 방식), breeze 보관함 24묶음이 보이고 되돌려지는지, 메시지 지울 때 사본이 10분에 하나만 생기는지.
 - 프리셋 폴더 1·2부 사용자 확인 (사용자는 "체크는 나중에 한번에"). 실물 폰에서 꾹 눌러 끌기가 스크롤·글 고르기와 부딪히지 않는지.
-- 다음: 편의 4차(월드인포 찾아 바꾸기·층 관리기·문단 재생성).
+- 문단 재생성 사용자 확인: 진짜 모델에서 고른 문단만 잘 오는지(큰 롤플 프리셋에서 지시를 무시하지 않는지), 연결 프로필로 보내기, Interpres가 새 스와이프를 번역하는지, 폰에서 드래그 버튼(손잡이에 안 가리는지).
+- 다음: 편의 4차 나머지(월드인포 찾아 바꾸기·층 관리기) — 시작할 때 breeze 캡처 부탁.
 - 연결 프로필 목록: 사용자 실물 확인 필요 (안드로이드 웹뷰에서 프로필 칸을 눌렀을 때 기본 선택 창이 안 뜨는지, 아이패드 사파리도). breeze 버튼 자리가 "입력창 줄"이 아니었으면 추가.
 - Interpres를 custom·proxy 모드로 쓸 때의 기록은 코드만 있고 시험은 current 모드만 함(가짜 AI에 CORS가 없어 브라우저 직접 호출이 안 됨).
 - 사용자 폰에서 0.1.9 다시 확인: 답 끝나면 첫 줄로, 버튼 한 줄인지.
@@ -245,7 +254,7 @@
 | 13 | 요청 줄이기 (같은 요청 합치기, 외부 접속일 때 저장 Gzip) | P, 柏 | |
 
 **C. 편의 모듈 (사용자가 켜 둔 것만)**
-- 메시지 고치기: 세 번 눌러 수정(柏), 삭제 후 바로 수정(柏), 편집창 아래 버튼(柏), 문단 재생성(B, 주점 도우미 필요)
+- 메시지 고치기: 세 번 눌러 수정(柏), 삭제 후 바로 수정(柏), 편집창 아래 버튼(柏), 문단 재생성(B, MST는 주점 도우미 없이 함 — 0.1.19)
 - 위치: 답 끝나면 새 메시지로 이동(柏)
 - 답 정보 보기: 프리셋 스탬프(B), 들어간 월드인포(B)
   - 스탬프 기본값 — 알림: 모델, 연결 프로필, 프리셋, 텍스트 완성 템플릿, 토글, 번역 모델 / 패널: 연결 프로필, 엔드포인트, 프리셋, 템플릿, 걸린 시간, 토큰 수, 추론 세기, 추론 시간, 토글, 번역 모델 / 이름 줄에 토글 바뀜 표시 켜짐
@@ -311,6 +320,8 @@
 | `modules/wand-drawer/` | 요술봉 앱 서랍 (C 편의 3차, menu.js = 원래 목록 읽기·누르기, model.js = 자료·breeze 가져오기, index.js = 창·dock, edit.js = 편집) |
 | `modules/char-shelf/` | 캐릭터 목록 창 (C 편의 3차, data.js = 실리태번 자료·일, view.js = HTML, index.js = 창·화면 바꾸기, tags.js = 태그 일, editor.js = 편집 칸 빌려 오기, manage.js = 폴더 관리, card.js = 디스크립션 보기 창) |
 | `tests/conv12.cjs` | 디스크립션 보기 창 점검 |
+| `modules/para-regen/` | 문단 재생성 (text.js = 문단 나누기·지시·받은 글 읽기, request.js = 실리태번 프롬프트 + 보내기, index.js = 버튼·창·넣기) |
+| `tests/conv13.cjs` | 문단 재생성 점검 (가짜 AI) |
 | `tests/conv11.cjs` | 캐릭터 목록 창 2부 점검 (정보·편집·태그·고르기·폴더 관리) |
 | `core/search.js` | 초성·덜 친 글자 찾기 (프리셋 폴더·캐릭터 목록 창이 같이 씀) |
 | `tests/conv10.cjs` | 캐릭터 목록 창 1부 점검 (시험 캐릭터·그룹·태그를 만들었다 지움) |
@@ -398,6 +409,9 @@
 - 여는 동안 `transform: scale()` 애니메이션이 걸린 창을 getBoundingClientRect로 재서 html transform 보정을 하면 몇 px 틀림 → 잴 때만 transform·transition을 끔.
 - 테마의 `--SmartThemeBlurTintColor`는 반투명이라 떠 있는 창 바탕으로 쓰면 뒤 글이 비침 → 열 때 계산된 색의 rgb만 꺼내 불투명하게(`--cs-solid`).
 - 실리태번은 캐릭터 번호(characterId)를 채팅을 다 읽기 전에 바꾸고 CHAT_CHANGED는 나중에 보냄 → '채팅이 바뀌면 편집 화면을 닫기'는 같은 캐릭터면 다시 채우기로 해야 함 (캐릭터 목록 창).
+- 실리태번 프롬프트를 그대로 받으려면 `generate(type, {}, true)` dry run + `CHAT_COMPLETION_PROMPT_READY`(dryRun 표시). 'swipe'로 돌리면 마지막 메시지가 빠짐. dry run도 GENERATION_STARTED(셋째 인자 dryRun)와 WORLD_INFO_ACTIVATED를 보냄 → MST 모듈들은 dryRun이면 무시함(wi-fired는 pending만 잠깐 바뀌고 다음 진짜 생성에서 지움).
+- 이미 있는 스와이프로 넘기기는 `swipe.to(null,'right',{source:'swipe_picker', forceSwipeId})` — 실리태번이 글·extra를 맞추고 MESSAGE_SWIPED를 보내고 저장함. 넘긴 직후 swipe_id는 바로 바뀌지만 화면 글은 애니메이션 뒤에 바뀜(시험은 화면 글을 기다릴 것).
+- 아이콘 버튼에 `font: inherit`를 걸면 Font Awesome 글꼴이 사라져 빈 네모가 됨 → `button:not(.fa-solid)` (캐릭터 창에 이어 문단 재생성 창에서도 또 겪음).
 - 채팅을 열지 않은 캐릭터 카드는 실리태번 메모리에 짧은 카드(lazy)일 수 있음 → 카드 글을 보여 줄 땐 `/api/characters/get`으로 서버에서 읽기. 저장은 `merge-attributes`가 깊게 합쳐 줘서 바꾼 칸만 보내도 됨.
 - `/api/characters/duplicate`가 만든 사본 파일 이름은 원래 이름 뒤에 숫자를 붙임(mst-cs-a1.png) → 시험에서 사본을 이름 앞부분으로 거르면 안 됨.
 - 이 작업 환경의 백그라운드 실행은 시간 제한이 있어서 시험 실리태번 서버가 저절로 꺼짐 → 점검 명령 안에서 서버를 켜고 끝나면 끄는 방식이 안전.
@@ -411,6 +425,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`, 2부: `node tests/conv11.cjs`, 디스크립션 보기: `node tests/conv12.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`, 2부: `node tests/conv11.cjs`, 디스크립션 보기: `node tests/conv12.cjs`. 문단 재생성: `node tests/conv13.cjs` (가짜 AI를 5006으로 띄움). 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
