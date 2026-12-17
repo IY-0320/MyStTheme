@@ -81,6 +81,32 @@ export function startPreset(ctx) {
 
     const isOpen = () => !panel.hidden;
 
+    // Never swap the buttons under a finger: a phone stops scrolling when the touched element goes away.
+    let touching = false;
+    let pending = false;
+    function later() {
+        if (!isOpen()) return;
+        if (touching) pending = true;
+        else render();
+    }
+    ctx.listen(panel, 'pointerdown', () => { touching = true; }, true);
+    for (const type of ['pointerup', 'pointercancel']) {
+        ctx.listen(window, type, () => {
+            if (!touching) return;
+            touching = false;
+            if (pending) {
+                pending = false;
+                setTimeout(later, 300);
+            }
+        }, true);
+    }
+    /** Write only when something changed, so a redraw that changes nothing leaves the list alone. */
+    const put = (el, html) => {
+        if (el.dataset.h === html) return;
+        el.dataset.h = html;
+        el.innerHTML = html;
+    };
+
     // SillyTavern draws its prompt list again after a switch or a preset change: follow it while open
     let watch = null;
     let redraw = 0;
@@ -91,7 +117,7 @@ export function startPreset(ctx) {
         if (!on || !list) return;
         watch = new MutationObserver(() => {
             clearTimeout(redraw);
-            redraw = setTimeout(() => isOpen() && render(), 30);
+            redraw = setTimeout(later, 30);
         });
         watch.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
@@ -120,24 +146,24 @@ export function startPreset(ctx) {
         const api = c.mainApi;
         const pm = c.getPresetManager?.();
         if (!pm) {
-            listEl.innerHTML = '<div class="mst-pr-note">이 연결 방식에는 프리셋이 없어요.</div>';
+            put(listEl, '<div class="mst-pr-note">이 연결 방식에는 프리셋이 없어요.</div>');
             names = [];
         } else {
             const current = pm.getSelectedPresetName();
             names = pm.getAllPresets().filter(n => n && n !== 'gui');
-            listEl.innerHTML = names.map((name, i) => {
+            put(listEl, names.map((name, i) => {
                 const on = name === current;
                 const note = noteOf(pm.getCompletionPresetByName?.(name), api);
                 return `<button type="button" class="mst-pr-item${on ? ' on' : ''}" data-i="${i}"><b>${on ? '✓ ' : ''}${esc(name)}</b>${note ? `<small>${esc(note)}</small>` : ''}</button>`;
-            }).join('') || '<div class="mst-pr-note">저장된 프리셋이 없어요.</div>';
+            }).join('') || '<div class="mst-pr-note">저장된 프리셋이 없어요.</div>');
         }
         if (api !== 'openai') {
-            promptsEl.innerHTML = '<div class="mst-pr-note">채팅 완성(Chat Completion) 연결일 때 프롬프트를 켜고 끌 수 있어요.</div>';
+            put(promptsEl, '<div class="mst-pr-note">채팅 완성(Chat Completion) 연결일 때 프롬프트를 켜고 끌 수 있어요.</div>');
             return;
         }
         const rows = promptRows();
-        promptsEl.innerHTML = rows.map(r => `<button type="button" class="mst-pr-row${r.on ? ' on' : ''}" data-pm="${esc(r.id)}" role="switch" aria-checked="${r.on}"><span>${esc(r.name)}</span><i class="mst-pr-sw"></i></button>`).join('')
-            || '<div class="mst-pr-note">켜고 끌 프롬프트가 없어요.</div>';
+        put(promptsEl, rows.map(r => `<button type="button" class="mst-pr-row${r.on ? ' on' : ''}" data-pm="${esc(r.id)}" role="switch" aria-checked="${r.on}"><span>${esc(r.name)}</span><i class="mst-pr-sw"></i></button>`).join('')
+            || '<div class="mst-pr-note">켜고 끌 프롬프트가 없어요.</div>');
     }
 
     async function pick(name) {
@@ -170,6 +196,7 @@ export function startPreset(ctx) {
         const row = e.target.closest('.mst-pr-row');
         if (row) {
             row.classList.toggle('on');
+            delete promptsEl.dataset.h;
             flip(row.dataset.pm);
             return;
         }

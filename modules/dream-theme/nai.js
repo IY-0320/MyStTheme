@@ -13,8 +13,23 @@
 // so each reply / swipe keeps its own picture.
 
 const SB = 'autopic2';
-const WIDTH = 832;
-const HEIGHT = 1216;
+// NovelAI Opus draws for free up to 1024×1024 pixels and 28 steps: stay inside that
+const MAX_PIXELS = 1024 * 1024;
+const FREE_STEPS = 28;
+let frameRatio = 88 / 300;
+
+/** A size in the shape of the side panel's picture frame, sides in steps of 64, never past the free pixel count. */
+export function pictureSize() {
+    const frame = document.querySelector('#mst-side .mst-side-photo');
+    const r = frame?.getBoundingClientRect();
+    if (r && r.width > 20 && r.height > 20) frameRatio = r.width / r.height;
+    const ratio = Math.min(1, Math.max(1 / 3, frameRatio));
+    let height = Math.floor(Math.sqrt(MAX_PIXELS / ratio) / 64) * 64;
+    let width = Math.floor((height * ratio) / 64) * 64;
+    while (width * height > MAX_PIXELS) height -= 64;
+    width = Math.max(320, width);
+    return { width, height };
+}
 
 const EXPRESSION_SYSTEM = [
     'You turn a roleplay reply into image tags for a single character portrait.',
@@ -119,7 +134,7 @@ export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
         ? cleanTags(await ask(ctx, sb?.profileId, EXPRESSION_SYSTEM, `Character: ${ch.name}\n\nLatest reply:\n${reply}\n\nTags:`, signal), 14)
         : '';
     return {
-        prompt: join(sb?.style, look, tags, 'solo, cowboy shot'),
+        prompt: join(sb?.style, look, tags, 'solo, full body'),
         negative: join(sb?.negative, person?.negative, 'multiple people, text, speech bubble, watermark'),
         look,
         tags,
@@ -134,9 +149,17 @@ export function cannotDraw(c) {
     return '';
 }
 
+let warnedSteps = false;
+
 /** SillyTavern's /imagine without posting to the chat. Returns the picture's address. */
 export async function drawPicture(c, prompt, negative) {
     const cmd = c.SlashCommandParser.commands.imagine;
-    const url = await cmd.callback({ quiet: 'true', width: String(WIDTH), height: String(HEIGHT), negative, extend: 'false' }, prompt);
+    const { width, height } = pictureSize();
+    const steps = Number(c.extensionSettings.sd?.steps);
+    if (steps > FREE_STEPS && !c.extensionSettings.sd?.novel_anlas_guard && !warnedSteps) {
+        warnedSteps = true;
+        toastr.warning(`이미지 생성 설정의 단계(steps)가 ${steps}예요. ${FREE_STEPS} 넘으면 Opus도 Anlas가 들어요. ${FREE_STEPS} 이하로 맞추거나 "Anlas 가드"를 켜 주세요.`, 'NAI 그림');
+    }
+    const url = await cmd.callback({ quiet: 'true', width: String(width), height: String(height), negative, extend: 'false' }, prompt);
     return typeof url === 'string' ? url : '';
 }

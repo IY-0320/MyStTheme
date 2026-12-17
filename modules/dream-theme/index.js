@@ -38,6 +38,7 @@ import { startSide } from './side.js';
 import { startDial } from './dial.js';
 import { startQuick } from './qr.js';
 import { startPreset } from './preset.js';
+import { startDrawers } from './drawers.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
 
@@ -123,6 +124,7 @@ export async function enable(ctx) {
     const side = startSide(ctx);
     const quick = startQuick(ctx);
     const preset = startPreset(ctx);
+    startDrawers(ctx);
     const dial = startDial(ctx, side);
     if (chat?.hooks) chat.hooks.onDial = () => dial.open();
     if (side?.hooks) {

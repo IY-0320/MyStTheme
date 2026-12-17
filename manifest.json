@@ -4,7 +4,7 @@
     "js": "index.js",
     "css": "ui/panel.css",
     "author": "iy-0320",
-    "version": "0.1.35",
+    "version": "0.1.36",
     "homePage": "https://github.com/iy-0320/MyStTheme",
     "auto_update": false
 }

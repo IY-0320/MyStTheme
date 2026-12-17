@@ -71,6 +71,8 @@ export function startSide(ctx) {
     if (typeof side.open !== 'boolean') side.open = true;
     if (typeof side.followTags !== 'boolean') side.followTags = true;
     if (!side.pick || typeof side.pick !== 'object') side.pick = {};
+    // where each picture sits in the frame: { [url]: { x, y, z } } (object-position %, zoom)
+    if (!side.fit || typeof side.fit !== 'object') side.fit = {};
     if (typeof side.naiAuto !== 'boolean') side.naiAuto = true;
     if (!side.looks || typeof side.looks !== 'object') side.looks = {};
     if (!Array.isArray(side.shorts)) side.shorts = [...DEFAULT_SHORTS];
@@ -111,10 +113,27 @@ export function startSide(ctx) {
         root.classList.toggle('mst-side-open', open);
         root.classList.toggle('mst-side-closed', !open);
         ctx.saveData();
+        requestAnimationFrame(placeTabs);
     }
     root.classList.toggle('mst-side-open', side.open);
     root.classList.toggle('mst-side-closed', !side.open);
     ctx.cleanup(() => root.classList.remove('mst-side-open', 'mst-side-closed'));
+
+    // both tabs (closed face tab, open ‹ handle) sit at one height: just above the bottom row (↻ dial →)
+    const formSheld = document.getElementById('form_sheld');
+    function placeTabs() {
+        if (!formSheld) return;
+        const top = formSheld.getBoundingClientRect().top - sheld.getBoundingClientRect().top - 64;
+        if (top > 120) sheld.style.setProperty('--mst-tab-c', `${Math.round(top - 8 - 42)}px`);
+    }
+    if (formSheld && typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(placeTabs);
+        ro.observe(formSheld);
+        ro.observe(sheld);
+        ctx.cleanup(() => ro.disconnect());
+    }
+    placeTabs();
+    ctx.cleanup(() => sheld.style.removeProperty('--mst-tab-c'));
 
     ctx.listen(panel.querySelector('.mst-side-close'), 'click', () => setOpen(false));
     ctx.listen(tab, 'click', () => setOpen(true));
@@ -274,6 +293,16 @@ export function startSide(ctx) {
         photo.innerHTML = video
             ? `<video src="${esc(url)}" autoplay muted loop playsinline></video>`
             : `<img src="${esc(url)}" alt="" decoding="async">`;
+        applyFit(photo.firstElementChild, url);
+    }
+
+    const fitOf = (url) => ({ x: 50, y: 15, z: 1, ...(side.fit[url] || {}) });
+    function applyFit(el, url) {
+        if (!el) return;
+        const f = fitOf(url);
+        el.style.objectPosition = `${f.x}% ${f.y}%`;
+        el.style.transformOrigin = `${f.x}% ${f.y}%`;
+        el.style.transform = f.z > 1 ? `scale(${f.z})` : '';
     }
 
     let seq = 0;
@@ -433,17 +462,26 @@ export function startSide(ctx) {
                 <button type="button" class="mst-side-draw">지금 그리기</button>
                 ${msgNai ? '<button type="button" class="mst-side-undraw">이 답의 NAI 그림 빼기</button>' : ''}
             </div>
-            <label class="mst-side-check mst-side-auto"><input type="checkbox" ${side.naiAuto ? 'checked' : ''}> 답이 올 때마다 자동으로 그리기</label>
+            <label class="mst-side-check mst-side-auto"><input type="checkbox" ${side.naiAuto ? 'checked' : ''}><span>답이 올 때마다 자동으로 그리기</span></label>
             <div class="mst-side-note mst-side-nai-note">${esc(naiNote)}</div>
+            <button type="button" class="mst-side-fitbtn">지금 그림 위치 맞추기</button>
             <div class="mst-side-pick-sub">카드 사진</div>
             <div class="mst-side-grid"><button type="button" class="mst-side-cell${!cur || cur.src !== 'gallery' ? ' on' : ''}" data-src="card"><img src="${esc(thumbUrl(ch))}" alt=""></button></div>
             <div class="mst-side-pick-sub">갤러리 <small>(움짤·짧은 영상도 돼요)</small></div>
             <div class="mst-side-grid mst-side-gallery"><div class="mst-side-note">불러오는 중…</div></div>
-            <label class="mst-side-check mst-side-tags"><input type="checkbox" ${side.followTags ? 'checked' : ''}> 답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</label>`;
+            <label class="mst-side-check mst-side-tags"><input type="checkbox" ${side.followTags ? 'checked' : ''}><span>답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</span></label>`;
         document.body.append(shadeEl, pickerEl);
         place();
 
         pickerEl.querySelector('.mst-side-x').addEventListener('click', closePicker);
+        pickerEl.querySelector('.mst-side-fitbtn').addEventListener('click', () => {
+            const url = photo.dataset.src;
+            if (!url) {
+                toastr.info('지금 보이는 그림이 없어요.');
+                return;
+            }
+            openFit(url);
+        });
         pickerEl.querySelector('.mst-side-draw').addEventListener('click', () => {
             closePicker();
             if (id < 0) {
@@ -496,6 +534,93 @@ export function startSide(ctx) {
             }).join('')
             : '<div class="mst-side-note">갤러리가 비어 있어요. 캐릭터 카드의 ⋯ → 갤러리에서 그림을 올리면 여기 나와요.</div>';
         place();
+    }
+
+    /* ---------- 위치 맞추기: drag the picture inside a frame-shaped preview ---------- */
+
+    function openFit(url) {
+        closePicker();
+        const frame = photo.getBoundingClientRect();
+        const ratio = frame.width > 20 && frame.height > 20 ? frame.width / frame.height : 88 / 300;
+        const f = fitOf(url);
+        shadeEl = document.createElement('div');
+        shadeEl.id = 'mst-side-shade';
+        shadeEl.addEventListener('click', closePicker);
+        pickerEl = document.createElement('div');
+        pickerEl.id = 'mst-side-pick';
+        pickerEl.className = 'mst-side-fitwin';
+        const video = VIDEO_RE.test(url);
+        pickerEl.innerHTML = `
+            <div class="mst-side-pick-head"><b>그림 위치 맞추기</b><button type="button" class="mst-side-x" aria-label="닫기">✕</button></div>
+            <div class="mst-side-note">그림을 손가락으로 끌어서 틀에 보일 곳을 정해요.</div>
+            <div class="mst-side-fitbox" style="aspect-ratio:${ratio.toFixed(4)}">${video
+                ? `<video src="${esc(url)}" autoplay muted loop playsinline></video>`
+                : `<img src="${esc(url)}" alt="" draggable="false">`}</div>
+            <label class="mst-side-zoom"><span>확대</span><input type="range" min="1" max="3" step="0.05" value="${f.z}"></label>
+            <div class="mst-side-nai">
+                <button type="button" class="mst-side-fitreset">처음대로</button>
+                <button type="button" class="mst-side-draw mst-side-fitsave">저장</button>
+            </div>`;
+        document.body.append(shadeEl, pickerEl);
+        place();
+
+        const box = pickerEl.querySelector('.mst-side-fitbox');
+        const media = box.firstElementChild;
+        const zoom = pickerEl.querySelector('.mst-side-zoom input');
+        const show = () => {
+            media.style.objectPosition = `${f.x}% ${f.y}%`;
+            media.style.transformOrigin = `${f.x}% ${f.y}%`;
+            media.style.transform = f.z > 1 ? `scale(${f.z})` : '';
+        };
+        show();
+
+        // how far the picture can travel in each direction, in box pixels
+        const room = () => {
+            const bw = box.clientWidth;
+            const bh = box.clientHeight;
+            const nw = media.naturalWidth || media.videoWidth || bw;
+            const nh = media.naturalHeight || media.videoHeight || bh;
+            const cover = Math.max(bw / nw, bh / nh);
+            return { x: nw * cover * f.z - bw, y: nh * cover * f.z - bh };
+        };
+        let drag = null;
+        box.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            box.setPointerCapture?.(e.pointerId);
+            drag = { x: e.clientX, y: e.clientY, fx: f.x, fy: f.y };
+        });
+        box.addEventListener('pointermove', (e) => {
+            if (!drag) return;
+            const r = room();
+            const clamp = (v) => Math.min(100, Math.max(0, v));
+            if (r.x > 1) f.x = clamp(drag.fx - ((e.clientX - drag.x) / r.x) * 100);
+            if (r.y > 1) f.y = clamp(drag.fy - ((e.clientY - drag.y) / r.y) * 100);
+            show();
+        });
+        const end = () => { drag = null; };
+        box.addEventListener('pointerup', end);
+        box.addEventListener('pointercancel', end);
+        zoom.addEventListener('input', () => {
+            f.z = Number(zoom.value) || 1;
+            show();
+        });
+        pickerEl.querySelector('.mst-side-x').addEventListener('click', closePicker);
+        pickerEl.querySelector('.mst-side-fitreset').addEventListener('click', () => {
+            f.x = 50;
+            f.y = 15;
+            f.z = 1;
+            zoom.value = '1';
+            show();
+        });
+        pickerEl.querySelector('.mst-side-fitsave').addEventListener('click', () => {
+            const r = (v) => Math.round(v * 10) / 10;
+            if (f.x === 50 && f.y === 15 && f.z === 1) delete side.fit[url];
+            else side.fit[url] = { x: r(f.x), y: r(f.y), z: r(f.z * 10) / 10 };
+            ctx.saveData();
+            if (photo.dataset.src === url) applyFit(photo.firstElementChild, url);
+            closePicker();
+        });
+        media.addEventListener('load', place, { once: true });
     }
 
     /* ---------- 꺼내기 ---------- */

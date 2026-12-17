@@ -166,7 +166,7 @@ html.mst-dream #mst-side .mst-side-short>.mst-side-more {
 html.mst-dream #mst-side .mst-side-close {
     position: absolute;
     right: -12px;
-    top: calc(100% - 150px);
+    top: calc(var(--mst-tab-c, calc(100% - 200px)) - 27px);
     width: 12px;
     height: 54px;
     padding: 0;
@@ -193,7 +193,7 @@ html.mst-dream.mst-side-closed #mst-side-tab {
     display: flex;
     position: absolute;
     left: 0;
-    top: 42%;
+    top: calc(var(--mst-tab-c, calc(100% - 200px)) - 42px);
     width: 22px;
     height: 84px;
     padding: 0;
@@ -437,3 +437,56 @@ html.mst-dream #qr--bar {
 }
 .mst-side-srow.on .mst-side-sw, .mst-pr-row.on .mst-pr-sw { background: linear-gradient(160deg, #CDC3CF, #C4C3CE); }
 .mst-side-srow.on .mst-side-sw::after, .mst-pr-row.on .mst-pr-sw::after { left: 20px; }
+
+/* 위치 맞추기 */
+#mst-side-pick .mst-side-fitbtn {
+    display: block;
+    margin: 14px 0 4px;
+    padding: 8px 14px;
+    border: 1px solid #EEE9F3;
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: #5B6681;
+    font-size: 13px;
+}
+
+#mst-side-pick .mst-side-fitbox {
+    position: relative;
+    height: min(52vh, 420px);
+    width: auto;
+    max-width: 100%;
+    margin: 10px auto;
+    border-radius: 52px 52px 16px 16px;
+    overflow: hidden;
+    background: #E6EAF0;
+    box-shadow: inset 0 0 0 2px #FFFFFF, 0 4px 18px rgba(58, 69, 96, 0.12);
+    touch-action: none;
+    cursor: grab;
+}
+
+#mst-side-pick .mst-side-fitbox :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+#mst-side-pick .mst-side-zoom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 10px;
+    font-size: 13px;
+    color: #5B6681;
+}
+
+#mst-side-pick .mst-side-zoom input {
+    flex: 1;
+}
+
+#mst-side-pick.mst-side-fitwin .mst-side-nai {
+    justify-content: center;
+}

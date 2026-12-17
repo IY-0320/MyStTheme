@@ -191,3 +191,36 @@ html.mst-dream dialog.popup .popup-input {
     background-color: #FFFFFF;
     font-size: 16px;
 }
+
+/* ---------- ✕ on drawers (drawers.js): the hidden top bar was the only way to close them ---------- */
+
+.mst-dx {
+    display: none;
+}
+
+html.mst-dream .mst-dx {
+    display: flex;
+    justify-content: flex-end;
+    position: sticky;
+    top: 0;
+    height: 34px;
+    margin-bottom: 2px;
+    z-index: 30;
+    pointer-events: none;
+}
+
+html.mst-dream .mst-dx-b {
+    pointer-events: auto;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--mst-w-line);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--mst-w-sub);
+    font-size: 15px;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(58, 69, 96, 0.08);
+    cursor: pointer;
+}
