@@ -495,6 +495,16 @@ export const MODULES = [
         devices: ALL_DEVICES,
     },
     {
+        id: 'floor-manager',
+        name: '층 관리기',
+        desc: '채팅의 메시지(층)를 모아 보는 창이에요. 요술봉 메뉴의 "층 관리기"로 열어요 (떠 있는 버튼은 설정 탭에서 켜요). 목록 탭: 전부·캐릭터·유저·숨김 거르기, 층 번호나 낱말(초성)로 찾기, 층마다 스크린샷·숨기기·그 층부터 끝까지 지우기. 설정 탭: 기본 연결, 문맥 턴 수, 빠른 문구(바이바이 것은 처음 켤 때 가져와요), 내 추가 지시. 고쳐쓰기는 다음 판에서 생겨요.',
+        replaces: ['바이바이 보물상자: 新版楼层管理器 (새 층 관리기, 柏宝砚)'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
+    {
         id: 'device-badge',
         name: '기기 표시',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',
