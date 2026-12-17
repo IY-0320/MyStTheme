@@ -452,6 +452,16 @@ export const MODULES = [
         ],
     },
     {
+        id: 'wand-drawer',
+        name: '요술봉 앱 서랍',
+        desc: '요술봉 버튼을 누르면 메뉴 목록 대신 아이콘이 놓인 창이 떠요. 창을 옮기고 크기를 바꾸고, 아이콘을 옮기고 숨기고 폴더로 묶고 꾸밀 수 있어요 (창 오른쪽 위 조절 버튼).',
+        replaces: ['breeze: 요술봉 앱 서랍'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
+    {
         id: 'device-badge',
         name: '기기 표시',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',

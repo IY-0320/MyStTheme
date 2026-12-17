@@ -1,0 +1,511 @@
+/* Wand drawer */
+
+/* SillyTavern's wand list stays, out of sight */
+html.mst-wd-on #extensionsMenu {
+    display: none !important;
+}
+
+/* for a moment, see-through, with the pressed row over our icon (menus that open next to their row) */
+html.mst-wd-on.mst-wd-probe #extensionsMenu {
+    position: fixed !important;
+    inset: auto !important;
+    top: var(--mst-wd-py, 0) !important;
+    left: var(--mst-wd-px, 0) !important;
+    display: block !important;
+    opacity: 0 !important;
+    transform: none !important;
+    pointer-events: none !important;
+}
+
+.mst-wd,
+.mst-wd-dock {
+    --wd-base: var(--wd-bg, var(--SmartThemeBlurTintColor, #222));
+    --wd-accent: var(--SmartThemeQuoteColor, #e18a24);
+    position: fixed;
+    color: var(--SmartThemeBodyColor, #ddd);
+    background: color-mix(in srgb, var(--wd-base) calc(100% - var(--wd-clear, 0%)), transparent);
+    -webkit-backdrop-filter: blur(var(--wd-blur, 0px));
+    backdrop-filter: blur(var(--wd-blur, 0px));
+    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 60%, transparent);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 28%);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mst-wd {
+    z-index: 9300;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 28px;
+    opacity: 0;
+    transform: scale(0.96);
+    transform-origin: bottom left;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.mst-wd.mst-wd-show {
+    opacity: 1;
+    transform: none;
+}
+
+.mst-wd.mst-wd-b {
+    --wd-base: color-mix(in srgb, var(--wd-bg, var(--SmartThemeBlurTintColor, #222)) 55%, #000);
+    color: #f2f2f2;
+}
+
+.mst-wd-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px 4px;
+    cursor: move;
+    touch-action: none;
+}
+
+.mst-wd-grow {
+    flex: 1;
+}
+
+.mst-wd-handle {
+    width: 54px;
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.mst-wd-tool {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+.mst-wd-tool[aria-pressed="true"] {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    opacity: 1;
+}
+
+.mst-wd-done {
+    padding: 4px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.mst-wd-fbar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px 4px;
+    border-radius: 12px;
+}
+
+.mst-wd-fname {
+    flex: 1;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+.mst-wd-grid {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--wd-icon, 48px) + 34px), 1fr));
+    align-content: start;
+    gap: 14px 4px;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 10px 10px 14px;
+}
+
+.mst-wd-editing .mst-wd-grid {
+    flex: 0 1 auto;
+    min-height: calc((var(--wd-icon, 48px) * 1.45 + var(--wd-font, 10.5px) * 2.6 + 14px) * 2);
+    max-height: 45%;
+}
+
+.mst-wd-empty {
+    grid-column: 1 / -1;
+    padding: 20px 0;
+    opacity: 0.6;
+    text-align: center;
+}
+
+.mst-wd-app {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.mst-wd-ic {
+    display: grid;
+    place-items: center;
+    width: calc(var(--wd-icon, 48px) * 1.45);
+    height: calc(var(--wd-icon, 48px) * 1.45);
+    overflow: hidden;
+    border-radius: 28%;
+    background: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 7%, var(--wd-base));
+    box-shadow: 0 3px 10px rgb(0 0 0 / 14%);
+    color: var(--wd-own, var(--wd-accent));
+    font-size: calc(var(--wd-icon, 48px) * 0.72);
+    transition: transform 0.12s;
+}
+
+.mst-wd-ic svg,
+.mst-wd-ic img {
+    width: 62%;
+    height: 62%;
+    object-fit: contain;
+}
+
+.mst-wd-ic .mst-wd-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mst-wd-multi .mst-wd-ic {
+    background: linear-gradient(135deg, var(--wd-c1), var(--wd-c2));
+    color: #fff;
+}
+
+.mst-wd-b .mst-wd-ic {
+    border-radius: 50%;
+    background: color-mix(in srgb, #fff 14%, transparent);
+    box-shadow: none;
+    color: var(--wd-own, #f2f2f2);
+}
+
+.mst-wd-b.mst-wd-multi .mst-wd-ic {
+    background: linear-gradient(135deg, var(--wd-c1), var(--wd-c2));
+    color: #fff;
+}
+
+.mst-wd-app:active .mst-wd-ic {
+    transform: scale(0.94);
+}
+
+.mst-wd-on .mst-wd-ic {
+    outline: 2px solid var(--wd-accent);
+    outline-offset: 2px;
+}
+
+.mst-wd-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--wd-font, 10.5px);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* folder tile: up to four small icons */
+.mst-wd-fold {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6%;
+    padding: 14%;
+}
+
+.mst-wd-mini {
+    width: 100%;
+    height: 100%;
+    border-radius: 26%;
+    box-shadow: none;
+    font-size: calc(var(--wd-icon, 48px) * 0.26);
+}
+
+.mst-wd-x {
+    position: absolute;
+    top: -6px;
+    left: calc(50% - var(--wd-icon, 48px) * 0.725 - 6px);
+    z-index: 1;
+    display: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #3a3a40;
+    color: #fff;
+    font-size: 11px;
+}
+
+.mst-wd-editing .mst-wd-grid .mst-wd-x {
+    display: grid;
+}
+
+.mst-wd-editing .mst-wd-grid .mst-wd-ic {
+    animation: mst-wd-jiggle 0.32s ease-in-out infinite alternate;
+}
+
+.mst-wd-editing .mst-wd-grid .mst-wd-app:nth-child(2n) .mst-wd-ic {
+    animation-delay: -0.16s;
+}
+
+@keyframes mst-wd-jiggle {
+    from { transform: rotate(-1.2deg); }
+    to { transform: rotate(1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mst-wd-editing .mst-wd-grid .mst-wd-ic {
+        animation: none;
+    }
+}
+
+.mst-wd-picked .mst-wd-ic {
+    outline: 3px solid var(--wd-accent);
+    outline-offset: 2px;
+}
+
+.mst-wd-lifted {
+    opacity: 0.3;
+}
+
+.mst-wd-ghost {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    transform: scale(1.06);
+}
+
+.mst-wd-ghost .mst-wd-ic {
+    animation: none !important;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 30%);
+}
+
+.mst-wd-before .mst-wd-ic {
+    box-shadow: -5px 0 0 var(--wd-accent);
+}
+
+.mst-wd-after .mst-wd-ic {
+    box-shadow: 5px 0 0 var(--wd-accent);
+}
+
+.mst-wd-into .mst-wd-ic,
+.mst-wd-fbar.mst-wd-into {
+    outline: 3px dashed var(--wd-accent);
+    outline-offset: 2px;
+}
+
+.mst-wd-corner {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 22px;
+    height: 22px;
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+/* the panel while editing */
+.mst-wd-panel {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 14px 18px;
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    user-select: text;
+}
+
+.mst-wd-editing .mst-wd-panel {
+    display: block;
+}
+
+.mst-wd-hint,
+.mst-wd-note {
+    padding: 8px 0;
+    opacity: 0.65;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.mst-wd-note {
+    text-align: left;
+}
+
+.mst-wd-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.mst-wd-tab {
+    flex: none;
+    white-space: nowrap;
+}
+
+.mst-wd-tab,
+.mst-wd-seg,
+.mst-wd-chip,
+.mst-wd-mini-btn {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+.mst-wd-mini-btn {
+    padding: 2px 10px;
+    font-size: 0.78em;
+}
+
+.mst-wd-tab.mst-wd-on,
+.mst-wd-seg.mst-wd-on {
+    /* currentColor would follow the new text color here, so name the ink */
+    background: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 85%, transparent);
+    color: var(--wd-base);
+}
+
+.mst-wd-tabbody,
+.mst-wd-editor {
+    padding: 6px 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.mst-wd-editor {
+    margin-top: 10px;
+}
+
+.mst-wd-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+}
+
+.mst-wd-row > span:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.mst-wd-row input[type="range"] {
+    flex: 1.4;
+    min-width: 0;
+}
+
+.mst-wd-segs {
+    display: flex;
+    gap: 6px;
+}
+
+.mst-wd-inp {
+    flex: 1.4;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+.mst-wd-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0 4px;
+    opacity: 0.8;
+    font-size: 0.85em;
+}
+
+.mst-wd-picks,
+.mst-wd-hidden {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 4px;
+}
+
+.mst-wd-pick,
+.mst-wd-sw {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    color: inherit;
+    cursor: pointer;
+}
+
+.mst-wd-sw {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+}
+
+.mst-wd-pick.mst-wd-on,
+.mst-wd-sw.mst-wd-on {
+    border-color: var(--wd-accent);
+}
+
+.mst-wd-colorpick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mst-wd-colorpick input[type="color"] {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+/* dock: chosen icons, floating */
+.mst-wd-dock {
+    z-index: 9200;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px 6px 4px;
+    border-radius: 999px;
+}
+
+.mst-wd-grip {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 32px;
+    opacity: 0.5;
+    cursor: grab;
+    touch-action: none;
+}
+
+.mst-wd-dapp {
+    cursor: pointer;
+}
+
+.mst-wd-dapp .mst-wd-ic {
+    width: var(--wd-icon, 36px);
+    height: var(--wd-icon, 36px);
+    font-size: calc(var(--wd-icon, 36px) * 0.5);
+}
