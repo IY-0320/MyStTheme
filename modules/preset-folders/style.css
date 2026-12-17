@@ -1,0 +1,274 @@
+/* Preset folders */
+
+.mst-popup.mst-pf-pop {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+}
+
+.mst-pf-head {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 8px 6px;
+    border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 60%, transparent);
+}
+
+.mst-pf-hrow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mst-pf-grow {
+    flex: 1;
+}
+
+.mst-pf-chips {
+    display: flex;
+    gap: 4px;
+}
+
+.mst-pf-chip,
+.mst-pf-tool {
+    padding: 3px 10px;
+    border: 1px solid var(--SmartThemeBorderColor, #555);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.82em;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.mst-pf-tool {
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border-color: transparent;
+}
+
+.mst-pf-chip[aria-pressed="true"],
+.mst-pf-tool[aria-pressed="true"] {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    color: var(--SmartThemeQuoteColor, #e18a24);
+    opacity: 1;
+}
+
+.mst-pf-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 8%, transparent);
+}
+
+.mst-pf-search i {
+    opacity: 0.55;
+}
+
+.mst-pf-search input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.mst-pf-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+}
+
+.mst-pf-body.mst-pf-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 2px 6px;
+}
+
+.mst-pf-two > .mst-pf-fold.mst-pf-open {
+    grid-column: 1 / -1;
+}
+
+.mst-pf-fold {
+    margin-left: calc(var(--pf-depth, 0) * 12px);
+}
+
+.mst-pf-fold.mst-pf-open {
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 55%, transparent);
+    border-radius: 9px;
+}
+
+.mst-pf-fold .mst-pf-fold {
+    margin-right: 4px;
+    margin-left: calc(8px + var(--pf-depth, 0) * 4px);
+}
+
+.mst-pf-fhead,
+.mst-pf-row,
+.mst-pf-older {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    outline: none;
+}
+
+.mst-pf-fhead:hover,
+.mst-pf-row:hover,
+.mst-pf-fhead:focus-visible,
+.mst-pf-row:focus-visible,
+.mst-pf-older:focus-visible {
+    background: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 8%, transparent);
+}
+
+.mst-pf-row {
+    padding-left: 14px;
+}
+
+.mst-pf-row.mst-pf-cur {
+    background: color-mix(in srgb, var(--SmartThemeQuoteColor, #e18a24) 18%, transparent);
+    font-weight: 600;
+}
+
+.mst-pf-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-pf-hint {
+    margin-left: 8px;
+    opacity: 0.55;
+    font-weight: normal;
+    font-size: 0.78em;
+}
+
+.mst-pf-caret {
+    width: 10px;
+    opacity: 0.5;
+    font-size: 0.7em;
+}
+
+.mst-pf-ficon {
+    color: var(--pf-color, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 55%, transparent));
+}
+
+.mst-pf-favicon {
+    color: #f5c518;
+}
+
+.mst-pf-count {
+    opacity: 0.5;
+    font-size: 0.78em;
+}
+
+.mst-pf-fmemo {
+    opacity: 0.5;
+    font-size: 0.8em;
+}
+
+/* "folder icon" off: name in the folder's color */
+.mst-pf-noicon .mst-pf-fhead .mst-pf-ficon:not(.mst-pf-favicon) {
+    display: none;
+}
+
+.mst-pf-noicon .mst-pf-fname[style] {
+    color: var(--pf-color);
+}
+
+/* "folder color" off */
+.mst-pf-nocolor .mst-pf-ficon:not(.mst-pf-favicon),
+.mst-pf-nocolor .mst-pf-fname {
+    --pf-color: initial !important;
+}
+
+.mst-pf-nocolor.mst-pf-noicon .mst-pf-fname[style] {
+    color: inherit;
+}
+
+.mst-pf-older {
+    min-height: 28px;
+    padding-left: 22px;
+    opacity: 0.6;
+    font-size: 0.85em;
+}
+
+.mst-pf-older i {
+    font-size: 0.75em;
+}
+
+.mst-pf-star,
+.mst-pf-memo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.mst-pf-memo {
+    opacity: 0.55;
+}
+
+.mst-pf-star.mst-pf-on {
+    color: #f5c518;
+    opacity: 1;
+}
+
+.mst-pf-row:hover .mst-pf-star,
+.mst-pf-row:focus-visible .mst-pf-star {
+    opacity: 0.5;
+}
+
+/* fingers have no hover: keep the star faintly visible */
+@media (hover: none) {
+    .mst-pf-star {
+        opacity: 0.25;
+    }
+}
+
+.mst-pf-check {
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.mst-pf-empty {
+    padding: 14px;
+    opacity: 0.6;
+    text-align: center;
+}
+
+/* message box button */
+#rightSendForm > .mst-pf-button {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0.8;
+}
