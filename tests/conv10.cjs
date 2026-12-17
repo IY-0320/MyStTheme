@@ -79,6 +79,14 @@ async function run(cs) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e.stack || e).split('\n').slice(0, 4).join(' / ')));
     const press = (loc) => (touch ? loc.tap() : loc.click());
+    const openList = async () => {
+        await press(page.locator('#rightNavDrawerIcon'));
+        await page.waitForTimeout(500);
+        if (await page.$eval('.mst-cs', (e) => e.dataset.mode) === 'editor') {
+            await press(page.locator('.mst-cs [data-act="back"]'));
+            await page.waitForTimeout(200);
+        }
+    };
     await boot(page);
     await setModules(page, {});
     check('test data made', await makeData(page) === 3);
@@ -182,7 +190,12 @@ async function run(cs) {
     }));
     check('window closes after opening', await page.locator('.mst-cs').count() === 0);
     await press(btn);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
+    const ed = await page.evaluate(() => ({ mode: document.querySelector('.mst-cs')?.dataset.mode, lent: !!document.querySelector('.mst-cs-host #rm_ch_create_block'), name: document.getElementById('character_name_pole')?.value }));
+    check('with a chat open, its card editor first', ed.mode === 'editor' && ed.lent && ed.name === '가나다 시험', JSON.stringify(ed));
+    await press(page.locator('.mst-cs [data-act="back"]'));
+    await page.waitForTimeout(200);
+    check('back gives the editor back', await page.locator('#right-nav-panel #rm_ch_create_block').count() === 1);
     check('current chat marked', await page.locator('.mst-cs-line.mst-cs-cur', { hasText: '가나다 시험' }).count() === 1);
     await press(page.locator('.mst-cs-line', { hasText: 'MST 시험 그룹' }));
     await page.waitForFunction(() => {
@@ -196,8 +209,7 @@ async function run(cs) {
 
     // + menu presses SillyTavern's own button
     await page.waitForTimeout(500);
-    await press(btn);
-    await page.waitForTimeout(300);
+    await openList();
     await press(page.locator('.mst-cs [data-act="add"]'));
     check('+ menu', await page.locator('.mst-cs-menu [data-add]').count() === 4);
     await press(page.locator('.mst-cs-menu [data-add="create"]'));
@@ -209,8 +221,7 @@ async function run(cs) {
     check('button closes the open drawer', !(await page.$eval('#right-nav-panel', (e) => e.classList.contains('openDrawer'))) && await page.locator('.mst-cs').count() === 0);
 
     // card button opens SillyTavern's drawer
-    await press(btn);
-    await page.waitForTimeout(300);
+    await openList();
     await press(page.locator('.mst-cs [data-act="st"]'));
     await page.waitForTimeout(700);
     check('card button opens the drawer', await page.$eval('#right-nav-panel', (e) => e.classList.contains('openDrawer')) && await page.locator('.mst-cs').count() === 0);
@@ -225,12 +236,10 @@ async function run(cs) {
     await page.waitForTimeout(700);
 
     // Escape, outside
-    await press(btn);
-    await page.waitForTimeout(300);
+    await openList();
     await page.keyboard.press('Escape');
     check('Escape closes', await page.locator('.mst-cs').count() === 0);
-    await press(btn);
-    await page.waitForTimeout(300);
+    await openList();
     const ta = await page.locator('#send_textarea').boundingBox();
     if (touch) await page.touchscreen.tap(ta.x + ta.width / 2, ta.y + ta.height / 2);
     else await page.mouse.click(ta.x + ta.width / 2, ta.y + ta.height / 2);
@@ -239,8 +248,7 @@ async function run(cs) {
 
     // moving is remembered (PC)
     if (!touch) {
-        await press(btn);
-        await page.waitForTimeout(300);
+        await openList();
         const top = await page.locator('.mst-cs-top').boundingBox();
         await page.mouse.move(top.x + 30, top.y + 12);
         await page.mouse.down();
@@ -248,15 +256,13 @@ async function run(cs) {
         await page.mouse.up();
         const a = await page.locator('.mst-cs').boundingBox();
         await page.keyboard.press('Escape');
-        await press(btn);
-        await page.waitForTimeout(300);
+        await openList();
         const b = await page.locator('.mst-cs').boundingBox();
         check('place remembered', Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2, `${Math.round(a.x)},${Math.round(a.y)} / ${Math.round(b.x)},${Math.round(b.y)}`);
         await page.keyboard.press('Escape');
     }
 
-    await press(btn);
-    await page.waitForTimeout(400);
+    await openList();
     await press(page.locator('.mst-cs [data-layout="shelf"]'));
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${process.env.SHOT_DIR || '.'}/cs-${cs.name}-shelf.png` });

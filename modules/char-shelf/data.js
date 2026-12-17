@@ -313,3 +313,79 @@ export function redrawStList() {
     const bar = document.getElementById('character_search_bar');
     if (bar) bar.dispatchEvent(new Event('input', { bubbles: true }));
 }
+
+// --- info, copies, deleting
+
+export const byKey = (key) => entries().find((e) => e.key === key) ?? null;
+
+/** Card details for the info screen (loads a lazily loaded card first). */
+export async function details(e) {
+    const c = st();
+    if (e.kind === 'group') {
+        const g = c.groups.find((x) => x.id === e.id);
+        const all = entries();
+        const members = (g?.members ?? []).map((a) => all.find((x) => x.kind === 'char' && x.tagKey === a)).filter(Boolean);
+        return { members, chats: g?.chats?.length ?? 0 };
+    }
+    try {
+        await c.unshallowCharacter?.(e.idx);
+    } catch { /* the short card is enough */ }
+    const ch = c.characters[e.idx];
+    return {
+        creator: ch?.data?.creator ?? '',
+        version: ch?.data?.character_version ?? '',
+        notes: ch?.data?.creator_notes || ch?.creatorcomment || '',
+        big: ch?.avatar && ch.avatar !== 'none' ? `/characters/${encodeURIComponent(ch.avatar)}` : '',
+        chats: null,
+    };
+}
+
+/** Number of chat files (names only, so the server does not read them). */
+export async function chatCount(e) {
+    if (e.kind !== 'char') return null;
+    try {
+        const res = await post('/api/characters/chats', { avatar_url: e.tagKey, simple: true });
+        const list = await res.json();
+        return Array.isArray(list) ? list.length : 0;
+    } catch {
+        return null;
+    }
+}
+
+export async function duplicate(list) {
+    let n = 0;
+    for (const e of list) {
+        if (e.kind !== 'char') continue;
+        await post('/api/characters/duplicate', { avatar_url: e.tagKey });
+        n++;
+    }
+    if (n) await st().getCharacters();
+    return n;
+}
+
+/**
+ * Delete characters that are not the open chat (SillyTavern's own delete
+ * closes the open chat; this keeps it). Their tags go with them.
+ */
+export async function deleteChars(list, withChats) {
+    const c = st();
+    let n = 0;
+    for (const e of list) {
+        if (e.kind !== 'char' || isCurrent(e)) continue;
+        await post('/api/characters/delete', { avatar_url: e.tagKey, delete_chats: !!withChats });
+        delete c.tagMap[e.tagKey];
+        n++;
+    }
+    if (n) {
+        c.saveSettingsDebounced();
+        await c.getCharacters();
+    }
+    return n;
+}
+
+/** Favorite on (or off, when all already are) for many. */
+export async function favMany(list) {
+    const on = !list.every((e) => e.fav);
+    for (const e of list) if (e.fav !== on) await toggleFav(e);
+    return on;
+}

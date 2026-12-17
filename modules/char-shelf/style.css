@@ -587,3 +587,615 @@ html.mst-cs-open #rightNavDrawerIcon {
 .mst-cs-narrow .mst-cs-layout {
     width: 34px;
 }
+
+/* --- part 2: tools on cards and lines */
+
+.mst-cs-minis {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    gap: 4px;
+}
+
+.mst-cs-mini {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 35%);
+    color: rgb(255 255 255 / 90%) !important;
+    font-size: 0.8em;
+    cursor: pointer;
+}
+
+.mst-cs-line .mst-cs-mini {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    background: transparent;
+    color: color-mix(in srgb, var(--cs-ink) 45%, transparent) !important;
+    font-size: 0.95em;
+}
+
+.mst-cs-toptitle {
+    overflow: hidden;
+    max-width: 40%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mst-cs-dim {
+    color: var(--cs-dim);
+}
+
+.mst-cs-pad {
+    display: block;
+    padding: 4px 16px;
+}
+
+.mst-cs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--cs-line);
+    border-radius: 12px;
+    background: var(--cs-soft);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mst-cs-btn.mst-cs-primary {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--cs-ink) 80%, transparent);
+    color: var(--cs-solid, var(--cs-base)) !important;
+}
+
+.mst-cs-btn.mst-cs-on i {
+    color: #e0a31c;
+}
+
+.mst-cs-danger,
+.mst-cs-danger i {
+    color: #d9534f !important;
+}
+
+.mst-cs-busy {
+    cursor: progress;
+}
+
+.mst-cs-busy .mst-cs-body {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* --- picking */
+
+.mst-cs-pickbtn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--cs-soft);
+    cursor: pointer;
+}
+
+.mst-cs-pickbtn.mst-cs-on {
+    background: color-mix(in srgb, var(--cs-ink) 75%, transparent);
+    color: var(--cs-solid, var(--cs-base)) !important;
+}
+
+.mst-cs-pickdot {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid rgb(255 255 255 / 85%);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 25%);
+    color: transparent;
+    font-size: 0.75em;
+}
+
+.mst-cs-line .mst-cs-pickdot {
+    position: static;
+    flex: none;
+    border-color: color-mix(in srgb, var(--cs-ink) 40%, transparent);
+}
+
+.mst-cs-pickdot.mst-cs-on {
+    border-color: var(--cs-accent);
+    background: var(--cs-accent);
+    color: #fff;
+}
+
+.mst-cs-picked .mst-cs-cover {
+    box-shadow: 0 0 0 3px var(--cs-accent);
+}
+
+.mst-cs-pickslot:empty {
+    display: none;
+}
+
+.mst-cs-pickbar {
+    flex: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid var(--cs-line);
+}
+
+.mst-cs-pickhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.mst-cs-link {
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--cs-dim) !important;
+    cursor: pointer;
+}
+
+.mst-cs-bulks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.mst-cs-bulk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--cs-soft);
+    font-size: 0.85em !important;
+    cursor: pointer;
+}
+
+.mst-cs-bulk:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* --- tag menu */
+
+.mst-cs-tagmenu {
+    width: min(280px, calc(100% - 16px));
+    padding: 8px;
+}
+
+.mst-cs-tagnew {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.mst-cs-tagnew input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--cs-line);
+    border-radius: 10px;
+    background: var(--cs-soft);
+    color: var(--cs-ink);
+    font-size: 16px;
+}
+
+.mst-cs-taglist {
+    display: flex;
+    max-height: 260px;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.mst-cs-tagrow {
+    padding: 9px 10px;
+}
+
+.mst-cs-tagrow > i:first-child {
+    color: var(--cs-tag, var(--cs-dim));
+}
+
+.mst-cs-tagname {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* --- info */
+
+.mst-cs-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 16px;
+}
+
+.mst-cs-ihead {
+    display: flex;
+    gap: 16px;
+}
+
+.mst-cs-icover {
+    display: block;
+    flex: none;
+    width: 120px;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--cs-soft);
+}
+
+.mst-cs-iname {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mst-cs-iname h3 {
+    margin: 0;
+    font-size: 1.3em;
+    overflow-wrap: anywhere;
+}
+
+.mst-cs-nowbadge {
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--cs-accent);
+    color: #fff;
+    font-size: 0.6em;
+    vertical-align: middle;
+}
+
+.mst-cs-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 4px;
+}
+
+.mst-cs-fact {
+    display: flex;
+    flex-direction: column;
+}
+
+.mst-cs-fact small {
+    color: var(--cs-dim);
+}
+
+.mst-cs-iacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mst-cs-isec h4 {
+    margin: 0 0 8px;
+    font-size: 0.95em;
+}
+
+.mst-cs-tagchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mst-cs-tagchip2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 4px 0 12px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--cs-tag, var(--cs-ink)) 18%, transparent);
+}
+
+.mst-cs-tagchip2 > i {
+    color: var(--cs-tag, var(--cs-dim));
+    font-size: 0.85em;
+}
+
+.mst-cs-x {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--cs-dim) !important;
+    cursor: pointer;
+}
+
+.mst-cs-notes {
+    max-height: 14em;
+    overflow: auto;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--cs-soft);
+    font-size: 0.9em;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.mst-cs-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.mst-cs-member {
+    display: flex;
+    width: 64px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.mst-cs-member small {
+    overflow: hidden;
+    max-width: 100%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* --- the lent editor */
+
+.mst-cs[data-mode="editor"] .mst-cs-body {
+    padding: 0 10px 16px;
+}
+
+.mst-cs-host > .right_menu {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+}
+
+/* --- folder manager */
+
+.mst-cs-manage {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 12px;
+}
+
+.mst-cs-mhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+}
+
+.mst-cs-mhead h3 {
+    margin: 0;
+}
+
+.mst-cs-mcap {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 6px;
+    color: var(--cs-dim);
+}
+
+.mst-cs-mlist {
+    display: flex;
+    flex-direction: column;
+}
+
+.mst-cs-mrow {
+    border-radius: 14px;
+    background: var(--cs-solid, var(--cs-base));
+}
+
+.mst-cs-mrow.mst-cs-open {
+    background: var(--cs-soft);
+}
+
+.mst-cs-mrow.mst-cs-dragging {
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+
+.mst-cs-mline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 60px;
+    padding: 4px 6px;
+}
+
+.mst-cs-mline .mst-cs-text {
+    cursor: pointer;
+}
+
+.mst-cs-grip {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 44px;
+    color: var(--cs-dim);
+    cursor: grab;
+    touch-action: none;
+}
+
+.mst-cs-dot {
+    margin-right: 6px;
+    color: var(--cs-tag);
+    font-size: 0.6em;
+    vertical-align: middle;
+}
+
+.mst-cs-typechip {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--cs-soft);
+    color: var(--cs-dim);
+    font-size: 0.8em;
+}
+
+.mst-cs-medit {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 12px 12px 46px;
+}
+
+.mst-cs-mfield {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+}
+
+.mst-cs-mfield small {
+    color: var(--cs-dim);
+}
+
+.mst-cs-mfield input {
+    height: 38px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--cs-line);
+    border-radius: 10px;
+    background: var(--cs-solid, var(--cs-base));
+    color: var(--cs-ink);
+    font-size: 16px;
+}
+
+.mst-cs-swatches,
+.mst-cs-segs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mst-cs-swatch {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: var(--cs-sw, var(--cs-soft));
+    color: var(--cs-dim) !important;
+    cursor: pointer;
+}
+
+.mst-cs-swatch.mst-cs-on {
+    border-color: var(--cs-ink);
+}
+
+.mst-cs-seg {
+    padding: 6px 12px;
+    border: 1px solid var(--cs-line);
+    border-radius: 99px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.mst-cs-seg.mst-cs-on {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--cs-ink) 80%, transparent);
+    color: var(--cs-solid, var(--cs-base)) !important;
+}
+
+.mst-cs-mfoot2 {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.mst-cs-switchrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 0;
+    padding: 14px 10px;
+    border-top: 1px solid var(--cs-line);
+    cursor: pointer;
+}
+
+.mst-cs-switchrow > span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.mst-cs-switchrow small {
+    color: var(--cs-dim);
+}
+
+.mst-cs-switch {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 28px;
+    margin: 0;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--cs-ink) 25%, transparent);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.mst-cs-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+    transition: transform 0.15s ease;
+}
+
+.mst-cs-switch:checked {
+    background: var(--cs-accent);
+}
+
+.mst-cs-switch:checked::after {
+    transform: translateX(18px);
+}
+
+.mst-cs-narrow .mst-cs-icover {
+    width: 96px;
+}
+
+.mst-cs-narrow .mst-cs-pickbtn span {
+    display: none;
+}
