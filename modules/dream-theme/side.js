@@ -9,6 +9,10 @@
 //     (GIF, animated WebP, mp4/webm play muted in a loop).
 //   - ‹ closes the panel, a small tab opens it again. Open/closed is remembered.
 //   - Group chats: the character who spoke last.
+//   - NovelAI picture (nai.js): drawn after each reply (option) or with
+//     "지금 그리기"; kept on the message, shown before everything else.
+
+import { buildPortrait, cannotDraw, drawPicture, findPerson, sceneBook } from './nai.js';
 
 const IC = {
     cloud: 'M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z',
@@ -61,6 +65,8 @@ export function startSide(ctx) {
     if (typeof side.open !== 'boolean') side.open = true;
     if (typeof side.followTags !== 'boolean') side.followTags = true;
     if (!side.pick || typeof side.pick !== 'object') side.pick = {};
+    if (typeof side.naiAuto !== 'boolean') side.naiAuto = true;
+    if (!side.looks || typeof side.looks !== 'object') side.looks = {};
 
     /* ---------- DOM ---------- */
 
@@ -154,24 +160,26 @@ export function startSide(ctx) {
                 const m = c.chat[i];
                 if (!m || m.is_user || m.is_system) continue;
                 const ch = c.characters.find(x => x.avatar === m.original_avatar) ?? c.characters.find(x => x.name === m.name);
-                if (ch) return { ch, msg: m };
+                if (ch) return { ch, msg: m, id: i };
             }
             const group = c.groups?.find(g => g.id === c.groupId);
             const first = group?.members?.[0];
             const ch = c.characters.find(x => x.avatar === first);
-            return ch ? { ch, msg: null } : null;
+            return ch ? { ch, msg: null, id: -1 } : null;
         }
         const ch = c.characters?.[c.characterId];
         if (!ch) return null;
         let msg = null;
+        let id = -1;
         for (let i = c.chat.length - 1; i >= 0; i--) {
             const m = c.chat[i];
             if (m && !m.is_user && !m.is_system) {
                 msg = m;
+                id = i;
                 break;
             }
         }
-        return { ch, msg };
+        return { ch, msg, id };
     }
 
     /** Sprite folder: Character Assets link / preset, then SillyTavern's expression override, then the name. */
@@ -278,8 +286,10 @@ export function startSide(ctx) {
         nameEl.textContent = ch.name;
         face.style.backgroundImage = `url("${thumbUrl(ch)}")`;
         let url = pickedUrl(ch);
-        const tag = side.followTags ? lastTag(msg) : null;
-        if (tag) {
+        const nai = msg?.extra?.mst_portrait?.url;
+        const tag = side.followTags && !nai ? lastTag(msg) : null;
+        if (nai) url = nai;
+        else if (tag) {
             const hit = matchSprite(await sprites(spriteFolder(ch)), tag);
             if (my !== seq) return;
             if (hit) url = hit.path;
@@ -303,6 +313,79 @@ export function startSide(ctx) {
     }
     refresh().catch(err => ctx.log.error('Side panel refresh failed', err));
 
+    /* ---------- NovelAI picture ---------- */
+
+    let drawing = false;
+    let pending = null;
+    let warned = false;
+
+    function characterOf(c, msg) {
+        if (c.groupId) return c.characters.find(x => x.avatar === msg.original_avatar) ?? c.characters.find(x => x.name === msg.name) ?? null;
+        return c.characters?.[c.characterId] ?? null;
+    }
+
+    async function draw(id, manual) {
+        const c = st();
+        const why = cannotDraw(c);
+        if (why) {
+            if (manual || !warned) toastr.info(why, 'MST 세로창 NAI 그림');
+            warned = true;
+            return;
+        }
+        if (drawing) {
+            pending = { id, manual };
+            return;
+        }
+        const msg = c.chat?.[id];
+        if (!msg || msg.is_user || msg.is_system) return;
+        const ch = characterOf(c, msg);
+        if (!ch) return;
+        const chatId = c.getCurrentChatId?.();
+        const swipe = msg.swipe_id ?? 0;
+        drawing = true;
+        photo.classList.add('mst-side-busy');
+        try {
+            const p = await buildPortrait(ctx, { ch, msg, looks: side.looks });
+            ctx.saveData();
+            const url = await drawPicture(st(), p.prompt, p.negative);
+            if (!url) throw new Error('그림 주소를 받지 못했어요');
+            const now = st();
+            if (now.getCurrentChatId?.() !== chatId || now.chat?.[id] !== msg) return;
+            const rec = { url, prompt: p.prompt, at: Date.now() };
+            const info = Array.isArray(msg.swipe_info) ? msg.swipe_info[swipe] : null;
+            if (info) {
+                info.extra ??= {};
+                info.extra.mst_portrait = rec;
+            }
+            if ((msg.swipe_id ?? 0) === swipe) {
+                msg.extra ??= {};
+                msg.extra.mst_portrait = rec;
+            }
+            await now.saveChat?.();
+            later();
+        } catch (err) {
+            ctx.log.error('NAI picture failed', err);
+            toastr.warning(String(err?.message ?? err), 'NAI 그림을 못 그렸어요');
+        } finally {
+            drawing = false;
+            photo.classList.remove('mst-side-busy');
+            if (pending) {
+                const next = pending;
+                pending = null;
+                draw(next.id, next.manual);
+            }
+        }
+    }
+
+    const SKIP_TYPES = new Set(['quiet', 'impersonate', 'first_message', 'continue', 'command']);
+    if (ev.MESSAGE_RECEIVED) {
+        ctx.on(ev.MESSAGE_RECEIVED, (id, type) => {
+            if (!side.naiAuto || SKIP_TYPES.has(type)) return;
+            const n = Number(id);
+            if (Number.isInteger(n)) draw(n, false);
+        });
+    }
+
     /* ---------- 바꾸기 ---------- */
 
     let pickerEl = null;
@@ -323,8 +406,14 @@ export function startSide(ctx) {
             toastr.info('캐릭터를 먼저 골라 주세요.');
             return;
         }
-        const { ch } = who;
+        const { ch, msg, id } = who;
         const cur = side.pick[ch.avatar];
+        const msgNai = !!msg?.extra?.mst_portrait?.url;
+        const c = st();
+        const sb = sceneBook(c);
+        const naiNote = cannotDraw(c) || (sb
+            ? (findPerson(sb.library, ch.name) ? `씬북+ 인물 "${findPerson(sb.library, ch.name).name}" 외형과 씬북+ 그림체로 그려요.` : '씬북+ 인물 목록에 이 캐릭터가 없어서, 외형은 카드 설명에서 한 번 뽑아 써요.')
+            : '씬북+ 설정이 없어서 카드 설명으로 그려요.');
         shadeEl = document.createElement('div');
         shadeEl.id = 'mst-side-shade';
         shadeEl.addEventListener('click', closePicker);
@@ -332,16 +421,48 @@ export function startSide(ctx) {
         pickerEl.id = 'mst-side-pick';
         pickerEl.innerHTML = `
             <div class="mst-side-pick-head"><b>${esc(ch.name)} 그림 바꾸기</b><button type="button" class="mst-side-x" aria-label="닫기">✕</button></div>
+            <div class="mst-side-pick-sub">NAI 그림 <small>(씬북+ 그림체·인물 외형으로)</small></div>
+            <div class="mst-side-nai">
+                <button type="button" class="mst-side-draw">지금 그리기</button>
+                ${msgNai ? '<button type="button" class="mst-side-undraw">이 답의 NAI 그림 빼기</button>' : ''}
+            </div>
+            <label class="mst-side-check mst-side-auto"><input type="checkbox" ${side.naiAuto ? 'checked' : ''}> 답이 올 때마다 자동으로 그리기</label>
+            <div class="mst-side-note mst-side-nai-note">${esc(naiNote)}</div>
             <div class="mst-side-pick-sub">카드 사진</div>
             <div class="mst-side-grid"><button type="button" class="mst-side-cell${!cur || cur.src !== 'gallery' ? ' on' : ''}" data-src="card"><img src="${esc(thumbUrl(ch))}" alt=""></button></div>
             <div class="mst-side-pick-sub">갤러리 <small>(움짤·짧은 영상도 돼요)</small></div>
             <div class="mst-side-grid mst-side-gallery"><div class="mst-side-note">불러오는 중…</div></div>
-            <label class="mst-side-check"><input type="checkbox" ${side.followTags ? 'checked' : ''}> 답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</label>`;
+            <label class="mst-side-check mst-side-tags"><input type="checkbox" ${side.followTags ? 'checked' : ''}> 답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</label>`;
         document.body.append(shadeEl, pickerEl);
         place();
 
         pickerEl.querySelector('.mst-side-x').addEventListener('click', closePicker);
-        pickerEl.querySelector('.mst-side-check input').addEventListener('change', (e) => {
+        pickerEl.querySelector('.mst-side-draw').addEventListener('click', () => {
+            closePicker();
+            if (id < 0) {
+                toastr.info('그릴 답이 없어요.');
+                return;
+            }
+            draw(id, true);
+        });
+        // The reply's own NAI picture comes first, so a manual pick drops it.
+        const dropNai = async () => {
+            if (!msg?.extra?.mst_portrait) return;
+            delete msg.extra.mst_portrait;
+            const info = Array.isArray(msg.swipe_info) ? msg.swipe_info[msg.swipe_id ?? 0] : null;
+            if (info?.extra?.mst_portrait) delete info.extra.mst_portrait;
+            await st().saveChat?.();
+        };
+        pickerEl.querySelector('.mst-side-undraw')?.addEventListener('click', async () => {
+            closePicker();
+            await dropNai();
+            later();
+        });
+        pickerEl.querySelector('.mst-side-auto input').addEventListener('change', (e) => {
+            side.naiAuto = e.target.checked;
+            ctx.saveData();
+        });
+        pickerEl.querySelector('.mst-side-tags input').addEventListener('change', (e) => {
             side.followTags = e.target.checked;
             ctx.saveData();
             later();
@@ -352,7 +473,7 @@ export function startSide(ctx) {
             side.pick[ch.avatar] = cell.dataset.src === 'gallery' ? { src: 'gallery', url: cell.dataset.url } : { src: 'card' };
             ctx.saveData();
             closePicker();
-            later();
+            dropNai().finally(later);
         });
 
         const items = await galleryItems(ch);

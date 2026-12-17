@@ -23,6 +23,7 @@
 - **버전은 뒷자리만 올린다** (0.1.2 → 0.1.3 …). 사용자 규칙 (2026-12-16).
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
+- 0.1.28: 테마 2-3판 — 세로창 NAI 그림. 답이 올 때마다 자동(끌 수 있음) + 바꾸기 창 "지금 그리기". 씬북+ 설정은 읽기만(그림체·인물 외형·분석 연결 프로필), 그림은 실리태번 /imagine quiet=true(NovelAI, 832×1216), 그림 주소는 그 답(스와이프별)에 저장.
 - 0.1.27: 테마 2-2판 — 왼쪽 세로창(아치 틀 그림·이름·바꾸기·바로가기 4개·꺼내기 자리·‹ 닫기·닫힌 탭, 열고 닫음 기억). 그림 = 답의 {{img::…}} 표정 태그가 있으면 표정 에셋, 없으면 바꾸기로 고른 카드 사진/갤러리 그림·움짤·영상.
 - 0.1.26: 2-1판 고침 — ↻는 실리태번 재생성(마지막 답을 지우고 새로), 옵션 "말풍선 아래 스와이프 표시"(끄면 ‹ 1/2 › 숨김).
 - 0.1.25: 테마 2-1판 — 채팅 화면: 말풍선(시안 모양, 아래 줄에 시간·‹ 1/2 ›), 아래 줄 ↻(새 스와이프)·다이얼(지금은 실리태번 ≡ 메뉴)·→(이어 쓰기), 흰 알약 입력 칸 + 둥근 ↑, 말풍선을 누르면 ⋯ → 메뉴, 그룹 채팅 작은 얼굴, 화면 높이 고정 + 키보드 위로 입력칸만 올리기(옵션).
@@ -184,6 +185,16 @@
   - + 메뉴: 파일로·주소로 가져오기는 기다리지 않고 바로 원래 버튼을 누름(사파리는 사용자 누름 안에서만 파일 창이 열림). 새 캐릭터·새 그룹은 서랍을 연 뒤 누름.
   - `tests/conv10.cjs` (PC·폰): 시험 캐릭터 3·그룹 1·태그 2를 만들고 지움. breeze 보기 가져오기, 버튼 → 창(서랍 안 열림), 화면 안, 선반, 별 → 서버 저장, 목록·정렬 둘·초성 찾기(입력칸 포커스 유지)·거르기 셋·태그 켜기/빼기, 닫힌 폴더·폴더 열기·뒤로, 캐릭터·그룹 열기, 지금 채팅 표시, + 메뉴 → 새 캐릭터 칸, 서랍 닫기, 카드 버튼, 스크립트 누름 → 서랍, Escape, 바깥 누르기, 자리 기억(PC), 끄기. 전부 통과. conv6·smoke 통과.
 
+- **0.1.28** (테마 2-3판 NAI 그림, 2026-12-17):
+  - 사용자 결정: 씬북+(IY-0320/SceneBook-add, 사용자 공유용 확장)는 **절대 고치지 않음** ("씬북에 코드 추가 하지 말고 내 MST에서… 공유용으로 쓰고있는 거라"). 저장소는 읽기만(scratchpad/ext/scenebook-add). `/scenegen`은 채팅에 삽화를 붙여서 안 맞음. 1) **자동(답 올 때마다) + 수동 버튼 둘 다** 2) **그림체는 씬북+에서** 3) **표정·자세 태그는 씬북+가 쓰는 연결 프로필로**.
+  - `modules/dream-theme/nai.js`: 씬북+ 설정 키 `autopic2`를 읽기만 함 — style(메인 프롬)·negative·profileId(없으면 separateProfileId)·library(인물 {name, appearance, outfit, negative}). 인물 목록은 계정 → `characterVisuals[아바타].library` → `chatMetadata.autopic2.visual.library` 순으로 덮음. 이름 같은 인물(대소문자 무시, 없으면 첫 단어) 찾기.
+    - 외형: 씬북+ 인물 appearance+outfit, 없으면 카드 description을 AI에 한 번 물어 태그로 받고 `data.side.looks[아바타]`에 저장(다시 안 물음).
+    - 표정·자세: 마지막 답(`{{img::}}` 뺌, 끝 2500자)을 AI에 → 영어 Danbooru 태그 14개까지. AI 요청 = 씬북+ 프로필이 있으면 `ConnectionManagerRequestService.sendRequest(id, messages, 400, {stream:false, extractData:true, includePreset:true})`, 없으면 `generateRaw`. 답은 cleanTags로 한 줄·중복·`Tags:` 머리 지움. AI에 보내는 글은 전부 영어.
+    - 프롬 = 씬북+ style, 외형, 표정 태그, `solo, cowboy shot`. 네거티브 = 씬북+ negative, 인물 negative, `multiple people, text, speech bubble, watermark`.
+    - 그리기 = `SlashCommandParser.commands.imagine.callback({quiet:'true', width:'832', height:'1216', negative, extend:'false'}, prompt)` → 주소. 실리태번이 그 캐릭터 갤러리에 저장, NAI 키는 실리태번 것. 실리태번 이미지 생성 설정의 머리 프롬(prefix)도 붙음. `cannotDraw`: imagine 없음 / `extensionSettings.sd.source !== 'novel'`이면 안내 글.
+  - `side.js`: 그림 순서 = **그 답의 NAI 그림(`msg.extra.mst_portrait.url`) → 표정 태그 → 고른 그림**. MESSAGE_RECEIVED(type이 quiet·impersonate·first_message·continue·command면 건너뜀)에서 `side.naiAuto`(기본 켬)면 그림. 한 번에 하나, 그리는 동안 온 것은 마지막 것 하나만 기다렸다 그림. 그리는 동안 그림 칸에 "그리는 중…"(.mst-side-busy). 다 그렸을 때 채팅이 바뀌었거나 그 메시지가 아니면 버림. 저장 = `swipe_info[그때 스와이프].extra.mst_portrait`, 아직 같은 스와이프면 `msg.extra.mst_portrait`, `saveChat()`. 안 되는 이유(소스가 NovelAI 아님 등)는 자동일 땐 한 번만 알림.
+  - 바꾸기 창 맨 위에 NAI 칸(갤러리가 길면 아래에선 안 보여서 위로): "지금 그리기", 그 답에 NAI 그림이 있으면 "이 답의 NAI 그림 빼기", "답이 올 때마다 자동으로 그리기" 체크, 안내 줄(씬북+ 인물 이름 / 카드 설명으로 / NovelAI로 골라 달라). 카드·갤러리를 고르면 그 답의 NAI 그림은 빠짐(안 그러면 고른 게 안 보임). 표정 태그 체크는 `.mst-side-tags`로 이름 바꿈(theme3도 고침).
+  - `tests/theme4.cjs` (폰): /imagine·sendRequest를 가짜로 바꾸고 씬북+ 설정을 시험용으로 넣었다가 되돌림(진짜 그림·AI 안 부름). 자동 그림·"그리는 중"·크기·프롬(씬북+ 그림체+인물+태그)·네거티브·씬북+ 프로필로 물음·답에 저장·세로창에 보임·씬북+ 설정 그대로, 바꾸기 창 안내·자동 체크·빼기 버튼, 지금 그리기, 카드 고르면 NAI 빠짐, 빼기, 인물 없으면 카드 외형 한 번만 물음, 연달아 두 답 → 하나씩, 자동 끄면 안 그림, 소스가 NovelAI 아니면 알림만. 전부 통과. theme1·2·3·smoke 통과.
 - **0.1.27** (테마 2-2판 왼쪽 세로창, 2026-12-17 사용자 답 받고 진행):
   - 사용자 답: 1) 표정은 내 추천대로 — **답에 `{{img::…}}` 태그가 있으면 그 표정 에셋, 없으면 "바꾸기"로 직접 고른 그림**. 직접 고르는 그림은 **봇 카드 사진 또는 갤러리 그림**, **움짤도 되어야 함**. 2) 세로창 처음부터 열림(닫을 수 있으니). 3) 바로가기 임시 연결 OK(언제든 바꿀 수 있으니).
   - **NAI(2-3판) 미정**: 사용자가 "씬북+로 따로 요청할까, 별도 프롬을 짤까"를 물음 → 둘의 장단(씬북+ = 이미 맞춘 NAI 설정 재사용, 부를 수 있는 길이 있는지 봐야 함 / 우리 프롬 = 카드 외모 + 마지막 답 표정·자세 → 영어 태그, 세로 긴 크기 832×1216, 키는 실리태번에 저장된 NovelAI 키로 실리태번 기본 이미지 생성 기능 사용) 설명하고 **씬북+ 깃헙 주소를 달라고 함.** 그림 칸 크기에 맞게 표정·자세가 보이게 할 것(사용자).
@@ -275,7 +286,7 @@
     - **테마는 켜고 끌 수 있어야 함**(다른 실리태번 테마를 쓸 수도 있어서) → 테마·꾸미기 칸의 모듈 하나, 꺼지면 안 불러옴.
     - **편의 기능(지금까지 만든 모듈들)도 테마에 맞게 전부 다시 다듬음.** 모양(둥글기·카드·간격·버튼)은 MST 테마 디자인을 따르고, **색은 켜진 테마를 따라감**: 공통 색 이름표(`--mst-*`)를 두고, MST 테마가 꺼져 있으면 실리태번 테마 색(SmartTheme 변수)을, 켜져 있으면 하늘 복도 색을 넣음.
     - **세로창 캐릭터 그림은 고를 수 있게**: 캐릭터 카드 사진 / 캐릭터 에셋(표정 그림 등) / NAI에 실시간으로 요청(그 캐릭터의 표정과 몸이 보이는 그림을 프롬프트로 짜서).
-- **실기기 확인은 테마를 시작한 뒤에 한꺼번에** (2026-12-17 사용자: "자잘한 테스트들은 테마 시작하고 나서 해보자 어차피 만들다가 충돌나면 고쳐야하니까"). 원래 확장에서 MST와 겹치는 기능은 사용자가 다 끔(breeze 서버 기능·PO 6개·바이바이 켜 둘 것 목록은 그대로). 다음 할 일 = 테마 2단계, 사용자가 화면 방향을 주면 시작. → 시안 받음, 1단계(0.1.24) 끝. **다음: 2단계 채팅 화면.** → 2-1판(0.1.25) 끝. → 2-2판(0.1.27) 끝. **다음 = 2-3판 NAI 그림(씬북+ 주소 받으면 비교 후 방식 정하기), 그다음 3단계(다이얼 반달 메뉴 + 도구판, 위 막대 숨기기).** 만들기 전에 자세히 설명하고 진행. 시간 표시는 실리태번 날짜 글 그대로 — 사용자가 이대로 좋다고 함.
+- **실기기 확인은 테마를 시작한 뒤에 한꺼번에** (2026-12-17 사용자: "자잘한 테스트들은 테마 시작하고 나서 해보자 어차피 만들다가 충돌나면 고쳐야하니까"). 원래 확장에서 MST와 겹치는 기능은 사용자가 다 끔(breeze 서버 기능·PO 6개·바이바이 켜 둘 것 목록은 그대로). 다음 할 일 = 테마 2단계, 사용자가 화면 방향을 주면 시작. → 시안 받음, 1단계(0.1.24) 끝. **다음: 2단계 채팅 화면.** → 2-1판(0.1.25) 끝. → 2-2판(0.1.27) 끝. → 2-3판 NAI(0.1.28) 끝 — 사용자 폰 확인 전. **다음 = 3단계(다이얼 반달 메뉴 + 도구판, 위 막대 숨기기).** 만들기 전에 자세히 설명하고 진행. 시간 표시는 실리태번 날짜 글 그대로 — 사용자가 이대로 좋다고 함.
 - **바이바이에서 아직 켜 둘 것** (2026-12-17 사용자 캡처): 管理聊天文件请求加速(빈 검색 때 가벼운 채팅 파일 목록 먼저 — MST에 없음), 翻译更新事件保存优化(기본 번역 확장의 헛저장 막기 — MST에 없음, 켜 둬도 해 없음), 输入框响应优化·预设界面折叠·自定义CSS CodeMirror 编辑器·切换美化优化·世界书新布局(모두 테마 단계 A). 끌 것: 世界书查找替换, 角色搜索输入框优化. 柏宝库 탭은 서비스 未安装이라 아무 일도 안 함 → 그대로.
 - **PO에서 아직 켜 둘 것 6개** (2026-12-17 사용자 캡처로 물어봄 → 테마 때 같이 하기로): CSS 최적화(블러·그림자·애니메이션·텍스트 효과), 설정 자동 최적화, 스크롤 최적화, 모바일 레이아웃 안정화, 모바일 터치 최적화, 모바일 렌더링 최적화. 모두 A(테마에 흡수) 항목이라 테마 2단계에서 대신함. 그 전까지 PO는 통째로 끄면 안 됨. 사용자에게 끌 목록을 줄 때 "아직 켜 둘 것"도 같이 말할 것.
 - **breeze 서버 플러그인 기능은 MST에 없음 → breeze를 통째로 끄면 안 됨** (2026-12-17 사용자가 캡처로 물어봄, "나중에 할 게"). breeze 속도 칸의 `srv:` 기능들: CSS 규칙 가볍게 바꾸기(light_has — 무거운 CSS 규칙을 가볍게, 서버가 첫 스크립트 앞에 끼움), 메시지를 먼저 그리기(paint_first — 메시지 신호 6개에서 첫 처리기 전에 한 프레임 기다리고 처리기 사이 8ms 넘으면 쉼, 서버가 emit에 끼움), 처음 열 때 로딩 줄이기, 채팅 빨리 열기. 사용자 캡처에서 앞의 둘은 켜져 있음. 나중에 옮긴다면: paint_first는 ctx.wrap으로 eventSource.emit을 감싸 클라이언트만으로 비슷하게 가능, light_has는 확장 스타일보다 먼저 돌아야 해서 서버 없이는 효과가 덜함. breeze 코드: `server-plugin/breeze-server/` (복사 금지).
@@ -419,6 +430,8 @@
 | `tests/theme2.cjs` | 테마 2-1판 점검 (채팅 화면, 가짜 AI) |
 | `modules/dream-theme/side.js`, `side.css` | 테마 왼쪽 세로창 (그림·이름·바꾸기·바로가기) |
 | `tests/theme3.cjs` | 테마 2-2판 점검 (세로창, 시험용 그림 파일을 만들었다 지움) |
+| `modules/dream-theme/nai.js` | 세로창 NAI 그림 프롬 만들기(씬북+ 읽기만)·실리태번 /imagine 부르기 |
+| `tests/theme4.cjs` | 테마 2-3판 점검 (NAI 그림, /imagine·AI 요청은 가짜) |
 | `tests/conv11.cjs` | 캐릭터 목록 창 2부 점검 (정보·편집·태그·고르기·폴더 관리) |
 | `core/search.js` | 초성·덜 친 글자 찾기 (프리셋 폴더·캐릭터 목록 창이 같이 씀) |
 | `tests/conv10.cjs` | 캐릭터 목록 창 1부 점검 (시험 캐릭터·그룹·태그를 만들었다 지움) |
@@ -519,6 +532,7 @@
 - (0.1.24) 실리태번 테마 색은 `<html>`의 인라인 style 변수라, 테마 모듈이 색을 바꾸려면 스타일시트에서 `!important`로 덮어야 함(인라인 일반 값보다 셈). 서랍 화면을 찍을 때 여는 애니메이션 중이면 뒤가 비쳐 보여 반투명 문제로 오해함 → 1.5초 기다린 뒤 찍을 것. 서랍은 불투명으로 둠.
 - (0.1.23) 창을 통째로 다시 그리는 구조에서 "층 글이 바뀌면 상태를 새로 만든다"가 찾을 말·열린 상자·규칙 폼까지 날림 → 버튼을 눌러 바꾼 값이 다음 그리기에서 사라져 아무 일도 안 일어난 것처럼 보임. 층 글과 상관없는 화면 상태는 `keepView`로 옮겨 담을 것. 시험에서 바깥에서 층 글을 바꾸는 단계 바로 뒤를 꼭 눌러 볼 것.
 - (0.1.22) 가짜 AI의 라운드 숫자는 프로세스가 살아 있는 동안 이어짐 → PC 다음 폰 경우에서 "round 2"를 기다리면 안 옴. 경우마다 가짜 AI를 새로 띄움. 화면을 통째로 다시 그리는 창에서는 포커스를 data-field뿐 아니라 메모·손보기 글 상자 속성으로도 되찾아야 글을 쓰다 끊기지 않음.
+- (0.1.28) 씬북+처럼 사용자가 **남과 나누는 확장은 고치지 말 것** — MST 쪽에서 그 설정을 읽기만 해서 씀. 실리태번 `/imagine`은 `quiet=true`면 채팅에 안 붙이고 주소만 줌(갤러리엔 저장). 바꾸기 창에 칸을 더하면 체크 칸 선택자가 겹침 → 칸마다 이름 붙이기(.mst-side-tags/.mst-side-auto). 창 아래쪽 칸은 갤러리가 길면 안 보임 → 자주 쓸 것은 위에.
 
 ## 5. 확인하는 방법
 1. 실리태번 staging을 받아 `npm install`.
@@ -529,6 +543,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`, 2부: `node tests/conv11.cjs`, 디스크립션 보기: `node tests/conv12.cjs`. 문단 재생성: `node tests/conv13.cjs` (가짜 AI를 5006으로 띄움). 월드인포 찾아 바꾸기: `node tests/conv14.cjs`. 층 관리기: `node tests/conv15.cjs`, 고치기: `node tests/conv16.cjs` (가짜 AI를 5006으로 띄움), 3부: `node tests/conv17.cjs`. 테마 1단계: `node tests/theme1.cjs`, 2-1판: `node tests/theme2.cjs` (가짜 AI를 5006으로 띄움), 2-2판: `node tests/theme3.cjs` (ST_DATA = 시험 실리태번 data/default-user). 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`, 2부: `node tests/conv11.cjs`, 디스크립션 보기: `node tests/conv12.cjs`. 문단 재생성: `node tests/conv13.cjs` (가짜 AI를 5006으로 띄움). 월드인포 찾아 바꾸기: `node tests/conv14.cjs`. 층 관리기: `node tests/conv15.cjs`, 고치기: `node tests/conv16.cjs` (가짜 AI를 5006으로 띄움), 3부: `node tests/conv17.cjs`. 테마 1단계: `node tests/theme1.cjs`, 2-1판: `node tests/theme2.cjs` (가짜 AI를 5006으로 띄움), 2-2판: `node tests/theme3.cjs` (ST_DATA = 시험 실리태번 data/default-user), 2-3판 NAI: `node tests/theme4.cjs` (ST_DATA 같음). 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.

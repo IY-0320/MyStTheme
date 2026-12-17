@@ -148,8 +148,8 @@ async function run(browser) {
     await waitSrc(page, 'happy');
     check('tag still comes first', /happy\.png/.test((await look(page)).src));
     await page.click('#mst-side .mst-side-change');
-    await page.waitForSelector('#mst-side-pick .mst-side-check input');
-    await page.click('#mst-side-pick .mst-side-check input');
+    await page.waitForSelector('#mst-side-pick .mst-side-tags input');
+    await page.click('#mst-side-pick .mst-side-tags input');
     await page.waitForTimeout(100);
     await page.click('#mst-side-pick .mst-side-cell[title="mst-clip.mp4"]').catch(() => {});
     await waitSrc(page, 'mst-clip');
@@ -159,7 +159,7 @@ async function run(browser) {
     await page.click('#mst-side .mst-side-change');
     await page.click('#mst-side-pick .mst-side-cell[data-src="card"]');
     await page.click('#mst-side .mst-side-change');
-    await page.click('#mst-side-pick .mst-side-check input');
+    await page.click('#mst-side-pick .mst-side-tags input');
     await page.mouse.click(5, 5);
     await page.waitForTimeout(200);
     check('tap outside closes 바꾸기', !(await page.$('#mst-side-pick')));

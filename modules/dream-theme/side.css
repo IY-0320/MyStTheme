@@ -316,3 +316,32 @@ html.mst-dream.mst-side-qr-hidden #qr--bar {
     color: #8C78AE;
     white-space: nowrap;
 }
+
+/* NovelAI picture: drawing indicator and picker section */
+#mst-side .mst-side-busy::before {
+    content: "그리는 중…";
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    z-index: 2;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .85);
+    color: #6B5A8A;
+    font-size: 11px;
+    white-space: nowrap;
+    animation: mst-side-pulse 1.2s ease-in-out infinite;
+}
+@keyframes mst-side-pulse { 50% { opacity: .45; } }
+#mst-side-pick .mst-side-nai { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+#mst-side-pick .mst-side-nai button {
+    padding: 7px 12px;
+    border-radius: 14px;
+    border: 1px solid #D9CCEB;
+    background: #fff;
+    color: #5B4A7A;
+    font-size: 13px;
+}
+#mst-side-pick .mst-side-draw { background: linear-gradient(135deg, #CDB8F0, #A9C6F2) !important; color: #fff !important; border: 0 !important; }
+#mst-side-pick .mst-side-note { font-size: 11px; opacity: .7; margin: 2px 0 8px; }
