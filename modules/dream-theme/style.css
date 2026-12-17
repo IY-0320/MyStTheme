@@ -18,6 +18,7 @@
 @import url('qr.css');
 @import url('preset.css');
 @import url('windows.css');
+@import url('st.css');
 
 /* ---------- 1. colors ---------- */
 html.mst-dream {
@@ -261,8 +262,8 @@ html.mst-dream #top-bar {
 html.mst-dream .drawer-content,
 html.mst-dream #left-nav-panel,
 html.mst-dream #right-nav-panel {
-    background-color: rgb(248, 247, 250) !important;
-    border-radius: 0 0 var(--mst-r-l) var(--mst-r-l);
+    background-color: var(--mst-w-bg, rgb(248, 247, 250)) !important;
+    border-radius: 24px;
     border-color: rgba(255, 255, 255, 0.9);
     box-shadow: 0 6px 24px rgba(58, 69, 96, 0.10);
 }

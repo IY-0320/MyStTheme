@@ -1,0 +1,193 @@
+/*
+ * Dreamcore theme stage 5 part 3: SillyTavern's own windows in the theme's look. Imported by style.css.
+ * ① the top bar drawers (connection, AI response, formatting, lore books, persona,
+ *   backgrounds, extensions, user settings) and the left / right panels.
+ * Uses the same values as windows.css (--mst-w-*). Everything is under html.mst-dream.
+ * SillyTavern's phone layout sets the drawers' place with !important, so the place
+ * rules here need it too.
+ */
+
+/* ---------- the drawers: a floating card with a margin all round ---------- */
+
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) {
+    left: 8px !important;
+    right: auto !important;
+    width: calc(100vw - 16px) !important;
+    width: calc(100dvw - 16px) !important;
+    min-width: 0 !important;
+    max-width: calc(100dvw - 16px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 24px !important;
+    background-color: var(--mst-w-bg) !important;
+    box-shadow: var(--mst-w-shadow) !important;
+    color: var(--mst-w-ink);
+}
+
+/* top bar hidden: the drawers start near the top of the screen, not under the empty bar */
+html.mst-dream.mst-dream-notop :is(.drawer-content, #left-nav-panel, #right-nav-panel) {
+    top: 8px !important;
+}
+
+html.mst-dream.mst-dream-notop .drawer-content {
+    max-height: calc(var(--mst-app-h, 100dvh) - 16px) !important;
+}
+
+html.mst-dream.mst-dream-notop :is(#left-nav-panel, #right-nav-panel).openDrawer {
+    height: calc(var(--mst-app-h, 100dvh) - 16px) !important;
+}
+
+/* ---------- section headers and folding sections ---------- */
+
+html.mst-dream :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header,
+html.mst-dream #user-settings-block h4,
+html.mst-dream .standoutHeader {
+    background-image: none;
+    background-color: var(--mst-w-card);
+    border: 1px solid var(--mst-w-line);
+    border-radius: 14px;
+    color: var(--mst-w-ink);
+    padding: 7px 10px;
+    filter: none;
+}
+
+html.mst-dream :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header:hover,
+html.mst-dream .standoutHeader.inline-drawer-header:hover {
+    filter: none;
+    background-color: #FBF9FD;
+}
+
+html.mst-dream .standoutHeader ~ .inline-drawer-content {
+    border: 1px solid var(--mst-w-line);
+    border-radius: 14px;
+    background-color: var(--mst-w-field);
+}
+
+/* the round ⌄ button at the end of a header */
+html.mst-dream .inline-drawer-icon {
+    color: var(--mst-w-sub);
+}
+
+html.mst-dream .drawer-content :is(h3, h4, h5) {
+    color: var(--mst-w-ink);
+    font-weight: normal;
+}
+
+html.mst-dream .drawer-content :is(small, .notes-link, .toggle-description) {
+    color: var(--mst-w-dim);
+}
+
+/* ---------- buttons and fields ---------- */
+
+html.mst-dream .drawer-content .menu_button:not(.fa-solid),
+html.mst-dream :is(#left-nav-panel, #right-nav-panel) .menu_button:not(.fa-solid) {
+    border: 1px solid #E6DEEF;
+    border-radius: 16px;
+    background-color: var(--mst-w-card);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) :is(.text_pole, textarea, select, input[type="text"], input[type="search"], input[type="number"]) {
+    border: 1px solid var(--mst-w-line);
+    border-radius: 12px;
+    background-color: var(--mst-w-card);
+    color: var(--mst-w-ink);
+}
+
+/* ---------- checkboxes: white box, lilac when ticked ---------- */
+
+html.mst-dream input[type="checkbox"] {
+    --SmartThemeCheckboxTickColor: #FFFFFF;
+    background-color: #FFFFFF;
+    border: 1px solid #D3C8E3;
+    outline: 0;
+    border-radius: 6px;
+    box-shadow: none;
+    filter: none;
+}
+
+html.mst-dream input[type="checkbox"]:checked {
+    background-color: #A99BC8;
+    border-color: #A99BC8;
+}
+
+html.mst-dream input[type="checkbox"]:disabled {
+    opacity: 0.5;
+}
+
+/* ---------- sliders ---------- */
+
+html.mst-dream input[type="range"] {
+    background-color: #E3DBEC;
+    box-shadow: none;
+    filter: none;
+}
+
+html.mst-dream input[type="range"]::-webkit-slider-thumb {
+    background: #FFFFFF;
+    border: 2px solid #A99BC8;
+    box-shadow: 0 1px 4px rgba(58, 69, 96, 0.2);
+}
+
+html.mst-dream input[type="range"]::-moz-range-thumb {
+    background: #FFFFFF;
+    border: 2px solid #A99BC8;
+    box-shadow: 0 1px 4px rgba(58, 69, 96, 0.2);
+}
+
+/* ---------- character panel and editor ---------- */
+
+html.mst-dream #rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select) {
+    border-radius: 18px;
+    margin: 3px 0;
+}
+
+html.mst-dream #rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select):hover {
+    background-color: var(--mst-w-pick);
+}
+
+html.mst-dream #right-nav-panel .tag:not(.actionable) {
+    border-radius: 999px;
+    padding: 2px 10px;
+    border-color: transparent;
+}
+
+html.mst-dream #right-nav-panel :is(.avatar img, #avatar_load_preview) {
+    border-radius: 50%;
+}
+
+/* ---------- SillyTavern popups ---------- */
+
+html.mst-dream dialog.popup {
+    border-radius: 24px !important;
+    border: 1px solid #FFFFFF;
+    background-color: var(--mst-w-bg) !important;
+    box-shadow: var(--mst-w-shadow);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream dialog.popup::backdrop {
+    background-color: rgba(58, 69, 96, 0.18);
+}
+
+html.mst-dream dialog.popup .popup-controls .menu_button {
+    border-radius: 16px;
+    padding: 8px 18px;
+    border: 1px solid var(--mst-w-line);
+    background-color: #FFFFFF;
+    color: var(--mst-w-sub);
+    filter: none;
+}
+
+html.mst-dream dialog.popup .popup-controls .menu_button.popup-button-ok {
+    background-image: var(--mst-w-main);
+    border-color: transparent;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+html.mst-dream dialog.popup .popup-input {
+    border-radius: 12px;
+    border: 1px solid var(--mst-w-line);
+    background-color: #FFFFFF;
+    font-size: 16px;
+}
