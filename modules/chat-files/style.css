@@ -1,0 +1,301 @@
+/* Chat files window, tidier */
+
+/* SillyTavern's own info and buttons move into our line and the peek */
+#select_chat_popup.mst-cf-on .select_chat_info,
+#select_chat_popup.mst-cf-on .select_chat_actions {
+    display: none !important;
+}
+
+#select_chat_popup.mst-cf-trash-open #select_chat_div {
+    display: none !important;
+}
+
+#select_chat_popup.mst-cf-on .select_chat_block {
+    position: relative;
+    flex-wrap: wrap;
+}
+
+.mst-cf-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 2px;
+}
+
+.mst-cf-grow {
+    flex: 1;
+}
+
+.mst-cf-title {
+    font-size: 0.95em;
+}
+
+.mst-cf-sort {
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding-right: 24px !important;
+}
+
+.mst-cf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: 1px solid var(--SmartThemeBorderColor, #555);
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.85em;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.mst-cf-btn small {
+    opacity: 0.6;
+}
+
+.mst-cf-btn:disabled {
+    opacity: 0.5;
+}
+
+.mst-cf-pri {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.mst-cf-danger {
+    border-color: color-mix(in srgb, var(--warning, #e55) 60%, transparent);
+    color: var(--warning, #e55);
+}
+
+.mst-cf-danger-fill {
+    border-color: var(--warning, #e55);
+    background: var(--warning, #e55);
+    color: #fff;
+}
+
+@media (max-width: 700px) {
+    .mst-cf-bar .mst-cf-btn i + span {
+        display: none;
+    }
+}
+
+/* a row */
+.mst-cf-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    width: 100%;
+    opacity: 0.7;
+    font-size: 0.8em;
+}
+
+.mst-cf-info i {
+    font-style: normal;
+    opacity: 0.5;
+}
+
+.mst-cf-now {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--SmartThemeQuoteColor, #e18a24) 22%, transparent);
+    color: var(--SmartThemeQuoteColor, #e18a24);
+    font-style: normal;
+}
+
+.mst-cf-peek-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.mst-cf-peek-btn.mst-cf-up {
+    transform: rotate(180deg);
+}
+
+#select_chat_popup.mst-cf-on #select_chat_name_wrapper {
+    padding-right: 34px;
+}
+
+#select_chat_popup.mst-cf-selecting .mst-cf-peek-btn {
+    display: none;
+}
+
+#select_chat_popup.mst-cf-selecting .select_chat_block_wrapper {
+    cursor: pointer;
+}
+
+#select_chat_popup.mst-cf-selecting .select_chat_block::before {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    border: 1.5px solid color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 45%, transparent);
+    border-radius: 5px;
+    content: '';
+}
+
+#select_chat_popup.mst-cf-selecting .mst-cf-picked .select_chat_block::before {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+    font: var(--fa-font-solid);
+    font-size: 0.7em;
+    content: '\f00c';
+}
+
+/* peek */
+.mst-cf-peek {
+    width: 100%;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 50%, transparent);
+    cursor: default;
+}
+
+.mst-cf-line {
+    display: flex;
+    flex-direction: column;
+    padding: 3px 0;
+    font-size: 0.85em;
+}
+
+.mst-cf-line b {
+    opacity: 0.75;
+    font-size: 0.9em;
+}
+
+.mst-cf-line span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+}
+
+.mst-cf-user b {
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.mst-cf-gap,
+.mst-cf-wait {
+    padding: 4px 0;
+    opacity: 0.55;
+    font-size: 0.8em;
+    text-align: center;
+}
+
+.mst-cf-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+/* archive */
+.mst-cf-trash {
+    overflow: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 0 2px 8px;
+}
+
+.mst-cf-hint {
+    display: block;
+    padding: 4px 0;
+    opacity: 0.6;
+    font-size: 0.8em;
+}
+
+.mst-cf-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0;
+    padding: 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--warning, #e55) 12%, transparent);
+    font-size: 0.88em;
+}
+
+.mst-cf-tgroup {
+    padding: 10px 0 4px;
+}
+
+.mst-cf-tgroup small {
+    opacity: 0.55;
+}
+
+.mst-cf-titem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #555) 40%, transparent);
+}
+
+.mst-cf-ttext {
+    display: flex;
+    flex: 1 1 180px;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mst-cf-l1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.mst-cf-l1 span,
+.mst-cf-left {
+    opacity: 0.6;
+    font-size: 0.82em;
+}
+
+.mst-cf-l2 {
+    overflow: hidden;
+    opacity: 0.6;
+    font-size: 0.82em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-cf-tag {
+    padding: 0 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 12%, transparent);
+    font-size: 0.8em;
+    font-style: normal;
+}
+
+@media (max-width: 700px) {
+    .mst-cf-titem {
+        justify-content: flex-end;
+    }
+
+    .mst-cf-ttext {
+        flex-basis: 100%;
+    }
+}

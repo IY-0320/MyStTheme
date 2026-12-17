@@ -416,6 +416,42 @@ export const MODULES = [
         ],
     },
     {
+        id: 'chat-files',
+        name: '채팅 파일 창 정리',
+        desc: '채팅 파일 창에서 열지 않고 처음·끝 마디를 보고, 여러 개를 한 번에 내보내거나 지울 수 있어요. 지운 채팅과 메시지가 빠지기 전 채팅은 보관함에 남아서 되돌릴 수 있어요.',
+        replaces: ['breeze: 채팅 파일 창 정리'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+        options: [
+            {
+                key: 'keepDays',
+                type: 'select',
+                label: '지운 채팅 보관 기간',
+                default: '7',
+                choices: [
+                    { value: '0', label: '끔' },
+                    { value: '1', label: '1일' },
+                    { value: '3', label: '3일' },
+                    { value: '7', label: '7일' },
+                    { value: '14', label: '14일' },
+                    { value: '30', label: '30일' },
+                ],
+            },
+            {
+                key: 'keepScope',
+                type: 'select',
+                label: '보관할 것',
+                default: 'all',
+                choices: [
+                    { value: 'all', label: '내가 지운 것도 (채팅이나 메시지를 지워도 지우기 전 채팅이 남아요)' },
+                    { value: 'lost', label: '나도 모르게 사라진 것만 (메시지가 크게 줄어드는 저장만 남아요)' },
+                ],
+            },
+        ],
+    },
+    {
         id: 'device-badge',
         name: '기기 표시',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',
