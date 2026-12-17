@@ -208,14 +208,31 @@ async function run(browser) {
     await page.waitForTimeout(800);
     const lenAfter = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).mes.length);
     check('→ continues the last reply', lenAfter > lenBefore, `${lenBefore} -> ${lenAfter}`);
+
+    // → with nothing of the character's to continue sends instead (never writes onto my message)
+    let n0 = await page.evaluate(() => SillyTavern.getContext().chat.length);
+    await page.fill('#send_textarea', 'typed then arrow');
+    await page.click('#mst-dc-row [data-act="cont"]');
+    await page.waitForFunction((n) => { const c = SillyTavern.getContext().chat; return c.length === n + 2 && !c.at(-1).is_user && c.at(-1).mes.length > 0; }, n0, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    let arr = await page.evaluate(() => { const c = SillyTavern.getContext().chat; return { n: c.length, prev: c.at(-2).is_user && c.at(-2).mes, lastBot: !c.at(-1).is_user }; });
+    check('→ with text typed sends it', arr.n === n0 + 2 && arr.prev === 'typed then arrow' && arr.lastBot, JSON.stringify(arr));
+    await page.evaluate(() => SillyTavern.getContext().executeSlashCommandsWithOptions('/send only mine'));
+    await page.waitForTimeout(500);
+    n0 = await page.evaluate(() => SillyTavern.getContext().chat.length);
+    await page.click('#mst-dc-row [data-act="cont"]');
+    await page.waitForFunction((n) => { const c = SillyTavern.getContext().chat; return c.length === n + 1 && !c.at(-1).is_user && c.at(-1).mes.length > 0; }, n0, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    arr = await page.evaluate(() => { const c = SillyTavern.getContext().chat; return { n: c.length, mine: c.at(-2).mes, lastBot: !c.at(-1).is_user }; });
+    check('→ after my own message gets a new reply, my message untouched', arr.n === n0 + 1 && arr.mine === 'only mine' && arr.lastBot, JSON.stringify(arr));
     L = await look(page);
     check('⋯ still in every bubble after new replies', L.moreCount === L.mesCount, `${L.moreCount}/${L.mesCount}`);
 
     // delete my message through the menu
     const countBefore = await page.evaluate(() => SillyTavern.getContext().chat.length);
-    await page.locator('#chat > .mes[is_user="true"] .mes_text').click();
+    await page.locator('#chat > .mes[is_user="true"] .mes_text').first().click();
     await page.waitForTimeout(200);
-    await page.locator('#chat > .mes[is_user="true"] .mst-dc-more').click();
+    await page.locator('#chat > .mes[is_user="true"] .mst-dc-more').first().click();
     await page.waitForTimeout(200);
     await page.click('#mst-dc-menu .mst-dc-item.mst-dc-danger');
     await page.waitForSelector('.popup .popup-button-ok', { timeout: 5000 }).catch(() => {});

@@ -1,6 +1,6 @@
 // Dreamcore theme, chat screen (stage 2-1).
 //
-//   - Bottom row over the chat: regenerate (↻, SillyTavern's own: replaces the last reply), dial, continue (→). Until the
+//   - Bottom row over the chat: regenerate (↻, SillyTavern's own: replaces the last reply), dial, continue (→; sends instead when the input has text or the last message is the person's). Until the
 //     dial gets its own half-moon menu (stage 3) it opens SillyTavern's own
 //     ≡ menu, placed above the dial. The buttons press SillyTavern's own menu
 //     items, so everything SillyTavern checks before generating still applies.
@@ -68,7 +68,7 @@ export function startChat(ctx) {
         row.innerHTML = `
             <button type="button" class="mst-dc-round" data-act="regen" title="다시 생성"><i class="fa-solid fa-rotate-right"></i></button>
             <button type="button" class="mst-dc-dial" data-act="dial" title="다이얼 (메뉴)"><i class="fa-solid fa-cloud"></i><span>다이얼</span></button>
-            <button type="button" class="mst-dc-round" data-act="cont" title="이어 쓰기"><i class="fa-solid fa-arrow-right"></i></button>`;
+            <button type="button" class="mst-dc-round" data-act="cont" title="이어 쓰기 (입력칸에 글이 있거나 마지막이 내 글이면 보내기)"><i class="fa-solid fa-arrow-right"></i></button>`;
         formSheld.prepend(row);
         ctx.cleanup(() => row.remove());
 
@@ -78,9 +78,21 @@ export function startChat(ctx) {
             e.stopPropagation();
             const act = btn.dataset.act;
             if (act === 'regen') $('#option_regenerate').trigger('click');
-            else if (act === 'cont') $('#option_continue').trigger('click');
+            else if (act === 'cont') continueOrSend();
             else if (act === 'dial') openStMenu(btn);
         });
+    }
+
+    /**
+     * → continues the last reply. When there is nothing of the character's to continue (the input has text, or the
+     * last message is the person's own), SillyTavern would add the reply onto the person's message: send instead.
+     */
+    function continueOrSend() {
+        const c = ctx.st();
+        const last = c.chat?.[c.chat.length - 1];
+        const typed = String($('#send_textarea').val() ?? '').trim();
+        if (typed || !last || last.is_user || last.is_system) $('#send_but').trigger('click');
+        else $('#option_continue').trigger('click');
     }
 
     const menuProps = ['position', 'left', 'top', 'right', 'bottom', 'inset', 'transform', 'margin'];
