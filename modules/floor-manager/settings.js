@@ -20,6 +20,7 @@ export function defaults(d) {
     if (!Array.isArray(d.phrases)) d.phrases = [];
     d.phrases = d.phrases.filter((p) => p && typeof p.name === 'string' && typeof p.text === 'string');
     if (typeof d.myPrompt !== 'string') d.myPrompt = '';
+    if (!Array.isArray(d.rules)) d.rules = [];
     for (const k of ['ctxWi', 'ctxChar', 'ctxUser']) if (typeof d[k] !== 'boolean') d[k] = true;
     if (!d.imported || typeof d.imported !== 'object') d.imported = {};
     return d;
@@ -89,7 +90,7 @@ export function settingsHtml({ d, profiles, ui, hasBaibai }) {
         </div>
         ${edit && !edit.id ? form : ''}
         <div class="mst-fm-phrases">${rows || (d.phrases.length ? '<p class="mst-fm-hint">찾는 문구가 없어요.</p>' : '<p class="mst-fm-hint">아직 빠른 문구가 없어요.</p>')}</div>
-        ${hasBaibai ? '<button type="button" class="mst-fm-btn" data-act="pimport"><i class="fa-solid fa-file-import"></i>바이바이 보물상자 빠른 문구 가져오기</button>' : ''}
+        ${hasBaibai ? '<button type="button" class="mst-fm-btn" data-act="pimport"><i class="fa-solid fa-file-import"></i>바이바이 보물상자 빠른 문구·바꾸기 규칙 가져오기</button>' : ''}
     </section>
     <section class="mst-fm-sec"><h4>내 추가 지시</h4>
         <p class="mst-fm-hint">고쳐쓰기를 보낼 때 맨 앞에 같이 넣는 글이에요. 비워 두면 안 넣어요.</p>

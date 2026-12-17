@@ -10,7 +10,10 @@
 //     (quick phrases, context turns, world info / card / persona), sent to
 //     the AI (rewrite.js), then a review of each edit (put in / leave out,
 //     touch up) and "put n in", which rewrites the floor's text; the text
-//     before is kept for one undo. "Pick several" and "edit by hand" are part 3.
+//     before is kept for one undo. Find and replace (plain or pattern) and saved
+//     rules change the floor without the AI. Part 3: "pick several" writes one
+//     request into the notes of several paragraphs; "edit by hand" gives a text
+//     box per paragraph. Every write to the floor can be undone once.
 //   - settings: default connection, context turns, display, floating button,
 //     quick phrases, and the user's own extra instruction.
 // Quick phrases saved in BaiBai's floor manager are copied once on first use
@@ -21,6 +24,7 @@ import * as S from './settings.js';
 import { shoot } from './shot.js';
 import * as RW from './rewrite.js';
 import * as E from './edit.js';
+import * as RP from './replace.js';
 
 /** @type {null | any} */
 let s = null;
@@ -209,6 +213,7 @@ function newEdit(n) {
         n, msg: m, snap: m.mes, pieces: RW.split(m.mes ?? ''), notes: {}, openPara: null,
         overall: '', phraseIds: [], rounds: d.rounds, wi: d.ctxWi, char: d.ctxChar, user: d.ctxUser,
         overallOpen: true, mode: 'mark', view: 'mark', busy: null, result: null, error: '', picker: null, pickQuery: '',
+        multi: [], bulk: '', bulkPhraseIds: [], drafts: null, find: '', repl: '', regex: false, replaceOpen: false, ruleEdit: null,
     };
 }
 
@@ -224,8 +229,8 @@ function edState() {
     const ed = s.ed;
     if (ed && ed.n === n && ed.msg === m && ed.snap === m.mes) return ed;
     if (ed?.busy) return ed;
-    const had = ed && ed.n === n && (Object.keys(ed.notes).length || ed.result);
-    s.ed = newEdit(n);
+    const had = ed && ed.n === n && (Object.keys(ed.notes).length || ed.result || (ed.drafts && ed.drafts.some((t, i) => t !== ed.pieces[i]?.text)));
+    s.ed = Object.assign(newEdit(n), ed && ed.n === n ? keepView(ed) : {});
     if (had) s.ed.error = '층 글이 바뀌어서 표시를 새로 시작했어요.';
     return s.ed;
 }
@@ -311,25 +316,55 @@ async function writeFloor(n, text) {
     await c.saveChat();
 }
 
-async function putIn() {
+/** Write new text into the edited floor (checks first), keep the old text for one undo. */
+// What the edit tab keeps open across a write or an undo.
+function keepView(ed) {
+    return { find: ed.find, repl: ed.repl, regex: ed.regex, replaceOpen: ed.replaceOpen, overallOpen: ed.overallOpen, ruleEdit: ed.ruleEdit };
+}
+
+async function applyText(next, done) {
     const ed = s.ed;
-    if (!ed?.result || ed.busy) return;
     const c = st();
-    if (generating()) return toast()?.warning('답을 받는 중에는 넣을 수 없어요.');
-    if (c.chat[ed.n] !== ed.msg || ed.msg.mes !== ed.snap) return toast()?.warning('그사이 층 글이 바뀌었어요. 다시 생성해 주세요.');
+    if (generating()) return toast()?.warning('답을 받는 중에는 바꿀 수 없어요.');
+    if (c.chat[ed.n] !== ed.msg || ed.msg.mes !== ed.snap) return toast()?.warning('그사이 층 글이 바뀌었어요. 다시 열어 주세요.');
     if (editingFloor(ed.n)) return toast()?.warning('채팅에서 이 층을 고치는 중이에요. 먼저 끝내 주세요.');
-    const next = RW.apply(ed.pieces, ed.result.patches);
-    const k = ed.result.patches.filter((p) => p.take).length;
+    if (next === ed.snap) return toast()?.info('바뀐 게 없어요.');
     try {
         await writeFloor(ed.n, next);
     } catch (error) {
-        s.ctx.log.error('put failed', error);
+        s.ctx.log.error('write failed', error);
         return toast()?.error('층에 넣지 못했어요.');
     }
     s.undo = { n: ed.n, msg: ed.msg, before: ed.snap, after: ed.msg.mes, chat: c.getCurrentChatId?.() };
-    s.ed = newEdit(ed.n);
-    toast()?.success(`#${ed.n} 층에 ${k}개를 넣었어요.`);
+    s.ed = Object.assign(newEdit(ed.n), keepView(ed));
+    toast()?.success(done);
     paint();
+}
+
+async function putIn() {
+    const ed = s.ed;
+    if (!ed?.result || ed.busy) return;
+    const k = ed.result.patches.filter((p) => p.take).length;
+    await applyText(RW.apply(ed.pieces, ed.result.patches), `#${ed.n} 층에 ${k}개를 넣었어요.`);
+}
+
+function manualText(ed) {
+    const kept = ed.pieces.map((p, i) => ({ ...p, text: ed.drafts[i] })).filter((p) => p.text.trim() !== '');
+    if (kept.length) kept[kept.length - 1] = { ...kept[kept.length - 1], sep: ed.pieces[ed.pieces.length - 1]?.sep ?? '' };
+    return RW.join(kept);
+}
+
+async function runReplace(rules, what) {
+    const ed = s.ed;
+    let got;
+    try {
+        got = RP.runRules(ed.snap ?? '', rules);
+    } catch (error) {
+        return toast()?.warning(`정규식이 잘못됐어요: ${error?.message || error}`);
+    }
+    if (!got.count) return toast()?.info(`${what}: 이 층에 맞는 곳이 없어요.`);
+    if (got.text === ed.snap) return toast()?.info(`${what}: 바꿔도 글이 같아요.`);
+    await applyText(got.text, `${what}: ${got.count}군데를 바꿨어요.`);
 }
 
 async function undoPut() {
@@ -344,7 +379,8 @@ async function undoPut() {
     if (generating()) return toast()?.warning('답을 받는 중에는 되돌릴 수 없어요.');
     await writeFloor(u.n, u.before);
     s.undo = null;
-    s.ed = newEdit(u.n);
+    const prev = s.ed?.n === u.n ? s.ed : null;
+    s.ed = Object.assign(newEdit(u.n), prev ? keepView(prev) : {});
     toast()?.success('고치기 전 글로 되돌렸어요.');
     paint();
 }
@@ -384,7 +420,9 @@ function editAct(act, t) {
         case 'pickphrase': {
             const p = D().phrases.find((x) => x.id === Number(t.closest('[data-pid]')?.dataset.pid));
             const where = t.closest('[data-where]')?.dataset.where;
-            if (p && where === 'overall') {
+            if (p && where === 'bulk') {
+                if (!ed.bulkPhraseIds.includes(p.id)) ed.bulkPhraseIds.push(p.id);
+            } else if (p && where === 'overall') {
                 if (!ed.phraseIds.includes(p.id)) ed.phraseIds.push(p.id);
             } else if (p && where?.startsWith('p')) {
                 const n = Number(where.slice(1));
@@ -394,9 +432,99 @@ function editAct(act, t) {
             ed.picker = null;
             break;
         }
-        case 'unphrase':
-            ed.phraseIds = ed.phraseIds.filter((id) => id !== Number(t.closest('[data-pid]')?.dataset.pid));
+        case 'unphrase': {
+            const id = Number(t.closest('[data-pid]')?.dataset.pid);
+            if (ed.mode === 'multi') ed.bulkPhraseIds = ed.bulkPhraseIds.filter((x) => x !== id);
+            else ed.phraseIds = ed.phraseIds.filter((x) => x !== id);
             break;
+        }
+        case 'replacefold':
+            ed.replaceOpen = !ed.replaceOpen;
+            break;
+        case 'replace':
+            if (ed.find) void runReplace([{ pattern: ed.find, replacement: ed.repl, isRegex: ed.regex }], '찾아 바꾸기');
+            return true;
+        case 'rrun': {
+            const on = D().rules.filter((r) => r.enabled);
+            if (on.length) void runReplace(on, `규칙 ${on.length}개`);
+            return true;
+        }
+        case 'rquick':
+            ed.ruleEdit = { id: S.newId(), name: '', pattern: ed.find, replacement: ed.repl, isRegex: ed.regex, enabled: true };
+            break;
+        case 'radd':
+            ed.ruleEdit = { id: S.newId(), name: '', pattern: '', replacement: '', isRegex: false, enabled: true };
+            break;
+        case 'redit': {
+            const r = D().rules.find((x) => x.id === Number(t.closest('[data-rid]')?.dataset.rid));
+            if (r) ed.ruleEdit = { ...r };
+            break;
+        }
+        case 'rcancel':
+            ed.ruleEdit = null;
+            break;
+        case 'rsave': {
+            const r = ed.ruleEdit;
+            if (!r?.name.trim() || !r.pattern) {
+                toast()?.warning('규칙 이름과 찾을 말을 적어 주세요.');
+                return true;
+            }
+            try {
+                RP.makeRe(r.pattern, r.isRegex);
+            } catch (error) {
+                toast()?.warning(`정규식이 잘못됐어요: ${error?.message || error}`);
+                return true;
+            }
+            const d = D();
+            const i = d.rules.findIndex((x) => x.id === r.id);
+            const rule = { ...r, name: r.name.trim() };
+            if (i >= 0) d.rules[i] = rule;
+            else d.rules.push(rule);
+            ed.ruleEdit = null;
+            s.ctx.saveData();
+            toast()?.success('규칙을 저장했어요.');
+            break;
+        }
+        case 'rdel': {
+            const d = D();
+            d.rules = d.rules.filter((x) => x.id !== ed.ruleEdit?.id);
+            ed.ruleEdit = null;
+            s.ctx.saveData();
+            break;
+        }
+        case 'multipick': {
+            const i = ed.multi.indexOf(pn);
+            if (i >= 0) ed.multi.splice(i, 1);
+            else ed.multi.push(pn);
+            break;
+        }
+        case 'multicancel':
+            ed.mode = 'mark';
+            ed.multi = [];
+            ed.bulk = '';
+            ed.bulkPhraseIds = [];
+            break;
+        case 'multiapply': {
+            const d = D();
+            const add = [...ed.bulkPhraseIds.map((id) => d.phrases.find((p) => p.id === id)?.text).filter(Boolean), ed.bulk.trim()].filter(Boolean).join('\n');
+            if (!ed.multi.length || !add) return true;
+            for (const n of ed.multi) {
+                const cur = String(ed.notes[n] ?? '').trim();
+                ed.notes[n] = cur ? `${cur}\n${add}` : add;
+            }
+            toast()?.success(`${ed.multi.length}문단에 요구를 넣었어요.`);
+            ed.mode = 'mark';
+            ed.multi = [];
+            ed.bulk = '';
+            ed.bulkPhraseIds = [];
+            break;
+        }
+        case 'manualdrop':
+            ed.drafts = ed.pieces.map((p) => p.text);
+            break;
+        case 'manualsave':
+            void applyText(manualText(ed), `#${ed.n} 층을 저장했어요.`);
+            return true;
         case 'gen':
             void generate();
             return true;
@@ -440,7 +568,7 @@ function paint() {
     sub.textContent = hasChat() ? `${c.name2 ?? ''}` : '';
     // keep the focused text box while redrawing
     const act = document.activeElement;
-    const focusAttr = act?.closest?.('.mst-fm') ? ['data-field', 'data-note', 'data-patchtext', 'data-pf'].find((a) => act.hasAttribute(a)) : null;
+    const focusAttr = act?.closest?.('.mst-fm') ? ['data-field', 'data-note', 'data-patchtext', 'data-pf', 'data-draft', 'data-rf'].find((a) => act.hasAttribute(a)) : null;
     const focus = focusAttr ? `[${focusAttr}="${act.getAttribute(focusAttr)}"]` : null;
     const caret = focus ? act.selectionStart : null;
     if (s.ui.tab === 'list') {
@@ -449,7 +577,7 @@ function paint() {
     } else if (s.ui.tab === 'edit') {
         body.innerHTML = editHtml();
     } else {
-        body.innerHTML = S.settingsHtml({ d, profiles: profiles(), ui: s.ui, hasBaibai: Array.isArray(c.extensionSettings?.baibai_pen?.phrases) });
+        body.innerHTML = S.settingsHtml({ d, profiles: profiles(), ui: s.ui, hasBaibai: Array.isArray(c.extensionSettings?.baibai_pen?.phrases) || Array.isArray(c.extensionSettings?.baibai_pen?.replaceRules) });
     }
     const foot = s.win.querySelector('.mst-fm-foot');
     const fh = footHtml();
@@ -557,8 +685,17 @@ function onClick(e) {
         return paint();
     }
     const mode = t.closest('[data-mode]')?.dataset.mode;
-    if (mode && s.ed) {
-        s.ed.mode = mode;
+    if (mode && s.ed && !s.ed.busy) {
+        const ed = s.ed;
+        if (mode === ed.mode) return;
+        if (ed.mode === 'manual' && ed.drafts.some((x, i) => x !== ed.pieces[i].text) && !window.confirm('직접 고친 글을 저장하지 않고 나갈까요?')) return;
+        ed.mode = mode;
+        ed.openPara = null;
+        ed.picker = null;
+        ed.multi = [];
+        ed.bulk = '';
+        ed.bulkPhraseIds = [];
+        ed.drafts = mode === 'manual' ? ed.pieces.map((p) => p.text) : null;
         return paint();
     }
     const act = t.closest('[data-act]')?.dataset.act;
@@ -612,10 +749,12 @@ function phraseAct(act, t) {
         s.ui.phraseEdit = null;
         s.ctx.saveData();
     } else if (act === 'pimport') {
-        const k = S.importBaibai(st(), d);
+        const k = Math.max(0, S.importBaibai(st(), d));
+        const r = Math.max(0, RP.importBaibaiRules(st(), d, S.newId));
         d.imported.phrases = true;
+        d.imported.rules = true;
         s.ctx.saveData();
-        toast()?.[k > 0 ? 'success' : 'info'](k > 0 ? `빠른 문구 ${k}개를 가져왔어요.` : '새로 가져올 문구가 없어요.');
+        toast()?.[k + r > 0 ? 'success' : 'info'](k + r > 0 ? `빠른 문구 ${k}개, 바꾸기 규칙 ${r}개를 가져왔어요.` : '새로 가져올 게 없어요.');
     } else return;
     paint();
 }
@@ -634,6 +773,18 @@ function onInput(e) {
     } else if (f === 'overall' && s.ed) {
         s.ed.overall = t.value;
         refreshFoot();
+    } else if ((f === 'find' || f === 'repl') && s.ed) {
+        s.ed[f] = t.value;
+        s.win.querySelectorAll('[data-act="replace"], [data-act="rquick"]').forEach((b) => { b.disabled = !s.ed.find; });
+    } else if (f === 'bulk' && s.ed) {
+        s.ed.bulk = t.value;
+        refreshFoot();
+    } else if (t.dataset.draft !== undefined && s.ed?.drafts) {
+        s.ed.drafts[Number(t.dataset.draft)] = t.value;
+        t.closest('.mst-fm-para')?.classList.toggle('marked', t.value !== s.ed.pieces[Number(t.dataset.draft)]?.text);
+        refreshFoot();
+    } else if (t.dataset.rf && s.ed?.ruleEdit && t.type !== 'checkbox') {
+        s.ed.ruleEdit[t.dataset.rf] = t.value;
     } else if (t.dataset.note && s.ed) {
         s.ed.notes[Number(t.dataset.note)] = t.value;
         refreshFoot();
@@ -684,6 +835,23 @@ function onChange(e) {
         }
         return;
     }
+    if (f === 'regex' && s.ed) {
+        s.ed.regex = t.checked;
+        return;
+    }
+    if (t.dataset.rf === 'isRegex' && s.ed?.ruleEdit) {
+        s.ed.ruleEdit.isRegex = t.checked;
+        return;
+    }
+    if (t.dataset.ruleon) {
+        const r = D().rules.find((x) => x.id === Number(t.dataset.ruleon));
+        if (r) {
+            r.enabled = t.checked;
+            s.ctx.saveData();
+            paint();
+        }
+        return;
+    }
     if (f === 'profile') {
         D().profile = t.value;
         s.ctx.saveData();
@@ -714,8 +882,9 @@ function onKey(e) {
     if (s.ui.phraseEdit) {
         s.ui.phraseEdit = null;
         paint();
-    } else if (s.ui.tab === 'edit' && s.ed && (s.ed.picker || s.ed.openPara !== null)) {
-        if (s.ed.picker) s.ed.picker = null;
+    } else if (s.ui.tab === 'edit' && s.ed && (s.ed.picker || s.ed.openPara !== null || s.ed.ruleEdit)) {
+        if (s.ed.ruleEdit) s.ed.ruleEdit = null;
+        else if (s.ed.picker) s.ed.picker = null;
         else s.ed.openPara = null;
         paint();
     } else close();
@@ -814,6 +983,11 @@ export async function enable(ctx) {
         const k = S.importBaibai(ctx.st(), d);
         if (k >= 0) d.imported.phrases = true;
         if (k > 0) ctx.log.info(`imported ${k} quick phrases from BaiBai`);
+    }
+    if (!d.imported.rules) {
+        const k = RP.importBaibaiRules(ctx.st(), d, S.newId);
+        if (k >= 0) d.imported.rules = true;
+        if (k > 0) ctx.log.info(`imported ${k} replace rules from BaiBai`);
     }
     ctx.saveData();
 

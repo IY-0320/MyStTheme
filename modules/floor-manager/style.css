@@ -973,3 +973,109 @@
     font-weight: 600;
     box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
 }
+
+/* edit tab (part 3): find and replace, rules, pick several, edit by hand */
+.mst-fm-boxbody input.text_pole {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 0;
+}
+
+.mst-fm-mono {
+    font-family: var(--monoFontFamily, ui-monospace, monospace) !important;
+}
+
+.mst-fm-boxbody .mst-fm-pbtns {
+    align-items: center;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.mst-fm-boxbody .checkbox_label {
+    margin: 0;
+}
+
+.mst-fm-badge {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--fm-accent);
+    color: #fff;
+    font-size: 0.75em;
+    text-align: center;
+}
+
+.mst-fm-rulehead {
+    display: flex;
+    align-items: center;
+    margin: 14px 0 6px;
+}
+
+.mst-fm-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mst-fm-rule {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 10px;
+    border: 1px solid var(--fm-line);
+    border-radius: 12px;
+    background: var(--fm-soft);
+}
+
+.mst-fm-rule.off {
+    opacity: 0.55;
+}
+
+.mst-fm-rule input[type="checkbox"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0 6px 0 0;
+}
+
+.mst-fm-rule code {
+    font-size: 0.95em;
+}
+
+.mst-fm-tag {
+    padding: 0 6px;
+    border: 1px solid var(--fm-line);
+    border-radius: 6px;
+    color: var(--fm-dim);
+    font-size: 0.75em;
+    font-weight: normal;
+}
+
+.mst-fm-wide {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.mst-fm-check {
+    flex: none;
+    margin-top: 3px;
+    color: var(--fm-dim);
+    font-size: 1.1em;
+}
+
+.mst-fm-para.picked {
+    border-color: var(--fm-accent);
+    background: color-mix(in srgb, var(--fm-accent) 8%, transparent);
+}
+
+.mst-fm-para.picked .mst-fm-check {
+    color: var(--fm-accent);
+}
+
+.mst-fm-draft.text_pole {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.55;
+    resize: vertical;
+}
