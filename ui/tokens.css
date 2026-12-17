@@ -1,0 +1,32 @@
+/*
+ * MST shared look tokens. Every MST window (convenience modules, panel) paints
+ * with these names only, never with fixed colors.
+ *
+ * By default they follow SillyTavern's own theme colors (the SmartTheme
+ * variables), so with MST's theme off the windows take the colors of whatever
+ * theme the person uses. The MST theme module (modules/dream-theme) changes the
+ * SmartTheme variables themselves while it is on, so these follow it too, and it
+ * also sets the shape tokens (radius, shadow) to its own look.
+ */
+:root {
+    /* colors */
+    --mst-text: var(--SmartThemeBodyColor, rgb(220, 220, 210));
+    --mst-text-dim: color-mix(in srgb, var(--mst-text) 62%, transparent);
+    --mst-surface: var(--SmartThemeBlurTintColor, rgba(23, 23, 23, 1));
+    --mst-surface-alt: color-mix(in srgb, var(--mst-text) 7%, var(--mst-surface));
+    --mst-line: var(--SmartThemeBorderColor, rgba(0, 0, 0, 0.5));
+    --mst-accent: var(--SmartThemeQuoteColor, rgb(225, 138, 36));
+    --mst-accent-soft: color-mix(in srgb, var(--mst-accent) 18%, transparent);
+    --mst-accent-text: var(--mst-text);
+    --mst-shadow-color: var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.5));
+    --mst-danger: #d9534f;
+
+    /* shape */
+    --mst-r-s: 6px;
+    --mst-r-m: 10px;
+    --mst-r-l: 14px;
+    --mst-shadow: 0 6px 24px var(--mst-shadow-color);
+
+    /* type */
+    --mst-font: var(--mainFontFamily, sans-serif);
+}

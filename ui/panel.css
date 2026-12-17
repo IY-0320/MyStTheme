@@ -1,11 +1,11 @@
-/* MyStTheme settings panel. Scoped to #mst-settings; uses SillyTavern theme colors. */
+/* MyStTheme settings panel. Scoped to #mst-settings; colors come from the shared tokens. */
+@import url('tokens.css');
 
 #mst-settings {
     --mst-gap: 8px;
     --mst-radius: 8px;
-    --mst-border: var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.4));
-    --mst-muted: color-mix(in srgb, var(--SmartThemeBodyColor, #ccc) 65%, transparent);
-    --mst-accent: var(--SmartThemeQuoteColor, #4a90d9);
+    --mst-border: var(--mst-line);
+    --mst-muted: var(--mst-text-dim);
 }
 
 #mst-settings .inline-drawer-content {

@@ -1,0 +1,328 @@
+/*
+ * Dreamcore theme, sky corridor. Everything sits under html.mst-dream.
+ *
+ * 1. SillyTavern theme colors -> pastel set (!important beats the inline
+ *    values SillyTavern's theme picker writes on <html>; the saved theme is
+ *    not changed and returns when the module is off).
+ * 2. Shape tokens for MST windows.
+ * 3. Background layer (#bg1 + #mst-dream-scene).
+ * 4. SillyTavern's own boxes (drawers, popups, inputs, buttons) in the new shape.
+ * 5. Phone feel.
+ */
+
+/* ---------- 1. colors ---------- */
+html.mst-dream {
+    --SmartThemeBodyColor: #3A4560 !important;
+    --SmartThemeEmColor: #7C8399 !important;
+    --SmartThemeUnderlineColor: #7E9BC0 !important;
+    --SmartThemeQuoteColor: #8C78AE !important;
+    --SmartThemeBlurTintColor: rgba(248, 247, 250, 0.92) !important;
+    --SmartThemeChatTintColor: rgba(255, 255, 255, 0) !important;
+    --SmartThemeUserMesBlurTintColor: rgba(238, 232, 246, 0.95) !important;
+    --SmartThemeBotMesBlurTintColor: rgba(255, 255, 255, 0.86) !important;
+    --SmartThemeShadowColor: rgba(58, 69, 96, 0.10) !important;
+    --SmartThemeBorderColor: rgba(58, 69, 96, 0.14) !important;
+    --SmartThemeBlurStrength: 0px !important;
+    --SmartThemeCheckboxBgColorR: 58 !important;
+    --SmartThemeCheckboxBgColorG: 69 !important;
+    --SmartThemeCheckboxBgColorB: 96 !important;
+    --shadowWidth: 0 !important;
+
+    /* SillyTavern's dark see-through fills become light ones */
+    --black30a: rgba(255, 255, 255, 0.55) !important;
+    --black50a: rgba(255, 255, 255, 0.62) !important;
+    --black60a: rgba(255, 255, 255, 0.70) !important;
+    --black70a: rgba(255, 255, 255, 0.78) !important;
+    --black90a: rgba(250, 249, 252, 0.94) !important;
+    --grey30a: rgba(58, 69, 96, 0.08) !important;
+    --interactable-outline-color: #8C78AE !important;
+
+    --mainFontFamily: 'Gowun Dodum', 'Noto Sans KR', 'Noto Sans', sans-serif !important;
+
+    /* ---------- 2. MST shape tokens ---------- */
+    --mst-surface: rgba(255, 255, 255, 0.86);
+    --mst-surface-alt: rgba(238, 232, 246, 0.9);
+    --mst-accent-soft: rgba(214, 205, 216, 0.45);
+    --mst-r-s: 12px;
+    --mst-r-m: 18px;
+    --mst-r-l: 24px;
+    --mst-shadow: 0 2px 10px rgba(58, 69, 96, 0.06);
+
+    /* sky colors, used below */
+    --mst-dream-sky-1: #DCE3EA;
+    --mst-dream-sky-2: #E8ECEF;
+    --mst-dream-sky-3: #F1F0EE;
+    --mst-dream-tile-a: #DCE2E9;
+    --mst-dream-tile-b: #F3F2F0;
+
+    background-color: var(--mst-dream-sky-2);
+}
+
+html.mst-dream body {
+    background-color: var(--mst-dream-sky-2) !important;
+    color: var(--SmartThemeBodyColor);
+}
+
+/* ---------- 3. background ---------- */
+
+/* The sky itself goes on SillyTavern's background layer. */
+html.mst-dream:not(.mst-dream-stbg) #bg1 {
+    background-image:
+        radial-gradient(160px 60px at 20% 82%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(200px 70px at 78% 88%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(260px 200px at 50% 38%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(70px 30px at 14% 10%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(110px 46px at 78% 22%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+        /* cloud edges split into green / pink, the dreamcore color fringe */
+        radial-gradient(160px 60px at 20% calc(82% - 3px), rgba(176, 210, 188, 0.5), rgba(176, 210, 188, 0) 70%),
+        radial-gradient(160px 60px at calc(20% + 2px) calc(82% + 3px), rgba(226, 184, 204, 0.5), rgba(226, 184, 204, 0) 70%),
+        radial-gradient(200px 70px at 78% calc(88% - 3px), rgba(176, 210, 188, 0.5), rgba(176, 210, 188, 0) 70%),
+        radial-gradient(200px 70px at calc(78% + 2px) calc(88% + 3px), rgba(226, 184, 204, 0.5), rgba(226, 184, 204, 0) 70%),
+        radial-gradient(260px 200px at 50% calc(38% - 3px), rgba(176, 210, 188, 0.3), rgba(176, 210, 188, 0) 70%),
+        radial-gradient(260px 200px at calc(50% + 2px) calc(38% + 3px), rgba(226, 184, 204, 0.3), rgba(226, 184, 204, 0) 70%),
+        linear-gradient(180deg, var(--mst-dream-sky-1) 0%, var(--mst-dream-sky-2) 45%, var(--mst-dream-sky-3) 100%) !important;
+    background-size: auto !important;
+    background-repeat: no-repeat !important;
+    filter: none !important;
+    transition: none !important;
+}
+
+html.mst-dream #bg_custom {
+    filter: none !important;
+}
+
+/* Our layer sits right after #bg1, under the whole app. */
+html.mst-dream #mst-dream-scene {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+}
+
+html.mst-dream #mst-dream-scene > * {
+    position: absolute;
+    pointer-events: none;
+}
+
+html.mst-dream .mst-dream-rainbow {
+    left: 36%;
+    top: 14%;
+    width: 62%;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    opacity: 0.32;
+}
+
+html.mst-dream .mst-dream-rainbow::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, transparent 54%, rgba(243, 201, 211, 0.6) 55%, rgba(245, 220, 196, 0.6) 58%, rgba(244, 237, 196, 0.6) 61%, rgba(211, 235, 220, 0.6) 64%, rgba(207, 225, 240, 0.6) 67%, rgba(221, 211, 238, 0.6) 70%, transparent 72%);
+}
+
+html.mst-dream .mst-dream-floor {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26%;
+    overflow: hidden;
+    perspective: 300px;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 50%);
+    mask-image: linear-gradient(180deg, transparent, #000 50%);
+}
+
+html.mst-dream .mst-dream-tiles {
+    position: absolute;
+    left: -60%;
+    right: -60%;
+    top: 0;
+    bottom: -60%;
+    transform: rotateX(58deg);
+    transform-origin: 50% 0;
+    background: conic-gradient(var(--mst-dream-tile-a) 25%, var(--mst-dream-tile-b) 0 50%, var(--mst-dream-tile-a) 0 75%, var(--mst-dream-tile-b) 0) 0 0 / 26px 26px;
+}
+
+html.mst-dream .mst-dream-arch {
+    right: 8%;
+    bottom: 18%;
+    width: 54px;
+    height: 88px;
+    border-radius: 27px 27px 0 0;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(214, 222, 232, 0.4));
+    box-shadow: 0 0 24px rgba(240, 243, 246, 0.85), 0 -2px 0 rgba(176, 210, 188, 0.45), 2px 2px 0 rgba(226, 184, 204, 0.4);
+}
+
+html.mst-dream .mst-dream-icon {
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.55;
+}
+
+html.mst-dream.mst-dream-noscene .mst-dream-rainbow,
+html.mst-dream.mst-dream-noscene .mst-dream-floor,
+html.mst-dream.mst-dream-noscene .mst-dream-arch,
+html.mst-dream.mst-dream-noscene .mst-dream-icon,
+html.mst-dream.mst-dream-stbg .mst-dream-rainbow,
+html.mst-dream.mst-dream-stbg .mst-dream-floor,
+html.mst-dream.mst-dream-stbg .mst-dream-arch,
+html.mst-dream.mst-dream-stbg .mst-dream-icon {
+    display: none;
+}
+
+/* film grain + faint scan lines */
+html.mst-dream .mst-dream-grain {
+    inset: 0;
+    opacity: 0.5;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.45 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 160px 160px repeat,
+        repeating-linear-gradient(0deg, rgba(90, 100, 120, 0.05) 0 1px, transparent 1px 3px);
+}
+
+/* slow rainbow light leak across the screen */
+html.mst-dream .mst-dream-leak {
+    inset: 0;
+    opacity: 0.8;
+    background: linear-gradient(118deg, transparent 50%, rgba(236, 200, 212, 0.16) 55%, rgba(240, 226, 204, 0.14) 58%, rgba(214, 232, 214, 0.14) 61%, rgba(204, 220, 238, 0.16) 64%, transparent 70%);
+    animation: mst-dream-leak 11s ease-in-out infinite;
+    will-change: opacity;
+}
+
+/* faint glitter */
+html.mst-dream .mst-dream-sparkle {
+    inset: 0;
+    opacity: 0.55;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.95) 0 0.6px, transparent 1.3px) 0 0 / 37px 41px,
+        radial-gradient(circle at 70% 60%, rgba(214, 196, 228, 0.6) 0 0.5px, transparent 1.2px) 0 0 / 53px 47px,
+        radial-gradient(circle at 40% 80%, rgba(192, 222, 206, 0.55) 0 0.5px, transparent 1.2px) 0 0 / 29px 61px,
+        radial-gradient(circle at 85% 15%, rgba(232, 204, 218, 0.55) 0 0.5px, transparent 1.2px) 0 0 / 43px 33px;
+    animation: mst-dream-spark 7s steps(1) infinite;
+    will-change: opacity;
+}
+
+@keyframes mst-dream-leak {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+@keyframes mst-dream-spark {
+    0%, 100% { opacity: 0.55; }
+    33% { opacity: 0.4; }
+    66% { opacity: 0.65; }
+}
+
+html.mst-dream.mst-dream-still .mst-dream-leak,
+html.mst-dream.mst-dream-still .mst-dream-sparkle {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.mst-dream .mst-dream-leak,
+    html.mst-dream .mst-dream-sparkle {
+        animation: none;
+    }
+}
+
+/* ---------- 4. SillyTavern boxes ---------- */
+
+/* No blur behind panels: the light theme does not need it and it repaints on every scroll. */
+html.mst-dream :is(#top-bar, #send_form, #chat, .drawer-content, .popup, .mes, #character_popup, #dialogue_popup, #left-nav-panel, #right-nav-panel, .inline-drawer, #shadow_popup, #shadow_select_chat_popup) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html.mst-dream #top-bar {
+    background-color: rgba(248, 247, 250, 0.82);
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.06);
+}
+
+html.mst-dream .drawer-content,
+html.mst-dream #left-nav-panel,
+html.mst-dream #right-nav-panel {
+    background-color: rgb(248, 247, 250) !important;
+    border-radius: 0 0 var(--mst-r-l) var(--mst-r-l);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 6px 24px rgba(58, 69, 96, 0.10);
+}
+
+html.mst-dream .popup {
+    background-color: rgba(250, 249, 252, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--mst-r-l);
+    box-shadow: 0 10px 40px rgba(58, 69, 96, 0.16);
+    color: var(--SmartThemeBodyColor);
+}
+
+html.mst-dream .text_pole,
+html.mst-dream textarea,
+html.mst-dream select,
+html.mst-dream input[type="text"],
+html.mst-dream input[type="search"],
+html.mst-dream input[type="number"] {
+    background-color: rgba(255, 255, 255, 0.72);
+    border-color: rgba(58, 69, 96, 0.12);
+    border-radius: var(--mst-r-s);
+    color: var(--SmartThemeBodyColor);
+}
+
+html.mst-dream .menu_button {
+    background-color: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--mst-r-s);
+    box-shadow: 0 2px 8px rgba(58, 69, 96, 0.06);
+    color: var(--SmartThemeBodyColor);
+}
+
+html.mst-dream .menu_button:hover {
+    background-color: rgba(238, 232, 246, 0.95);
+}
+
+html.mst-dream #send_form {
+    background-color: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--mst-r-l);
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.08);
+}
+
+html.mst-dream #send_textarea {
+    background-color: transparent;
+    border: 0;
+}
+
+html.mst-dream ::selection {
+    background: rgba(214, 205, 216, 0.75);
+    color: #3A4560;
+}
+
+/* ---------- 5. phone feel ---------- */
+
+/* No double-tap zoom wait, no grey flash on tap. */
+html.mst-dream,
+html.mst-dream body {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Scrolling stays inside the box instead of dragging the page. */
+html.mst-dream :is(#chat, .drawer-content, .popup-content, #rm_print_characters_block, .scrollableInner) {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Fewer transitions on the parts that are touched a lot. */
+html.mst-dream :is(.mes, .mes_block, .mes_buttons, .extraMesButtons, .mes_button, .swipe_left, .swipe_right, #send_form, .drawer-icon) {
+    transition: none !important;
+}

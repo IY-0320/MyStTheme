@@ -32,6 +32,24 @@ const ALL_DEVICES = Object.freeze({ pc: true, tablet: true, phone: true });
 
 export const MODULES = [
     {
+        id: 'dream-theme',
+        name: '드림코어 테마 (하늘 복도)',
+        desc: '실리태번 화면을 하늘 복도 드림코어 테마로 바꿔요. 지금은 폰에서만 켜져요. 끄면 쓰시던 실리태번 테마로 그대로 돌아가요. MST 창들도 이 테마 색을 따라가요. 지금 판: 색·글꼴·배경·기본 창 모양·폰 터치 다듬기 (채팅 화면·다이얼은 다음 판에서).',
+        replaces: ['Performance Optimizer: 🤟 모바일 터치 최적화, 🎬 모바일 렌더링 최적화 (이 테마를 켰을 때만)'],
+        category: 'look',
+        css: true,
+        enabled: false,
+        devices: Object.freeze({ pc: false, tablet: false, phone: true }),
+        options: [
+            {
+                key: 'background', type: 'select', label: '배경', default: 'sky',
+                choices: [{ value: 'sky', label: '하늘 복도 (그려진 배경)' }, { value: 'st', label: '실리태번 배경 그림 + 필름 효과' }],
+            },
+            { key: 'scene', type: 'bool', label: '바닥·아치 문·무지개·작은 그림 그리기', default: true },
+            { key: 'motion', type: 'bool', label: '빛 번짐·반짝임 움직이기', default: true },
+        ],
+    },
+    {
         id: 'long-chat',
         name: '긴 채팅 가볍게',
         desc: '화면에서 먼 메시지는 브라우저가 그리지 않게 하고, 긴 답은 접어 둬요. 처음 불러올 메시지 수도 줄일 수 있어요.',
