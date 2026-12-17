@@ -6,7 +6,11 @@
 //   - list: all / character / user / hidden, search by number or words
 //     (Korean initials too), order, and per floor a screenshot, hide/unhide
 //     (/hide, /unhide) and delete from that floor to the end (/cut).
-//   - edit: shows the picked floor (rewriting comes in part 2).
+//   - edit (part 2): "mark" mode — notes on paragraphs and overall requests
+//     (quick phrases, context turns, world info / card / persona), sent to
+//     the AI (rewrite.js), then a review of each edit (put in / leave out,
+//     touch up) and "put n in", which rewrites the floor's text; the text
+//     before is kept for one undo. "Pick several" and "edit by hand" are part 3.
 //   - settings: default connection, context turns, display, floating button,
 //     quick phrases, and the user's own extra instruction.
 // Quick phrases saved in BaiBai's floor manager are copied once on first use
@@ -15,6 +19,8 @@
 import * as L from './list.js';
 import * as S from './settings.js';
 import { shoot } from './shot.js';
+import * as RW from './rewrite.js';
+import * as E from './edit.js';
 
 /** @type {null | any} */
 let s = null;
@@ -22,7 +28,6 @@ let s = null;
 const toast = () => globalThis.toastr;
 const NARROW = 700;
 const narrow = () => window.innerWidth < NARROW;
-const esc = L.esc;
 const st = () => s.ctx.st();
 const D = () => S.defaults(s.ctx.data());
 
@@ -87,6 +92,7 @@ function build() {
             <button type="button" class="mst-fm-icon" data-act="close" title="닫기"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="mst-fm-body"></div>
+        <div class="mst-fm-foot" hidden></div>
         <nav class="mst-fm-tabs">
             <button type="button" data-tab="list" title="목록"><i class="fa-solid fa-list"></i><span>목록</span></button>
             <button type="button" data-tab="edit" title="고치기"><i class="fa-solid fa-pen"></i><span>고치기</span></button>
@@ -193,18 +199,234 @@ function opts() {
     return { useTr: d.useTr, hideThinking: d.hideThinking };
 }
 
-function editHtml() {
+// ------------------------------------------------------------ edit tab
+
+function newEdit(n) {
+    const c = st();
+    const d = D();
+    const m = c.chat[n];
+    return {
+        n, msg: m, snap: m.mes, pieces: RW.split(m.mes ?? ''), notes: {}, openPara: null,
+        overall: '', phraseIds: [], rounds: d.rounds, wi: d.ctxWi, char: d.ctxChar, user: d.ctxUser,
+        overallOpen: true, mode: 'mark', view: 'mark', busy: null, result: null, error: '', picker: null, pickQuery: '',
+    };
+}
+
+/** The edit state for the picked floor; rebuilt when the floor's text changed. */
+function edState() {
     const c = st();
     const n = s.ui.floor;
     const m = n !== null ? c.chat[n] : null;
+    if (!m) {
+        s.ed = null;
+        return null;
+    }
+    const ed = s.ed;
+    if (ed && ed.n === n && ed.msg === m && ed.snap === m.mes) return ed;
+    if (ed?.busy) return ed;
+    const had = ed && ed.n === n && (Object.keys(ed.notes).length || ed.result);
+    s.ed = newEdit(n);
+    if (had) s.ed.error = '층 글이 바뀌어서 표시를 새로 시작했어요.';
+    return s.ed;
+}
+
+const overallText = (ed) => {
+    const d = D();
+    const ph = ed.phraseIds.map((id) => d.phrases.find((p) => p.id === id)?.text).filter(Boolean);
+    return [...ph, ed.overall.trim()].filter(Boolean).join('\n');
+};
+
+function editHtml() {
     if (!hasChat()) return '<p class="mst-fm-hint">먼저 채팅을 열어 주세요.</p>';
-    if (!m) return '<p class="mst-fm-hint">목록에서 고칠 층을 눌러 주세요.</p>';
-    const o = opts();
-    let text = String((o.useTr && m.extra?.display_text) || m.mes || '');
-    if (o.hideThinking) text = text.replace(/<(think|thinking|reasoning)\b[^>]*>[\s\S]*?<\/\1>/gi, '').trim();
-    return `<div class="mst-fm-floorhead"><span class="mst-fm-num">#${n}</span><b>${esc(m.name || '')}</b>${m.is_system ? '<i class="fa-solid fa-ghost mst-fm-ghost" title="숨긴 층"></i>' : ''}</div>
-        <div class="mst-fm-note"><i class="fa-solid fa-circle-info"></i> 고쳐쓰기(표시·여러 개 고르기·직접 고치기)는 다음 판에서 생겨요.</div>
-        <div class="mst-fm-text">${esc(text)}</div>`;
+    const ed = edState();
+    if (!ed) return '<p class="mst-fm-hint">목록에서 고칠 층을 눌러 주세요.</p>';
+    const undo = s.undo && s.undo.n === ed.n && s.undo.msg === ed.msg && ed.msg.mes === s.undo.after;
+    const head = E.headHtml(ed.msg, ed, undo);
+    if (ed.view === 'result' && ed.result) return head + E.resultHtml(ed);
+    return head + E.markHtml(D(), ed.msg, ed, RW.trPieces(ed.msg, ed.pieces));
+}
+
+function footHtml() {
+    const ed = s.ui.tab === 'edit' && hasChat() ? s.ed : null;
+    if (!ed) return '';
+    return E.footHtml(ed, RW.profiles(st()), D().profile);
+}
+
+async function generate() {
+    const ed = s.ed;
+    if (!ed || ed.busy) return;
+    const c = st();
+    if (c.chat[ed.n] !== ed.msg || ed.msg.mes !== ed.snap) {
+        paint();
+        return toast()?.warning('층 글이 바뀌었어요. 다시 확인해 주세요.');
+    }
+    const busy = { stopped: false, ac: new AbortController() };
+    ed.busy = busy;
+    ed.error = '';
+    paint();
+    try {
+        const messages = await RW.buildMessages(c, {
+            n: ed.n, pieces: ed.pieces, notes: ed.notes, overall: overallText(ed),
+            rounds: ed.rounds, wi: ed.wi, char: ed.char, user: ed.user, myPrompt: D().myPrompt,
+        });
+        const text = await RW.send(c, { profileId: D().profile, messages, signal: busy.ac.signal });
+        if (busy.stopped || !s || s.ed !== ed) return;
+        ed.result = { raw: text, patches: RW.parse(text, ed.pieces, ed.notes, !!overallText(ed).trim()) };
+        ed.view = 'result';
+    } catch (error) {
+        if (busy.stopped || !s) return;
+        s.ctx.log.error('rewrite failed', error);
+        ed.error = `보내지 못했어요: ${error?.message || error}`;
+    } finally {
+        if (s && ed.busy === busy) {
+            ed.busy = null;
+            paint();
+        }
+    }
+}
+
+function stopGen() {
+    const ed = s.ed;
+    if (!ed?.busy) return;
+    ed.busy.stopped = true;
+    try { ed.busy.ac.abort(); } catch { /* already done */ }
+    try { if (!D().profile) st().stopGeneration?.(); } catch { /* nothing running */ }
+    ed.busy = null;
+    paint();
+}
+
+function editingFloor(n) {
+    const box = document.getElementById('curEditTextarea');
+    return !!box && box.closest('.mes')?.getAttribute('mesid') === String(n);
+}
+
+async function writeFloor(n, text) {
+    const c = st();
+    const m = c.chat[n];
+    m.mes = text;
+    if (Array.isArray(m.swipes) && Number.isInteger(m.swipe_id) && m.swipe_id >= 0 && m.swipe_id < m.swipes.length) m.swipes[m.swipe_id] = text;
+    await c.eventSource.emit(c.eventTypes.MESSAGE_EDITED, n);
+    c.updateMessageBlock(n, m);
+    await c.eventSource.emit(c.eventTypes.MESSAGE_UPDATED, n);
+    await c.saveChat();
+}
+
+async function putIn() {
+    const ed = s.ed;
+    if (!ed?.result || ed.busy) return;
+    const c = st();
+    if (generating()) return toast()?.warning('답을 받는 중에는 넣을 수 없어요.');
+    if (c.chat[ed.n] !== ed.msg || ed.msg.mes !== ed.snap) return toast()?.warning('그사이 층 글이 바뀌었어요. 다시 생성해 주세요.');
+    if (editingFloor(ed.n)) return toast()?.warning('채팅에서 이 층을 고치는 중이에요. 먼저 끝내 주세요.');
+    const next = RW.apply(ed.pieces, ed.result.patches);
+    const k = ed.result.patches.filter((p) => p.take).length;
+    try {
+        await writeFloor(ed.n, next);
+    } catch (error) {
+        s.ctx.log.error('put failed', error);
+        return toast()?.error('층에 넣지 못했어요.');
+    }
+    s.undo = { n: ed.n, msg: ed.msg, before: ed.snap, after: ed.msg.mes, chat: c.getCurrentChatId?.() };
+    s.ed = newEdit(ed.n);
+    toast()?.success(`#${ed.n} 층에 ${k}개를 넣었어요.`);
+    paint();
+}
+
+async function undoPut() {
+    const u = s.undo;
+    const c = st();
+    if (!u) return;
+    if (c.chat[u.n] !== u.msg || u.msg.mes !== u.after || (u.chat && c.getCurrentChatId?.() !== u.chat)) {
+        s.undo = null;
+        paint();
+        return toast()?.warning('그 뒤에 글이 바뀌어서 되돌릴 수 없어요.');
+    }
+    if (generating()) return toast()?.warning('답을 받는 중에는 되돌릴 수 없어요.');
+    await writeFloor(u.n, u.before);
+    s.undo = null;
+    s.ed = newEdit(u.n);
+    toast()?.success('고치기 전 글로 되돌렸어요.');
+    paint();
+}
+
+function editAct(act, t) {
+    const ed = s.ed;
+    if (!ed) return false;
+    const pn = Number(t.closest('[data-para]')?.dataset.para);
+    const pi = Number(t.closest('[data-patch]')?.dataset.patch);
+    const patch = Number.isInteger(pi) ? ed.result?.patches[pi] : null;
+    switch (act) {
+        case 'para':
+            if (ed.openPara !== pn) {
+                ed.openPara = pn;
+                ed.picker = null;
+                s.focusNote = pn;
+            }
+            break;
+        case 'paradone':
+            ed.openPara = null;
+            ed.picker = null;
+            break;
+        case 'unmark':
+            delete ed.notes[ed.openPara];
+            ed.openPara = null;
+            ed.picker = null;
+            break;
+        case 'overallfold':
+            ed.overallOpen = !ed.overallOpen;
+            break;
+        case 'picker': {
+            const where = t.closest('[data-where]')?.dataset.where;
+            ed.picker = ed.picker === where ? null : where;
+            ed.pickQuery = '';
+            break;
+        }
+        case 'pickphrase': {
+            const p = D().phrases.find((x) => x.id === Number(t.closest('[data-pid]')?.dataset.pid));
+            const where = t.closest('[data-where]')?.dataset.where;
+            if (p && where === 'overall') {
+                if (!ed.phraseIds.includes(p.id)) ed.phraseIds.push(p.id);
+            } else if (p && where?.startsWith('p')) {
+                const n = Number(where.slice(1));
+                const cur = String(ed.notes[n] ?? '').trim();
+                ed.notes[n] = cur ? `${cur}\n${p.text}` : p.text;
+            }
+            ed.picker = null;
+            break;
+        }
+        case 'unphrase':
+            ed.phraseIds = ed.phraseIds.filter((id) => id !== Number(t.closest('[data-pid]')?.dataset.pid));
+            break;
+        case 'gen':
+            void generate();
+            return true;
+        case 'stop':
+            stopGen();
+            return true;
+        case 'backmark':
+            ed.view = 'mark';
+            break;
+        case 'showresult':
+            ed.view = 'result';
+            break;
+        case 'patchon':
+        case 'patchoff':
+            if (patch) patch.take = act === 'patchon';
+            break;
+        case 'patchedit':
+            if (patch) patch.editing = !patch.editing;
+            break;
+        case 'put':
+            void putIn();
+            return true;
+        case 'undo':
+            void undoPut();
+            return true;
+        default:
+            return false;
+    }
+    paint();
+    return true;
 }
 
 function paint() {
@@ -216,9 +438,11 @@ function paint() {
     s.win.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === s.ui.tab));
     const sub = s.win.querySelector('.mst-fm-sub');
     sub.textContent = hasChat() ? `${c.name2 ?? ''}` : '';
-    // keep the focused text box (search) while redrawing
-    const focus = document.activeElement?.closest?.('.mst-fm') ? document.activeElement.dataset?.field : null;
-    const caret = focus ? document.activeElement.selectionStart : null;
+    // keep the focused text box while redrawing
+    const act = document.activeElement;
+    const focusAttr = act?.closest?.('.mst-fm') ? ['data-field', 'data-note', 'data-patchtext', 'data-pf'].find((a) => act.hasAttribute(a)) : null;
+    const focus = focusAttr ? `[${focusAttr}="${act.getAttribute(focusAttr)}"]` : null;
+    const caret = focus ? act.selectionStart : null;
     if (s.ui.tab === 'list') {
         s.list = L.rows(c.chat ?? [], { filter: d.filter, order: d.order, query: s.ui.query }, opts(), s.cache);
         body.innerHTML = L.listHtml({ chat: c.chat ?? [], view: { filter: d.filter, order: d.order, query: s.ui.query }, opts: opts(), list: s.list, shown: s.ui.shown, shooting: s.shooting, hasChat: hasChat() });
@@ -227,8 +451,21 @@ function paint() {
     } else {
         body.innerHTML = S.settingsHtml({ d, profiles: profiles(), ui: s.ui, hasBaibai: Array.isArray(c.extensionSettings?.baibai_pen?.phrases) });
     }
+    const foot = s.win.querySelector('.mst-fm-foot');
+    const fh = footHtml();
+    foot.hidden = !fh;
+    foot.innerHTML = fh;
+    if (s.focusNote !== undefined && s.focusNote !== null) {
+        const box = body.querySelector(`[data-note="${s.focusNote}"]`);
+        s.focusNote = null;
+        if (box) {
+            box.focus({ preventScroll: true });
+            box.selectionStart = box.selectionEnd = box.value.length;
+            return void (s.painted = s.ui.tab);
+        }
+    }
     if (focus) {
-        const el = body.querySelector(`[data-field="${focus}"]`);
+        const el = s.win.querySelector(focus);
         if (el) {
             el.focus({ preventScroll: true });
             try { el.setSelectionRange(caret, caret); } catch { /* not a text box */ }
@@ -319,7 +556,13 @@ function onClick(e) {
         s.ui.shown = L.PAGE;
         return paint();
     }
+    const mode = t.closest('[data-mode]')?.dataset.mode;
+    if (mode && s.ed) {
+        s.ed.mode = mode;
+        return paint();
+    }
     const act = t.closest('[data-act]')?.dataset.act;
+    if (act && s.ui.tab === 'edit' && editAct(act, t)) return;
     const cardEl = t.closest('.mst-fm-card');
     const n = cardEl ? Number(cardEl.dataset.floor) : null;
     if (act === 'close') return close();
@@ -385,6 +628,18 @@ function onInput(e) {
         s.ui.shown = L.PAGE;
         clearTimeout(s.qTimer);
         s.qTimer = setTimeout(() => s && paint(), 150);
+    } else if (f === 'pickQuery' && s.ed) {
+        s.ed.pickQuery = t.value;
+        paint();
+    } else if (f === 'overall' && s.ed) {
+        s.ed.overall = t.value;
+        refreshFoot();
+    } else if (t.dataset.note && s.ed) {
+        s.ed.notes[Number(t.dataset.note)] = t.value;
+        refreshFoot();
+    } else if (t.dataset.patchtext && s.ed?.result) {
+        const p = s.ed.result.patches[Number(t.dataset.patchtext)];
+        if (p) p.text = t.value;
     } else if (f === 'phraseQuery') {
         s.ui.phraseQuery = t.value;
         paint();
@@ -409,8 +664,31 @@ function setPath(path, v) {
     else d[a] = v;
 }
 
+function refreshFoot() {
+    const foot = s.win.querySelector('.mst-fm-foot');
+    const fh = footHtml();
+    foot.hidden = !fh;
+    foot.innerHTML = fh;
+}
+
 function onChange(e) {
     const t = e.target;
+    const f = t.dataset.field;
+    if (s.ed && ['rounds', 'wi', 'char', 'user'].includes(f)) {
+        const d = D();
+        if (f === 'rounds') s.ed.rounds = Math.min(Math.max(Math.round(Number(t.value) || 0), 0), 20);
+        else {
+            s.ed[f] = t.checked;
+            d[`ctx${f === 'wi' ? 'Wi' : f === 'char' ? 'Char' : 'User'}`] = t.checked;
+            s.ctx.saveData();
+        }
+        return;
+    }
+    if (f === 'profile') {
+        D().profile = t.value;
+        s.ctx.saveData();
+        return;
+    }
     const k = t.dataset.set;
     if (!k || k === 'myPrompt') return;
     if (t.type === 'checkbox') setPath(k, t.checked);
@@ -435,6 +713,10 @@ function onKey(e) {
     if (e.key !== 'Escape' || !isOpen() || document.querySelector('dialog[open]')) return;
     if (s.ui.phraseEdit) {
         s.ui.phraseEdit = null;
+        paint();
+    } else if (s.ui.tab === 'edit' && s.ed && (s.ed.picker || s.ed.openPara !== null)) {
+        if (s.ed.picker) s.ed.picker = null;
+        else s.ed.openPara = null;
         paint();
     } else close();
     e.preventDefault();
@@ -524,7 +806,7 @@ function orbPointer(e) {
 
 export async function enable(ctx) {
     s = {
-        ctx, win: null, orb: null, orbMoved: false, list: [], cache: new Map(), shooting: null, painted: null,
+        ctx, win: null, orb: null, ed: null, undo: null, focusNote: null, orbMoved: false, list: [], cache: new Map(), shooting: null, painted: null,
         ui: { tab: 'list', query: '', shown: L.PAGE, floor: null, phraseEdit: null, phraseQuery: '' },
     };
     const d = D();
@@ -543,6 +825,9 @@ export async function enable(ctx) {
         placeOrb();
     });
     ctx.on(ev.CHAT_CHANGED, () => {
+        if (s.ed?.busy) stopGen();
+        s.ed = null;
+        s.undo = null;
         s.ui.floor = null;
         s.ui.query = '';
         s.ui.shown = L.PAGE;

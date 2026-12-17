@@ -20,6 +20,7 @@ export function defaults(d) {
     if (!Array.isArray(d.phrases)) d.phrases = [];
     d.phrases = d.phrases.filter((p) => p && typeof p.name === 'string' && typeof p.text === 'string');
     if (typeof d.myPrompt !== 'string') d.myPrompt = '';
+    for (const k of ['ctxWi', 'ctxChar', 'ctxUser']) if (typeof d[k] !== 'boolean') d[k] = true;
     if (!d.imported || typeof d.imported !== 'object') d.imported = {};
     return d;
 }

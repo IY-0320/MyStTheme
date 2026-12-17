@@ -29,6 +29,26 @@ http.createServer((req, res) => {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }] }));
         }
+        // floor rewrite task (MST floor manager): rewrite noted paragraphs, fix the next one as related,
+        // remove a paragraph whose note says "delete"
+        if (/\[Floor rewrite task\]/.test(String(lastUser?.content || ''))) {
+            lastTask = json;
+            const req = (String(lastUser.content).match(/<requests>\n([\s\S]*?)\n<\/requests>/)?.[1] || '').split('\n');
+            const paraNums = (String(lastUser.content).match(/<message [^>]*>([\s\S]*?)<\/message>/)?.[1].match(/<p(\d+)>/g) || []).map((x) => Number(x.slice(2, -1)));
+            const noted = req.map((l) => l.match(/^p(\d+): (.*)$/)).filter(Boolean).map((x) => [Number(x[1]), x[2]]);
+            const out = [];
+            const done = new Set();
+            ++rounds;
+            for (const [n, note] of noted) {
+                done.add(n);
+                out.push(/delete/i.test(note) ? `<p${n} delete="1"></p${n}>` : `<p${n}>Rewritten floor paragraph ${n}, round ${rounds}.</p${n}>`);
+            }
+            const rel = paraNums.find((n) => !done.has(n) && done.has(n - 1));
+            if (rel) out.push(`<p${rel} related="kept it consistent">Related fix ${rel}, round ${rounds}.</p${rel}>`);
+            if (!noted.length && /Overall:/.test(req.join('\n'))) out.push(`<p1>Overall rewrite 1, round ${rounds}.</p1>`);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: `<edits>\n${out.join('\n')}\n</edits>` }, finish_reason: 'stop' }] }));
+        }
         // translation requests (Interpres, LLM Translator): answer in Korean, one line per paragraph
         const all = (json.messages || []).map((m) => (typeof m.content === 'string' ? m.content : '')).join('\n');
         if (/translat|번역/i.test(all) && !json.stream) {

@@ -164,7 +164,7 @@ async function run(cs) {
     await press(page.locator('.mst-fm-card[data-floor="10"] .mst-fm-pre'));
     await page.waitForTimeout(300);
     check('card opens edit tab', await page.$eval('.mst-fm-tabs [data-tab="edit"]', (e) => e.classList.contains('on')));
-    check('edit shows floor text', (await page.$eval('.mst-fm-text', (e) => e.textContent)) === '번역된 열 번째 답');
+    check('edit shows floor text, think hidden', (await page.$eval('.mst-fm-para[data-para="1"] .mst-fm-ptxt', (e) => e.textContent)) === 'The visible reply ten.번역된 열 번째 답');
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/fm-${cs.name}-edit.png` });
     await press(page.locator('.mst-fm-tabs [data-tab="list"]'));
     await page.waitForTimeout(300);
