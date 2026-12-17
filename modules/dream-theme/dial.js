@@ -7,10 +7,10 @@
 // now (this reply / this chat from the ≡ menu, the wand menu as it is, and the
 // top bar drawers), so the top bar can be hidden.
 // Every button presses SillyTavern's (or that extension's) own control.
-// Until stages 4 and 6: lobby = close the chat, presets = the AI response
-// drawer, quick replies = show / hide the quick reply bar.
+// Presets and quick replies open the theme's own panels (stage 4, preset.js and
+// qr.js). Until stage 6: lobby = close the chat.
 
-import { readMenu, press as pressWand } from '../wand-drawer/menu.js';
+import { collectTools, openDrawer, GROUPS } from './tools.js';
 
 // [act, label, Font Awesome icon, x (share of the width), bottom px] — the design's places on a 390 px phone
 const MOON = [
@@ -23,41 +23,7 @@ const MOON = [
     ['settings', '설정', 'fa-gear', 0.946, 7],
 ];
 
-// ≡ menu items: [id, label, group]
-const ST_OPTIONS = [
-    ['option_impersonate', '대신 쓰기', 'reply'],
-    ['option_continue', '이어서', 'reply'],
-    ['option_delete_mes', '지우기', 'reply'],
-    ['option_toggle_logprobs', '토큰 확률', 'reply'],
-    ['option_start_new_chat', '새 대화', 'chat'],
-    ['option_select_chat', '대화 기록', 'chat'],
-    ['option_new_bookmark', '책갈피', 'chat'],
-    ['option_back_to_main', '원래 대화로', 'chat'],
-    ['option_toggle_AN', '저자 노트', 'chat'],
-    ['option_toggle_CFG', 'CFG', 'chat'],
-    ['option_convert_to_group', '단체로', 'chat'],
-    ['option_close_chat', '대화 닫기', 'chat'],
-];
-// left out of the toolbox: on the bottom row / the half moon already
-const ST_SKIP = new Set(['option_regenerate', 'option_settings']);
-
-// Top bar drawers: [holder id, label]
-const DRAWERS = [
-    ['sys-settings-button', '연결'],
-    ['ai-config-button', 'AI 응답'],
-    ['advanced-formatting-button', '서식'],
-    ['WI-SP-button', '로어북'],
-    ['persona-management-button', '페르소나'],
-    ['backgrounds-button', '배경'],
-    ['extensions-settings-button', '확장'],
-    ['user-settings-button', '사용자 설정'],
-    ['rightNavHolder', '캐릭터'],
-];
-
-const GROUPS = [['reply', '이 답변'], ['chat', '이 대화'], ['wand', '마법봉'], ['settings', '설정']];
-
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const shown = (el) => !!el && getComputedStyle(el).display !== 'none';
 
 /** SillyTavern's html transform shifts fixed elements: measure and correct. */
 function fixTransform(el, left, top) {
@@ -66,18 +32,9 @@ function fixTransform(el, left, top) {
     if (Math.abs(r.top - top) > 0.5) el.style.top = `${Math.round(top - (r.top - top))}px`;
 }
 
-function openDrawer(holderId) {
-    const toggle = document.querySelector(`#${holderId} > .drawer-toggle`);
-    const content = document.querySelector(`#${holderId} > .drawer-content`);
-    if (!toggle) return false;
-    if (content?.classList.contains('openDrawer')) return true;
-    toggle.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    return true;
-}
-
 /**
  * @param {any} ctx
- * @param {{ runShortcut: (id: string) => void }} side
+ * @param {{ runShortcut: (id: string) => void } | null} side
  */
 export function startDial(ctx, side) {
     const st = () => ctx.st();
@@ -138,51 +95,11 @@ export function startDial(ctx, side) {
 
     /* ---------- toolbox ---------- */
 
-    /** SillyTavern decides these three only when its ≡ menu opens: decide the same way here. */
-    function applies(id, el) {
-        const c = st();
-        const group = !!c.groupId;
-        const hasChat = group || !!c.characters?.[c.characterId]?.chat;
-        if (id === 'option_back_to_main') return !!c.chatMetadata?.main_chat;
-        if (id === 'option_new_bookmark') return !!c.chatMetadata?.main_chat || hasChat;
-        if (id === 'option_convert_to_group') return !group;
-        return shown(el);
-    }
-
-    function collect() {
-        const items = { reply: [], chat: [], wand: [], settings: [] };
-        const known = new Set();
-        for (const [id, label, group] of ST_OPTIONS) {
-            known.add(id);
-            const el = document.getElementById(id);
-            if (!el || !applies(id, el)) continue;
-            items[group].push({ label, icon: el.querySelector('i')?.className || 'fa-solid fa-circle', run: () => $(el).trigger('click') });
-        }
-        // anything else in the ≡ menu (other extensions add rows there too)
-        for (const el of document.querySelectorAll('#options .options-content > a, #options .options-content > div')) {
-            if (!el.id || known.has(el.id) || ST_SKIP.has(el.id) || !shown(el)) continue;
-            const label = el.textContent.replace(/\s+/g, ' ').trim();
-            if (!label) continue;
-            items.chat.push({ label, icon: el.querySelector('i')?.className || 'fa-solid fa-circle', run: () => $(el).trigger('click') });
-        }
-        for (const it of readMenu()) {
-            items.wand.push({ label: it.label, icon: it.icon.fa || 'fa-solid fa-cube', run: () => pressWand(it.key) });
-        }
-        for (const [holder, label] of DRAWERS) {
-            const toggle = document.querySelector(`#${holder} > .drawer-toggle`);
-            if (!toggle) continue;
-            const icon = toggle.querySelector('.drawer-icon');
-            const fa = icon ? [...icon.classList].filter(c => c.startsWith('fa')).join(' ') : '';
-            items.settings.push({ label, icon: fa || 'fa-solid fa-gear', run: () => openDrawer(holder) });
-        }
-        return items;
-    }
-
     function buildTools() {
-        const items = collect();
+        const items = collectTools(st());
         runs = [];
         groupsEl.innerHTML = GROUPS.map(([key, name]) => {
-            const list = items[key];
+            const list = items.filter(it => it.group === key);
             if (!list.length) return '';
             const chips = list.map((it) => {
                 runs.push(it.run);
@@ -265,5 +182,11 @@ export function startDial(ctx, side) {
         }
     });
 
-    return { open, close, isOpen, toggleTools, buildTools };
+    /** Open the moon with the toolbox showing (the side panel's "메뉴"). */
+    function openTools() {
+        open();
+        if (tools.hidden) toggleTools();
+    }
+
+    return { open, close, isOpen, toggleTools, buildTools, openTools };
 }

@@ -24,6 +24,10 @@
 //
 // Stage 3: the dial opens a half moon of seven buttons and a toolbox (dial.js +
 // dial.css). The top bar is hidden (option): everything on it is in the toolbox.
+//
+// Stage 4: the quick reply panel with folders (qr.js), the preset panel
+// (preset.js), and "꺼내기" to choose the side panel's shortcuts (side.js).
+// The toolbox list is shared (tools.js). SillyTavern's quick reply bar is hidden.
 
 // Everything is scoped under html.mst-dream, so switching the module off
 // removes all of it at once.
@@ -32,6 +36,8 @@ import { startChat } from './chat.js';
 import { startKeyboard } from './kb.js';
 import { startSide } from './side.js';
 import { startDial } from './dial.js';
+import { startQuick } from './qr.js';
+import { startPreset } from './preset.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
 
@@ -115,8 +121,21 @@ export async function enable(ctx) {
 
     const chat = startChat(ctx);
     const side = startSide(ctx);
+    const quick = startQuick(ctx);
+    const preset = startPreset(ctx);
     const dial = startDial(ctx, side);
     if (chat?.hooks) chat.hooks.onDial = () => dial.open();
+    if (side?.hooks) {
+        side.hooks.menu = () => dial.openTools();
+        side.hooks.quick = () => {
+            preset?.close();
+            quick?.toggle();
+        };
+        side.hooks.preset = () => {
+            quick?.close();
+            preset?.toggle();
+        };
+    }
     syncKeyboard(ctx);
     ctx.cleanup(() => {
         kbPart?.();

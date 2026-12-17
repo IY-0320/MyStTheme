@@ -11,8 +11,12 @@
 //   - Group chats: the character who spoke last.
 //   - NovelAI picture (nai.js): drawn after each reply (option) or with
 //     "지금 그리기"; kept on the message, shown before everything else.
+//   - Shortcuts (stage 4): "＋ 꺼내기" picks up to five, from the four fixed ones
+//     and everything in the toolbox (tools.js). 메뉴 = the toolbox, 빠른 = the
+//     quick reply panel, 프리셋 = the preset panel (set by index.js in hooks).
 
 import { buildPortrait, cannotDraw, drawPicture, findPerson, sceneBook } from './nai.js';
+import { collectTools, runTool, openDrawer as openTopDrawer, GROUPS } from './tools.js';
 
 const IC = {
     cloud: 'M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z',
@@ -21,13 +25,15 @@ const IC = {
     heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
 };
 
-// Shortcuts until stage 4 lets the person choose them.
-const SHORTCUTS = [
-    { id: 'menu', label: '메뉴', icon: 'cloud', title: '확장 메뉴' },
-    { id: 'quick', label: '빠른', icon: 'sparkle', title: '퀵리플 줄 보이기/숨기기' },
-    { id: 'preset', label: '프리셋', icon: 'moon', title: 'AI 응답 설정' },
-    { id: 'char', label: '캐릭터', icon: 'heart', title: '캐릭터 카드' },
+// The four fixed shortcuts; the rest come from the toolbox (tools.js).
+const FIXED = [
+    { id: 'menu', label: '메뉴', full: '전체 메뉴', icon: 'cloud', title: '전체 도구판' },
+    { id: 'quick', label: '빠른', full: '빠른 (퀵리플)', icon: 'sparkle', title: '퀵리플 판' },
+    { id: 'preset', label: '프리셋', full: '프리셋', icon: 'moon', title: '프리셋 판' },
+    { id: 'char', label: '캐릭터', full: '캐릭터', icon: 'heart', title: '캐릭터 카드' },
 ];
+const DEFAULT_SHORTS = ['menu', 'quick', 'preset', 'char'];
+const MAX_SHORTS = 5;
 
 const TAG_RE = /\{\{img::\s*([^}]+?)\s*\}\}/gi;
 const VIDEO_RE = /\.(mp4|webm|m4v|mov)(\?|$)/i;
@@ -67,6 +73,11 @@ export function startSide(ctx) {
     if (!side.pick || typeof side.pick !== 'object') side.pick = {};
     if (typeof side.naiAuto !== 'boolean') side.naiAuto = true;
     if (!side.looks || typeof side.looks !== 'object') side.looks = {};
+    if (!Array.isArray(side.shorts)) side.shorts = [...DEFAULT_SHORTS];
+    if (!side.shortInfo || typeof side.shortInfo !== 'object') side.shortInfo = {};
+
+    /** Set by index.js: the toolbox, the quick reply panel, the preset panel. */
+    const hooks = { menu: null, quick: null, preset: null };
 
     /* ---------- DOM ---------- */
 
@@ -76,10 +87,7 @@ export function startSide(ctx) {
         <div class="mst-side-photo" data-src=""></div>
         <div class="mst-side-name"></div>
         <button type="button" class="mst-side-change">바꾸기</button>
-        <div class="mst-side-short">
-            ${SHORTCUTS.map(s => `<button type="button" data-short="${s.id}" title="${esc(s.title)}">${svg(IC[s.icon])}<span>${esc(s.label)}</span></button>`).join('')}
-            <button type="button" class="mst-side-more" data-short="more" title="바로가기 고르기는 다음 판에서">＋ 꺼내기</button>
-        </div>
+        <div class="mst-side-short"></div>
         <button type="button" class="mst-side-close" aria-label="세로창 닫기" title="세로창 닫기">‹</button>`;
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -94,6 +102,7 @@ export function startSide(ctx) {
     });
 
     const photo = panel.querySelector('.mst-side-photo');
+    const shortEl = panel.querySelector('.mst-side-short');
     const nameEl = panel.querySelector('.mst-side-name');
     const face = tab.querySelector('.mst-side-face');
 
@@ -122,34 +131,32 @@ export function startSide(ctx) {
 
     /* ---------- shortcuts ---------- */
 
-    function openDrawer(iconId) {
-        const icon = document.getElementById(iconId);
-        if (!icon) return;
-        // SillyTavern opens drawers on the toggle around the icon
-        (icon.closest('.drawer-toggle') ?? icon).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const fixedOf = (id) => FIXED.find(f => f.id === id);
+    const iconHtml = (key) => {
+        const f = fixedOf(key);
+        if (f) return svg(IC[f.icon]);
+        return `<i class="${esc(side.shortInfo[key]?.icon || 'fa-solid fa-circle')}"></i>`;
+    };
+    const shortLabel = (key) => fixedOf(key)?.label ?? side.shortInfo[key]?.label ?? key;
+
+    function drawShorts() {
+        shortEl.innerHTML = side.shorts.map(key => {
+            const f = fixedOf(key);
+            return `<button type="button" data-short="${esc(key)}" title="${esc(f?.title ?? shortLabel(key))}">${iconHtml(key)}<span>${esc(shortLabel(key))}</span></button>`;
+        }).join('') + '<button type="button" class="mst-side-more" data-short="more" title="세로창에 꺼내 놓을 메뉴 고르기">＋ 꺼내기</button>';
     }
+    drawShorts();
 
     function runShortcut(id) {
-        if (id === 'menu') {
-            const wand = document.getElementById('extensionsMenuButton');
-            if (wand) $(wand).triggerHandler('click');
-            else toastr.info('확장 메뉴가 없어요.');
-        } else if (id === 'quick') {
-            const bar = document.getElementById('qr--bar');
-            if (!bar) {
-                toastr.info('퀵리플이 꺼져 있거나 버튼이 없어요.');
-                return;
-            }
-            root.classList.toggle('mst-side-qr-hidden');
-        } else if (id === 'preset') {
-            openDrawer('leftNavDrawerIcon');
-        } else if (id === 'char') {
-            openDrawer('rightNavDrawerIcon');
-        } else if (id === 'more') {
-            toastr.info('바로가기 고르기(꺼내기)는 다음 판에서 만들어요.');
+        if (id === 'more') return openShorts();
+        if (id === 'char') return openTopDrawer('rightNavHolder');
+        if (id === 'menu' || id === 'quick' || id === 'preset') {
+            const fn = hooks[id];
+            if (fn) fn();
+            return;
         }
+        if (!runTool(st(), id)) toastr.info(`"${shortLabel(id)}"은(는) 지금은 쓸 수 없어요.`);
     }
-    ctx.cleanup(() => root.classList.remove('mst-side-qr-hidden'));
 
     /* ---------- who and which picture ---------- */
 
@@ -491,6 +498,55 @@ export function startSide(ctx) {
         place();
     }
 
+    /* ---------- 꺼내기 ---------- */
+
+    function openShorts() {
+        closePicker();
+        const tools = collectTools(st(), { all: true });
+        for (const t of tools) side.shortInfo[t.key] = { label: t.label, icon: t.icon };
+        const row = (key, label, icon) => `<button type="button" class="mst-side-srow${side.shorts.includes(key) ? ' on' : ''}" data-key="${esc(key)}" role="switch"><span class="mst-side-sicon">${icon}</span><span class="mst-side-slabel">${esc(label)}</span><i class="mst-side-sw"></i></button>`;
+        const groups = [`<div class="mst-side-pick-sub">바로가기</div>${FIXED.map(f => row(f.id, f.full, svg(IC[f.icon]))).join('')}`];
+        for (const [g, name] of GROUPS) {
+            const list = tools.filter(t => t.group === g);
+            if (list.length) groups.push(`<div class="mst-side-pick-sub">${esc(name)}</div>${list.map(t => row(t.key, t.label, `<i class="${esc(t.icon)}"></i>`)).join('')}`);
+        }
+        shadeEl = document.createElement('div');
+        shadeEl.id = 'mst-side-shade';
+        shadeEl.addEventListener('click', closePicker);
+        pickerEl = document.createElement('div');
+        pickerEl.id = 'mst-side-pick';
+        pickerEl.className = 'mst-side-shorts';
+        pickerEl.innerHTML = `
+            <div class="mst-side-pick-head"><button type="button" class="mst-side-x mst-side-back" aria-label="닫기">‹</button><b>꺼내 놓을 메뉴</b><span class="mst-side-count"></span></div>
+            <div class="mst-side-note">켠 메뉴가 왼쪽 세로창에 버튼으로 나와요. 다섯 개까지 꺼낼 수 있어요.</div>
+            <div class="mst-side-preview"></div>
+            ${groups.join('')}`;
+        document.body.append(shadeEl, pickerEl);
+        const preview = () => {
+            pickerEl.querySelector('.mst-side-count').textContent = `${side.shorts.length}/${MAX_SHORTS}`;
+            pickerEl.querySelector('.mst-side-preview').innerHTML = side.shorts.map(k => `<span>${iconHtml(k)}<small>${esc(shortLabel(k))}</small></span>`).join('')
+                || '<small class="mst-side-note">아무것도 꺼내지 않았어요.</small>';
+        };
+        preview();
+        pickerEl.querySelector('.mst-side-back').addEventListener('click', closePicker);
+        pickerEl.addEventListener('click', (e) => {
+            const b = e.target.closest('.mst-side-srow');
+            if (!b) return;
+            const key = b.dataset.key;
+            const at = side.shorts.indexOf(key);
+            if (at >= 0) side.shorts.splice(at, 1);
+            else if (side.shorts.length >= MAX_SHORTS) {
+                toastr.info('다섯 개까지만 꺼낼 수 있어요. 하나를 먼저 꺼 주세요.');
+                return;
+            } else side.shorts.push(key);
+            b.classList.toggle('on', at < 0);
+            ctx.saveData();
+            preview();
+            drawShorts();
+        });
+        place();
+    }
+
     function place() {
         if (!pickerEl) return;
         const vw = window.innerWidth;
@@ -505,5 +561,5 @@ export function startSide(ctx) {
         fixTransform(shadeEl, 0, 0);
     }
 
-    return { refresh, openPicker, closePicker, runShortcut, setOpen };
+    return { refresh, openPicker, closePicker, runShortcut, setOpen, openShorts, hooks };
 }

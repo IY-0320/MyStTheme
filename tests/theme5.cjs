@@ -143,8 +143,8 @@ async function run(browser) {
     await page.waitForTimeout(200);
     await page.click('#mst-dial [data-act="preset"]');
     await page.waitForTimeout(600);
-    check('프리셋 = AI response drawer', await drawerOpen(page, 'ai-config-button'));
-    await closeDrawers(page);
+    check('프리셋 = the preset panel', await page.evaluate(() => !document.querySelector('#mst-preset').hidden));
+    await page.click('#mst-preset [data-act="close"]');
     await page.waitForTimeout(400);
 
     await page.click('#mst-dc-row [data-act="dial"]');

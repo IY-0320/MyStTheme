@@ -166,11 +166,11 @@ async function run(browser) {
 
     // shortcuts
     await page.click('#mst-side [data-short="preset"]');
-    await page.waitForTimeout(800);
-    check('프리셋 opens AI response settings', await page.evaluate(() => document.getElementById('left-nav-panel').classList.contains('openDrawer')));
-    await page.evaluate(() => document.getElementById('leftNavDrawerIcon').closest('.drawer-toggle').dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    await page.waitForTimeout(800);
-    check('drawer closes with SillyTavern\'s own button', await page.evaluate(() => !document.getElementById('left-nav-panel').classList.contains('openDrawer')));
+    await page.waitForTimeout(400);
+    check('프리셋 opens the preset panel', await page.evaluate(() => !document.getElementById('mst-preset').hidden));
+    await page.click('#mst-side [data-short="preset"]');
+    await page.waitForTimeout(300);
+    check('pressing it again closes it', await page.evaluate(() => document.getElementById('mst-preset').hidden));
     await page.click('#mst-side [data-short="char"]');
     await page.waitForTimeout(800);
     check('캐릭터 opens the character panel', await page.evaluate(() => document.getElementById('right-nav-panel').classList.contains('openDrawer')));
@@ -178,14 +178,14 @@ async function run(browser) {
     await page.waitForTimeout(800);
     await page.click('#mst-side [data-short="menu"]');
     await page.waitForTimeout(500);
-    check('메뉴 opens the extensions menu', await page.evaluate(() => getComputedStyle(document.getElementById('extensionsMenu')).display !== 'none'));
-    await page.mouse.click(300, 300);
-    await page.waitForTimeout(500);
+    check('메뉴 opens the toolbox', await page.evaluate(() => !document.getElementById('mst-dial').hidden && !document.querySelector('#mst-dial .mst-dial-tools').hidden));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
     await page.click('#mst-side [data-short="quick"]');
     await page.waitForTimeout(300);
-    const qr = await page.evaluate(() => ({ bar: !!document.getElementById('qr--bar'), cls: document.documentElement.classList.contains('mst-side-qr-hidden') }));
-    check('빠른 toggles the quick reply bar (or says it is off)', qr.bar ? qr.cls : true, JSON.stringify(qr));
-    if (qr.cls) await page.click('#mst-side [data-short="quick"]');
+    check('빠른 opens the quick reply panel', await page.evaluate(() => !document.getElementById('mst-qr').hidden));
+    await page.click('#mst-side [data-short="quick"]');
+    await page.waitForTimeout(200);
 
     // close / open, remembered
     await page.click('#mst-side .mst-side-close');

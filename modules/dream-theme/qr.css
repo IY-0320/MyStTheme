@@ -1,0 +1,164 @@
+/*
+ * Dreamcore theme stage 4: the quick reply panel (qr.js). Imported by style.css.
+ * It sits in #form_sheld under the input pill, where the keyboard would be.
+ */
+
+#mst-qr {
+    display: none;
+}
+
+html.mst-dream #mst-qr:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    height: min(46vh, 380px);
+    margin-top: 10px;
+    padding: 12px 14px 10px;
+    border-radius: 22px;
+    background: rgba(250, 249, 252, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 12px rgba(58, 69, 96, 0.06);
+    color: #3A4560;
+    font-family: var(--mainFontFamily);
+}
+
+html.mst-dream #mst-qr button {
+    font-family: inherit;
+    cursor: pointer;
+    margin: 0;
+}
+
+#mst-qr .mst-qr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    font-size: 15px;
+}
+
+#mst-qr .mst-qr-title i { color: #8C78AE; margin-right: 4px; }
+
+#mst-qr .mst-qr-kb {
+    border: 0;
+    background: transparent;
+    color: #5B6681;
+    font-size: 13px;
+    padding: 4px 2px;
+}
+
+#mst-qr .mst-qr-tabs {
+    display: flex;
+    gap: 8px;
+    flex: none;
+    margin: 10px 0 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+#mst-qr .mst-qr-tabs[hidden] { display: none; }
+
+#mst-qr .mst-qr-tab {
+    flex: none;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 17px;
+    background: #F2EEF7;
+    color: #3A4560;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#mst-qr .mst-qr-tab.on { background: #E4DCEE; box-shadow: inset 0 0 0 1px #fff; }
+
+#mst-qr .mst-qr-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+#mst-qr .mst-qr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+#mst-qr .mst-qr-b {
+    min-height: 68px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 18px;
+    background: #EEE7F5;
+    color: #3A4560;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 15px;
+    line-height: 1.3;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+#mst-qr .mst-qr-b small { font-size: 11px; color: #7C8399; }
+#mst-qr .mst-qr-b span { word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
+#mst-qr .mst-qr-b span i { margin-right: 4px; }
+#mst-qr .mst-qr-b:active { background: #E2D8EE; }
+#mst-qr .mst-qr-folder { background: #E6EDF6; }
+#mst-qr .mst-qr-folder small { color: #6F86A8; font-size: 14px; }
+#mst-qr .mst-qr-make { background: transparent; border: 1px dashed #C9BEDD; color: #5B6681; font-size: 14px; }
+
+#mst-qr .mst-qr-foot {
+    flex: none;
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: #7C8399;
+}
+#mst-qr .mst-qr-foot[hidden] { display: none; }
+
+#mst-qr .mst-qr-path {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 10px;
+    font-size: 15px;
+}
+#mst-qr .mst-qr-path b { font-weight: normal; }
+#mst-qr .mst-qr-path b i { color: #6F86A8; }
+#mst-qr .mst-qr-back {
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 14px;
+    background: #F2EEF7;
+    color: #5B6681;
+    font-size: 13px;
+}
+#mst-qr .mst-qr-sub { margin: 12px 0 6px; font-size: 12px; color: #7C8399; }
+#mst-qr .mst-qr-run {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #E8DDF5, #DDE6F4);
+    color: #3A4560;
+    font-size: 14px;
+}
+#mst-qr .mst-qr-note { padding: 10px 4px; font-size: 13px; color: #7C8399; line-height: 1.5; }
+
+#mst-qr .mst-qr-form { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; }
+#mst-qr .mst-qr-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5B6681; }
+#mst-qr .mst-qr-field small { color: #7C8399; }
+#mst-qr .mst-qr-form .text_pole { margin: 0; border-radius: 12px; font-size: 16px; }
+#mst-qr .mst-qr-checks { display: flex; flex-direction: column; gap: 2px; }
+#mst-qr .mst-qr-check { display: flex; align-items: center; gap: 8px; padding: 6px 2px; font-size: 14px; color: #3A4560; }
+#mst-qr .mst-qr-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+#mst-qr .mst-qr-btns button {
+    padding: 9px 14px;
+    border: 1px solid #E0D6EC;
+    border-radius: 16px;
+    background: #fff;
+    color: #3A4560;
+    font-size: 14px;
+}
+#mst-qr .mst-qr-btns .mst-qr-ok { background: linear-gradient(135deg, #CDB8F0, #A9C6F2); color: #fff; border: 0; }
+#mst-qr .mst-qr-btns .mst-qr-danger { color: #B0607A; }

@@ -1,0 +1,100 @@
+/*
+ * Dreamcore theme stage 4: the preset panel (preset.js). Imported by style.css.
+ * It sits in #sheld over the chat, right of the side panel.
+ */
+
+#mst-preset {
+    display: none;
+}
+
+html.mst-dream #mst-preset:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: 8px;
+    z-index: 36;
+    padding: 14px 12px 12px;
+    border-radius: 26px;
+    background: rgba(250, 249, 252, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 40px rgba(58, 69, 96, 0.14);
+    color: #3A4560;
+    font-family: var(--mainFontFamily);
+}
+
+html.mst-dream.mst-side-open #mst-preset:not([hidden]) {
+    left: 112px;
+}
+
+html.mst-dream #mst-preset button {
+    font-family: inherit;
+    cursor: pointer;
+    margin: 0;
+}
+
+#mst-preset .mst-pr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    padding: 0 4px 8px;
+}
+#mst-preset .mst-pr-head b { font-weight: normal; font-size: 20px; }
+#mst-preset .mst-pr-x { width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: #5B6681; font-size: 15px; }
+
+#mst-preset .mst-pr-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+#mst-preset .mst-pr-list { display: flex; flex-direction: column; gap: 8px; }
+#mst-preset .mst-pr-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: #fff;
+    color: #3A4560;
+    text-align: left;
+}
+#mst-preset .mst-pr-item b { font-size: 16px; }
+#mst-preset .mst-pr-item small { font-size: 12px; color: #5B6681; overflow-wrap: anywhere; }
+#mst-preset .mst-pr-item.on { background: rgba(238, 228, 238, 0.62); border-color: rgba(255, 255, 255, 0.85); }
+#mst-preset .mst-pr-item:disabled { opacity: .6; }
+
+#mst-preset .mst-pr-sub { margin: 14px 4px 4px; font-size: 13px; color: #5B6681; }
+#mst-preset .mst-pr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 4px;
+    border: 0;
+    border-bottom: 1px solid #EEE9F3;
+    background: transparent;
+    color: #5B6681;
+    font-size: 14px;
+    text-align: left;
+}
+#mst-preset .mst-pr-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#mst-preset .mst-pr-row.on { color: #3A4560; }
+#mst-preset .mst-pr-note { padding: 10px 4px; font-size: 13px; color: #7C8399; line-height: 1.5; }
+
+#mst-preset .mst-pr-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: none;
+    padding-top: 12px;
+}
+#mst-preset .mst-pr-btns button {
+    height: 46px;
+    border: 1px solid #ECE4F2;
+    border-radius: 23px;
+    background: #fff;
+    color: #3A4560;
+    font-size: 14px;
+}
