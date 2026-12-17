@@ -275,3 +275,243 @@ html.mst-dream #select_chat_popup .select_chat_block[highlight] {
     background: var(--mst-w-pick);
     border-color: rgba(255, 255, 255, 0.85);
 }
+
+/* =====================================================================
+ * Stage 5 part 2: the other MST windows.
+ * Connection profile list (connection-list), wand drawer (wand-drawer),
+ * paragraph regenerate (para-regen), reply info panel (preset-stamp),
+ * world info that went in (wi-fired), world info find & replace (wi-replace),
+ * the Cancel / Confirm bar under the edit box (edit-helper), MST's settings.
+ * ===================================================================== */
+
+html.mst-dream .mst-pr {
+    --pr-ink: var(--mst-w-ink);
+    --pr-base: var(--mst-w-bg);
+    --pr-accent: var(--mst-w-accent);
+    --pr-soft: var(--mst-w-soft);
+    --pr-line: var(--mst-w-line);
+    --pr-dim: var(--mst-w-dim);
+}
+
+html.mst-dream .mst-wd {
+    --wd-accent: var(--mst-w-accent);
+}
+
+/* windows and pop-ups */
+html.mst-dream :is(.mst-pr, .mst-wd) {
+    color: var(--mst-w-ink);
+    background: var(--mst-w-bg);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 26px;
+    box-shadow: var(--mst-w-shadow);
+}
+
+html.mst-dream .mst-pr.mst-pr-sheet {
+    border-radius: 26px 26px 0 0;
+    border-bottom: 0;
+}
+
+html.mst-dream :is(.mst-cl-pop, .mst-stamp-panel, .mst-wi-pop) {
+    color: var(--mst-w-ink);
+    background: var(--mst-w-bg);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: var(--mst-w-shadow);
+    font-family: var(--mainFontFamily);
+}
+
+html.mst-dream :is(.mst-cl-pop, .mst-wi-pop) {
+    padding: 8px;
+}
+
+/* titles and quiet text */
+html.mst-dream :is(.mst-cl-title, .mst-stamp-head, .mst-pr-head) {
+    color: var(--mst-w-ink);
+    font-weight: normal;
+}
+
+html.mst-dream :is(.mst-cl-sub, .mst-cl-sep-label, .mst-stamp-head .mst-stamp-sub, .mst-stamp-row span, .mst-stamp-empty, .mst-wi-legend, .mst-wi-book, .mst-pr-foot > small, .mst-wd-note, .mst-wd-sub) {
+    color: var(--mst-w-dim);
+}
+
+/* round icon buttons */
+html.mst-dream :is(.mst-cl-tool, .mst-cl-ic, .mst-pr-icon, .mst-wd-tool, .mst-stamp-head .mst-stamp-close) {
+    border-radius: 50%;
+    color: var(--mst-w-sub);
+}
+
+html.mst-dream .mst-wd-tool[aria-pressed="true"] {
+    background: var(--mst-w-on);
+}
+
+/* rows */
+html.mst-dream :is(.mst-cl-row, .mst-wi-item, .mst-pr-para, .mst-wr-hit) {
+    border-radius: 14px;
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream :is(.mst-cl-row.mst-cl-on, .mst-pr-para.mst-pr-on) {
+    background: var(--mst-w-pick);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+html.mst-dream :is(.mst-cl-pop:not(.mst-cl-editing) .mst-cl-row:hover, .mst-wi-item:hover, .mst-wr-hit:hover) {
+    background: var(--mst-w-soft);
+}
+
+html.mst-dream .mst-pr-para {
+    background: var(--mst-w-card);
+    border: 1px solid transparent;
+}
+
+/* chips and pickers */
+html.mst-dream :is(.mst-pr-pick, .mst-wd-tab, .mst-wd-seg, .mst-wd-mini-btn, .mst-stamp-tag) {
+    border: 0;
+    border-radius: 17px;
+    background: var(--mst-w-soft);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream :is(.mst-wd-tab.mst-wd-on, .mst-wd-seg.mst-wd-on) {
+    background: var(--mst-w-on);
+    box-shadow: inset 0 0 0 1px #FFFFFF;
+}
+
+html.mst-dream #chat :is(.mst-wi-chip, .mst-stamp-chip) {
+    border: 0;
+    border-radius: 10px;
+    background: var(--mst-w-soft);
+    color: var(--mst-w-sub);
+}
+
+/* buttons */
+html.mst-dream :is(.mst-pr-btn2, .mst-wr-btns .menu_button) {
+    border: 1px solid #E6DEEF;
+    border-radius: 18px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream .mst-pr-btn2.mst-pr-main {
+    border: 0;
+    background: var(--mst-w-main);
+    color: #FFFFFF;
+}
+
+html.mst-dream .mst-pr-btn2[disabled] {
+    opacity: 0.5;
+}
+
+html.mst-dream :is(.mst-cl-danger) {
+    color: var(--mst-w-danger);
+}
+
+/* inputs */
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :is(textarea, input[type="text"], input[type="search"], select, .mst-wd-inp, .text_pole) {
+    border: 1px solid var(--mst-w-line);
+    border-radius: 14px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+}
+
+/* switches in the wand drawer */
+html.mst-dream .mst-wd-sw {
+    background: #E3DBEC;
+}
+
+html.mst-dream .mst-wd-sw.mst-wd-on {
+    background: linear-gradient(160deg, #CDC3CF, #C4C3CE);
+}
+
+/* app icons: keep their own colors, soften the frame */
+html.mst-dream .mst-wd-ic {
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(58, 69, 96, 0.1);
+}
+
+html.mst-dream .mst-wd-label {
+    color: var(--mst-w-ink);
+}
+
+/* reply info panel */
+html.mst-dream .mst-stamp-row b {
+    color: var(--mst-w-ink);
+    font-weight: normal;
+}
+
+html.mst-dream .mst-stamp-toggles li.is-off {
+    color: var(--mst-w-dim);
+}
+
+/* world info find & replace: a card in the world info drawer */
+html.mst-dream .mst-wr {
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.06);
+}
+
+html.mst-dream .mst-wr-out {
+    border-radius: 14px;
+    background: var(--mst-w-field);
+}
+
+/* Cancel / Confirm under the edit box: pills, Confirm in the theme gradient */
+html.mst-dream #chat .mst-eh-buttons .menu_button {
+    min-height: 36px;
+    padding: 4px 16px;
+    border: 1px solid #E6DEEF;
+    border-radius: 18px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+    box-shadow: 0 2px 8px rgba(58, 69, 96, 0.08);
+}
+
+html.mst-dream #chat .mst-eh-buttons .menu_button.mst-eh-done {
+    border: 0;
+    background: var(--mst-w-main);
+    color: #FFFFFF;
+}
+
+/* MST settings in the extensions drawer */
+html.mst-dream #mst-settings {
+    --mst-radius: 16px;
+    --mst-border: var(--mst-w-line);
+    --mst-muted: var(--mst-w-dim);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream #mst-settings .mst-module {
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    background: var(--mst-w-card);
+    box-shadow: 0 2px 10px rgba(58, 69, 96, 0.05);
+}
+
+html.mst-dream #mst-settings .mst-category-title {
+    color: var(--mst-w-sub);
+    font-weight: normal;
+}
+
+html.mst-dream #mst-settings :is(.mst-status, .mst-chip) {
+    border: 0;
+    background: var(--mst-w-soft);
+    color: var(--mst-w-sub);
+}
+
+html.mst-dream #mst-settings .mst-status[data-state="on"],
+html.mst-dream #mst-settings .mst-chip[aria-pressed="true"] {
+    background: var(--mst-w-on);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream #mst-settings :is(.mst-safe, .mst-tools) {
+    border: 1px solid var(--mst-w-line);
+    border-radius: 18px;
+    background: var(--mst-w-card);
+}
+
+html.mst-dream #mst-settings .mst-buttons .menu_button {
+    border-radius: 18px;
+}
