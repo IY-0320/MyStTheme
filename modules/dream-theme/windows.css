@@ -1,0 +1,277 @@
+/*
+ * Dreamcore theme stage 5 part 1: MST windows in the theme's look. Imported by style.css.
+ * Character list (char-shelf), chat files (chat-files, SillyTavern's chat list window),
+ * floor manager (floor-manager), preset folders (preset-folders: the list under the
+ * preset box and the detail window).
+ *
+ * Only shapes and the theme's colors: every rule is under html.mst-dream, so with the
+ * theme off the windows look as before and follow whatever SillyTavern theme is used.
+ * Colors the person picked (folder colors, tag colors) are left alone.
+ *
+ * The look is the one of the theme's own windows (바꾸기, 꺼내기, preset panel):
+ * a white see-through window with a thin white edge and a soft shadow, pill buttons
+ * and chips, white rows with a lilac "chosen" state, rounded inputs.
+ */
+
+html.mst-dream {
+    --mst-w-ink: #3A4560;
+    --mst-w-sub: #5B6681;
+    --mst-w-dim: #7C8399;
+    --mst-w-bg: #FAF9FC;
+    --mst-w-card: #FFFFFF;
+    --mst-w-soft: #F2EEF7;
+    --mst-w-on: #E4DCEE;
+    --mst-w-pick: rgba(238, 228, 238, 0.62);
+    --mst-w-line: #EEE9F3;
+    --mst-w-accent: #8C78AE;
+    --mst-w-field: #F6F3F9;
+    --mst-w-main: linear-gradient(135deg, #CDB8F0, #A9C6F2);
+    --mst-w-danger: #B0607A;
+    --mst-w-shadow: 0 10px 40px rgba(58, 69, 96, 0.14);
+}
+
+/* ---------- the module's own color names, set to the theme ---------- */
+
+html.mst-dream .mst-cs {
+    --cs-ink: var(--mst-w-ink);
+    --cs-base: var(--mst-w-bg);
+    --cs-solid: var(--mst-w-bg);
+    --cs-accent: var(--mst-w-accent);
+    --cs-soft: var(--mst-w-soft);
+    --cs-line: var(--mst-w-line);
+    --cs-dim: var(--mst-w-dim);
+}
+
+html.mst-dream .mst-fm {
+    --fm-ink: var(--mst-w-ink);
+    --fm-base: var(--mst-w-bg);
+    --fm-accent: var(--mst-w-accent);
+    --fm-soft: var(--mst-w-soft);
+    --fm-line: var(--mst-w-line);
+    --fm-dim: var(--mst-w-dim);
+}
+
+/* ---------- windows ---------- */
+
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-popup.mst-pf-pop),
+html.mst-dream #select_chat_popup {
+    color: var(--mst-w-ink);
+    background: var(--mst-w-bg);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 26px;
+    box-shadow: var(--mst-w-shadow);
+    font-family: var(--mainFontFamily);
+}
+
+/* bottom sheets on the phone: round on top only */
+html.mst-dream :is(.mst-fm.mst-fm-sheet, .mst-pfw.mst-pfw-narrow) {
+    border-radius: 26px 26px 0 0;
+    border-bottom: 0;
+}
+
+html.mst-dream .mst-popup.mst-pf-pop.mst-pf-pop {
+    border-radius: 22px;
+}
+
+/* the grab handle */
+html.mst-dream :is(.mst-cs-handle, .mst-fm-grip::after, .mst-pfw-handle, .mst-pfw-narrow .mst-pfw-handle::after) {
+    background-color: #DCD3E6;
+}
+
+/* titles */
+html.mst-dream :is(.mst-fm-title, .mst-pfw-title, .mst-cf-title, .mst-cs-toptitle) {
+    font-weight: normal;
+    font-size: 19px;
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream :is(.mst-fm-sub, .mst-fm-count, .mst-fm-hint, .mst-fm-note, .mst-cs-sub, .mst-cs-dim, .mst-pf-hint, .mst-pfw-hint, .mst-pfw-cap, .mst-cf-hint) {
+    color: var(--mst-w-dim);
+}
+
+/* round icon buttons in the header and tool rows */
+html.mst-dream :is(.mst-cs-tool, .mst-fm-icon, .mst-pf-tool, .mst-pfw-tool) {
+    border-radius: 50%;
+    color: var(--mst-w-sub);
+}
+
+html.mst-dream :is(.mst-cs-tool, .mst-pf-tool, .mst-pfw-tool)[aria-pressed="true"] {
+    background: var(--mst-w-on);
+    color: var(--mst-w-ink);
+}
+
+/* ---------- search boxes and inputs ---------- */
+
+html.mst-dream :is(.mst-cs-search, .mst-fm-search, .mst-pf-search, .mst-pfw-search) {
+    border: 0;
+    border-radius: 20px;
+    background: var(--mst-w-field);
+    box-shadow: inset 0 0 0 1px var(--mst-w-line);
+}
+
+html.mst-dream :is(.mst-cs-search, .mst-fm-search, .mst-pf-search, .mst-pfw-search) input {
+    background: transparent;
+    border: 0;
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :is(input.text_pole, textarea.text_pole, select.text_pole, .mst-pfw-inp, .mst-pfw-ta, .mst-cs-mfield input, .mst-cs-tagnew input) {
+    border: 1px solid var(--mst-w-line);
+    border-radius: 14px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+}
+
+/* ---------- chips, tabs, segments ---------- */
+
+html.mst-dream :is(.mst-cs-chip, .mst-cs-layout, .mst-cs-seg, .mst-cs-typechip, .mst-fm-chip, .mst-fm-tabs button, .mst-fm-modes button, .mst-fm-seg button, .mst-fm-order, .mst-pfw-chip, .mst-cf-sort, .mst-cf-tag) {
+    border: 0;
+    border-radius: 17px;
+    background: var(--mst-w-soft);
+    color: var(--mst-w-ink);
+    box-shadow: none;
+}
+
+html.mst-dream :is(.mst-cs-chip.mst-cs-on, .mst-cs-layout[aria-pressed="true"], .mst-cs-seg.mst-cs-on, .mst-fm-chip.on, .mst-fm-tabs button.on, .mst-fm-modes button.on, .mst-fm-seg button.on, .mst-pfw-chip.mst-pfw-on) {
+    background: var(--mst-w-on);
+    color: var(--mst-w-ink);
+    box-shadow: inset 0 0 0 1px #FFFFFF;
+}
+
+/* tab rows that were one grey strip: let each tab be its own pill */
+html.mst-dream :is(.mst-fm-tabs, .mst-fm-modes, .mst-fm-seg, .mst-cs-layouts, .mst-cs-segs) {
+    background: transparent;
+    border: 0;
+    gap: 6px;
+}
+
+/* ---------- buttons ---------- */
+
+html.mst-dream :is(.mst-cs-btn, .mst-cs-bulk, .mst-cs-pickbtn, .mst-fm-btn, .mst-fm-addreq, .mst-pfw-btn, .mst-cf-btn) {
+    border: 1px solid #E6DEEF;
+    border-radius: 18px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+    box-shadow: none;
+}
+
+html.mst-dream :is(.mst-cs-btn.mst-cs-primary, .mst-fm-btn.main, .mst-pfw-pri, .mst-cf-pri) {
+    border: 0;
+    background: var(--mst-w-main);
+    color: #FFFFFF;
+}
+
+html.mst-dream :is(.mst-fm-btn.danger, .mst-pfw-danger, .mst-cf-danger, .mst-cs-danger) {
+    color: var(--mst-w-danger);
+}
+
+html.mst-dream :is(.mst-pfw-danger-fill, .mst-cf-danger-fill) {
+    border: 0;
+    background: #E9B8C6;
+    color: #FFFFFF;
+}
+
+html.mst-dream :is(.mst-cs-pickbtn.mst-cs-on, .mst-pfw-btn[aria-pressed="true"]) {
+    background: var(--mst-w-on);
+}
+
+/* ---------- rows and cards ---------- */
+
+html.mst-dream :is(.mst-cs-line, .mst-fm-card, .mst-fm-box, .mst-fm-para, .mst-fm-patch, .mst-fm-rule, .mst-pf-row, .mst-pfw-srow, .mst-pfw-prow),
+html.mst-dream #select_chat_popup.mst-cf-on .select_chat_block {
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: var(--mst-w-card);
+    color: var(--mst-w-ink);
+    box-shadow: none;
+}
+
+html.mst-dream :is(.mst-cs-line:hover, .mst-fm-card:hover, .mst-pfw-srow:hover, .mst-pfw-prow:hover) {
+    background: #FBF9FD;
+}
+
+html.mst-dream :is(.mst-pf-row.mst-pf-cur, .mst-pfw-srow.mst-pfw-on, .mst-pfw-prow.mst-pfw-cur, .mst-fm-para.picked, .mst-fm-para.open, .mst-fm-box.open, .mst-cs-mrow.mst-cs-open) {
+    background: var(--mst-w-pick);
+    border-color: rgba(255, 255, 255, 0.85);
+}
+
+/* floor manager: the person's own floors get a lilac edge (like their chat bubbles) */
+html.mst-dream .mst-fm-card.is-user {
+    background: #F5F0FA;
+}
+
+html.mst-dream .mst-fm-card.is-hidden {
+    opacity: 0.6;
+}
+
+/* floor number badge */
+html.mst-dream .mst-fm-num:not(.text_pole) {
+    border-radius: 10px;
+    background: var(--mst-w-soft);
+    color: var(--mst-w-sub);
+}
+
+/* row lists sit on the window, not in another box */
+html.mst-dream :is(.mst-cs-lines, .mst-fm-cards, .mst-pfw-list) {
+    gap: 8px;
+}
+
+/* ---------- switches ---------- */
+
+html.mst-dream .mst-cs-switch {
+    background: #E3DBEC;
+    border: 0;
+}
+
+html.mst-dream .mst-cs-switch:checked {
+    background: linear-gradient(160deg, #CDC3CF, #C4C3CE);
+}
+
+html.mst-dream .mst-cs-switch::after {
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(58, 69, 96, 0.2);
+}
+
+/* ---------- small menus inside the windows ---------- */
+
+html.mst-dream :is(.mst-cs-menu, .mst-cs-tagmenu, .mst-pfw-menu) {
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    background: var(--mst-w-bg);
+    box-shadow: var(--mst-w-shadow);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream :is(.mst-cs-mi, .mst-pfw-mitem) {
+    border-radius: 12px;
+}
+
+html.mst-dream :is(.mst-cs-mi.mst-cs-on, .mst-cs-mi:hover, .mst-pfw-mitem:hover) {
+    background: var(--mst-w-soft);
+}
+
+/* ---------- bottom bars ---------- */
+
+html.mst-dream :is(.mst-fm-foot, .mst-pfw-bar, .mst-cs-cardfoot, .mst-cs-pickbar) {
+    background: var(--mst-w-bg);
+    border-top: 1px solid var(--mst-w-line);
+}
+
+/* ---------- chat files: SillyTavern's chat list window ---------- */
+
+html.mst-dream #select_chat_popup {
+    padding: 12px;
+}
+
+html.mst-dream #select_chat_popup .select_chat_block_wrapper {
+    margin-bottom: 8px;
+}
+
+html.mst-dream #select_chat_popup .select_chat_block {
+    border-radius: 18px;
+}
+
+html.mst-dream #select_chat_popup .select_chat_block[highlight] {
+    background: var(--mst-w-pick);
+    border-color: rgba(255, 255, 255, 0.85);
+}
