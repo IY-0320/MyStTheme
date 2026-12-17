@@ -1,0 +1,143 @@
+/* World info find and replace bar above the entry list. */
+.mst-wr {
+    margin: 6px 0 8px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 70%, transparent);
+    overflow: hidden;
+}
+
+.mst-wr[hidden] {
+    display: none;
+}
+
+.mst-wr-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.mst-wr-title {
+    font-weight: 600;
+}
+
+.mst-wr-sum {
+    margin-left: auto;
+    font-size: 0.85em;
+    opacity: 0.7;
+}
+
+.mst-wr-chev {
+    transition: transform 0.15s;
+}
+
+.mst-wr.open .mst-wr-chev {
+    transform: rotate(180deg);
+}
+
+.mst-wr-body {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 12px 12px;
+}
+
+.mst-wr.open .mst-wr-body {
+    display: flex;
+}
+
+.mst-wr-body .text_pole {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.mst-wr-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.mst-wr-btns {
+    gap: 6px;
+}
+
+.mst-wr-btns .menu_button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 6px 10px;
+    width: auto;
+    color: inherit;
+    font: inherit;
+}
+
+.mst-wr-btns .menu_button[hidden] {
+    display: none;
+}
+
+.mst-wr-btns .menu_button:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.mst-wr-out:empty {
+    display: none;
+}
+
+.mst-wr-out {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.mst-wr-head {
+    font-size: 0.85em;
+    opacity: 0.8;
+    padding: 2px 0 4px;
+}
+
+.mst-wr-hit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mst-wr-hit span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-wr-hit b {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+.mst-wr-hit:hover {
+    background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent);
+}
+
+.world_entry.mst-wr-flash {
+    outline: 2px solid var(--SmartThemeQuoteColor);
+    outline-offset: 2px;
+    transition: outline-color 1.5s;
+}

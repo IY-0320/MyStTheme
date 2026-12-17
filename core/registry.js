@@ -485,6 +485,16 @@ export const MODULES = [
         ],
     },
     {
+        id: 'wi-replace',
+        name: '월드인포 찾아 바꾸기',
+        desc: '월드인포 창의 항목 목록 위에 접히는 "찾아 바꾸기" 줄을 둬요. 고른 월드인포에서 낱말이 몇 군데 있는지 세고 (누르면 그 항목이 열려요), 한 번 물어본 뒤 모두 바꿔요. 바꾼 뒤 "되돌리기"로 한 번 되돌릴 수 있어요 (새로고침 전까지).',
+        replaces: ['바이바이 보물상자: 世界书查找替换 (월드인포 찾아 바꾸기)'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: ALL_DEVICES,
+    },
+    {
         id: 'device-badge',
         name: '기기 표시',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',
