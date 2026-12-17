@@ -1,5 +1,5 @@
 // Dreamcore theme stage 2-1: chat screen on a phone.
-// Bubbles, footer (time, swipes), tap -> ⋯ -> menu, the bottom row
+// Bubbles, footer (time, swipes + option), tap -> ⋯ -> menu, the bottom row
 // (regenerate, dial, continue) through a fake AI, the input pill, the steady
 // height + keyboard lift, the option, and switching off.
 // Usage: ST_URL=http://127.0.0.1:8000/ SHOT_DIR=... node tests/theme2.cjs
@@ -196,12 +196,12 @@ async function run(browser) {
     check('menu closes on tap outside', await page.evaluate(() => getComputedStyle(document.getElementById('options')).display === 'none'));
 
     // regenerate and continue through the fake AI
-    const swipesBefore = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).swipes?.length ?? 1);
+    const textBefore = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).mes);
     await page.click('#mst-dc-row [data-act="regen"]');
-    await page.waitForFunction((n) => (SillyTavern.getContext().chat.at(-1).swipes?.length ?? 1) > n, swipesBefore, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction((t) => { const m = SillyTavern.getContext().chat.at(-1); return !m.is_user && m.mes !== t && m.mes.length > 0; }, textBefore, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
-    const swipesAfter = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).swipes?.length ?? 1);
-    check('↻ makes a new swipe', swipesAfter === swipesBefore + 1, `${swipesBefore} -> ${swipesAfter}`);
+    const reg = await page.evaluate(() => { const c = SillyTavern.getContext(); const m = c.chat.at(-1); return { n: c.chat.length, swipes: m.swipes?.length ?? 1, start: m.mes.slice(0, 12) }; });
+    check('↻ regenerates the last reply (SillyTavern regenerate)', reg.n === 3 && reg.swipes === 1 && reg.start.startsWith('Paragraph'), JSON.stringify(reg));
     const lenBefore = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).mes.length);
     await page.click('#mst-dc-row [data-act="cont"]');
     await page.waitForFunction((n) => SillyTavern.getContext().chat.at(-1).mes.length > n, lenBefore, { timeout: 20000 }).catch(() => {});
@@ -243,6 +243,16 @@ async function run(browser) {
     await page.waitForTimeout(500);
     L = await look(page);
     check('keyboard closed: back down', parseInt(L.kb, 10) === 0 && L.formBox.bottom > L.vh - 40, `${L.kb} ${L.formBox.bottom}`);
+
+    // swipe arrows option
+    const swipeShown = () => page.evaluate(() => { const m = [...document.querySelectorAll('#chat > .mes')].at(-1); return getComputedStyle(m.querySelector('.swipeRightBlock')).display !== 'none'; });
+    check('swipe arrows shown by default', await swipeShown());
+    await setOption(page, 'swipes', false);
+    await page.waitForTimeout(200);
+    check('option off: swipe arrows hidden', !(await swipeShown()));
+    await setOption(page, 'swipes', true);
+    await page.waitForTimeout(200);
+    check('option on: swipe arrows back', await swipeShown());
 
     await setOption(page, 'kbStable', false);
     await page.waitForTimeout(200);

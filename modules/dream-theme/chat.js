@@ -1,6 +1,6 @@
 // Dreamcore theme, chat screen (stage 2-1).
 //
-//   - Bottom row over the chat: new reply as a new swipe (↻), dial, continue (→). Until the
+//   - Bottom row over the chat: regenerate (↻, SillyTavern's own: replaces the last reply), dial, continue (→). Until the
 //     dial gets its own half-moon menu (stage 3) it opens SillyTavern's own
 //     ≡ menu, placed above the dial. The buttons press SillyTavern's own menu
 //     items, so everything SillyTavern checks before generating still applies.
@@ -66,7 +66,7 @@ export function startChat(ctx) {
         const row = document.createElement('div');
         row.id = 'mst-dc-row';
         row.innerHTML = `
-            <button type="button" class="mst-dc-round" data-act="regen" title="새 답 받기 (스와이프로 추가)"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" class="mst-dc-round" data-act="regen" title="다시 생성"><i class="fa-solid fa-rotate-right"></i></button>
             <button type="button" class="mst-dc-dial" data-act="dial" title="다이얼 (메뉴)"><i class="fa-solid fa-cloud"></i><span>다이얼</span></button>
             <button type="button" class="mst-dc-round" data-act="cont" title="이어 쓰기"><i class="fa-solid fa-arrow-right"></i></button>`;
         formSheld.prepend(row);
@@ -77,27 +77,10 @@ export function startChat(ctx) {
             if (!btn) return;
             e.stopPropagation();
             const act = btn.dataset.act;
-            if (act === 'regen') newReply().catch(err => ctx.log.error('New reply failed', err));
+            if (act === 'regen') $('#option_regenerate').trigger('click');
             else if (act === 'cont') $('#option_continue').trigger('click');
             else if (act === 'dial') openStMenu(btn);
         });
-    }
-
-    /**
-     * ↻: a new reply as a new swipe, so the old replies stay (‹ › in the bubble goes back to them).
-     * Goes to the last swipe first, then swipes right, which asks for a new one.
-     * If the last message is mine, SillyTavern's regenerate answers it.
-     */
-    async function newReply() {
-        const c = st();
-        const last = c.chat?.[c.chat.length - 1];
-        if (!last || last.is_user || last.is_system || !c.swipe?.right) {
-            $('#option_regenerate').trigger('click');
-            return;
-        }
-        const n = Array.isArray(last.swipes) ? last.swipes.length : 1;
-        if ((last.swipe_id ?? 0) < n - 1) await c.swipe.to(null, 'right', { forceSwipeId: n - 1, forceDuration: 0 });
-        await c.swipe.right();
     }
 
     const menuProps = ['position', 'left', 'top', 'right', 'bottom', 'inset', 'transform', 'margin'];

@@ -155,6 +155,11 @@ html.mst-dream #chat .mes .swipes-counter {
     color: var(--mst-text-dim);
 }
 
+/* Option: no swipe arrows and counter under the bubbles. */
+html.mst-dream.mst-dream-noswipe #chat .mes :is(.swipe_left, .swipeRightBlock) {
+    display: none !important;
+}
+
 /* SillyTavern's small icons above each message: reached through the long-press menu instead. */
 html.mst-dream #chat .mes .mes_buttons {
     display: none;
