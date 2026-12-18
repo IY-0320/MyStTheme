@@ -1,5 +1,5 @@
 /*
- * Dreamcore theme stage 6 (part 1): the lobby's top corner (lobby.js). Imported by style.css.
+ * Dreamcore theme stage 6 (part 1): the lobby's top corner (lobby.js), and (0.1.54) the recent chats as memo windows.
  * Shown only on SillyTavern's start screen (html.mst-lobby: no chat open).
  */
 
@@ -75,4 +75,191 @@ html.mst-dream.mst-lobby :is(#mst-side, #mst-side-tab) {
 
 html.mst-dream.mst-lobby.mst-side-open #sheld {
     padding-left: 0 !important;
+}
+
+/* ---------- 0.1.54: SillyTavern's start screen keeps only the recent chats, as little memo windows ---------- */
+/* Hidden (not removed) while the theme is on: logo and version, help / GitHub / Discord / temporary chat,
+   the assistant's welcome message and hint, the API / character / extensions buttons. */
+html.mst-dream.mst-lobby #chat:has(> .welcomePanel) > .mes,
+html.mst-dream.mst-lobby .welcomePanel :is(.welcomeHeaderTitle, .welcomeShortcuts, .recentChatsTitle) {
+    display: none !important;
+}
+
+html.mst-dream.mst-lobby .welcomePanel {
+    padding: 4px 6px 10px;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+/* the list always shows here (SillyTavern's hide button is gone with the header) */
+html.mst-dream.mst-lobby .welcomePanel.recentHidden .welcomeRecent {
+    display: block;
+}
+
+html.mst-dream.mst-lobby .welcomePanel .welcomeHeader {
+    padding: 0;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent::before {
+    content: "최근 꿈";
+    display: block;
+    margin: 0 0 8px 4px;
+    color: #848CA2;
+    font-family: 'Gaegu', var(--mainFontFamily), sans-serif;
+    font-size: 20px;
+    line-height: 1.2;
+    text-shadow: 1px 0 0 rgba(242, 150, 190, 0.7), -1px 0 0 rgba(120, 210, 220, 0.7) !important;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 4px;
+}
+
+/* one chat = one memo window: pink title bar (name, date, buttons), sky blue line, notebook paper */
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat {
+    --mst-rc-bar: #EED6E2;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 82px;
+    padding: 32px 10px 10px;
+    border: 2px solid #2E2A3E;
+    border-radius: 0;
+    background-color: #F6F4F9;
+    background-image: linear-gradient(rgba(127, 166, 214, 0.28) 1px, transparent 1px);
+    background-size: 100% 20px;
+    background-position: 0 30px;
+    box-shadow:
+        inset 0 0 0 1px #FFFFFF,
+        inset 0 23px 0 var(--mst-rc-bar),
+        inset 0 25px 0 #7FA6D6,
+        2px 0 0 rgba(255, 214, 102, 0.7),
+        -2px 0 0 rgba(127, 166, 214, 0.75),
+        0 2px 0 rgba(242, 150, 190, 0.7),
+        4px 4px 0 rgba(46, 42, 62, 0.2);
+    color: #3A4560;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat:hover {
+    background-color: #FBFAFD;
+}
+
+/* pinned chats: sky blue title bar */
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat:has(.recentChatPinned) {
+    --mst-rc-bar: #CFE0F2;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .recentChatPinned {
+    display: none;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .avatar {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .avatar img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid #2E2A3E;
+    object-fit: cover;
+    box-shadow: 1px 0 0 rgba(242, 150, 190, 0.8), -1px 0 0 rgba(120, 210, 220, 0.8);
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .recentChatInfo {
+    position: static;
+    align-self: stretch;
+}
+
+/* name, date and buttons go up into the title bar */
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatNameContainer {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 1px;
+    height: 22px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px 0 8px;
+    font-size: 12px;
+    line-height: 22px;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatName {
+    color: #2E2A3E;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatName .characterName {
+    font-weight: 700;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatName span {
+    opacity: 0.6;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatDate {
+    flex: 0 0 auto;
+    color: #6A6F86;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+}
+
+/* pin / rename / delete as little pixel window buttons */
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatActions {
+    gap: 3px;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatActions button {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #2E2A3E;
+    border-radius: 0;
+    background: #F6F4F9;
+    box-shadow: inset -1px -1px 0 #C9C3D6, inset 1px 1px 0 #FFFFFF;
+    color: #4E6E9E;
+    font-size: 8px;
+    opacity: 1;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatActions button.pinChat.active {
+    background: #CFE0F2;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatActions button.deleteChat {
+    color: #C77A9E;
+}
+
+/* the last message, two lines on the notebook paper */
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatMessageContainer {
+    font-size: 13px;
+    line-height: 20px;
+    color: #4A5068;
+}
+
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .recentChat .chatStats {
+    display: none;
+}
+
+/* "show more" */
+html.mst-dream.mst-lobby .welcomeRecent .recentChatList .showMoreChats {
+    width: 34px;
+    height: 22px;
+    margin: 0;
+    border: 1px solid #2E2A3E;
+    border-radius: 0;
+    background: #F6F4F9;
+    box-shadow: inset -1px -1px 0 #C9C3D6, inset 1px 1px 0 #FFFFFF, 2px 2px 0 rgba(46, 42, 62, 0.18);
+    color: #4E6E9E;
 }
