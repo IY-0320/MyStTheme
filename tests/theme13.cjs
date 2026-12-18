@@ -72,6 +72,9 @@ const look = (page) => page.evaluate(() => {
         codeBg: st(pre.querySelector('code')).backgroundColor,
         caption: scene('.mst-wc-cap') ? document.querySelector('#mst-dream-scene .mst-wc-cap').textContent : '',
         clouds: scene('.mst-wc-c1') && scene('.mst-wc-c2'), vignette: scene('.mst-wc-vignette'),
+        rec: (() => { const ph = document.querySelector('#mst-side .mst-side-photo'); if (!ph) return 'no photo'; const a = st(ph, '::after'); return a.content + '|' + (a.backgroundImage.match(/linear-gradient/g) || []).length; })(),
+        sideName: (() => { const n = document.querySelector('#mst-side .mst-side-name'); return n ? (st(n).webkitBackgroundClip || st(n).backgroundClip) : 'none'; })(),
+        input: st(document.getElementById('send_form')).boxShadow,
         overflowX: document.getElementById('chat').scrollWidth - document.getElementById('chat').clientWidth,
     };
 });
@@ -103,6 +106,9 @@ async function run(browser) {
     check('code block: old system window', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgba(0, 0, 0, 0)', JSON.stringify([on.win, on.codeBg]));
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
+    check('side picture: camcorder viewfinder (REC + 8 corner lines + scan lines)', on.rec === '"● REC"|9', on.rec);
+    check('side name: noisy holographic letters', on.sideName.includes('text'), on.sideName);
+    check('input: tape color split on the edge', /90, 205, 215/.test(on.input) && /235, 120, 190/.test(on.input), on.input);
 
     await setOption(page, 'weirdDeco', false);
     await page.waitForTimeout(300);
