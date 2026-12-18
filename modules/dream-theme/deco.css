@@ -1,10 +1,11 @@
 /*
- * Weirdcore decoration (draft, shown to the user as a sample first). Imported by style.css.
+ * Weirdcore decoration. Imported by style.css.
  * Everything is under html.mst-dream:not(.mst-dream-nodeco).
  * Pictures in img/ are cut from the user's own loading designs and toned to the theme colors.
  *
  * 1. Scene: photo arch, floating holographic clouds, one odd caption, vignette and overexposed haze.
- * 2. Bubbles: frosted dream glass, holographic rim, pool light inside, cloud stickers.
+ * 2. Bubbles: see-through glass, holographic rim, cloud photo stickers.
+ * Glows use !important: SillyTavern's "no text shadows" setting (body.noShadows) removes every text-shadow.
  * 3. Names in holographic letters with a color split.
  * 4. Time as an old camcorder date stamp.
  * 5. Text: "speech" glows, *thought* is foggy, quote with a glitch line, code block as an old system window.
@@ -67,7 +68,7 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap {
     font-size: 13px;
     letter-spacing: 0.12em;
     color: rgba(91, 102, 129, 0.55);
-    text-shadow: -1px 0 rgba(242, 150, 190, 0.55), 1px 0 rgba(120, 210, 200, 0.55), 0 0 6px rgba(255, 255, 255, 0.9);
+    text-shadow: -1px 0 rgba(242, 150, 190, 0.55), 1px 0 rgba(120, 210, 200, 0.55), 0 0 6px rgba(255, 255, 255, 0.9) !important;
     filter: blur(0.4px);
     animation: mst-wc-flicker 9s steps(1) infinite;
 }
@@ -84,9 +85,8 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-vignette {
 /* ---------- 2. bubbles ---------- */
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes {
+    /* see-through, no backdrop blur: blur repaints on every scroll (style.css turns it off) */
     background-color: rgba(255, 255, 255, 0.55);
-    -webkit-backdrop-filter: blur(7px) saturate(1.2);
-    backdrop-filter: blur(7px) saturate(1.2);
     border-color: transparent;
     box-shadow: 0 0 18px rgba(255, 255, 255, 0.75), 0 4px 16px rgba(80, 70, 120, 0.08);
 }
@@ -152,11 +152,17 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text {
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp {
     font-family: 'VT323', monospace;
-    font-size: 15px;
-    letter-spacing: 0.02em;
+    font-size: 14px;
+    letter-spacing: 0;
     text-transform: uppercase;
     color: #F0A36C;
-    text-shadow: 0 0 4px rgba(240, 163, 108, 0.55), -1px 0 rgba(242, 120, 160, 0.35);
+    text-shadow: 0 0 4px rgba(240, 163, 108, 0.55), -1px 0 rgba(242, 120, 160, 0.35) !important;
+    /* only the last message has the swipe arrows on the right */
+    max-width: calc(100% - 28px);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes.last_mes:not([is_user="true"]) .timestamp {
+    max-width: calc(100% - 112px);
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp::before {
@@ -167,12 +173,12 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp::before {
 /* ---------- 5. text ---------- */
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text q {
-    text-shadow: 0 0 8px rgba(244, 187, 217, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
+    text-shadow: 0 0 8px rgba(244, 187, 217, 0.9), 0 0 2px rgba(255, 255, 255, 0.9) !important;
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text em {
     color: rgba(110, 104, 150, 0.85);
-    text-shadow: 0 0 6px rgba(201, 194, 242, 0.9), 0 0 1px rgba(201, 194, 242, 0.8);
+    text-shadow: 0 0 6px rgba(201, 194, 242, 0.9), 0 0 1px rgba(201, 194, 242, 0.8) !important;
 }
 
 /* quote: a thin holographic bar that splits like a bad signal */
@@ -208,7 +214,7 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::before {
     font-family: 'VT323', monospace;
     font-size: 15px;
     color: #fff;
-    text-shadow: 1px 1px 0 rgba(91, 102, 129, 0.4);
+    text-shadow: 1px 1px 0 rgba(91, 102, 129, 0.4) !important;
     pointer-events: none;
 }
 

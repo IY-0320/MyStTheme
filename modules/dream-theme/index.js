@@ -87,7 +87,7 @@ function applyOptions(ctx) {
     root.toggle('mst-dream-noswipe', ctx.options.swipes === false);
     root.toggle('mst-dream-notop', !ctx.options.topBar);
     root.toggle('mst-dream-in1', ctx.options.inputRows === 'single');
-    root.toggle('mst-dream-nodeco', ctx.options.deco === false);
+    root.toggle('mst-dream-nodeco', ctx.options.weirdDeco === false);
 }
 
 // The keyboard part can be switched on and off on its own: it runs with its own
