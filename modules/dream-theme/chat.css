@@ -611,3 +611,45 @@ html.mst-dream #chat #show_more_messages:active {
     transform: scale(0.96);
     background-color: rgba(238, 232, 246, 0.9);
 }
+
+/* The "type a message" hint is hidden; "Not connected to API!" still shows (chat.js). */
+html.mst-dream #send_textarea.mst-dc-nohint::placeholder {
+    color: transparent;
+}
+
+/* Reasoning ("Thought for …"): a see-through pill with the doubled outline instead of SillyTavern's
+   dark grey box, and a soft fogged panel for the thoughts themselves. */
+html.mst-dream #chat .mes_reasoning_header {
+    margin: 4px 0 8px;
+    padding: 6px 14px;
+    padding-right: calc(0.7em + 18px);
+    border-radius: 999px;
+    border: 1px solid rgba(176, 164, 214, 0.9);
+    background-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 1.5px 1px 0 rgba(235, 140, 195, 0.35), -1.5px -1px 0 rgba(95, 200, 210, 0.3);
+    color: #7C6FA6;
+    font-size: 13px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+html.mst-dream #chat .mes_reasoning_header_title::before {
+    content: "☁ ";
+    opacity: 0.8;
+}
+
+html.mst-dream #chat .mes_reasoning_arrow {
+    color: #9A8FC0;
+}
+
+html.mst-dream #chat .mes_reasoning {
+    margin: 0 0 10px;
+    padding: 8px 12px 8px 14px;
+    border: 0;
+    border-left: 2px solid rgba(176, 164, 214, 0.9);
+    border-radius: 4px 12px 12px 4px;
+    background-color: rgba(240, 236, 248, 0.55);
+    color: rgba(91, 96, 125, 0.92);
+    font-size: 0.92em;
+    line-height: 1.6;
+}

@@ -364,10 +364,11 @@ html.mst-dream #qr--bar {
     font-size: 11px;
     line-height: 1.3;
     white-space: nowrap;
-    pointer-events: none;
+    cursor: pointer;
     animation: mst-side-pulse 1.2s ease-in-out infinite;
 }
 #mst-side .mst-side-photo.mst-side-busy + .mst-side-busytag { display: block; }
+html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-slug="sd-image-generation"]) { display: none !important; }
 @keyframes mst-side-pulse { 50% { opacity: .45; } }
 #mst-side-pick .mst-side-nai { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 #mst-side-pick .mst-side-nai button {

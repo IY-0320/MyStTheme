@@ -100,7 +100,7 @@ export function startSide(ctx) {
     panel.id = 'mst-side';
     panel.innerHTML = `
         <div class="mst-side-photo" data-src=""></div>
-        <div class="mst-side-busytag" aria-live="polite">그리는 중…</div>
+        <div class="mst-side-busytag" role="button" aria-live="polite" title="누르면 그리기를 멈춰요">그리는 중…</div>
         <div class="mst-side-name"></div>
         <button type="button" class="mst-side-change">바꾸기</button>
         <div class="mst-side-short"></div>
@@ -118,6 +118,11 @@ export function startSide(ctx) {
     });
 
     const photo = panel.querySelector('.mst-side-photo');
+    panel.querySelector('.mst-side-busytag').addEventListener('click', () => {
+        const stop = document.querySelector('#toast-container .action-loader-toast[data-slug="sd-image-generation"] .action-loader-stop');
+        if (stop) stop.click();
+    });
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-side-drawing'));
     const shortEl = panel.querySelector('.mst-side-short');
     const nameEl = panel.querySelector('.mst-side-name');
     const face = tab.querySelector('.mst-side-face');
@@ -443,6 +448,9 @@ export function startSide(ctx) {
         const swipe = msg.swipe_id ?? 0;
         drawing = true;
         photo.classList.add('mst-side-busy');
+        // SillyTavern's own "Generating an image..." toast is hidden while this panel draws (side.css);
+        // the tag under the picture takes its place, and tapping it presses that toast's stop button.
+        document.documentElement.classList.add('mst-side-drawing');
         try {
             const p = await buildPortrait(ctx, { ch, msg, looks: side.looks });
             ctx.saveData();
@@ -468,6 +476,7 @@ export function startSide(ctx) {
         } finally {
             drawing = false;
             photo.classList.remove('mst-side-busy');
+            document.documentElement.classList.remove('mst-side-drawing');
             if (pending) {
                 const next = pending;
                 pending = null;

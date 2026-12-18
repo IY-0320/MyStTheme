@@ -52,6 +52,17 @@ export function startChat(ctx) {
     const root = document.documentElement;
     const st = () => ctx.st();
 
+    /* ---------- input hint ---------- */
+    // SillyTavern swaps the placeholder between its "connected" and "no connection" texts.
+    // Only the connected one ("Type a message, or /? for help") is hidden; "Not connected" stays.
+    const ta = document.getElementById('send_textarea');
+    if (ta) {
+        const syncHint = () => ta.classList.toggle('mst-dc-nohint', ta.getAttribute('placeholder') === ta.getAttribute('connected_text'));
+        syncHint();
+        ctx.observe(ta, syncHint, { attributes: true, attributeFilter: ['placeholder', 'connected_text'] });
+        ctx.cleanup(() => ta.classList.remove('mst-dc-nohint'));
+    }
+
     /* ---------- group class ---------- */
 
     const syncGroup = () => root.classList.toggle('mst-dream-group', !!st().groupId);

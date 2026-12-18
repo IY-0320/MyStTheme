@@ -113,7 +113,7 @@ async function run(browser) {
     check('name: violet letters with grain, seen double', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
     check('time: small, in the theme lavender', on.timeSize === '12px|rgb(167, 157, 198)', on.timeSize);
-    check('"speech" glows, *thought* is foggy', on.q !== 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
+    check('"speech" has no glow (user: hurts the eyes), *thought* is foggy', on.q === 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
     check('code block: old pixel window (memo.txt, NE.SE, pixel buttons), no gradient fill', on.win === '"memo.txt"|"NE.SE ⇕"' && on.winBtns && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.winBtns, on.codeBg, on.preImg]));
     check('status bar color matches the sky', on.meta === '#E8E8EE', on.meta);
     // the user's Android web view app colors the phone's bars from #top-settings-holder
@@ -150,10 +150,10 @@ async function run(browser) {
         await new Promise((r) => setTimeout(r, 100));
         const glitch = document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName);
         mes?.classList.remove('mst-wc-bx');
-        return { cls: root.classList.contains('mst-dream-gentle'), idle, band: band.includes('mst-wc-b-band'), glitch: glitch.includes('mst-wc-b-glitch') && glitch.includes('mst-wc-b-double') };
+        return { cls: root.classList.contains('mst-dream-gentle'), idle, band: band.includes('mst-wc-b-band'), glitch: !glitch.includes('mst-wc-b-glitch') && glitch.includes('mst-wc-b-double'), still: (() => { const st = getComputedStyle(document.querySelector('#chat > .mes')); return st.animationName; })() };
     });
     check('"now and then": nothing moves between moments', gentle.cls && gentle.idle.length === 0, JSON.stringify(gentle.idle));
-    check('"now and then": a moment plays (band, bubble glitch + double outline)', gentle.band && gentle.glitch, JSON.stringify(gentle));
+    check('"now and then": a moment plays (band, double outline; the bubble itself stays still)', gentle.band && gentle.glitch && gentle.still === 'none', JSON.stringify(gentle));
     const metaAfterSt = await page.evaluate(async () => { document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgba(255, 255, 255, 1)'); await new Promise((r) => setTimeout(r, 50)); return document.querySelector('meta[name="theme-color"]').getAttribute('content'); });
     check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E8E8EE', metaAfterSt);
     check('haze only on the sides (no white bands at top and bottom)', /inset/.test(on.haze) && !/0px 0px 28px/.test(on.haze), on.haze);

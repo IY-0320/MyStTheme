@@ -8,10 +8,10 @@
  *    and out of focus, a scan band that rolls down now and then, vignette. Over the chat (#mst-wc-over,
  *    index.js): moving static, hazy edges.
  * 2. Bubbles: see-through, a lavender outline seen double (a pink and a cyan ghost that drift apart and
- *    back), cloud photo stickers, a short glitch now and then.
+ *    back), cloud photo stickers. The bubble itself never moves (its text stays still).
  * 3. Names: one muted violet with film grain, seen double, sliced by a glitch now and then.
  * 4. Time as an old camcorder date stamp.
- * 5. Text: "speech" glows, *thought* is foggy, quote bar that jitters, code block as an old pixel window
+ * 5. Text: "speech" plain (no glow), *thought* is foggy, quote bar with a ghost, code block as an old pixel window
  *    (pink title bar, sky blue lines, glitched edge).
  * 6. Side panel: camcorder viewfinder on the picture (ghosted ring, corners, blinking REC), picture wobbling.
  * 7. Bottom row and input with a tape color split, glitter flash on send.
@@ -185,14 +185,7 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes:nth-child(2n)::before {
     animation-delay: -3.5s;
 }
 
-/* a short glitch on every third bubble, each at its own time */
-html.mst-dream:not(.mst-dream-nodeco) #chat .mes:nth-child(3n) {
-    animation: mst-wc-glitch 11s steps(1) infinite;
-}
-
-html.mst-dream:not(.mst-dream-nodeco) #chat .mes:nth-child(3n+1) {
-    animation: mst-wc-glitch 13s steps(1) -5s infinite;
-}
+/* Bubbles that hold text never move (user 2026-12-19): only their outline, clouds and the scene do. */
 
 /* a holographic cloud resting on the top right corner */
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]):not([is_system="true"])::after {
@@ -259,16 +252,14 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp::before {
 
 /* ---------- 5. text ---------- */
 
-html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text q {
-    text-shadow: 0 0 8px rgba(244, 187, 217, 0.9), 0 0 2px rgba(255, 255, 255, 0.9) !important;
-}
+/* "speech" has no glow: it hurt the eyes (user 2026-12-19) */
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text em {
     color: rgba(110, 104, 150, 0.85);
     text-shadow: 0 0 6px rgba(201, 194, 242, 0.9), 0 0 1px rgba(201, 194, 242, 0.8) !important;
 }
 
-/* quote: one lavender bar with a ghost, jittering now and then like a bad signal */
+/* quote: one lavender bar with a ghost */
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote {
     margin: 8px 0;
     padding: 2px 10px 2px 12px;
@@ -276,7 +267,6 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote {
     border-left: 3px solid var(--mst-wc-line);
     box-shadow: -3px 0 0 -1px var(--mst-wc-ghost-p), -6px 0 0 -2px var(--mst-wc-ghost-c);
     color: rgba(91, 102, 129, 0.85);
-    animation: mst-wc-jitter 6s steps(1) infinite;
 }
 
 /* code block: a muted old system window (flat soft pink title bar with sky blue buttons, dark outline, inset paper), no gradient */
@@ -296,7 +286,6 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
         -2px 0 0 rgba(127, 166, 214, 0.6),
         0 2px 0 rgba(242, 184, 212, 0.65),
         4px 4px 0 rgba(46, 42, 62, 0.22);
-    animation: mst-wc-memo 9s steps(1) infinite;
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::before {
@@ -455,14 +444,6 @@ html.mst-dream:not(.mst-dream-nodeco) {
     --mst-px-winbtns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 44 14' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='13' height='13' fill='%23F6F4F9' stroke='%232E2A3E' stroke-width='1'/%3E%3Crect x='3' y='9' width='7' height='2' fill='%236F8FBF'/%3E%3Crect x='15' y='0' width='13' height='13' fill='%23F6F4F9' stroke='%232E2A3E' stroke-width='1'/%3E%3Crect x='18' y='3' width='7' height='1' fill='%236F8FBF'/%3E%3Crect x='18' y='3' width='1' height='7' fill='%236F8FBF'/%3E%3Crect x='24' y='3' width='1' height='7' fill='%236F8FBF'/%3E%3Crect x='18' y='9' width='7' height='1' fill='%236F8FBF'/%3E%3Crect x='18' y='4' width='7' height='1' fill='%236F8FBF'/%3E%3Crect x='30' y='0' width='13' height='13' fill='%23F6F4F9' stroke='%232E2A3E' stroke-width='1'/%3E%3Crect x='33' y='3' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='35' y='5' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='36' y='6' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='37' y='7' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='38' y='8' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='38' y='3' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='37' y='5' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='35' y='7' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='33' y='8' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='36' y='6' width='1' height='1' fill='%23D9799F'/%3E%3C/svg%3E");
 }
 
-@keyframes mst-wc-memo {
-    0%, 93% { transform: none; }
-    94% { transform: translateX(2px); }
-    95% { transform: translateX(-1px) skewX(-1deg); }
-    96%, 100% { transform: none; }
-}
-
-
 /* ---------- 9. photos from the user's moodboard on the windows (original colors) ---------- */
 /* Only the windows: the chat screen and the lobby get no more pictures (the user's rule). */
 
@@ -549,23 +530,11 @@ html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #rig
     50% { opacity: 1; }
 }
 
-@keyframes mst-wc-glitch {
-    0%, 93%, 96%, 100% { transform: none; }
-    94% { transform: translateX(3px) skewX(-2deg); }
-    95% { transform: translateX(-2px); }
-}
-
 @keyframes mst-wc-slice {
     0%, 88%, 92%, 100% { clip-path: none; transform: none; }
     89% { clip-path: inset(0 0 55% 0); transform: translateX(2px); }
     90% { clip-path: inset(45% 0 0 0); transform: translateX(-3px); }
     91% { clip-path: inset(20% 0 30% 0); transform: translateX(1px); }
-}
-
-@keyframes mst-wc-jitter {
-    0%, 90%, 93%, 100% { transform: none; }
-    91% { transform: translateX(-2px); }
-    92% { transform: translateX(1px); }
 }
 
 @keyframes mst-wc-static {
@@ -662,12 +631,8 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
 /* ---------- 10. "now and then" motion (0.1.56, the default) ----------
  * Anything that moves forever makes the phone redraw the screen 60 times a second, and phones ran hot.
  * In the default mode (html.mst-dream-gentle) everything above stands still, and motion.js plays one short
- * moment every 10-18 seconds: a bubble glitch, a name slice, the double outline, the rolling band, the static,
+ * moment every 10-18 seconds: a name slice, the double outline, the rolling band, the static,
  * the REC blink, the caption drifting out of focus. Nothing runs between the moments. */
-
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bx {
-    animation: mst-wc-b-glitch 0.5s steps(1) 1 !important;
-}
 
 html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bx::before {
     animation: mst-wc-b-double 1.2s ease-in-out 1 !important;
@@ -675,11 +640,6 @@ html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bx::bef
 
 html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bn .ch_name .name_text {
     animation: mst-wc-b-slice 0.45s steps(1) 1 !important;
-}
-
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text blockquote,
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text pre {
-    animation: mst-wc-b-glitch 0.4s steps(1) 1 !important;
 }
 
 html.mst-dream.mst-dream-gentle.mst-wc-b-band:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
@@ -702,13 +662,6 @@ html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :where(.mst
 html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :where(#mst-side .mst-side-photo img):not(#mst-x):not(.mst-x):not(mst-x),
 html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :where(#mst-side .mst-side-photo video):not(#mst-x):not(.mst-x):not(mst-x) {
     animation: mst-wc-sway 2.6s ease-in-out 1 !important;
-}
-
-@keyframes mst-wc-b-glitch {
-    0%, 60%, 100% { transform: none; }
-    20% { transform: translateX(3px) skewX(-2deg); }
-    40% { transform: translateX(-2px); }
-    80% { transform: translateX(2px); }
 }
 
 @keyframes mst-wc-b-double {

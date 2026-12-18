@@ -360,3 +360,69 @@ html.mst-dream #send_form,
 html.mst-dream :where(.drawer-icon):not(#mst-x) {
     transition: none !important;
 }
+
+/* ---------- 6. notifications (toastr) ----------
+ * A see-through card with the doubled outline; the kind shows as a colored dot and border
+ * (info lavender, success mint, warning peach, error pink) instead of the solid blue/green/red box. */
+html.mst-dream #toast-container > .toast {
+    --mst-t: #A99BD6;
+    --mst-t-ink: #6E5FA8;
+    padding: 10px 14px 10px 36px;
+    border-radius: 16px;
+    border: 1.5px solid var(--mst-t);
+    background-color: rgba(250, 249, 252, 0.94);
+    background-image: none !important;
+    box-shadow: 2px 1px 0 rgba(235, 140, 195, 0.35), -2px -1px 0 rgba(95, 200, 210, 0.3), 0 6px 20px rgba(58, 69, 96, 0.12);
+    color: #3A4560;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+html.mst-dream #toast-container > .toast::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 15px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--mst-t);
+    box-shadow: 1.5px 1px 0 rgba(235, 140, 195, 0.45), -1.5px -1px 0 rgba(95, 200, 210, 0.4);
+}
+
+html.mst-dream #toast-container > .toast-success { --mst-t: #8ECDB8; --mst-t-ink: #3F8A73; }
+html.mst-dream #toast-container > .toast-warning { --mst-t: #F2C29B; --mst-t-ink: #B5743F; }
+html.mst-dream #toast-container > .toast-error { --mst-t: #EBA0BC; --mst-t-ink: #B04F78; }
+
+html.mst-dream #toast-container > .toast:hover {
+    box-shadow: 2px 1px 0 rgba(235, 140, 195, 0.35), -2px -1px 0 rgba(95, 200, 210, 0.3), 0 8px 24px rgba(58, 69, 96, 0.16);
+}
+
+html.mst-dream #toast-container .toast-title {
+    color: var(--mst-t-ink);
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 2px;
+}
+
+html.mst-dream #toast-container .toast-message,
+html.mst-dream #toast-container .toast-message a,
+html.mst-dream #toast-container .toast-message label {
+    color: #4A5270;
+}
+
+html.mst-dream #toast-container .toast-close-button {
+    color: var(--mst-t-ink);
+    text-shadow: none;
+    opacity: 0.7;
+}
+
+html.mst-dream #toast-container .toast-progress {
+    height: 3px;
+    background-color: var(--mst-t);
+    opacity: 0.8;
+}
+
+html.mst-dream #toast-container .action-loader-stop {
+    color: var(--mst-t-ink);
+}

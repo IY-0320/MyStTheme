@@ -11,7 +11,6 @@ const QUIET_AFTER_SCROLL = 1500;
 const MOMENTS = [
     { cls: 'mst-wc-bx', mes: true, ms: 1300 },
     { cls: 'mst-wc-bn', mes: true, ms: 600 },
-    { cls: 'mst-wc-bq', mes: true, ms: 500, needs: '.mes_text :is(blockquote, pre)' },
     { cls: 'mst-wc-b-band', ms: 1900 },
     { cls: 'mst-wc-b-static', ms: 1100 },
     { cls: 'mst-wc-b-rec', ms: 1700, needs: '#mst-side .mst-side-photo' },
