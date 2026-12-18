@@ -70,6 +70,7 @@ const look = (page) => page.evaluate(() => {
         q: st(m.querySelector('.mes_text q')).textShadow, em: st(m.querySelector('.mes_text em')).textShadow,
         win: st(pre, '::before').content + '|' + st(pre, '::after').content,
         codeBg: st(pre.querySelector('code')).backgroundColor,
+        preImg: st(pre).backgroundImage,
         caption: scene('.mst-wc-cap') ? document.querySelector('#mst-dream-scene .mst-wc-cap').textContent : '',
         clouds: scene('.mst-wc-c1') && scene('.mst-wc-c2'), vignette: scene('.mst-wc-vignette'),
         rec: (() => { const ph = document.querySelector('#mst-side .mst-side-photo'); if (!ph) return 'no photo'; const a = st(ph, '::after'); return a.content + '|' + (a.backgroundImage.match(/linear-gradient/g) || []).length; })(),
@@ -103,7 +104,7 @@ async function run(browser) {
     check('name: holographic letters with grain and a color split', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
     check('"speech" glows, *thought* is foggy', on.q !== 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
-    check('code block: old system window', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgba(0, 0, 0, 0)', JSON.stringify([on.win, on.codeBg]));
+    check('code block: muted old system window, no gradient', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgb(247, 246, 242)' && on.preImg === 'none', JSON.stringify([on.win, on.codeBg, on.preImg]));
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
     check('side picture: camcorder viewfinder (REC + 8 corner lines + scan lines)', on.rec === '"● REC"|9', on.rec);
@@ -116,6 +117,29 @@ async function run(browser) {
     check('decoration option off: no clouds, plain name, no caption', plain.stickers[0] === 'none' && plain.nameBg === 'none' && !plain.caption && plain.rim === 'none', JSON.stringify([plain.stickers[0], plain.nameBg, plain.caption, plain.rim]));
     await setOption(page, 'weirdDeco', true);
     await page.waitForTimeout(300);
+
+    // 마법봉 as a side panel shortcut: it opens the wand menu as a list
+    await page.click('#mst-side .mst-side-more');
+    await page.waitForTimeout(300);
+    const before = await page.evaluate(() => [document.querySelector('#mst-side-pick .mst-side-count')?.textContent, !!document.querySelector('#mst-side-pick .mst-side-srow[data-key="wand"]'), document.querySelector('#mst-side-pick .mst-side-srow[data-key="wand"]')?.classList.contains('on')]);
+    console.log('    picker before:', JSON.stringify(before));
+    // make room: five is the most
+    if (before[0] === '5/5' && !before[2]) await page.click('#mst-side-pick .mst-side-srow.on >> nth=-1');
+    if (!before[2]) await page.click('#mst-side-pick .mst-side-srow[data-key="wand"]');
+    await page.click('#mst-side-pick .mst-side-back');
+    await page.waitForTimeout(300);
+    const wandBtn = page.locator('#mst-side .mst-side-short button[data-short="wand"]');
+    check('꺼내기 offers 마법봉 and puts it on the side panel', await wandBtn.count() === 1);
+    if (await wandBtn.count()) await wandBtn.click();
+    await page.waitForTimeout(300);
+    const wand = await page.evaluate(() => {
+        const box = document.querySelector('#mst-side-pick.mst-side-wand');
+        const menu = [...document.querySelectorAll('#extensionsMenu .list-group-item, #extensionsMenu > div')].filter((e) => e.textContent.trim()).length;
+        return { open: !!box, rows: box ? box.querySelectorAll('.mst-side-srow').length : -1, menu };
+    });
+    check('마법봉 shortcut opens the wand list', wand.open && wand.rows > 0, JSON.stringify(wand));
+    await page.evaluate(() => document.querySelector('#mst-side-pick .mst-side-back')?.click());
+    await page.waitForTimeout(200);
 
     // an extension's ≡ menu row that only listens with addEventListener (like 확장 장바구니)
     await page.evaluate(() => {

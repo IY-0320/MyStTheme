@@ -27,6 +27,7 @@ const IC = {
     quill: 'M20 4c-6 1-10 5-12 11l-2 5 5-2c6-2 10-6 11-12zM8 15l4-4',
     link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
     dial: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+    wand: 'M4 20L15 9M13 7l4 4M17 3v3M15.5 4.5h3M20 8v2M19 9h2M10 4v2M9 5h2',
 };
 
 // fixed shortcuts that open a SillyTavern drawer
@@ -42,6 +43,7 @@ const FIXED = [
     { id: 'format', label: '서식', full: '서식', icon: 'quill', title: '서식' },
     { id: 'conn', label: '연결', full: '연결', icon: 'link', title: '연결 (API)' },
     { id: 'detail', label: '세부 값', full: '세부 값', icon: 'dial', title: 'AI 응답 세부 값' },
+    { id: 'wand', label: '마법봉', full: '마법봉 (확장 메뉴 목록)', icon: 'wand', title: '마법봉 목록' },
 ];
 const DEFAULT_SHORTS = ['menu', 'quick', 'preset', 'char'];
 const MAX_SHORTS = 5;
@@ -182,6 +184,7 @@ export function startSide(ctx) {
 
     function runShortcut(id) {
         if (id === 'more') return openShorts();
+        if (id === 'wand') return openWand();
         if (id === 'char') return openTopDrawer('rightNavHolder');
         if (id !== 'preset' && DRAWER_OF[id]) return openTopDrawer(DRAWER_OF[id]);
         if (id === 'menu' || id === 'quick' || id === 'preset') {
@@ -639,6 +642,33 @@ export function startSide(ctx) {
     }
 
     /* ---------- 꺼내기 ---------- */
+
+    /** The wand menu (SillyTavern's extensions menu) as a list; a tap presses that item. */
+    function openWand() {
+        closePicker();
+        const items = collectTools(st()).filter(t => t.group === 'wand');
+        shadeEl = document.createElement('div');
+        shadeEl.id = 'mst-side-shade';
+        shadeEl.addEventListener('click', closePicker);
+        pickerEl = document.createElement('div');
+        pickerEl.id = 'mst-side-pick';
+        pickerEl.className = 'mst-side-wand';
+        pickerEl.innerHTML = `
+            <div class="mst-side-pick-head"><button type="button" class="mst-side-x mst-side-back" aria-label="닫기">‹</button><b>마법봉</b></div>
+            ${items.length
+                ? items.map((t, i) => `<button type="button" class="mst-side-srow" data-i="${i}"><span class="mst-side-sicon"><i class="${esc(t.icon)}"></i></span><span class="mst-side-slabel">${esc(t.label)}</span></button>`).join('')
+                : '<div class="mst-side-note">마법봉에 든 것이 없어요.</div>'}`;
+        document.body.append(shadeEl, pickerEl);
+        pickerEl.querySelector('.mst-side-back').addEventListener('click', closePicker);
+        pickerEl.addEventListener('click', (e) => {
+            const b = e.target.closest('.mst-side-srow');
+            if (!b) return;
+            const it = items[Number(b.dataset.i)];
+            closePicker();
+            it?.run();
+        });
+        place();
+    }
 
     function openShorts() {
         closePicker();
