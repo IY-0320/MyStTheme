@@ -41,7 +41,7 @@
 }
 
 #preloader::before {
-    content: "⸜( ◜࿁◝ )⸝";
+    content: "__MST_KAOMOJI__";
     top: 46.4%;
     font-family: 'Gaegu', 'Noto Sans KR', sans-serif;
     font-size: 30px;

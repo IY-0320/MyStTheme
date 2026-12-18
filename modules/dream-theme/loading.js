@@ -3,6 +3,8 @@
 //  - "dream town" while another chat opens (shown only if it takes longer than SHOW_AFTER ms).
 // A tap closes either one at once. Nothing from SillyTavern's own files: events and clicks only.
 
+import { pickKaomoji } from './kaomoji.js';
+
 const SHOW_AFTER = 300;
 const MIN_SHOWN = 700;
 const GIVE_UP = 12000;
@@ -41,6 +43,7 @@ export function startLoading(ctx) {
     let showTimer = 0;
     let giveUp = 0;
     let closeTimer = 0;
+    let lastKao = '';
 
     const clearTimers = () => { clearTimeout(showTimer); clearTimeout(giveUp); clearTimeout(closeTimer); showTimer = giveUp = closeTimer = 0; };
     ctx.cleanup(clearTimers);
@@ -49,7 +52,7 @@ export function startLoading(ctx) {
         const s = SCENES[kind];
         el.dataset.scene = kind;
         el.innerHTML = `<div class="mst-ld-stage">${s.html}
-            <div class="mst-ld-kao">⸜( ◜࿁◝ )⸝</div>
+            <div class="mst-ld-kao">${lastKao = pickKaomoji(lastKao)}</div>
             <div class="mst-ld-title">${s.title}</div>
             <div class="mst-ld-sub">${s.sub}</div>
             <div class="mst-ld-bar"><i></i></div></div>

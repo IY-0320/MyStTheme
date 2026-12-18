@@ -6,6 +6,8 @@ import { getModuleState, onModuleState } from './loader.js';
 import { getModuleRecord } from './settings.js';
 
 const BASE = '/api/plugins/mst';
+// The plugin version this extension version ships with (server-plugin/mst/index.mjs VERSION).
+const PLUGIN_LATEST = '0.1.1';
 let info;       // undefined: not asked yet, null: no plugin, object: { version, splash }
 let timer = 0;
 
@@ -56,4 +58,21 @@ export function refreshSplash() {
 export function initPlugin() {
     onModuleState((id) => { if (id === 'dream-theme') refreshSplash(); });
     refreshSplash();
+    pluginInfo().then(tellIfOld);
+}
+
+const newer = (a, b) => {
+    const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+};
+
+/** An installed plugin older than the one in this extension: say so once a day (the files are copied, not pulled). */
+function tellIfOld(now) {
+    if (!now?.version || !newer(PLUGIN_LATEST, now.version)) return;
+    const key = 'mst-plugin-told';
+    const day = new Date().toDateString();
+    if (localStorage.getItem(key) === `${PLUGIN_LATEST}|${day}`) return;
+    localStorage.setItem(key, `${PLUGIN_LATEST}|${day}`);
+    globalThis.toastr?.info(`MST 서버 플러그인 새 판(${PLUGIN_LATEST})이 있어요. 터묵스에서 설치 명령을 한 번 더 실행하고 실리태번을 껐다 켜 주세요. (지금 ${now.version})`, 'MyStTheme', { timeOut: 12000 });
 }

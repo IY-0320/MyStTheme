@@ -97,6 +97,16 @@ export const MODULES = [
         ],
     },
     {
+        id: 'paint-first',
+        name: '메시지 먼저 그리기',
+        desc: '새 메시지·스와이프·고친 글이 화면에 먼저 뜨고, 그다음에 다른 확장들이 움직여요. 확장이 많을 때 답이 뜨는 순간 버벅임이 줄어요.',
+        replaces: ['breeze: 메시지를 먼저 그리기 (서버 기능)'],
+        category: 'speed',
+        css: false,
+        enabled: true,
+        devices: ALL_DEVICES,
+    },
+    {
         id: 'frame-pause',
         name: '화면 밖 상태창 멈추기',
         desc: '안 보이는 상태창(메시지 안 카드)의 움직임을 멈췄다가 다시 보이면 이어서 움직여요.',

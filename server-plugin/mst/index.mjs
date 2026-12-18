@@ -19,12 +19,21 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen (more to come).',
 };
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
 const IMPORT_LINE = `${MARK}\n@import url("/api/plugins/mst/splash.css");\n`;
 const TAG = '[MyStTheme]';
+
+// Same list as the extension's modules/dream-theme/kaomoji.js; one is picked for each start.
+const KAOMOJI = [
+    '⸜( ◜࿁◝ )⸝', '(˵ ͡° ͜ʖ ͡°˵)', '( ˘ ³˘)♡', '₍ᐢ. .ᐢ₎', '(っ˘ω˘ς )', 'ʕ•ᴥ•ʔ',
+    '( ˶ˆᗜˆ˵ )', '(*ˊᗜˋ*)', '(˶ᵔ ᵕ ᵔ˶)', '( ˙꒳˙ )', 'ฅ^•ﻌ•^ฅ', '(๑•̀ㅂ•́)و✧',
+    '( ⁰ ▱ ⁰ )', '(｡•́︿•̀｡)', '(っ◔◡◔)っ', '(⊙_⊙)?', '( ´ ▽ ` )', '(づ｡◕‿‿◕｡)づ',
+    '(ᵕ—ᴗ—)', '(・・ )?', '⊂(・▽・⊂)', '( ˘͈ ᵕ ˘͈ )', '(°ロ°) !', '(˘ᵕ˘)zZ',
+];
+const pick = () => KAOMOJI[Math.floor(Math.random() * KAOMOJI.length)];
 
 function readState() {
     try {
@@ -86,8 +95,8 @@ export async function init(router) {
     });
 
     router.get('/splash.css', (_req, res) => {
-        res.set('Cache-Control', 'no-cache');
-        res.type('text/css').send(state.splash ? splashCss : '/* MyStTheme start screen: off */\n');
+        res.set('Cache-Control', 'no-store');
+        res.type('text/css').send(state.splash ? splashCss.replace('__MST_KAOMOJI__', pick()) : '/* MyStTheme start screen: off */\n');
     });
 
     router.post('/splash', async (req, res) => {

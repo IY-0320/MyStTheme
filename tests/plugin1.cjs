@@ -96,6 +96,15 @@ async function watchStart(page, tag) {
         const css = await page.evaluate(() => fetch('/api/plugins/mst/splash.css', { cache: 'no-store' }).then((r) => r.text()));
         check('theme off: splash.css is empty', !css.includes('#preloader'), css.slice(0, 60));
         await setTheme(page, true);
+        const kaos = await page.evaluate(async () => {
+            const out = [];
+            for (let i = 0; i < 12; i++) {
+                const t = await fetch('/api/plugins/mst/splash.css', { cache: 'no-store' }).then((r) => r.text());
+                out.push((t.match(/#preloader::before \{[^}]*content: "([^"]*)"/) || [])[1]);
+            }
+            return out;
+        });
+        check('start kaomoji changes between visits', new Set(kaos).size > 1 && kaos.every((k) => k && k !== '__MST_KAOMOJI__'), [...new Set(kaos)].slice(0, 4).join(' '));
         check('theme on: plugin start screen on', (await ping(page)).splash === true, JSON.stringify(await ping(page)));
         await context.close();
     }
@@ -111,7 +120,7 @@ async function watchStart(page, tag) {
         console.log('  samples:', log.length, 'with cover:', withPre.length, 'shots:', shots.length);
         const first = withPre[0];
         check('cover is the dream pool from the first sample', !!first && first.bg.startsWith('rgb(226, 229, 236)|true|none'), JSON.stringify(first));
-        check('kaomoji on the cover', !!first && first.kao.includes('࿁'), first?.kao);
+        check('kaomoji on the cover', !!first && first.kao.length > 4 && !first.kao.includes('__MST'), first?.kao);
         check('every sample with the cover is the pool', withPre.every((x) => x.bg.startsWith('rgb(226, 229, 236)|true')), '');
         const withLoader = log.filter((x) => x.loader);
         check('"Initializing…" window seen', withLoader.length > 0, String(withLoader.length));
