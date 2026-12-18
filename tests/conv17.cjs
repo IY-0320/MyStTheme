@@ -9,7 +9,7 @@ const SHOTS = process.env.SHOT_DIR || '';
 const FILE = 'mst-floorhand';
 const CASES = [
     { name: 'desktop', context: { viewport: { width: 1300, height: 850 } } },
-    { name: 'phone', context: devices['Pixel 7'] },
+    { name: 'phone', context: require('./device.cjs').S22U },
 ];
 const FLOOR = 'Alpha one is here...\n\nBeta two comes next...\n\n```\ncode line\n\ncode again\n```\n\nGamma three, *softly*.\n\nDelta four ends it.';
 

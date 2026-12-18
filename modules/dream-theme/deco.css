@@ -249,7 +249,7 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp {
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes.last_mes:not([is_user="true"]) .timestamp {
-    max-width: calc(100% - 112px);
+    max-width: calc(100% - 122px); /* swipes start 100px from the right; 14px left + a small gap */
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp::before {

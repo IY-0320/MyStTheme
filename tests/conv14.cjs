@@ -9,7 +9,7 @@ const SHOTS = process.env.SHOT_DIR || '';
 const BOOK = 'mst-wr-test';
 const CASES = [
     { name: 'desktop', context: { viewport: { width: 1300, height: 850 } } },
-    { name: 'phone', context: devices['Pixel 7'] },
+    { name: 'phone', context: require('./device.cjs').S22U },
 ];
 
 let failed = 0;

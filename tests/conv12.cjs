@@ -8,7 +8,7 @@ const ST_URL = process.env.ST_URL || 'http://127.0.0.1:8000/';
 const BASE = '/scripts/extensions/third-party/MyStTheme';
 const CASES = [
     { name: 'desktop', context: { viewport: { width: 1300, height: 850 } } },
-    { name: 'phone', context: devices['Pixel 7'] },
+    { name: 'phone', context: require('./device.cjs').S22U },
 ];
 const CHARS = [['mst-cs-a', '가나다 시험'], ['mst-cs-b', '라마바 시험'], ['mst-cs-c', 'Zeta Test']];
 const NAMES = CHARS.map((x) => x[1]);

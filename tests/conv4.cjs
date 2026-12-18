@@ -134,7 +134,7 @@ async function closePanel(page) {
 
 async function phaseReal(browser, phone) {
     console.log(`\n[real replies, ${phone ? 'phone' : 'desktop'}]`);
-    const context = await browser.newContext(phone ? devices['Pixel 7'] : { viewport: { width: 1300, height: 850 } });
+    const context = await browser.newContext(phone ? require('./device.cjs').S22U : { viewport: { width: 1300, height: 850 } });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e.stack || e).split('\n').slice(0, 4).join(' / ')));
@@ -205,7 +205,7 @@ async function phaseReal(browser, phone) {
 
 async function phaseInterpres(browser) {
     console.log('\n[Interpres translation, phone]');
-    const context = await browser.newContext(devices['Pixel 7']);
+    const context = await browser.newContext(require('./device.cjs').S22U);
     const page = await context.newPage();
     if (process.env.DEBUG) page.on('console', (m) => { if (/icb|Interpres|rror|번역/i.test(m.text())) console.log('console:', m.text().slice(0, 200)); });
     const errors = [];
@@ -244,7 +244,7 @@ async function phaseInterpres(browser) {
 
 async function phaseBreeze(browser) {
     console.log('\n[old replies stamped by breeze, phone]');
-    const context = await browser.newContext(devices['Pixel 7']);
+    const context = await browser.newContext(require('./device.cjs').S22U);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e.stack || e).split('\n').slice(0, 4).join(' / ')));

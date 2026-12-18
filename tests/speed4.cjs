@@ -196,7 +196,7 @@ const flush = (page) => page.waitForTimeout(2600); // settings save is debounced
 
     console.log('\n[prompt-list-lite: phone hold-to-drag]');
     {
-        const context = await browser.newContext(devices['Pixel 7']);
+        const context = await browser.newContext(require('./device.cjs').S22U);
         const page = await open(context);
         await allOff(page);
         await page.evaluate(() => $('#main_api').val('openai').trigger('change'));

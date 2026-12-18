@@ -332,19 +332,41 @@ export function startSide(ctx) {
         el.style.transform = f.z > 1 ? `scale(${f.z})` : '';
     }
 
+    // the persona in use: from SillyTavern's persona list (the selected one), else the default persona
+    let personaNow = '';
+    let meTries = 0;
+    function persona() {
+        const sel = document.querySelector('#user_avatar_block .avatar-container.selected[data-avatar-id]');
+        return sel?.getAttribute('data-avatar-id') || personaNow || st().powerUserSettings?.default_persona || '';
+    }
+
     let seq = 0;
     async function refresh() {
         const my = ++seq;
         const who = speaker();
         if (!who) {
+            const me = persona();
+            panel.classList.toggle('mst-side-me', !!me);
+            if (me) {
+                meTries = 0;
+                // the lobby: nobody to show, so the panel shows me (the persona)
+                panel.classList.remove('mst-side-empty');
+                nameEl.textContent = st().name1 || '';
+                face.style.backgroundImage = `url("${st().getThumbnailUrl?.('persona', me) ?? `User Avatars/${encodeURIComponent(me)}`}")`;
+                showMedia(`User Avatars/${encodeURIComponent(me)}`);
+                return;
+            }
             nameEl.textContent = '';
             photo.dataset.src = '';
             photo.innerHTML = '';
             face.style.backgroundImage = '';
             panel.classList.add('mst-side-empty');
+            // SillyTavern draws its persona list a little after start: look again soon
+            if (meTries++ < 8) setTimeout(later, 1500);
             return;
         }
-        panel.classList.remove('mst-side-empty');
+        meTries = 0;
+        panel.classList.remove('mst-side-empty', 'mst-side-me');
         const { ch, msg } = who;
         nameEl.textContent = ch.name;
         face.style.backgroundImage = `url("${thumbUrl(ch)}")`;
@@ -371,6 +393,7 @@ export function startSide(ctx) {
         spriteCache.clear();
         later();
     });
+    if (ev.PERSONA_CHANGED) ctx.on(ev.PERSONA_CHANGED, (id) => { if (typeof id === 'string') personaNow = id; later(); });
     for (const name of ['MESSAGE_RECEIVED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_UPDATED', 'GENERATION_ENDED', 'CHARACTER_EDITED']) {
         if (ev[name]) ctx.on(ev[name], later);
     }

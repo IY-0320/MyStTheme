@@ -10,7 +10,7 @@ const FILE = 'mst-floormgr';
 const N = 70;
 const CASES = [
     { name: 'desktop', context: { viewport: { width: 1300, height: 850 }, acceptDownloads: true } },
-    { name: 'phone', context: { ...devices['Pixel 7'], acceptDownloads: true } },
+    { name: 'phone', context: { ...require('./device.cjs').S22U, acceptDownloads: true } },
 ];
 
 let failed = 0;

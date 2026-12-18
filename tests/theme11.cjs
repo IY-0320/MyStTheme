@@ -74,7 +74,7 @@ const drawerLook = (page, holder) => page.evaluate((h) => {
 
 async function run(browser) {
     console.log('\n[phone]');
-    const context = await browser.newContext(devices['Pixel 7']);
+    const context = await browser.newContext(require('./device.cjs').S22U);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -153,12 +153,19 @@ async function run(browser) {
     const lb = await page.evaluate(() => {
         const el = document.querySelector('#mst-lobby');
         const r = (s) => el.querySelector(s)?.getBoundingClientRect().toJSON();
-        return { lobby: document.documentElement.classList.contains('mst-lobby'), shown: getComputedStyle(el).display, kao: el.querySelector('.mst-lb-kao').textContent, kaoR: r('.mst-lb-kao'), say: r('.mst-lb-say'), me: r('.mst-lb-me'), vw: innerWidth };
+        return { lobby: document.documentElement.classList.contains('mst-lobby'), shown: getComputedStyle(el).display, kao: el.querySelector('.mst-lb-kao').textContent, kaoR: r('.mst-lb-kao'), say: r('.mst-lb-say'), me: r('.mst-lb-me'), vw: innerWidth, sideOpen: document.documentElement.classList.contains('mst-side-open') };
     });
     await shot(page, 't11-lobby');
-    check('lobby: kaomoji and bubble top left, 나 top right', lb.lobby && lb.shown === 'block' && lb.kao.includes('◜') && lb.kaoR.left < 40 && lb.say.top > lb.kaoR.top && lb.me.right > lb.vw - 40 && lb.me.width === 48, JSON.stringify(lb));
-    const hid = await page.evaluate(() => getComputedStyle(document.querySelector('#mst-side')).display === 'none' && getComputedStyle(document.querySelector('#mst-side-tab')).display === 'none');
-    check('lobby: no side panel, the kaomoji is on top', hid);
+    check('lobby: kaomoji and bubble top left, 나 top right', lb.lobby && lb.shown === 'block' && lb.kao.includes('◜') && lb.kaoR.left < (lb.sideOpen ? 150 : 40) && lb.say.top > lb.kaoR.top && lb.me.right > lb.vw - 40 && lb.me.width === 48, JSON.stringify(lb));
+    // 0.1.60: the lobby has the side panel too, showing me (the persona); the corner moves right of it
+    await page.waitForTimeout(1500);
+    const me = await page.evaluate(() => {
+        const side = document.querySelector('#mst-side');
+        const open = document.documentElement.classList.contains('mst-side-open');
+        const shown = getComputedStyle(open ? side : document.querySelector('#mst-side-tab')).display !== 'none';
+        return { shown, me: side.classList.contains('mst-side-me'), change: getComputedStyle(side.querySelector('.mst-side-change')).display, open, kao: document.querySelector('.mst-lb-kao').getBoundingClientRect().left };
+    });
+    check('lobby: side panel shows me, no character buttons, corner not under it', me.shown && me.me && me.change === 'none' && (!me.open || me.kao >= 104), JSON.stringify(me));
     await page.click('#mst-lobby .mst-lb-me');
     await page.waitForTimeout(800);
     check('나 opens the persona drawer', await page.evaluate(() => document.querySelector('#persona-management-button > .drawer-content').classList.contains('openDrawer')));

@@ -152,7 +152,7 @@ async function run(browser, kase) {
 
 (async () => {
     const browser = await chromium.launch();
-    await run(browser, { name: 'phone', phone: true, context: devices['Pixel 7'] });
+    await run(browser, { name: 'phone', phone: true, context: require('./device.cjs').S22U });
     await run(browser, { name: 'desktop', phone: false, context: { viewport: { width: 1300, height: 850 } } });
     await run(browser, { name: 'ipad', phone: false, context: devices['iPad Pro 11'] });
     await browser.close();

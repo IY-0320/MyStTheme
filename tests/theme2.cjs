@@ -108,7 +108,7 @@ const menuItems = (page) => page.$$eval('#mst-dc-menu .mst-dc-item span', (xs) =
 
 async function run(browser) {
     console.log('\n[phone]');
-    const context = await browser.newContext(devices['Pixel 7']);
+    const context = await browser.newContext(require('./device.cjs').S22U);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -133,7 +133,7 @@ async function run(browser) {
     const inside = (b, o) => b && o && b.left >= o.left - 1 && b.right <= o.right + 1 && b.top >= o.top - 1 && b.bottom <= o.bottom + 1;
     check('time in the footer of the bubble', inside(L.timeBox, L.lastBox) && L.timeBox.bottom > L.lastBox.bottom - 24, JSON.stringify(L.timeBox));
     check('swipes ‹ 1/2 › in the footer', inside(L.counterBox, L.lastBox) && inside(L.rightBox, L.lastBox) && inside(L.leftBox, L.lastBox) && L.leftBox.right <= L.counterBox.left + 2 && L.counterBox.right <= L.rightBox.left + 2, `${L.counterText} ${JSON.stringify([L.leftBox?.left, L.counterBox?.left, L.rightBox?.left])}`);
-    check('time and swipes do not overlap', L.timeBox.right <= L.leftBox.left);
+    check('time and swipes do not overlap', L.timeBox.right <= L.leftBox.left, JSON.stringify({ time: L.timeBox, left: L.leftBox, msg: L.lastBox }));
     check('bottom row with three buttons', L.row && L.rowShown === 'flex' && L.rowButtons === 3);
     check('row sits above the input', L.rowBox.bottom <= L.formBox.top + 1, `${L.rowBox.bottom} / ${L.formBox.top}`);
     check('SillyTavern ≡ button hidden', L.optionsButton === 'none', L.optionsButton);

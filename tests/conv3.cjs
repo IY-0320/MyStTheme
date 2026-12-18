@@ -11,7 +11,7 @@ const ST_URL = process.env.ST_URL || 'http://127.0.0.1:8000/';
 const BASE = '/scripts/extensions/third-party/MyStTheme';
 const AI_PORT = 5006;
 const CASES = [
-    { name: 'phone', context: devices['Pixel 7'] },
+    { name: 'phone', context: require('./device.cjs').S22U },
     { name: 'desktop', context: { viewport: { width: 1300, height: 850 } } },
 ];
 

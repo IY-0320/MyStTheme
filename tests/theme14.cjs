@@ -43,7 +43,7 @@ const bgOf = (page, sel, pseudo) => page.evaluate(({ sel, pseudo }) => { const e
 
 async function run(browser) {
     console.log('\n[phone]');
-    const context = await browser.newContext(devices['Pixel 7']);
+    const context = await browser.newContext(require('./device.cjs').S22U);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));

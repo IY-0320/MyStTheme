@@ -68,13 +68,9 @@ html.mst-dream.mst-lobby #chat {
     padding-top: 100px;
 }
 
-/* the lobby has no side panel (nobody to show): the corner and the start screen get the full width */
-html.mst-dream.mst-lobby :is(#mst-side, #mst-side-tab) {
+/* the lobby's side panel shows me (the persona): buttons that need a character are left out */
+html.mst-dream #mst-side.mst-side-me :is(.mst-side-change, button[data-short="char"]) {
     display: none !important;
-}
-
-html.mst-dream.mst-lobby.mst-side-open #sheld {
-    padding-left: 0 !important;
 }
 
 /* ---------- 0.1.54: SillyTavern's start screen keeps only the recent chats, as little memo windows ---------- */
@@ -262,4 +258,9 @@ html.mst-dream.mst-lobby .welcomeRecent .recentChatList .showMoreChats {
     background: #F6F4F9;
     box-shadow: inset -1px -1px 0 #C9C3D6, inset 1px 1px 0 #FFFFFF, 2px 2px 0 rgba(46, 42, 62, 0.18);
     color: #4E6E9E;
+}
+
+/* side panel open in the lobby: the corner (kaomoji, speech bubble) moves right of it */
+html.mst-dream.mst-lobby.mst-side-open #mst-lobby {
+    left: 104px;
 }

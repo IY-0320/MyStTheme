@@ -13,7 +13,7 @@ const AI_PORT = 5006;
 const FILE = 'mst-pararegen';
 const CASES = [
     { name: 'desktop', context: { viewport: { width: 1300, height: 850 } } },
-    { name: 'phone', context: devices['Pixel 7'] },
+    { name: 'phone', context: require('./device.cjs').S22U },
 ];
 const REPLY = 'Alpha one is here.\n\nBeta two comes next.\n\n```\ncode line\n\ncode again\n```\n\nGamma three, *softly*.\n\nDelta four ends it.';
 const SHOWN = '알파 하나가 여기 있어요.\n\n베타 둘이 다음이에요.\n\n```\ncode line\n\ncode again\n```\n\n감마 셋, *조용히*.\n\n델타 넷으로 끝나요.';

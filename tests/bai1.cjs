@@ -14,7 +14,7 @@ const check = (label, ok, extra = '') => {
 
 (async () => {
     const browser = await chromium.launch();
-    const context = await browser.newContext(devices['Pixel 7']);
+    const context = await browser.newContext(require('./device.cjs').S22U);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
