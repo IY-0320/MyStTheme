@@ -67,11 +67,11 @@ html.mst-dream {
     --mst-dream-tile-a: #DCE2E9;
     --mst-dream-tile-b: #F3F2F0;
 
-    background-color: var(--mst-dream-sky-2);
+    background-color: #E2E5EC;
 }
 
 html.mst-dream body {
-    background-color: var(--mst-dream-sky-2) !important;
+    background-color: #E2E5EC !important;
     color: var(--SmartThemeBodyColor);
 }
 

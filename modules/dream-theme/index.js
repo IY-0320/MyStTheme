@@ -130,6 +130,25 @@ export async function enable(ctx) {
     document.head.appendChild(font);
     ctx.cleanup(() => font.remove());
 
+    // The phone's status bar and the strip under the input take the page's theme color
+    // (SillyTavern sets a dark grey one); match the sky so the top and bottom do not stand out.
+    const meta = document.querySelector('meta[name="theme-color"]');
+    // SillyTavern writes its blur tint there whenever a theme is applied: keep ours on top and give
+    // back the latest one it wrote when the theme turns off.
+    if (meta) {
+        const OURS = '#E2E5EC';
+        let theirs = meta.getAttribute('content');
+        const keep = new MutationObserver(() => {
+            const now = meta.getAttribute('content');
+            if (now === OURS) return;
+            theirs = now;
+            meta.setAttribute('content', OURS);
+        });
+        meta.setAttribute('content', OURS);
+        keep.observe(meta, { attributes: true, attributeFilter: ['content'] });
+        ctx.cleanup(() => { keep.disconnect(); meta.setAttribute('content', theirs ?? ''); });
+    }
+
     const scene = document.createElement('div');
     scene.id = 'mst-dream-scene';
     scene.setAttribute('aria-hidden', 'true');

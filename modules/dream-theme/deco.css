@@ -11,7 +11,8 @@
  *    back), cloud photo stickers, a short glitch now and then.
  * 3. Names: one muted violet with film grain, seen double, sliced by a glitch now and then.
  * 4. Time as an old camcorder date stamp.
- * 5. Text: "speech" glows, *thought* is foggy, quote bar that jitters, code block as a muted violet old window.
+ * 5. Text: "speech" glows, *thought* is foggy, quote bar that jitters, code block as an old pixel window
+ *    (pink title bar, sky blue lines, glitched edge).
  * 6. Side panel: camcorder viewfinder on the picture (ghosted ring, corners, blinking REC), picture wobbling.
  * 7. Bottom row and input with a tape color split, glitter flash on send.
  * Glows use !important: SillyTavern's "no text shadows" setting (body.noShadows) removes every text-shadow.
@@ -146,7 +147,8 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-haze {
     top: 0;
     right: 0;
     bottom: 0;
-    box-shadow: inset 0 0 28px 10px rgba(246, 244, 250, 0.75);
+    /* sides only: on the top and bottom edges it read as white bands on the phone */
+    box-shadow: inset 22px 0 26px -8px rgba(246, 244, 250, 0.6), inset -22px 0 26px -8px rgba(246, 244, 250, 0.6);
 }
 
 /* ---------- 2. bubbles ---------- */
@@ -275,17 +277,21 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote {
 /* code block: a muted old system window (flat soft pink title bar with sky blue buttons, dark outline, inset paper), no gradient */
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
     position: relative;
-    margin: 12px 3px 10px;
-    padding: 24px 4px 4px;
-    border: 1.5px solid #5E5878;
-    border-radius: 2px;
+    margin: 12px 4px 12px;
+    padding: 26px 5px 5px;
+    border: 2px solid #2E2A3E;
+    border-radius: 0;
     background-color: #E5E1EC;
+    /* inner white line, pink title bar, sky blue line under it; outside: a glitched yellow / sky / pink edge */
     box-shadow:
-        inset 0 22px 0 var(--mst-wc-memo-bar, #EED6E2),
-        inset 0 23.5px 0 #5E5878,
-        3px 3px 0 rgba(94, 88, 120, 0.22),
-        -1px 0 0 rgba(90, 205, 215, 0.3),
-        1px 0 0 rgba(235, 120, 190, 0.3);
+        inset 0 0 0 1px #FFFFFF,
+        inset 0 23px 0 var(--mst-wc-memo-bar, #EED6E2),
+        inset 0 25px 0 var(--mst-wc-memo-line, #7FA6D6),
+        2px 0 0 rgba(242, 226, 122, 0.55),
+        -2px 0 0 rgba(127, 166, 214, 0.6),
+        0 2px 0 rgba(242, 184, 212, 0.65),
+        4px 4px 0 rgba(46, 42, 62, 0.22);
+    animation: mst-wc-memo 9s steps(1) infinite;
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::before {
@@ -293,35 +299,45 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::before {
     position: absolute;
     left: 7px;
     top: 0;
-    line-height: 22px;
+    line-height: 23px;
     font-family: 'VT323', monospace;
     font-size: 16px;
-    color: #4A4560;
+    color: #2E2A3E;
+    text-shadow: -1px 0 rgba(127, 166, 214, 0.7) !important;
     pointer-events: none;
 }
 
+/* NE.SE and the three pixel window buttons (_ sky, box sky, x pink) */
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::after {
-    content: "_ □ ×";
+    content: "NE.SE \21D5";
     position: absolute;
-    right: 7px;
-    top: 0;
-    line-height: 22px;
+    right: 5px;
+    top: 4px;
+    height: 15px;
+    padding-right: 52px;
+    line-height: 15px;
     font-family: 'VT323', monospace;
-    font-size: 15px;
-    letter-spacing: 0.35em;
+    font-size: 14px;
+    letter-spacing: 0.08em;
     color: var(--mst-wc-memo-btn, #6F8FBF);
+    background: var(--mst-px-winbtns) right center / 44px 14px no-repeat;
+    image-rendering: pixelated;
     pointer-events: none;
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre .code-copy {
-    top: 30px;
+    top: 32px;
 }
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code {
     padding: 10px 12px 12px;
-    border: 1px solid #A49DB8;
+    border: 1px solid #2E2A3E;
     border-radius: 0;
-    background: #F6F4F9 !important;
+    background-color: #F6F4F9 !important;
+    /* notebook lines, one per text line (13px x 1.7) */
+    background-image: linear-gradient(rgba(127, 166, 214, 0.3) 1px, transparent 1px) !important;
+    background-size: 100% 22.1px !important;
+    background-position: 0 31px !important;
     color: #4A4560;
     font-size: 13px;
     line-height: 1.7;
@@ -423,6 +439,20 @@ html.mst-dream:not(.mst-dream-nodeco) #send_but:active {
     61%, 100% { color: rgba(244, 143, 180, 0.2); }
 }
 
+
+/* ---------- 8. pixel pieces for the memo window ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) {
+    --mst-px-winbtns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 44 14' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='13' height='13' fill='%23F6F4F9' stroke='%232E2A3E' stroke-width='1'/%3E%3Crect x='3' y='9' width='7' height='2' fill='%236F8FBF'/%3E%3Crect x='15' y='0' width='13' height='13' fill='%23F6F4F9' stroke='%232E2A3E' stroke-width='1'/%3E%3Crect x='18' y='3' width='7' height='1' fill='%236F8FBF'/%3E%3Crect x='18' y='3' width='1' height='7' fill='%236F8FBF'/%3E%3Crect x='24' y='3' width='1' height='7' fill='%236F8FBF'/%3E%3Crect x='18' y='9' width='7' height='1' fill='%236F8FBF'/%3E%3Crect x='18' y='4' width='7' height='1' fill='%236F8FBF'/%3E%3Crect x='30' y='0' width='13' height='13' fill='%23F6F4F9' stroke='%232E2A3E' stroke-width='1'/%3E%3Crect x='33' y='3' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='35' y='5' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='36' y='6' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='37' y='7' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='38' y='8' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='38' y='3' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='37' y='5' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='35' y='7' width='1' height='1' fill='%23D9799F'/%3E%3Crect x='33' y='8' width='2' height='2' fill='%23D9799F'/%3E%3Crect x='36' y='6' width='1' height='1' fill='%23D9799F'/%3E%3C/svg%3E");
+}
+
+@keyframes mst-wc-memo {
+    0%, 93% { transform: none; }
+    94% { transform: translateX(2px); }
+    95% { transform: translateX(-1px) skewX(-1deg); }
+    96%, 100% { transform: none; }
+}
+
 /* ---------- motion ---------- */
 
 @keyframes mst-wc-double {
@@ -484,18 +514,19 @@ html.mst-dream:not(.mst-dream-nodeco) #send_but:active {
     90% { opacity: 0.8; transform: translateX(2px); }
 }
 
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes::before,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes::after,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .ch_name .name_text,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes_text blockquote,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-name,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes::before,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes::after,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .ch_name .name_text,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes_text blockquote,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-name,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes_text pre {
     animation: none;
 }
 
@@ -509,18 +540,19 @@ html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo 
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes::before,,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes,,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes::after,,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text,,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-name,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
+    html.mst-dream:not(.mst-dream-nodeco) #chat .mes::before,
+    html.mst-dream:not(.mst-dream-nodeco) #chat .mes,
+    html.mst-dream:not(.mst-dream-nodeco) #chat .mes::after,
+    html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text,
+    html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-name,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
+    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
+    html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
         animation: none;
     }
 }

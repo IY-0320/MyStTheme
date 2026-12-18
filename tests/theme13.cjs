@@ -79,6 +79,9 @@ const look = (page) => page.evaluate(() => {
         rec: (() => { const ph = document.querySelector('#mst-side .mst-side-photo'); if (!ph) return 'no photo'; const a = st(ph, '::after'); return a.content + '|' + (a.backgroundImage.match(/linear-gradient/g) || []).length; })(),
         sideName: (() => { const n = document.querySelector('#mst-side .mst-side-name'); return n ? (st(n).webkitBackgroundClip || st(n).backgroundClip) : 'none'; })(),
         input: st(document.getElementById('send_form')).boxShadow,
+        winBtns: st(pre, '::after').backgroundImage.startsWith('url("data:image/svg'),
+        meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+        haze: (() => { const h = document.querySelector('#mst-wc-over .mst-wc-haze'); return h ? st(h).boxShadow : ''; })(),
         overflowX: document.getElementById('chat').scrollWidth - document.getElementById('chat').clientWidth,
     };
 });
@@ -109,7 +112,11 @@ async function run(browser) {
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
     check('time: small, in the theme lavender', on.timeSize === '12px|rgb(167, 157, 198)', on.timeSize);
     check('"speech" glows, *thought* is foggy', on.q !== 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
-    check('code block: muted old system window, no gradient', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.codeBg, on.preImg]));
+    check('code block: old pixel window (memo.txt, NE.SE, pixel buttons), no gradient fill', on.win === '"memo.txt"|"NE.SE ⇕"' && on.winBtns && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.winBtns, on.codeBg, on.preImg]));
+    check('status bar color matches the sky', on.meta === '#E2E5EC', on.meta);
+    const metaAfterSt = await page.evaluate(async () => { document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgba(255, 255, 255, 1)'); await new Promise((r) => setTimeout(r, 50)); return document.querySelector('meta[name="theme-color"]').getAttribute('content'); });
+    check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E2E5EC', metaAfterSt);
+    check('haze only on the sides (no white bands at top and bottom)', /inset/.test(on.haze) && !/0px 0px 28px/.test(on.haze), on.haze);
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
     check('side picture: camcorder viewfinder (REC + 8 corner lines + scan lines)', on.rec === '"● REC"|9', on.rec);
@@ -170,6 +177,8 @@ async function run(browser) {
     await page.waitForTimeout(300);
     const off = await page.evaluate(() => getComputedStyle(document.querySelector('#chat .mes[mesid="0"]'), '::after').backgroundImage);
     check('theme off: no clouds', off === 'none', off);
+    const metaOff = await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'));
+    check('theme off: status bar color back to SillyTavern\'s', !!metaOff && metaOff !== '#E2E5EC', metaOff);
     await page.evaluate(async (FILE) => {
         const c = SillyTavern.getContext();
         await fetch('/api/chats/delete', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ chatfile: `${FILE}.jsonl`, avatar_url: 'default_Seraphina.png' }) });
