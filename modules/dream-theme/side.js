@@ -498,6 +498,7 @@ export function startSide(ctx) {
 
     let pickerEl = null;
     let shadeEl = null;
+    const HOLD_MS = 550;
     function closePicker() {
         pickerEl?.remove();
         shadeEl?.remove();
@@ -539,7 +540,7 @@ export function startSide(ctx) {
             <button type="button" class="mst-side-fitbtn">지금 그림 위치 맞추기</button>
             <div class="mst-side-pick-sub">카드 사진</div>
             <div class="mst-side-grid"><button type="button" class="mst-side-cell${!cur || cur.src !== 'gallery' ? ' on' : ''}" data-src="card"><img src="${esc(thumbUrl(ch))}" alt=""></button></div>
-            <div class="mst-side-pick-sub">갤러리 <small>(움짤·짧은 영상도 돼요)</small></div>
+            <div class="mst-side-pick-sub">갤러리 <small>(움짤·짧은 영상도 돼요 · 꾹 누르면 지우기)</small></div>
             <div class="mst-side-grid mst-side-gallery"><div class="mst-side-note">불러오는 중…</div></div>
             <label class="mst-side-check mst-side-tags"><input type="checkbox" ${side.followTags ? 'checked' : ''}><span>답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</span></label>`;
         document.body.append(shadeEl, pickerEl);
@@ -584,9 +585,67 @@ export function startSide(ctx) {
             ctx.saveData();
             later();
         });
+        // Hold a gallery picture to delete it (from SillyTavern's gallery, like its own delete).
+        let hold = null;
+        let held = false;
+        const endHold = () => {
+            if (hold) clearTimeout(hold.timer);
+            hold = null;
+        };
+        pickerEl.addEventListener('pointerdown', (e) => {
+            endHold();
+            held = false;
+            const cell = e.target.closest('.mst-side-cell[data-src="gallery"]');
+            if (!cell || e.button > 0) return;
+            hold = { cell, x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+                hold = null;
+                held = true;
+                askDelete(cell);
+            }, HOLD_MS) };
+        });
+        pickerEl.addEventListener('pointermove', (e) => {
+            if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) endHold();
+        });
+        for (const type of ['pointerup', 'pointercancel', 'pointerleave']) pickerEl.addEventListener(type, endHold);
+        // no "save image" menu on a long press
+        pickerEl.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('.mst-side-cell[data-src="gallery"]')) e.preventDefault();
+        });
+        async function askDelete(cell) {
+            const c = st();
+            const url = cell.dataset.url;
+            const what = `이 그림을 갤러리에서 지울까요?\n${cell.title || ''}`;
+            const yes = c.callGenericPopup ? await c.callGenericPopup(esc(what).replace(/\n/g, '<br>'), c.POPUP_TYPE.CONFIRM) : window.confirm(what);
+            if (!yes) return;
+            try {
+                const r = await fetch('/api/images/delete', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ path: url }) });
+                if (!r.ok) throw new Error(await r.text());
+                await c.eventSource.emit(c.eventTypes.MEDIA_ATTACHMENT_DELETED, url);
+            } catch (err) {
+                toastr.error(String(err?.message ?? err), '그림을 못 지웠어요');
+                return;
+            }
+            toastr.success('갤러리에서 지웠어요.');
+            const box = cell.parentElement;
+            cell.remove();
+            if (box && !box.querySelector('.mst-side-cell')) box.innerHTML = '<div class="mst-side-note">갤러리가 비어 있어요. 캐릭터 카드의 ⋯ → 갤러리에서 그림을 올리면 여기 나와요.</div>';
+            // the shown picture was this one: back to the card picture
+            const p = side.pick[ch.avatar];
+            if (p?.src === 'gallery' && p.url === url) {
+                side.pick[ch.avatar] = { src: 'card' };
+                pickerEl?.querySelector('.mst-side-cell[data-src="card"]')?.classList.add('on');
+                ctx.saveData();
+                later();
+            }
+        }
+
         pickerEl.addEventListener('click', (e) => {
             const cell = e.target.closest('.mst-side-cell');
             if (!cell) return;
+            if (held) {
+                held = false;
+                return;
+            }
             side.pick[ch.avatar] = cell.dataset.src === 'gallery' ? { src: 'gallery', url: cell.dataset.url } : { src: 'card' };
             ctx.saveData();
             closePicker();

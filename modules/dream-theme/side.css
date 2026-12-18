@@ -308,6 +308,9 @@ html.mst-dream #qr--bar {
     overflow: hidden;
     background: #E6EAF0;
     cursor: pointer;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 #mst-side-pick .mst-side-cell.on {

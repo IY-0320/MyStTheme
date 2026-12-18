@@ -164,6 +164,39 @@ async function run(browser) {
     await page.waitForTimeout(200);
     check('tap outside closes 바꾸기', !(await page.$('#mst-side-pick')));
 
+    // hold a gallery picture to delete it
+    await page.evaluate(async () => {
+        const c = SillyTavern.getContext();
+        const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        await fetch('/api/images/upload', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ image: png, format: 'png', ch_name: 'Seraphina', filename: 'mst-del' }) });
+    });
+    const cellSel = '#mst-side-pick .mst-side-cell[title="mst-del.png"]';
+    await page.click('#mst-side .mst-side-change');
+    await page.waitForSelector(cellSel, { timeout: 5000 });
+    await page.click(cellSel); // pick it, so deleting it falls back to the card
+    await waitSrc(page, 'mst-del');
+    await page.click('#mst-side .mst-side-change');
+    await page.waitForSelector(cellSel, { timeout: 5000 });
+    const cb = await page.locator(cellSel).boundingBox();
+    await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    await page.mouse.up();
+    await page.waitForSelector('.popup .popup-button-ok', { timeout: 3000 }).catch(() => {});
+    check('holding a gallery picture asks to delete it (window stays open)', !!(await page.$('.popup .popup-button-ok')) && !!(await page.$('#mst-side-pick')));
+    await page.click('.popup .popup-button-ok');
+    await page.waitForTimeout(800);
+    const after = await page.evaluate(async () => {
+        const c = SillyTavern.getContext();
+        const r = await fetch('/api/images/list', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ folder: 'Seraphina', type: 7 }) });
+        return { files: await r.json(), cell: !!document.querySelector('#mst-side-pick .mst-side-cell[title="mst-del.png"]'), card: !!document.querySelector('#mst-side-pick .mst-side-cell[data-src="card"].on') };
+    });
+    check('deleted from the gallery and from the window; card chosen again', !after.files.includes('mst-del.png') && !after.cell && after.card, JSON.stringify(after));
+    await page.waitForTimeout(600);
+    check('side panel no longer shows the deleted picture', !/mst-del/.test((await look(page)).src), (await look(page)).src);
+    await page.mouse.click(5, 5);
+    await page.waitForTimeout(200);
+
     // shortcuts
     await page.click('#mst-side [data-short="preset"]');
     await page.waitForTimeout(700);
