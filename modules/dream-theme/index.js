@@ -41,7 +41,7 @@ import { startPreset } from './preset.js';
 import { startDrawers } from './drawers.js';
 import { startLobby } from './lobby.js';
 
-const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&display=swap';
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&family=VT323&display=swap';
 
 // Small line icons that float in the background: [left %, top %, size px, color, rotate deg, path]
 const ICONS = [
@@ -53,6 +53,17 @@ const ICONS = [
     [90, 76, 14, '#A9C7BE', 0, 'M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8 7.4 18.3l.9-5.2-3.8-3.6 5.2-.7z'],
 ];
 
+// Odd little lines that float in the empty space (weirdcore decoration, one per load)
+const WC_CAPTIONS = [
+    '출구는 저쪽이에요 →',
+    '아무도 없는데 불이 켜져 있어',
+    '너 아직 자고 있어',
+    '이 복도는 어디로 이어질까',
+    '물이 따뜻해요. 들어와요.',
+    '돌아갈 수 없어도 괜찮아',
+    '전에도 여기 왔었지?',
+];
+
 function sceneHtml() {
     const icons = ICONS.map(([x, y, size, color, rot, d]) => `<svg class="mst-dream-icon" viewBox="0 0 24 24" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;stroke:${color};transform:rotate(${rot}deg)"><path d="${d}"></path></svg>`).join('');
     return `<div class="mst-dream-rainbow"></div>
@@ -61,7 +72,11 @@ function sceneHtml() {
         ${icons}
         <div class="mst-dream-grain"></div>
         <div class="mst-dream-leak"></div>
-        <div class="mst-dream-sparkle"></div>`;
+        <div class="mst-dream-sparkle"></div>
+        <div class="mst-wc-cloud mst-wc-c1"></div>
+        <div class="mst-wc-cloud mst-wc-c2"></div>
+        <div class="mst-wc-cap">${WC_CAPTIONS[Math.floor(Math.random() * WC_CAPTIONS.length)]}</div>
+        <div class="mst-wc-vignette"></div>`;
 }
 
 function applyOptions(ctx) {
