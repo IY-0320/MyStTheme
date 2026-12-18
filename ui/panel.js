@@ -195,6 +195,12 @@ function panelHtml({ device, safe, version }) {
                             ${safe.active ? '' : '<button type="button" class="menu_button" data-action="safe-on">세이프 모드로 다시 시작</button>'}
                         </div>
                         <div class="mst-diag" data-role="diag"></div>
+                        <div class="mst-hint">무거운 CSS 규칙 세기: 테마·확장 CSS 가운데 화면을 자주 통째로 다시 계산하게 하는 규칙(body:has 같은 것)을 세요. 한 번만 세고 아무것도 바꾸지 않아요.</div>
+                        <div class="mst-buttons">
+                            <button type="button" class="menu_button" data-action="css-count">무거운 CSS 규칙 세기</button>
+                            <button type="button" class="menu_button" data-action="css-copy" hidden>결과 복사</button>
+                        </div>
+                        <textarea class="text_pole mst-log" data-role="css-count" readonly rows="8" hidden></textarea>
                     </div>
                 </details>
 
@@ -391,6 +397,19 @@ export async function mountPanel(env) {
             case 'log-clear':
                 clearEntries();
                 break;
+            case 'css-count': {
+                const { heavyCssReport } = await import('./css-check.js');
+                const box = $('[data-role="css-count"]');
+                box.value = heavyCssReport().text;
+                box.hidden = false;
+                $('[data-action="css-copy"]').hidden = false;
+                break;
+            }
+            case 'css-copy': {
+                const ok = await copyText(String($('[data-role="css-count"]').value || ''));
+                toast(ok ? 'success' : 'warning', ok ? '결과를 복사했어요.' : '복사하지 못했어요. 칸을 길게 눌러 직접 복사해 주세요.');
+                break;
+            }
             case 'safe-on':
                 setSafeModeAndReload(true);
                 break;
