@@ -220,6 +220,10 @@ html.mst-dream.mst-dream-notop #top-bar {
 html.mst-dream.mst-dream-notop #top-settings-holder {
     height: 0 !important;
     overflow: visible;
+    /* The user's Android web view app paints the phone's top and bottom bars with this element's color
+       (it reads it once SillyTavern is ready and again when the app comes back to the front).
+       The bar is hidden here, so give it the color of the page instead of SillyTavern's near-white tint. */
+    background-color: #E8E8EE !important;
 }
 
 html.mst-dream.mst-dream-notop #top-settings-holder > .drawer > .drawer-toggle {

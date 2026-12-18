@@ -124,9 +124,19 @@ async function run(browser) {
     const icon = await page.evaluate(() => {
         const i = document.querySelector('#icb_input_translate > i');
         const cs = getComputedStyle(i, '::before');
-        return { mask: (cs.webkitMaskImage || cs.maskImage || '').slice(0, 30), content: cs.content, w: i.getBoundingClientRect().width, color: getComputedStyle(i).color };
+        return { mask: (cs.webkitMaskImage || cs.maskImage || '').slice(0, 30), content: cs.content, w: Math.round(parseFloat(cs.width)), color: getComputedStyle(i).color };
     });
-    check('Interpres translate icon: our thin-line picture in the theme ink', icon.mask.startsWith('url("data:image/svg') && icon.w === 22 && icon.color === 'rgb(91, 102, 129)', JSON.stringify(icon));
+    // 0.1.55: the thin line icons (icons.css, Lucide) draw it like every other input icon
+    check('Interpres translate icon: thin line picture in the theme ink', icon.mask.startsWith('url("data:image/svg') && icon.w === 20 && icon.color === 'rgb(91, 102, 129)', JSON.stringify(icon));
+    const others = await page.evaluate(() => {
+        const f = document.getElementById('rightSendForm');
+        const d = document.createElement('div'); d.innerHTML = '<i class="fa-solid fa-plug"></i>'; f.prepend(d);
+        const cs = getComputedStyle(d.firstElementChild, '::before');
+        const send = getComputedStyle(document.getElementById('send_but'), '::before');
+        const v = [(cs.webkitMaskImage || cs.maskImage || '').includes('svg'), cs.content, (send.webkitMaskImage || send.maskImage || '').includes('svg')];
+        d.remove(); return v;
+    });
+    check('other input icons (plug, send arrow) become thin line pictures', others[0] && others[1] === '""' && others[2], JSON.stringify(others));
 
     await setOption(page, 'inputRows', 'single');
     await page.waitForTimeout(400);

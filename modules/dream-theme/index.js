@@ -138,7 +138,7 @@ export async function enable(ctx) {
     // SillyTavern writes its blur tint there whenever a theme is applied: keep ours on top and give
     // back the latest one it wrote when the theme turns off.
     if (meta) {
-        const OURS = '#E2E5EC';
+        const OURS = '#E8E8EE';
         let theirs = meta.getAttribute('content');
         const keep = new MutationObserver(() => {
             const now = meta.getAttribute('content');
@@ -176,9 +176,7 @@ export async function enable(ctx) {
     defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
     defs.innerHTML = `
         <filter id="mst-wc-wave" x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3" result="t">
-                <animate attributeName="baseFrequency" dur="14s" values="0.012 0.04;0.016 0.05;0.012 0.04" repeatCount="indefinite"/>
-            </feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3" result="t"/>
             <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
         <filter id="mst-wc-wave-still" x="-5%" y="-5%" width="110%" height="110%">

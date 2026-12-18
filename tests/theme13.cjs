@@ -115,9 +115,23 @@ async function run(browser) {
     check('time: small, in the theme lavender', on.timeSize === '12px|rgb(167, 157, 198)', on.timeSize);
     check('"speech" glows, *thought* is foggy', on.q !== 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
     check('code block: old pixel window (memo.txt, NE.SE, pixel buttons), no gradient fill', on.win === '"memo.txt"|"NE.SE ⇕"' && on.winBtns && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.winBtns, on.codeBg, on.preImg]));
-    check('status bar color matches the sky', on.meta === '#E2E5EC', on.meta);
+    check('status bar color matches the sky', on.meta === '#E8E8EE', on.meta);
+    // the user's Android web view app colors the phone's bars from #top-settings-holder
+    const holder = await page.evaluate(() => getComputedStyle(document.getElementById('top-settings-holder')).backgroundColor);
+    check('phone app bar color: hidden top bar holder carries the page color', holder === 'rgb(232, 232, 238)', holder);
+    // phones ran hot (0.1.55): no moving SVG ripple, no animated filters, the band without blur or blend
+    const heat = await page.evaluate(() => {
+        const band = document.querySelector('#mst-dream-scene .mst-wc-band');
+        const bcs = band ? getComputedStyle(band) : null;
+        const sheets = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } });
+        const flat = (rules) => rules.flatMap((r) => r.cssRules ? [r, ...flat([...r.cssRules])] : [r]);
+        const kf = flat(sheets).filter((r) => r.type === CSSRule.KEYFRAMES_RULE && r.name.startsWith('mst-wc-'));
+        const filterKf = kf.filter((r) => [...r.cssRules].some((k) => k.style.filter)).map((r) => r.name);
+        return { animate: document.querySelectorAll('#mst-wc-defs animate').length, band: bcs ? [bcs.filter, bcs.mixBlendMode] : null, filterKf };
+    });
+    check('no moving SVG ripple, no keyframes that animate a filter, band without blur or blend', heat.animate === 0 && heat.filterKf.length === 0 && (!heat.band || (heat.band[0] === 'none' && heat.band[1] === 'normal')), JSON.stringify(heat));
     const metaAfterSt = await page.evaluate(async () => { document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgba(255, 255, 255, 1)'); await new Promise((r) => setTimeout(r, 50)); return document.querySelector('meta[name="theme-color"]').getAttribute('content'); });
-    check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E2E5EC', metaAfterSt);
+    check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E8E8EE', metaAfterSt);
     check('haze only on the sides (no white bands at top and bottom)', /inset/.test(on.haze) && !/0px 0px 28px/.test(on.haze), on.haze);
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
@@ -190,7 +204,7 @@ async function run(browser) {
     const off = await page.evaluate(() => getComputedStyle(document.querySelector('#chat .mes[mesid="0"]'), '::after').backgroundImage);
     check('theme off: no clouds', off === 'none', off);
     const metaOff = await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'));
-    check('theme off: status bar color back to SillyTavern\'s', !!metaOff && metaOff !== '#E2E5EC', metaOff);
+    check('theme off: status bar color back to SillyTavern\'s', !!metaOff && metaOff !== '#E8E8EE', metaOff);
     await page.evaluate(async (FILE) => {
         const c = SillyTavern.getContext();
         await fetch('/api/chats/delete', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ chatfile: `${FILE}.jsonl`, avatar_url: 'default_Seraphina.png' }) });
