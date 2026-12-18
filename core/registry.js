@@ -415,6 +415,16 @@ export const MODULES = [
         ],
     },
     {
+        id: 'wi-phone',
+        name: '월드북 폰 화면',
+        desc: '폰에서 월드북 항목을 두 줄로 줄여 보여 줘요(1줄: 열기·켜기·제목·상태, 2줄: 위치·깊이·순서·확률과 옮기기·복사·지우기). 연 항목의 칸들도 촘촘하게 놓아요.',
+        replaces: ['바이바이 보물상자: 世界书新布局 (월드북 새 화면)'],
+        category: 'convenience',
+        css: true,
+        enabled: false,
+        devices: Object.freeze({ pc: false, tablet: true, phone: true }),
+    },
+    {
         id: 'preset-folders',
         name: '프리셋 폴더',
         desc: '채팅 완성 프리셋 칸을 누르면 폴더로 묶인 목록이 펼쳐져요. 내 폴더·이름별 보기, 즐겨찾기, 찾기(초성도 돼요), 지난 버전 접기가 있어요. 입력창 버튼으로 채팅에서 바로 바꿔요. breeze에서 만든 폴더는 처음 켤 때 한 번 가져와요.',

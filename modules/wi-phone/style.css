@@ -1,0 +1,193 @@
+/* ---------- a closed entry: two lines ---------- */
+
+#world_popup_entries_list .world_entry .inline-drawer-header {
+    display: grid !important;
+    grid-template-columns: 26px 26px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 4px;
+    row-gap: 4px;
+    align-items: center;
+    padding: 4px 2px !important;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-header > .world_entry_thin_controls,
+#world_popup_entries_list .world_entry .world_entry_thin_controls > .flex-container,
+#world_popup_entries_list .world_entry .WIEntryTitleAndStatus {
+    display: contents !important;
+}
+
+#world_popup_entries_list .world_entry .world_entry_thin_controls > .inline-drawer-toggle {
+    grid-row: 1;
+    grid-column: 1;
+    font-size: 18px;
+    margin: 0;
+}
+
+#world_popup_entries_list .world_entry .world_entry_thin_controls .killSwitch {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 18px;
+    margin: 0;
+}
+
+#world_popup_entries_list .world_entry .WIEntryTitleAndStatus > .flex-container {
+    grid-row: 1;
+    grid-column: 3;
+    min-width: 0;
+}
+
+#world_popup_entries_list .world_entry .WIEntryTitleAndStatus textarea[name="comment"] {
+    min-height: 32px;
+    height: 32px;
+    padding: 4px 8px;
+    font-size: 14px;
+    line-height: 22px;
+    resize: none;
+}
+
+#world_popup_entries_list .world_entry .WIEntryTitleAndStatus select[name="entryStateSelector"] {
+    grid-row: 1;
+    grid-column: 4;
+    height: 32px;
+    padding: 0 18px 0 4px;
+    font-size: 14px;
+}
+
+/* line 2: the numbers and the three buttons in one row */
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: flex !important;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls > .world_entry_form_control {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
+    margin: 0 !important;
+    min-width: 0;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls > [name="PositionBlock"] {
+    flex: 1 1 auto;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls .WIEntryHeaderTitleMobile {
+    display: block !important;
+    font-size: 10px;
+    line-height: 12px;
+    opacity: 0.65;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls :is(select, input) {
+    height: 30px;
+    min-height: 30px;
+    font-size: 13px;
+    padding: 0 6px;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls select[name="position"] {
+    width: 100%;
+    padding-right: 16px;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls input:is([name="depth"], [name="order"], [name="probability"]) {
+    width: 46px !important;
+    max-width: 46px;
+    text-align: center;
+}
+
+/* depth only takes room when the position uses it (SillyTavern hides the field otherwise) */
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls > .world_entry_form_control:has(> input[name="depth"]:is([style*="hidden"], [style*="none"])) {
+    display: none !important;
+}
+
+/* ⇄ ⧉ 🗑 sit at the end of line 2 */
+#world_popup_entries_list .world_entry .inline-drawer-header > :is(.move_entry_button, .duplicate_entry_button, .delete_entry_button) {
+    grid-row: 2;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    align-self: end;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-header {
+    grid-template-columns: 26px 26px minmax(0, 1fr) auto auto auto;
+}
+
+#world_popup_entries_list .world_entry .WIEntryTitleAndStatus > .flex-container {
+    grid-column: 3 / 6;
+}
+
+#world_popup_entries_list .world_entry .WIEntryTitleAndStatus select[name="entryStateSelector"] {
+    grid-column: 6;
+}
+
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls {
+    grid-column: 1 / 4;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-header > .move_entry_button {
+    grid-column: 4;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-header > .duplicate_entry_button {
+    grid-column: 5;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-header > .delete_entry_button {
+    grid-column: 6;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-header > .drag-handle {
+    display: none;
+}
+
+/* ---------- the open part, tighter ---------- */
+
+#world_popup_entries_list .world_entry .inline-drawer-content {
+    padding: 4px 2px 8px;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-content :is(small, label, .world_entry_form_control > span) {
+    font-size: 12px;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-content .world_entry_form_control {
+    margin: 2px 0;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-content :is(input.text_pole, select.text_pole) {
+    min-height: 30px;
+    font-size: 13px;
+}
+
+/* the four "use global" boxes: two per line */
+#world_popup_entries_list .world_entry .inline-drawer-content .flex-container:has(> .world_entry_form_control > select[name="caseSensitive"]) {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 6px;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-content label.checkbox {
+    font-size: 12px;
+    gap: 4px;
+}
+
+#world_popup_entries_list .world_entry .inline-drawer-content textarea[name="content"] {
+    font-size: 14px;
+    line-height: 1.45;
+}
