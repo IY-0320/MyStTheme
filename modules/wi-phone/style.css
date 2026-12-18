@@ -89,7 +89,8 @@
     margin: 0;
 }
 
-#world_popup_entries_list .world_entry .WIEnteryHeaderControls :is(select, input) {
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls select,
+#world_popup_entries_list .world_entry .WIEnteryHeaderControls input {
     height: 30px;
     min-height: 30px;
     font-size: 13px;
@@ -113,7 +114,9 @@
 }
 
 /* ⇄ ⧉ 🗑 sit at the end of line 2 */
-#world_popup_entries_list .world_entry .inline-drawer-header > :is(.move_entry_button, .duplicate_entry_button, .delete_entry_button) {
+#world_popup_entries_list .world_entry .inline-drawer-header > .move_entry_button,
+#world_popup_entries_list .world_entry .inline-drawer-header > .duplicate_entry_button,
+#world_popup_entries_list .world_entry .inline-drawer-header > .delete_entry_button {
     grid-row: 2;
     width: 30px;
     height: 30px;
@@ -162,7 +165,9 @@
     padding: 4px 2px 8px;
 }
 
-#world_popup_entries_list .world_entry .inline-drawer-content :is(small, label, .world_entry_form_control > span) {
+#world_popup_entries_list .world_entry .inline-drawer-content :where(small):not(.mst-x):not(mst-x),
+#world_popup_entries_list .world_entry .inline-drawer-content :where(label):not(.mst-x):not(mst-x),
+#world_popup_entries_list .world_entry .inline-drawer-content :where(.world_entry_form_control > span):not(.mst-x):not(mst-x) {
     font-size: 12px;
 }
 
@@ -170,7 +175,8 @@
     margin: 2px 0;
 }
 
-#world_popup_entries_list .world_entry .inline-drawer-content :is(input.text_pole, select.text_pole) {
+#world_popup_entries_list .world_entry .inline-drawer-content input.text_pole,
+#world_popup_entries_list .world_entry .inline-drawer-content select.text_pole {
     min-height: 30px;
     font-size: 13px;
 }

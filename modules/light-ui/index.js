@@ -15,21 +15,46 @@ const STYLE_ID = 'mst-light-ui';
 
 const CSS = {
     effects: `
-html:not(.mst-dream) :is(#top-bar, #send_form, .drawer-content, #left-nav-panel, #right-nav-panel, .popup, #character_popup, #dialogue_popup, .mes, #chat) {
+html:not(.mst-dream) #top-bar,
+html:not(.mst-dream) #send_form,
+html:not(.mst-dream) :where(.drawer-content):not(#mst-x),
+html:not(.mst-dream) #left-nav-panel,
+html:not(.mst-dream) #right-nav-panel,
+html:not(.mst-dream) :where(.popup):not(#mst-x),
+html:not(.mst-dream) #character_popup,
+html:not(.mst-dream) #dialogue_popup,
+html:not(.mst-dream) :where(.mes):not(#mst-x),
+html:not(.mst-dream) #chat {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
 }
-html:not(.mst-dream) :is(#chat .mes, .menu_button, .drawer-content, .list-group-item, #send_form) {
+html:not(.mst-dream) :where(#chat .mes):not(#mst-x):not(.mst-x),
+html:not(.mst-dream) :where(.menu_button):not(#mst-x):not(.mst-x),
+html:not(.mst-dream) :where(.drawer-content):not(#mst-x):not(.mst-x),
+html:not(.mst-dream) :where(.list-group-item):not(#mst-x):not(.mst-x),
+html:not(.mst-dream) :where(#send_form):not(#mst-x):not(.mst-x) {
     box-shadow: none !important;
 }
-html:not(.mst-dream) :is(#chat .mes_text, .menu_button, .drawer-content) {
+html:not(.mst-dream) :where(#chat .mes_text):not(#mst-x):not(.mst-x),
+html:not(.mst-dream) :where(.menu_button):not(#mst-x):not(.mst-x),
+html:not(.mst-dream) :where(.drawer-content):not(#mst-x):not(.mst-x) {
     text-shadow: none !important;
 }
-:is(.drawer-content, .menu_button, .list-group-item, .inline-drawer-content, #chat .mes) {
+:where(.drawer-content):not(#mst-x):not(.mst-x),
+:where(.menu_button):not(#mst-x):not(.mst-x),
+:where(.list-group-item):not(#mst-x):not(.mst-x),
+:where(.inline-drawer-content):not(#mst-x):not(.mst-x),
+:where(#chat .mes):not(#mst-x):not(.mst-x) {
     transition-duration: 0.12s !important;
 }`,
     scroll: `
-:is(#chat, .completion_prompt_manager_list, .drawer-content, .popup-content, .scrollableInner, #rm_print_characters_block, .inline-drawer-content) {
+#chat,
+:where(.completion_prompt_manager_list):not(#mst-x),
+:where(.drawer-content):not(#mst-x),
+:where(.popup-content):not(#mst-x),
+:where(.scrollableInner):not(#mst-x),
+#rm_print_characters_block,
+:where(.inline-drawer-content):not(#mst-x) {
     overscroll-behavior: contain;
 }`,
     layout: `
@@ -46,7 +71,18 @@ html:not(.mst-dream) :is(#chat .mes_text, .menu_button, .drawer-content) {
 }`,
     touch: `
 @media (pointer: coarse) {
-    :is(button, .menu_button, .interactable, .drawer-icon, .mes_button, .swipe_left, .swipe_right, #send_textarea, input, select, label, a) {
+    :where(button):not(#mst-x),
+:where(.menu_button):not(#mst-x),
+:where(.interactable):not(#mst-x),
+:where(.drawer-icon):not(#mst-x),
+:where(.mes_button):not(#mst-x),
+:where(.swipe_left):not(#mst-x),
+:where(.swipe_right):not(#mst-x),
+#send_textarea,
+:where(input):not(#mst-x),
+:where(select):not(#mst-x),
+:where(label):not(#mst-x),
+:where(a):not(#mst-x) {
         touch-action: manipulation;
     }
     * {
@@ -55,13 +91,18 @@ html:not(.mst-dream) :is(#chat .mes_text, .menu_button, .drawer-content) {
     html, body {
         overscroll-behavior-y: none;
     }
-    :is(.menu_button, .mes_button, .list-group-item):hover {
+    .menu_button:hover,
+.mes_button:hover,
+.list-group-item:hover {
         transition: none !important;
     }
 }`,
     render: `
 @media (max-width: 1000px) and (hover: none) and (pointer: coarse) {
-    :is(#chat .mes, .menu_button, .list-group-item, .mes_button) {
+    :where(#chat .mes):not(#mst-x):not(.mst-x),
+:where(.menu_button):not(#mst-x):not(.mst-x),
+:where(.list-group-item):not(#mst-x):not(.mst-x),
+:where(.mes_button):not(#mst-x):not(.mst-x) {
         transition-duration: 0.01s !important;
     }
 }`,

@@ -183,12 +183,18 @@ html.mst-dream #mst-loading.mst-ld-out {
     90% { transform: none; }
 }
 
-html.mst-dream.mst-dream-still #mst-loading :is(.mst-ld-cloud, .mst-ld-shard, .mst-ld-kao, .mst-ld-noise) {
+html.mst-dream.mst-dream-still #mst-loading .mst-ld-cloud,
+html.mst-dream.mst-dream-still #mst-loading .mst-ld-shard,
+html.mst-dream.mst-dream-still #mst-loading .mst-ld-kao,
+html.mst-dream.mst-dream-still #mst-loading .mst-ld-noise {
     animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #mst-loading :is(.mst-ld-cloud, .mst-ld-shard, .mst-ld-kao, .mst-ld-noise) {
+    #mst-loading .mst-ld-cloud,
+#mst-loading .mst-ld-shard,
+#mst-loading .mst-ld-kao,
+#mst-loading .mst-ld-noise {
         animation: none;
     }
 }

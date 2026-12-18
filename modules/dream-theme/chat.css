@@ -156,7 +156,8 @@ html.mst-dream #chat .mes .swipes-counter {
 }
 
 /* Option: no swipe arrows and counter under the bubbles. */
-html.mst-dream.mst-dream-noswipe #chat .mes :is(.swipe_left, .swipeRightBlock) {
+html.mst-dream.mst-dream-noswipe #chat .mes .swipe_left,
+html.mst-dream.mst-dream-noswipe #chat .mes .swipeRightBlock {
     display: none !important;
 }
 

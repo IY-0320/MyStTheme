@@ -397,7 +397,8 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after {
 }
 
 /* the picture itself, slightly washed out with a color split, like an old tape */
-html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo :is(img, video) {
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo img,
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo video {
     filter: saturate(0.85) contrast(0.95) brightness(1.04) drop-shadow(-1.5px 0 rgba(90, 205, 215, 0.35)) drop-shadow(1.5px 0 rgba(235, 120, 190, 0.35));
     will-change: transform;
     transform-origin: 50% 100%;
@@ -513,7 +514,9 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
 }
 
 /* SillyTavern's drawers: a photo strip on top (pink house or balloon office) */
-html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #right-nav-panel)::before {
+html.mst-dream:not(.mst-dream-nodeco) :where(.drawer-content):not(#mst-x)::before,
+html.mst-dream:not(.mst-dream-nodeco) #left-nav-panel::before,
+html.mst-dream:not(.mst-dream-nodeco) #right-nav-panel::before {
     content: "";
     display: block;
     flex: none;
@@ -524,7 +527,10 @@ html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #rig
     box-shadow: var(--mst-ph-edge);
 }
 
-html.mst-dream:not(.mst-dream-nodeco) :is(#left-nav-panel, #rm_api_block, #WorldInfo, #Backgrounds)::before {
+html.mst-dream:not(.mst-dream-nodeco) #left-nav-panel::before,
+html.mst-dream:not(.mst-dream-nodeco) #rm_api_block::before,
+html.mst-dream:not(.mst-dream-nodeco) #WorldInfo::before,
+html.mst-dream:not(.mst-dream-nodeco) #Backgrounds::before {
     background-image: url("img/ph-pinkhouse.webp");
     background-position: center 45%;
 }
@@ -617,7 +623,8 @@ html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #m
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-name,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) .mst-dream-arch,
-html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo :is(img, video),
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo img,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo video,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
@@ -633,20 +640,21 @@ html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) .m
 
 @media (prefers-reduced-motion: reduce) {
     html.mst-dream:not(.mst-dream-nodeco) #chat .mes::before,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes::after,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-name,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
-    html.mst-dream:not(.mst-dream-nodeco) .mst-dream-arch,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo :is(img, video),
-    html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
-    html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes::after,
+html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote,
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-name,
+html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
+html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
+html.mst-dream:not(.mst-dream-nodeco) .mst-dream-arch,
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo img,
+html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo video,
+html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
+html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
         animation: none !important;
     }
 }
@@ -669,7 +677,8 @@ html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bn .ch_
     animation: mst-wc-b-slice 0.45s steps(1) 1 !important;
 }
 
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text :is(blockquote, pre) {
+html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text blockquote,
+html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text pre {
     animation: mst-wc-b-glitch 0.4s steps(1) 1 !important;
 }
 
@@ -689,7 +698,9 @@ html.mst-dream.mst-dream-gentle.mst-wc-b-cap:not(.mst-dream-nodeco) #mst-dream-s
     animation: mst-wc-b-cap 2.4s ease-in-out 1 !important;
 }
 
-html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :is(.mst-dream-arch, #mst-side .mst-side-photo :is(img, video)) {
+html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :where(.mst-dream-arch):not(#mst-x):not(.mst-x):not(mst-x),
+html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :where(#mst-side .mst-side-photo img):not(#mst-x):not(.mst-x):not(mst-x),
+html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :where(#mst-side .mst-side-photo video):not(#mst-x):not(.mst-x):not(mst-x) {
     animation: mst-wc-sway 2.6s ease-in-out 1 !important;
 }
 

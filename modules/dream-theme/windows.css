@@ -53,7 +53,10 @@ html.mst-dream .mst-fm {
 
 /* ---------- windows ---------- */
 
-html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-popup.mst-pf-pop),
+html.mst-dream :where(.mst-cs):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-fm):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-pfw):not(.mst-x):not(.mst-x),
+html.mst-dream .mst-popup.mst-pf-pop,
 html.mst-dream #select_chat_popup {
     color: var(--mst-w-ink);
     background: var(--mst-w-bg);
@@ -64,7 +67,8 @@ html.mst-dream #select_chat_popup {
 }
 
 /* bottom sheets on the phone: round on top only */
-html.mst-dream :is(.mst-fm.mst-fm-sheet, .mst-pfw.mst-pfw-narrow) {
+html.mst-dream .mst-fm.mst-fm-sheet,
+html.mst-dream .mst-pfw.mst-pfw-narrow {
     border-radius: 26px 26px 0 0;
     border-bottom: 0;
 }
@@ -74,35 +78,58 @@ html.mst-dream .mst-popup.mst-pf-pop.mst-pf-pop {
 }
 
 /* the grab handle */
-html.mst-dream :is(.mst-cs-handle, .mst-fm-grip::after, .mst-pfw-handle, .mst-pfw-narrow .mst-pfw-handle::after) {
+html.mst-dream :where(.mst-cs-handle):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-grip::after):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-pfw-handle):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-pfw-narrow .mst-pfw-handle::after):not(.mst-x):not(.mst-x):not(mst-x) {
     background-color: #DCD3E6;
 }
 
 /* titles */
-html.mst-dream :is(.mst-fm-title, .mst-pfw-title, .mst-cf-title, .mst-cs-toptitle) {
+html.mst-dream .mst-fm-title,
+html.mst-dream .mst-pfw-title,
+html.mst-dream .mst-cf-title,
+html.mst-dream .mst-cs-toptitle {
     font-weight: normal;
     font-size: 19px;
     color: var(--mst-w-ink);
 }
 
-html.mst-dream :is(.mst-fm-sub, .mst-fm-count, .mst-fm-hint, .mst-fm-note, .mst-cs-sub, .mst-cs-dim, .mst-pf-hint, .mst-pfw-hint, .mst-pfw-cap, .mst-cf-hint) {
+html.mst-dream .mst-fm-sub,
+html.mst-dream .mst-fm-count,
+html.mst-dream .mst-fm-hint,
+html.mst-dream .mst-fm-note,
+html.mst-dream .mst-cs-sub,
+html.mst-dream .mst-cs-dim,
+html.mst-dream .mst-pf-hint,
+html.mst-dream .mst-pfw-hint,
+html.mst-dream .mst-pfw-cap,
+html.mst-dream .mst-cf-hint {
     color: var(--mst-w-dim);
 }
 
 /* round icon buttons in the header and tool rows */
-html.mst-dream :is(.mst-cs-tool, .mst-fm-icon, .mst-pf-tool, .mst-pfw-tool) {
+html.mst-dream .mst-cs-tool,
+html.mst-dream .mst-fm-icon,
+html.mst-dream .mst-pf-tool,
+html.mst-dream .mst-pfw-tool {
     border-radius: 50%;
     color: var(--mst-w-sub);
 }
 
-html.mst-dream :is(.mst-cs-tool, .mst-pf-tool, .mst-pfw-tool)[aria-pressed="true"] {
+html.mst-dream .mst-cs-tool[aria-pressed="true"],
+html.mst-dream .mst-pf-tool[aria-pressed="true"],
+html.mst-dream .mst-pfw-tool[aria-pressed="true"] {
     background: var(--mst-w-on);
     color: var(--mst-w-ink);
 }
 
 /* ---------- search boxes and inputs ---------- */
 
-html.mst-dream :is(.mst-cs-search, .mst-fm-search, .mst-pf-search, .mst-pfw-search) {
+html.mst-dream .mst-cs-search,
+html.mst-dream .mst-fm-search,
+html.mst-dream .mst-pf-search,
+html.mst-dream .mst-pfw-search {
     border: 0;
     border-radius: 20px;
     background: var(--mst-w-field);
@@ -115,7 +142,13 @@ html.mst-dream :is(.mst-cs-search, .mst-fm-search, .mst-pf-search, .mst-pfw-sear
     color: var(--mst-w-ink);
 }
 
-html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :is(input.text_pole, textarea.text_pole, select.text_pole, .mst-pfw-inp, .mst-pfw-ta, .mst-cs-mfield input, .mst-cs-tagnew input) {
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) input.text_pole,
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) textarea.text_pole,
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) select.text_pole,
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :where(.mst-pfw-inp):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :where(.mst-pfw-ta):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :where(.mst-cs-mfield input):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :where(.mst-cs-tagnew input):not(.mst-x):not(mst-x) {
     border: 1px solid var(--mst-w-line);
     border-radius: 14px;
     background: var(--mst-w-card);
@@ -124,7 +157,18 @@ html.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-cf-on) :is(inpu
 
 /* ---------- chips, tabs, segments ---------- */
 
-html.mst-dream :is(.mst-cs-chip, .mst-cs-layout, .mst-cs-seg, .mst-cs-typechip, .mst-fm-chip, .mst-fm-tabs button, .mst-fm-modes button, .mst-fm-seg button, .mst-fm-order, .mst-pfw-chip, .mst-cf-sort, .mst-cf-tag) {
+html.mst-dream :where(.mst-cs-chip):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cs-layout):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cs-seg):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cs-typechip):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-chip):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-tabs button):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-modes button):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-seg button):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-order):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-pfw-chip):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cf-sort):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cf-tag):not(.mst-x):not(mst-x) {
     border: 0;
     border-radius: 17px;
     background: var(--mst-w-soft);
@@ -132,14 +176,25 @@ html.mst-dream :is(.mst-cs-chip, .mst-cs-layout, .mst-cs-seg, .mst-cs-typechip, 
     box-shadow: none;
 }
 
-html.mst-dream :is(.mst-cs-chip.mst-cs-on, .mst-cs-layout[aria-pressed="true"], .mst-cs-seg.mst-cs-on, .mst-fm-chip.on, .mst-fm-tabs button.on, .mst-fm-modes button.on, .mst-fm-seg button.on, .mst-pfw-chip.mst-pfw-on) {
+html.mst-dream :where(.mst-cs-chip.mst-cs-on):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cs-layout[aria-pressed="true"]):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-cs-seg.mst-cs-on):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-chip.on):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-tabs button.on):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-modes button.on):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-fm-seg button.on):not(.mst-x):not(.mst-x):not(mst-x),
+html.mst-dream :where(.mst-pfw-chip.mst-pfw-on):not(.mst-x):not(.mst-x):not(mst-x) {
     background: var(--mst-w-on);
     color: var(--mst-w-ink);
     box-shadow: inset 0 0 0 1px #FFFFFF;
 }
 
 /* tab rows that were one grey strip: let each tab be its own pill */
-html.mst-dream :is(.mst-fm-tabs, .mst-fm-modes, .mst-fm-seg, .mst-cs-layouts, .mst-cs-segs) {
+html.mst-dream .mst-fm-tabs,
+html.mst-dream .mst-fm-modes,
+html.mst-dream .mst-fm-seg,
+html.mst-dream .mst-cs-layouts,
+html.mst-dream .mst-cs-segs {
     background: transparent;
     border: 0;
     gap: 6px;
@@ -147,7 +202,13 @@ html.mst-dream :is(.mst-fm-tabs, .mst-fm-modes, .mst-fm-seg, .mst-cs-layouts, .m
 
 /* ---------- buttons ---------- */
 
-html.mst-dream :is(.mst-cs-btn, .mst-cs-bulk, .mst-cs-pickbtn, .mst-fm-btn, .mst-fm-addreq, .mst-pfw-btn, .mst-cf-btn) {
+html.mst-dream .mst-cs-btn,
+html.mst-dream .mst-cs-bulk,
+html.mst-dream .mst-cs-pickbtn,
+html.mst-dream .mst-fm-btn,
+html.mst-dream .mst-fm-addreq,
+html.mst-dream .mst-pfw-btn,
+html.mst-dream .mst-cf-btn {
     border: 1px solid #E6DEEF;
     border-radius: 18px;
     background: var(--mst-w-card);
@@ -155,29 +216,45 @@ html.mst-dream :is(.mst-cs-btn, .mst-cs-bulk, .mst-cs-pickbtn, .mst-fm-btn, .mst
     box-shadow: none;
 }
 
-html.mst-dream :is(.mst-cs-btn.mst-cs-primary, .mst-fm-btn.main, .mst-pfw-pri, .mst-cf-pri) {
+html.mst-dream .mst-cs-btn.mst-cs-primary,
+html.mst-dream .mst-fm-btn.main,
+html.mst-dream :where(.mst-pfw-pri):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-cf-pri):not(.mst-x):not(.mst-x) {
     border: 0;
     background: var(--mst-w-main);
     color: #FFFFFF;
 }
 
-html.mst-dream :is(.mst-fm-btn.danger, .mst-pfw-danger, .mst-cf-danger, .mst-cs-danger) {
+html.mst-dream .mst-fm-btn.danger,
+html.mst-dream :where(.mst-pfw-danger):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-cf-danger):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-cs-danger):not(.mst-x):not(.mst-x) {
     color: var(--mst-w-danger);
 }
 
-html.mst-dream :is(.mst-pfw-danger-fill, .mst-cf-danger-fill) {
+html.mst-dream .mst-pfw-danger-fill,
+html.mst-dream .mst-cf-danger-fill {
     border: 0;
     background: #E9B8C6;
     color: #FFFFFF;
 }
 
-html.mst-dream :is(.mst-cs-pickbtn.mst-cs-on, .mst-pfw-btn[aria-pressed="true"]) {
+html.mst-dream .mst-cs-pickbtn.mst-cs-on,
+html.mst-dream .mst-pfw-btn[aria-pressed="true"] {
     background: var(--mst-w-on);
 }
 
 /* ---------- rows and cards ---------- */
 
-html.mst-dream :is(.mst-cs-line, .mst-fm-card, .mst-fm-box, .mst-fm-para, .mst-fm-patch, .mst-fm-rule, .mst-pf-row, .mst-pfw-srow, .mst-pfw-prow),
+html.mst-dream .mst-cs-line,
+html.mst-dream .mst-fm-card,
+html.mst-dream .mst-fm-box,
+html.mst-dream .mst-fm-para,
+html.mst-dream .mst-fm-patch,
+html.mst-dream .mst-fm-rule,
+html.mst-dream .mst-pf-row,
+html.mst-dream .mst-pfw-srow,
+html.mst-dream .mst-pfw-prow,
 html.mst-dream #select_chat_popup.mst-cf-on .select_chat_block {
     border: 1px solid transparent;
     border-radius: 18px;
@@ -186,11 +263,20 @@ html.mst-dream #select_chat_popup.mst-cf-on .select_chat_block {
     box-shadow: none;
 }
 
-html.mst-dream :is(.mst-cs-line:hover, .mst-fm-card:hover, .mst-pfw-srow:hover, .mst-pfw-prow:hover) {
+html.mst-dream .mst-cs-line:hover,
+html.mst-dream .mst-fm-card:hover,
+html.mst-dream .mst-pfw-srow:hover,
+html.mst-dream .mst-pfw-prow:hover {
     background: #FBF9FD;
 }
 
-html.mst-dream :is(.mst-pf-row.mst-pf-cur, .mst-pfw-srow.mst-pfw-on, .mst-pfw-prow.mst-pfw-cur, .mst-fm-para.picked, .mst-fm-para.open, .mst-fm-box.open, .mst-cs-mrow.mst-cs-open) {
+html.mst-dream .mst-pf-row.mst-pf-cur,
+html.mst-dream .mst-pfw-srow.mst-pfw-on,
+html.mst-dream .mst-pfw-prow.mst-pfw-cur,
+html.mst-dream .mst-fm-para.picked,
+html.mst-dream .mst-fm-para.open,
+html.mst-dream .mst-fm-box.open,
+html.mst-dream .mst-cs-mrow.mst-cs-open {
     background: var(--mst-w-pick);
     border-color: rgba(255, 255, 255, 0.85);
 }
@@ -212,7 +298,9 @@ html.mst-dream .mst-fm-num:not(.text_pole) {
 }
 
 /* row lists sit on the window, not in another box */
-html.mst-dream :is(.mst-cs-lines, .mst-fm-cards, .mst-pfw-list) {
+html.mst-dream .mst-cs-lines,
+html.mst-dream .mst-fm-cards,
+html.mst-dream .mst-pfw-list {
     gap: 8px;
 }
 
@@ -234,7 +322,9 @@ html.mst-dream .mst-cs-switch::after {
 
 /* ---------- small menus inside the windows ---------- */
 
-html.mst-dream :is(.mst-cs-menu, .mst-cs-tagmenu, .mst-pfw-menu) {
+html.mst-dream .mst-cs-menu,
+html.mst-dream .mst-cs-tagmenu,
+html.mst-dream .mst-pfw-menu {
     border: 1px solid rgba(255, 255, 255, 0.95);
     border-radius: 18px;
     background: var(--mst-w-bg);
@@ -242,17 +332,23 @@ html.mst-dream :is(.mst-cs-menu, .mst-cs-tagmenu, .mst-pfw-menu) {
     color: var(--mst-w-ink);
 }
 
-html.mst-dream :is(.mst-cs-mi, .mst-pfw-mitem) {
+html.mst-dream .mst-cs-mi,
+html.mst-dream .mst-pfw-mitem {
     border-radius: 12px;
 }
 
-html.mst-dream :is(.mst-cs-mi.mst-cs-on, .mst-cs-mi:hover, .mst-pfw-mitem:hover) {
+html.mst-dream .mst-cs-mi.mst-cs-on,
+html.mst-dream .mst-cs-mi:hover,
+html.mst-dream .mst-pfw-mitem:hover {
     background: var(--mst-w-soft);
 }
 
 /* ---------- bottom bars ---------- */
 
-html.mst-dream :is(.mst-fm-foot, .mst-pfw-bar, .mst-cs-cardfoot, .mst-cs-pickbar) {
+html.mst-dream .mst-fm-foot,
+html.mst-dream .mst-pfw-bar,
+html.mst-dream .mst-cs-cardfoot,
+html.mst-dream .mst-cs-pickbar {
     background: var(--mst-w-bg);
     border-top: 1px solid var(--mst-w-line);
 }
@@ -298,7 +394,8 @@ html.mst-dream .mst-wd {
 }
 
 /* windows and pop-ups */
-html.mst-dream :is(.mst-pr, .mst-wd) {
+html.mst-dream .mst-pr,
+html.mst-dream .mst-wd {
     color: var(--mst-w-ink);
     background: var(--mst-w-bg);
     border: 1px solid rgba(255, 255, 255, 0.95);
@@ -311,7 +408,9 @@ html.mst-dream .mst-pr.mst-pr-sheet {
     border-bottom: 0;
 }
 
-html.mst-dream :is(.mst-cl-pop, .mst-stamp-panel, .mst-wi-pop) {
+html.mst-dream .mst-cl-pop,
+html.mst-dream .mst-stamp-panel,
+html.mst-dream .mst-wi-pop {
     color: var(--mst-w-ink);
     background: var(--mst-w-bg);
     border: 1px solid rgba(255, 255, 255, 0.95);
@@ -320,22 +419,38 @@ html.mst-dream :is(.mst-cl-pop, .mst-stamp-panel, .mst-wi-pop) {
     font-family: var(--mainFontFamily);
 }
 
-html.mst-dream :is(.mst-cl-pop, .mst-wi-pop) {
+html.mst-dream .mst-cl-pop,
+html.mst-dream .mst-wi-pop {
     padding: 8px;
 }
 
 /* titles and quiet text */
-html.mst-dream :is(.mst-cl-title, .mst-stamp-head, .mst-pr-head) {
+html.mst-dream .mst-cl-title,
+html.mst-dream .mst-stamp-head,
+html.mst-dream .mst-pr-head {
     color: var(--mst-w-ink);
     font-weight: normal;
 }
 
-html.mst-dream :is(.mst-cl-sub, .mst-cl-sep-label, .mst-stamp-head .mst-stamp-sub, .mst-stamp-row span, .mst-stamp-empty, .mst-wi-legend, .mst-wi-book, .mst-pr-foot > small, .mst-wd-note, .mst-wd-sub) {
+html.mst-dream :where(.mst-cl-sub):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-cl-sep-label):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-stamp-head .mst-stamp-sub):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-stamp-row span):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-stamp-empty):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wi-legend):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wi-book):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-pr-foot > small):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wd-note):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wd-sub):not(.mst-x):not(.mst-x) {
     color: var(--mst-w-dim);
 }
 
 /* round icon buttons */
-html.mst-dream :is(.mst-cl-tool, .mst-cl-ic, .mst-pr-icon, .mst-wd-tool, .mst-stamp-head .mst-stamp-close) {
+html.mst-dream :where(.mst-cl-tool):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-cl-ic):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-pr-icon):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wd-tool):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-stamp-head .mst-stamp-close):not(.mst-x):not(.mst-x) {
     border-radius: 50%;
     color: var(--mst-w-sub);
 }
@@ -345,17 +460,23 @@ html.mst-dream .mst-wd-tool[aria-pressed="true"] {
 }
 
 /* rows */
-html.mst-dream :is(.mst-cl-row, .mst-wi-item, .mst-pr-para, .mst-wr-hit) {
+html.mst-dream .mst-cl-row,
+html.mst-dream .mst-wi-item,
+html.mst-dream .mst-pr-para,
+html.mst-dream .mst-wr-hit {
     border-radius: 14px;
     color: var(--mst-w-ink);
 }
 
-html.mst-dream :is(.mst-cl-row.mst-cl-on, .mst-pr-para.mst-pr-on) {
+html.mst-dream .mst-cl-row.mst-cl-on,
+html.mst-dream .mst-pr-para.mst-pr-on {
     background: var(--mst-w-pick);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 
-html.mst-dream :is(.mst-cl-pop:not(.mst-cl-editing) .mst-cl-row:hover, .mst-wi-item:hover, .mst-wr-hit:hover) {
+html.mst-dream :where(.mst-cl-pop:not(.mst-cl-editing) .mst-cl-row:hover):not(.mst-x):not(.mst-x):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wi-item:hover):not(.mst-x):not(.mst-x):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wr-hit:hover):not(.mst-x):not(.mst-x):not(.mst-x):not(.mst-x) {
     background: var(--mst-w-soft);
 }
 
@@ -365,19 +486,25 @@ html.mst-dream .mst-pr-para {
 }
 
 /* chips and pickers */
-html.mst-dream :is(.mst-pr-pick, .mst-wd-tab, .mst-wd-seg, .mst-wd-mini-btn, .mst-stamp-tag) {
+html.mst-dream .mst-pr-pick,
+html.mst-dream .mst-wd-tab,
+html.mst-dream .mst-wd-seg,
+html.mst-dream .mst-wd-mini-btn,
+html.mst-dream .mst-stamp-tag {
     border: 0;
     border-radius: 17px;
     background: var(--mst-w-soft);
     color: var(--mst-w-ink);
 }
 
-html.mst-dream :is(.mst-wd-tab.mst-wd-on, .mst-wd-seg.mst-wd-on) {
+html.mst-dream .mst-wd-tab.mst-wd-on,
+html.mst-dream .mst-wd-seg.mst-wd-on {
     background: var(--mst-w-on);
     box-shadow: inset 0 0 0 1px #FFFFFF;
 }
 
-html.mst-dream #chat :is(.mst-wi-chip, .mst-stamp-chip) {
+html.mst-dream #chat .mst-wi-chip,
+html.mst-dream #chat .mst-stamp-chip {
     border: 0;
     border-radius: 10px;
     background: var(--mst-w-soft);
@@ -385,7 +512,8 @@ html.mst-dream #chat :is(.mst-wi-chip, .mst-stamp-chip) {
 }
 
 /* buttons */
-html.mst-dream :is(.mst-pr-btn2, .mst-wr-btns .menu_button) {
+html.mst-dream :where(.mst-pr-btn2):not(.mst-x):not(.mst-x),
+html.mst-dream :where(.mst-wr-btns .menu_button):not(.mst-x):not(.mst-x) {
     border: 1px solid #E6DEEF;
     border-radius: 18px;
     background: var(--mst-w-card);
@@ -402,12 +530,17 @@ html.mst-dream .mst-pr-btn2[disabled] {
     opacity: 0.5;
 }
 
-html.mst-dream :is(.mst-cl-danger) {
+html.mst-dream .mst-cl-danger {
     color: var(--mst-w-danger);
 }
 
 /* inputs */
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :is(textarea, input[type="text"], input[type="search"], select, .mst-wd-inp, .text_pole) {
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(textarea):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) input[type="text"],
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) input[type="search"],
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(select):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(.mst-wd-inp):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(.text_pole):not(.mst-x):not(mst-x) {
     border: 1px solid var(--mst-w-line);
     border-radius: 14px;
     background: var(--mst-w-card);
@@ -494,7 +627,8 @@ html.mst-dream #mst-settings .mst-category-title {
     font-weight: normal;
 }
 
-html.mst-dream #mst-settings :is(.mst-status, .mst-chip) {
+html.mst-dream #mst-settings .mst-status,
+html.mst-dream #mst-settings .mst-chip {
     border: 0;
     background: var(--mst-w-soft);
     color: var(--mst-w-sub);
@@ -506,7 +640,8 @@ html.mst-dream #mst-settings .mst-chip[aria-pressed="true"] {
     color: var(--mst-w-ink);
 }
 
-html.mst-dream #mst-settings :is(.mst-safe, .mst-tools) {
+html.mst-dream #mst-settings .mst-safe,
+html.mst-dream #mst-settings .mst-tools {
     border: 1px solid var(--mst-w-line);
     border-radius: 18px;
     background: var(--mst-w-card);

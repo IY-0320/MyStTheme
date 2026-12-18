@@ -69,7 +69,8 @@ html.mst-dream.mst-lobby #chat {
 }
 
 /* the lobby's side panel shows me (the persona): buttons that need a character are left out */
-html.mst-dream #mst-side.mst-side-me :is(.mst-side-change, button[data-short="char"]) {
+html.mst-dream #mst-side.mst-side-me :where(.mst-side-change):not(.mst-x):not(mst-x),
+html.mst-dream #mst-side.mst-side-me button[data-short="char"] {
     display: none !important;
 }
 
@@ -79,7 +80,9 @@ html.mst-dream #mst-side.mst-side-me :is(.mst-side-change, button[data-short="ch
 /* .mst-lb-welcome: lobby.js, while #chat holds SillyTavern's welcome panel. Not #chat:has(> .welcomePanel):
    a :has() on #chat makes the browser restyle the whole chat on every change inside it (each streamed word). */
 html.mst-dream.mst-lobby.mst-lb-welcome #chat > .mes,
-html.mst-dream.mst-lobby .welcomePanel :is(.welcomeHeaderTitle, .welcomeShortcuts, .recentChatsTitle) {
+html.mst-dream.mst-lobby .welcomePanel .welcomeHeaderTitle,
+html.mst-dream.mst-lobby .welcomePanel .welcomeShortcuts,
+html.mst-dream.mst-lobby .welcomePanel .recentChatsTitle {
     display: none !important;
 }
 

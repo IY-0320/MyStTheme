@@ -57,7 +57,8 @@ html.mst-dream #mst-side .mst-side-photo::after {
     pointer-events: none;
 }
 
-html.mst-dream #mst-side .mst-side-photo :is(img, video) {
+html.mst-dream #mst-side .mst-side-photo img,
+html.mst-dream #mst-side .mst-side-photo video {
     display: block;
     width: 100%;
     height: 100%;
@@ -313,7 +314,8 @@ html.mst-dream #qr--bar {
     border-color: #8C78AE;
 }
 
-#mst-side-pick .mst-side-cell :is(img, video) {
+#mst-side-pick .mst-side-cell img,
+#mst-side-pick .mst-side-cell video {
     display: block;
     width: 100%;
     height: 100%;
@@ -483,7 +485,8 @@ html.mst-dream #qr--bar {
     cursor: grab;
 }
 
-#mst-side-pick .mst-side-fitbox :is(img, video) {
+#mst-side-pick .mst-side-fitbox img,
+#mst-side-pick .mst-side-fitbox video {
     display: block;
     width: 100%;
     height: 100%;

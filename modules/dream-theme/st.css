@@ -9,7 +9,9 @@
 
 /* ---------- the drawers: a floating card with a margin all round ---------- */
 
-html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) {
+html.mst-dream :where(.drawer-content):not(#mst-x),
+html.mst-dream #left-nav-panel,
+html.mst-dream #right-nav-panel {
     left: 8px !important;
     right: auto !important;
     width: calc(100vw - 16px) !important;
@@ -24,7 +26,9 @@ html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) {
 }
 
 /* top bar hidden: the drawers start near the top of the screen, not under the empty bar */
-html.mst-dream.mst-dream-notop :is(.drawer-content, #left-nav-panel, #right-nav-panel) {
+html.mst-dream.mst-dream-notop :where(.drawer-content):not(#mst-x),
+html.mst-dream.mst-dream-notop #left-nav-panel,
+html.mst-dream.mst-dream-notop #right-nav-panel {
     top: 8px !important;
 }
 
@@ -32,7 +36,8 @@ html.mst-dream.mst-dream-notop .drawer-content {
     max-height: calc(var(--mst-app-h, 100dvh) - 16px) !important;
 }
 
-html.mst-dream.mst-dream-notop :is(#left-nav-panel, #right-nav-panel).openDrawer {
+html.mst-dream.mst-dream-notop #left-nav-panel.openDrawer,
+html.mst-dream.mst-dream-notop #right-nav-panel.openDrawer {
     height: calc(var(--mst-app-h, 100dvh) - 16px) !important;
 }
 
@@ -67,12 +72,16 @@ html.mst-dream .inline-drawer-icon {
     color: var(--mst-w-sub);
 }
 
-html.mst-dream .drawer-content :is(h3, h4, h5) {
+html.mst-dream .drawer-content h3,
+html.mst-dream .drawer-content h4,
+html.mst-dream .drawer-content h5 {
     color: var(--mst-w-ink);
     font-weight: normal;
 }
 
-html.mst-dream .drawer-content :is(small, .notes-link, .toggle-description) {
+html.mst-dream .drawer-content :where(small):not(.mst-x),
+html.mst-dream .drawer-content .notes-link,
+html.mst-dream .drawer-content .toggle-description {
     color: var(--mst-w-dim);
 }
 
@@ -86,7 +95,12 @@ html.mst-dream :is(#left-nav-panel, #right-nav-panel) .menu_button:not(.fa-solid
     color: var(--mst-w-ink);
 }
 
-html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) :is(.text_pole, textarea, select, input[type="text"], input[type="search"], input[type="number"]) {
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) :where(.text_pole):not(.mst-x):not(mst-x),
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) :where(textarea):not(.mst-x):not(mst-x),
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) :where(select):not(.mst-x):not(mst-x),
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) input[type="text"],
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) input[type="search"],
+html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) input[type="number"] {
     border: 1px solid var(--mst-w-line);
     border-radius: 12px;
     background-color: var(--mst-w-card);
@@ -136,12 +150,16 @@ html.mst-dream input[type="range"]::-moz-range-thumb {
 
 /* ---------- character panel and editor ---------- */
 
-html.mst-dream #rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select) {
+html.mst-dream #rm_print_characters_block .character_select,
+html.mst-dream #rm_print_characters_block .group_select,
+html.mst-dream #rm_print_characters_block .bogus_folder_select {
     border-radius: 18px;
     margin: 3px 0;
 }
 
-html.mst-dream #rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select):hover {
+html.mst-dream #rm_print_characters_block .character_select:hover,
+html.mst-dream #rm_print_characters_block .group_select:hover,
+html.mst-dream #rm_print_characters_block .bogus_folder_select:hover {
     background-color: var(--mst-w-pick);
 }
 
@@ -151,7 +169,8 @@ html.mst-dream #right-nav-panel .tag:not(.actionable) {
     border-color: transparent;
 }
 
-html.mst-dream #right-nav-panel :is(.avatar img, #avatar_load_preview) {
+html.mst-dream #right-nav-panel :where(.avatar img):not(#mst-x),
+html.mst-dream #right-nav-panel #avatar_load_preview {
     border-radius: 50%;
 }
 

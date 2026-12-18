@@ -253,7 +253,19 @@ html.mst-dream:is(.mst-dream-still, .mst-dream-gentle) .mst-dream-sparkle {
 /* ---------- 4. SillyTavern boxes ---------- */
 
 /* No blur behind panels: the light theme does not need it and it repaints on every scroll. */
-html.mst-dream :is(#top-bar, #send_form, #chat, .drawer-content, .popup, .mes, #character_popup, #dialogue_popup, #left-nav-panel, #right-nav-panel, .inline-drawer, #shadow_popup, #shadow_select_chat_popup) {
+html.mst-dream #top-bar,
+html.mst-dream #send_form,
+html.mst-dream #chat,
+html.mst-dream :where(.drawer-content):not(#mst-x),
+html.mst-dream :where(.popup):not(#mst-x),
+html.mst-dream :where(.mes):not(#mst-x),
+html.mst-dream #character_popup,
+html.mst-dream #dialogue_popup,
+html.mst-dream #left-nav-panel,
+html.mst-dream #right-nav-panel,
+html.mst-dream :where(.inline-drawer):not(#mst-x),
+html.mst-dream #shadow_popup,
+html.mst-dream #shadow_select_chat_popup {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
 }
@@ -310,7 +322,9 @@ html.mst-dream #send_textarea {
     border: 0;
 }
 
-html.mst-dream ::selection {
+/* No html.mst-dream prefix: '::selection' is tried on every element, and the prefix made each
+   try walk up to <html>. This file only loads while the theme is on. */
+::selection {
     background: rgba(214, 205, 216, 0.75);
     color: #3A4560;
 }
@@ -325,12 +339,24 @@ html.mst-dream body {
 }
 
 /* Scrolling stays inside the box instead of dragging the page. */
-html.mst-dream :is(#chat, .drawer-content, .popup-content, #rm_print_characters_block, .scrollableInner) {
+html.mst-dream #chat,
+html.mst-dream :where(.drawer-content):not(#mst-x),
+html.mst-dream :where(.popup-content):not(#mst-x),
+html.mst-dream #rm_print_characters_block,
+html.mst-dream :where(.scrollableInner):not(#mst-x) {
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
 }
 
 /* Fewer transitions on the parts that are touched a lot. */
-html.mst-dream :is(.mes, .mes_block, .mes_buttons, .extraMesButtons, .mes_button, .swipe_left, .swipe_right, #send_form, .drawer-icon) {
+html.mst-dream :where(.mes):not(#mst-x),
+html.mst-dream :where(.mes_block):not(#mst-x),
+html.mst-dream :where(.mes_buttons):not(#mst-x),
+html.mst-dream :where(.extraMesButtons):not(#mst-x),
+html.mst-dream :where(.mes_button):not(#mst-x),
+html.mst-dream :where(.swipe_left):not(#mst-x),
+html.mst-dream :where(.swipe_right):not(#mst-x),
+html.mst-dream #send_form,
+html.mst-dream :where(.drawer-icon):not(#mst-x) {
     transition: none !important;
 }
