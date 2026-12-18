@@ -50,6 +50,10 @@ export const MODULES = [
             { key: 'swipes', type: 'bool', label: '말풍선 아래 스와이프 표시 (‹ 1/2 ›)', default: true },
             { key: 'kbStable', type: 'bool', label: '화면 높이 고정 + 키보드가 열리면 입력칸만 올리기', default: true },
             { key: 'topBar', type: 'bool', label: '위쪽 아이콘 막대 보이기 (끄면 다이얼 → 도구판에서 열어요)', default: false },
+            {
+                key: 'inputRows', type: 'select', label: '입력창 모양', default: 'double',
+                choices: [{ value: 'double', label: '두 줄 (위: 글 쓰는 칸, 아래: 아이콘 줄)' }, { value: 'single', label: '한 줄' }],
+            },
         ],
     },
     {

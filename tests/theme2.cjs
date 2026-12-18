@@ -137,7 +137,7 @@ async function run(browser) {
     check('bottom row with three buttons', L.row && L.rowShown === 'flex' && L.rowButtons === 3);
     check('row sits above the input', L.rowBox.bottom <= L.formBox.top + 1, `${L.rowBox.bottom} / ${L.formBox.top}`);
     check('SillyTavern ≡ button hidden', L.optionsButton === 'none', L.optionsButton);
-    check('input is a pill', L.sendRadius === '27px', L.sendRadius);
+    check('input is a rounded card (two rows: 24px)', L.sendRadius === '24px', L.sendRadius);
     check('send button inside the pill', inside(L.sendBut, L.formBox));
     check('input at the bottom of the screen', L.formBox.bottom <= L.vh && L.formBox.bottom > L.vh - 40, `${L.formBox.bottom} / ${L.vh}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/t2-chat.png` });

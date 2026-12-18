@@ -346,6 +346,36 @@ html.mst-dream #nonQRFormItems {
     align-items: center;
 }
 
+/*
+ * Two rows (default): the text on top across the whole width, the icons below,
+ * SillyTavern's left buttons on the left and its right buttons (send last) on the right.
+ * Only the order and widths change; no control is moved or copied.
+ * When the ST Tailor script lays the input out itself (one or two rows), it marks
+ * #nonQRFormItems with data-stt-input-layout and this gives way.
+ */
+html.mst-dream:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"]):not([data-stt-input-layout^="double"]) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+
+html.mst-dream:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"]):not([data-stt-input-layout^="double"])>#send_textarea {
+    order: -1;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 8px 8px 4px;
+}
+
+html.mst-dream:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"]):not([data-stt-input-layout^="double"])>#rightSendForm {
+    margin-left: auto;
+}
+
+html.mst-dream:not(.mst-dream-in1) #send_form:has(#nonQRFormItems:not([data-stt-input-layout="single"]):not([data-stt-input-layout^="double"])) {
+    border-radius: 24px;
+    padding: 6px 6px 6px 8px;
+}
+
 html.mst-dream #send_textarea {
     font-size: 16px;
     line-height: 1.5;
@@ -399,6 +429,18 @@ html.mst-dream :is(#leftSendForm, #rightSendForm)>:not(#send_but):not(.mes_stop)
 html.mst-dream :is(#leftSendForm, #rightSendForm)>:not(#send_but):not(.mes_stop):hover {
     opacity: 1;
     color: #3A4560;
+}
+
+/* Interpres' input translate button asks for a Font Awesome Pro icon that SillyTavern does not have: use the free one */
+html.mst-dream #icb_input_translate>i.fa-language {
+    font-family: 'Font Awesome 6 Free' !important;
+    font-weight: 900 !important;
+    font-style: normal;
+    font-size: 18px;
+}
+
+html.mst-dream #icb_input_translate>i.fa-language::before {
+    content: "\f1ab";
 }
 
 html.mst-dream :is(#leftSendForm, #rightSendForm) img {
