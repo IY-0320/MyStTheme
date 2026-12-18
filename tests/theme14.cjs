@@ -1,6 +1,6 @@
 // Dreamcore theme 0.1.51: photos from the user's moodboard (original colors) as photo strips on window heads
-// (preset window, character list, MST settings) and on SillyTavern's drawers, and the pink sky train behind
-// the lobby. The chat screen gets none of them. Android phone.
+// (preset window, character list, MST settings) and on SillyTavern's drawers;
+// nothing on the lobby or the chat screen. Android phone.
 // Usage: ST_URL=http://127.0.0.1:8000/ SHOT_DIR=... node tests/theme14.cjs
 const { chromium, devices } = require('playwright');
 const path = require('path');
@@ -57,7 +57,7 @@ async function run(browser) {
     const lobby = await page.evaluate(() => document.documentElement.classList.contains('mst-lobby'));
     const lobbyBg = await bgOf(page, '#mst-dream-scene');
     await shot(page, 't14-lobby');
-    check('lobby: the pink sky train behind it', lobby && lobbyBg.includes('img/ph-train'), JSON.stringify([lobby, lobbyBg.slice(-30)]));
+    check('lobby: same background as the chat (no photo)', lobby && !lobbyBg.includes('img/ph-'), JSON.stringify([lobby, lobbyBg.slice(-30)]));
 
     await openChat(page);
     await page.waitForTimeout(1500);
