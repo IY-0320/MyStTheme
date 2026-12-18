@@ -228,6 +228,7 @@ export const MODULES = [
         internal: true,
         options: [
             { key: 'lazyRender', type: 'bool', label: '목록이 닫혀 있으면 다시 그리기 미루기', default: true },
+            { key: 'fastPreset', type: 'bool', label: '프리셋을 바꾸면 목록 바로 그리기 (1초 기다리지 않기)', default: true },
             { key: 'lazyDrag', type: 'bool', label: '끌기 준비는 목록을 누를 때', default: true },
             { key: 'quickToggle', type: 'bool', label: '켜고 끌 때 그 줄만 바꾸기', default: true },
             { key: 'dragLine', type: 'bool', label: '끌 때 놓일 자리만 선으로 보이기', default: true },

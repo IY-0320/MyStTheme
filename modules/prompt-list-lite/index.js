@@ -20,6 +20,9 @@
 //             once, a moment after the last switch.
 // dragLine    While dragging, the other rows do not slide around: only a thin
 //             line shows where the row will land.
+// fastPreset  After a preset change SillyTavern waits one second before
+//             drawing the new list. It is drawn on the next frame instead
+//             (once, however many times it is asked during the change).
 // rowDrag     Phones/tablets: hold anywhere on a row (not on its buttons) to
 //             drag it. Moving the finger before the hold ends scrolls as usual.
 
@@ -72,9 +75,23 @@ function makeRender(original) {
 
 function makeRenderDebounced(original) {
     return function (...args) {
-        if (!s?.ctx.options.lazyRender || panelOpen()) return original.apply(this, args);
-        s.dirty = true;
-        return undefined;
+        if (s?.ctx.options.lazyRender && !panelOpen()) {
+            s.dirty = true;
+            return undefined;
+        }
+        if (s?.presetChanging && s.ctx.options.fastPreset !== false) {
+            // Draw once on the next frame instead of a second later.
+            if (!s.fastFrame) {
+                const pm = this;
+                s.fastFrame = requestAnimationFrame(() => {
+                    if (!s) return;
+                    s.fastFrame = 0;
+                    pm.render();
+                });
+            }
+            return undefined;
+        }
+        return original.apply(this, args);
     };
 }
 
@@ -251,7 +268,7 @@ async function hook(ctx) {
 
 export async function enable(ctx) {
     const openai = await internal('scripts/openai.js');
-    s = { ctx, openai, pm: null, dirty: null, origRender: null, origDrag: null, dragWanted: false, toggleTimer: 0, touch: null };
+    s = { ctx, openai, pm: null, dirty: null, origRender: null, origDrag: null, dragWanted: false, toggleTimer: 0, touch: null, presetChanging: false, fastFrame: 0 };
     ctx.rootClass('mst-pm');
 
     // The prompt manager is made while SillyTavern starts.
@@ -259,6 +276,11 @@ export async function enable(ctx) {
     await tryHook();
     ctx.on(ctx.st().eventTypes.APP_READY, tryHook);
     ctx.on(ctx.st().eventTypes.SETTINGS_LOADED ?? 'settings_loaded', tryHook);
+
+    // A preset change is under way between these two events.
+    const ev = ctx.st().eventTypes;
+    if (ev.OAI_PRESET_CHANGED_BEFORE) ctx.on(ev.OAI_PRESET_CHANGED_BEFORE, () => { if (s) s.presetChanging = true; });
+    if (ev.OAI_PRESET_CHANGED_AFTER) ctx.on(ev.OAI_PRESET_CHANGED_AFTER, () => { setTimeout(() => { if (s) s.presetChanging = false; }, 0); });
 
     // Draw the deferred list when its panel opens.
     const panel = document.getElementById('left-nav-panel');
@@ -270,6 +292,7 @@ export async function enable(ctx) {
     ctx.listen(window, 'click', onToggleClick, true);
     ctx.cleanup(() => {
         clearTimeout(s?.toggleTimer);
+        if (s?.fastFrame) cancelAnimationFrame(s.fastFrame);
         endTouch(true);
     });
 }

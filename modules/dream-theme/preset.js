@@ -4,8 +4,8 @@
 //   - the presets of the API in use, the chosen one with ✓ and, under each
 //     name, its model and temperature; tap one to switch to it
 //   - "함께 보낼 것": every prompt of the current Chat Completion preset that
-//     can be switched on and off, as switches (they press the prompt manager's
-//     own switches, so saving works the same as in SillyTavern)
+//     can be switched on and off, as switches (read from the preset's data so
+//     they change the moment the preset does; saving works as in SillyTavern)
 //   - 로어북, 서식, 연결, 세부 값: SillyTavern's own drawers
 // ✕ or a tap outside closes it.
 
@@ -41,18 +41,41 @@ function noteOf(preset, api) {
     return parts.filter(Boolean).join(' · ');
 }
 
-/** The prompt manager's rows that have a switch. */
-function promptRows() {
-    const list = document.getElementById('completion_prompt_manager_list');
-    if (!list) return [];
+// Prompt order of the global list (SillyTavern's default strategy).
+const DUMMY_ID = 100001;
+// Markers that still get a switch in SillyTavern's own list.
+const FORCE_TOGGLE = ['charDescription', 'charPersonality', 'scenario', 'personaDescription', 'worldInfoBefore', 'worldInfoAfter', 'main', 'chatHistory', 'dialogueExamples'];
+
+/** The order list SillyTavern uses for the current preset (global strategy). */
+function orderOf(settings) {
+    const lists = Array.isArray(settings?.prompt_order) ? settings.prompt_order : [];
+    return (lists.find(l => String(l.character_id) === String(DUMMY_ID))?.order) ?? [];
+}
+
+/**
+ * The prompts that have a switch, read straight from the preset's data.
+ * SillyTavern's own list is redrawn a second late after a preset change
+ * (and never while hidden if prompt-list-lite defers it), so reading the
+ * data keeps the panel right the moment the preset changes.
+ */
+function promptRows(settings) {
+    const prompts = Array.isArray(settings?.prompts) ? settings.prompts : [];
+    const byId = new Map(prompts.filter(Boolean).map(p => [p.identifier, p]));
     const out = [];
-    for (const li of list.querySelectorAll('li[data-pm-identifier]')) {
-        const sw = li.querySelector('.prompt-manager-toggle-action');
-        if (!sw) continue;
-        const name = li.querySelector('.completion_prompt_manager_prompt_name')?.textContent.replace(/\s+/g, ' ').trim();
-        out.push({ id: li.dataset.pmIdentifier, name: name || li.dataset.pmIdentifier, on: sw.classList.contains('fa-toggle-on'), sw });
+    for (const entry of orderOf(settings)) {
+        const p = byId.get(entry.identifier);
+        if (!p) continue;
+        if (p.marker && !FORCE_TOGGLE.includes(p.identifier)) continue;
+        out.push({ id: p.identifier, name: String(p.name || p.identifier).replace(/\s+/g, ' ').trim(), on: !!entry.enabled, entry });
     }
     return out;
+}
+
+/** SillyTavern's switch for a prompt, if its list is drawn. */
+function stSwitch(id) {
+    const li = document.querySelector(`#completion_prompt_manager_list li[data-pm-identifier="${CSS.escape(id)}"]`);
+    const sw = li?.querySelector('.prompt-manager-toggle-action');
+    return sw ? { sw, on: sw.classList.contains('fa-toggle-on') } : null;
 }
 
 export function startPreset(ctx) {
@@ -161,7 +184,7 @@ export function startPreset(ctx) {
             put(promptsEl, '<div class="mst-pr-note">채팅 완성(Chat Completion) 연결일 때 프롬프트를 켜고 끌 수 있어요.</div>');
             return;
         }
-        const rows = promptRows();
+        const rows = promptRows(st().chatCompletionSettings);
         put(promptsEl, rows.map(r => `<button type="button" class="mst-pr-row${r.on ? ' on' : ''}" data-pm="${esc(r.id)}" role="switch" aria-checked="${r.on}"><span>${esc(r.name)}</span><i class="mst-pr-sw"></i></button>`).join('')
             || '<div class="mst-pr-note">켜고 끌 프롬프트가 없어요.</div>');
     }
@@ -182,9 +205,17 @@ export function startPreset(ctx) {
     }
 
     function flip(id) {
-        const row = promptRows().find(r => r.id === id);
+        const row = promptRows(st().chatCompletionSettings).find(r => r.id === id);
         if (!row) return;
-        row.sw.click();
+        // When SillyTavern's list is drawn and up to date, press its own switch: it redraws and saves.
+        const own = stSwitch(id);
+        if (own && own.on === row.on) {
+            own.sw.click();
+            return;
+        }
+        // Otherwise change the data the same way SillyTavern does and save; its list catches up when drawn.
+        row.entry.enabled = !row.entry.enabled;
+        st().saveSettingsDebounced?.();
     }
 
     ctx.listen(panel, 'click', (e) => {
