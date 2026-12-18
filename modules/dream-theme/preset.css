@@ -98,3 +98,103 @@ html.mst-dream #mst-preset button {
     color: #3A4560;
     font-size: 14px;
 }
+
+/* ---------- prompt list rows and switches (0.1.70) ----------
+ * SillyTavern paints a turned-off prompt name in white 30% (unreadable on a light theme) and the
+ * toggle icon with a black drop shadow at 40%, which looked smeared. Rows become soft cards, the
+ * toggle a drawn pill switch, the small icons plain lavender. */
+html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt {
+    border: 1px solid rgba(176, 164, 214, 0.7);
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 6px;
+}
+
+html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled {
+    border: 1px solid rgba(176, 164, 214, 0.3);
+    background-color: rgba(246, 244, 250, 0.5);
+}
+
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name,
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name .prompt-manager-inspect-action {
+    color: #9C95B4;
+}
+
+html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt .fa-solid {
+    filter: none;
+    text-shadow: none;
+}
+
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-detach-action {
+    color: #E3A3BE;
+}
+
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-edit-action,
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-inspect-action.fa-solid {
+    color: #A598CC;
+    opacity: 0.9;
+}
+
+/* the switch: the icon glyph is dropped and the element itself is the pill, ::after the knob */
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-toggle-action {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    flex: none;
+    width: 34px;
+    min-width: 34px;
+    height: 20px;
+    margin: 0 4px;
+    border-radius: 999px;
+    border: 1px solid #D6D0E3;
+    background-color: #ECE9F2;
+    color: transparent;
+    opacity: 1;
+    filter: none;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+html.mst-dream #completion_prompt_manager_list .prompt-manager-toggle-action::before {
+    content: none;
+}
+
+html.mst-dream #completion_prompt_manager_list .prompt-manager-toggle-action::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(58, 69, 96, 0.25);
+}
+
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt:not(.completion_prompt_manager_prompt_disabled) .prompt-manager-toggle-action {
+    border-color: #A898DA;
+    background-color: #BBA9E6;
+    box-shadow: 1.5px 1px 0 rgba(235, 140, 195, 0.35), -1.5px -1px 0 rgba(95, 200, 210, 0.3);
+    color: transparent;
+}
+
+html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt:not(.completion_prompt_manager_prompt_disabled) .prompt-manager-toggle-action::after {
+    left: 16px;
+}
+
+/* a small cloud cut-out resting on the list header */
+html.mst-dream #completion_prompt_manager .completion_prompt_manager_list_head {
+    position: relative;
+}
+
+html.mst-dream #completion_prompt_manager .completion_prompt_manager_list_head::after {
+    content: "";
+    position: absolute;
+    right: 64px;
+    top: -14px;
+    width: 58px;
+    height: 30px;
+    background: url("img/cloud2.webp") center / contain no-repeat;
+    opacity: 0.85;
+    pointer-events: none;
+}
