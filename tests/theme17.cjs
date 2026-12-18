@@ -54,9 +54,9 @@ const check = (label, ok, extra = '') => {
     check('Tailor\'s own handler does not also run (its bar is hidden here)', qr.tailor === 0, String(qr.tailor));
 
     // ST-QuickActions' ⌃ arrow (a div next to the wand, with its own click handler), in a chat and in the lobby
-    const stqa = async () => page.evaluate(async () => {
+    const stqa = async (id = 'stqa_qr_arrow') => page.evaluate(async (id) => {
         const b = document.createElement('div');
-        b.id = 'stqa_qr_arrow'; b.className = 'fa-solid interactable fa-chevron-up';
+        b.id = id; b.className = 'fa-solid interactable fa-chevron-up';
         let own = 0; b.addEventListener('click', () => { own++; });
         document.getElementById('leftSendForm').append(b);
         b.click();
@@ -67,9 +67,11 @@ const check = (label, ok, extra = '') => {
         const closed = document.getElementById('mst-qr')?.hidden;
         b.remove();
         return { opened, closed, own };
-    });
+    }, id);
     const qa = await stqa();
     check('QuickActions ⌃ arrow opens and closes the MST quick reply panel', qa.opened && qa.closed && qa.own === 0, JSON.stringify(qa));
+    const sq = await stqa('qr_toggle_button');
+    check('SimpleQRBarToggle chevron opens and closes the MST quick reply panel', sq.opened && sq.closed && sq.own === 0, JSON.stringify(sq));
     await page.evaluate(() => document.querySelector('#option_close_chat')?.click());
     await page.waitForTimeout(1500);
     const qaLobby = await stqa();

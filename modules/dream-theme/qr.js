@@ -110,11 +110,12 @@ export function startQuick(ctx) {
 
     const toggle = () => (isOpen() ? close() : open());
 
-    // The ST Tailor script (#stt-qr-toggle) and the ST-QuickActions extension (#stqa_qr_arrow, next to the wand)
-    // put a ⌃ button by the input that shows SillyTavern's quick reply bar. This theme hides that bar and uses
-    // this panel instead, so those buttons open this panel.
+    // Buttons by the input that show SillyTavern's quick reply bar: the ST Tailor script (#stt-qr-toggle), the
+    // ST-QuickActions extension (#stqa_qr_arrow, next to the wand) and the SimpleQRBarToggle extension
+    // (#qr_toggle_button, a chevron after the wand). This theme hides that bar and uses this panel instead,
+    // so those buttons open this panel.
     ctx.listen(document, 'click', (e) => {
-        const t = e.target instanceof Element ? e.target.closest('#stt-qr-toggle, #stqa_qr_arrow') : null;
+        const t = e.target instanceof Element ? e.target.closest('#stt-qr-toggle, #stqa_qr_arrow, #qr_toggle_button') : null;
         if (!t) return;
         e.preventDefault();
         e.stopImmediatePropagation();
