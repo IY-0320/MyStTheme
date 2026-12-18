@@ -36,6 +36,7 @@ import { startChat } from './chat.js';
 import { startKeyboard } from './kb.js';
 import { startSide } from './side.js';
 import { startDial } from './dial.js';
+import { startTuck } from './tuck.js';
 import { startQuick } from './qr.js';
 import { startPreset } from './preset.js';
 import { startDrawers } from './drawers.js';
@@ -207,6 +208,7 @@ export async function enable(ctx) {
     ctx.cleanup(() => defs.remove());
 
     const chat = startChat(ctx);
+    startTuck(ctx);
     const side = startSide(ctx);
     const quick = startQuick(ctx);
     const preset = startPreset(ctx);
@@ -240,6 +242,7 @@ export async function disable() {
 
 export function onOptionChange(ctx, key) {
     if (key === 'loading') import('../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
+    if (key === 'tapHide' && ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck');
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);
 }

@@ -60,6 +60,7 @@ export const MODULES = [
             },
             { key: 'loading', type: 'bool', label: '로딩 화면 (처음 켤 때 꿈속 수영장, 다른 채팅으로 옮길 때 꿈속 동네)', default: true },
             { key: 'sendBtn', type: 'bool', label: '입력창 보내기 버튼(↑) 보이기 (꺼도 → 버튼·엔터로 보내요)', default: true },
+            { key: 'tapHide', type: 'bool', label: '채팅 빈 곳을 누르면 아래 입력창 숨기기 (아래 손잡이를 누르면 다시 나와요)', default: false },
         ],
     },
     {
