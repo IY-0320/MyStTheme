@@ -15,6 +15,10 @@
 //    long message's start disappears above the screen. For a short time after
 //    the pencil press the start of the message is put back where it was.
 //    Any touch or wheel in the chat ends this at once.
+// 3. (resizeCalm) The keyboard opening or closing is a window resize. On every
+//    resize SillyTavern rebuilds the favourite-character strip and looks again
+//    at open autocomplete lists. When only the height changed (the keyboard),
+//    that handler is skipped; a turn or a split screen (width) still runs it.
 
 const WATCHED = '#send_textarea, #select_chat_search, .edit_textarea, .reasoning_edit_textarea';
 const USER_PRESS_MS = 800;
@@ -124,6 +128,29 @@ export async function enable(ctx) {
     // Capture: measure before SillyTavern's own click handler opens the edit box.
     ctx.listen(document, 'click', onPencil, true);
     ctx.cleanup(stopHold);
+    calmResize(ctx);
+}
+
+/** SillyTavern's own window resize handler (power-user.js), found through jQuery's event list. */
+function calmResize(ctx) {
+    const $ = /** @type {any} */ (window).jQuery;
+    const entries = $?._data?.(window, 'events')?.resize;
+    const entry = Array.isArray(entries) ? entries.find((e) => {
+        const src = typeof e?.handler === 'function' ? Function.prototype.toString.call(e.handler) : '';
+        return src.includes('movingUIState') && src.includes('setHotswapsDebounced');
+    }) : null;
+    if (!entry) {
+        ctx.log.info('SillyTavern resize handler not found: keyboard resize left as it is');
+        return;
+    }
+    let width = window.innerWidth;
+    ctx.wrap(entry, 'handler', (original) => function (...args) {
+        const w = window.innerWidth;
+        const sameWidth = w === width;
+        width = w;
+        if (sameWidth && s?.ctx.options.resizeCalm !== false) return undefined;
+        return original.apply(this, args);
+    }, 'SillyTavern window resize');
 }
 
 export async function disable() {

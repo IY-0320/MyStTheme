@@ -1,0 +1,61 @@
+/* Custom CSS editor: follows the active theme's colours. */
+.mst-css-cm {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--SmartThemeBorderColor, #888);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.1));
+}
+
+.mst-css-cm .cm-editor {
+    max-height: 55vh;
+    min-height: 160px;
+    font-size: 13px;
+    color: var(--SmartThemeBodyColor, inherit);
+}
+
+.mst-css-cm .cm-scroller {
+    font-family: var(--monoFontFamily, ui-monospace, monospace);
+    overscroll-behavior: contain;
+}
+
+.mst-css-cm .cm-gutters {
+    background: transparent;
+    border-right: 1px solid var(--SmartThemeBorderColor, #888);
+    color: var(--SmartThemeEmColor, #888);
+    opacity: 0.7;
+}
+
+.mst-css-cm .cm-activeLineGutter,
+.mst-css-cm .cm-activeLine {
+    background: transparent;
+}
+
+.mst-css-cm .cm-cursor {
+    border-left-color: var(--SmartThemeBodyColor, currentColor);
+}
+
+.mst-css-cm .cm-selectionBackground,
+.mst-css-cm .cm-editor.cm-focused .cm-selectionBackground {
+    background: var(--SmartThemeQuoteColor, rgba(120, 140, 220, 0.35)) !important;
+    opacity: 0.35;
+}
+
+.mst-css-cm .cm-matchingBracket {
+    outline: 1px solid var(--SmartThemeQuoteColor, currentColor);
+    background: transparent;
+}
+
+.mst-css-cm .cm-tooltip {
+    background: var(--SmartThemeBlurTintColor, #fff);
+    color: var(--SmartThemeBodyColor, inherit);
+    border: 1px solid var(--SmartThemeBorderColor, #888);
+}
+
+/* the dream theme's own colours */
+html.mst-dream .mst-css-cm {
+    background: #FBFAFD;
+    border: 2px solid #2E2A3E;
+    border-radius: 0;
+}

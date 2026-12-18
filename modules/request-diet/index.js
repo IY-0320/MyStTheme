@@ -11,11 +11,15 @@
 //    SillyTavern's server unpacks gzip request bodies by itself (body-parser).
 //    If the server ever refuses it, the save is sent again uncompressed and
 //    compression stays off until the page is reloaded.
+// 3. (translateIdle) SillyTavern's built-in Translate extension listens to every
+//    message update. With its auto mode set to "none" and no translation on the
+//    message there is nothing for it to do, yet for some messages it still
+//    redraws and saves the whole chat. Its listener is skipped then.
 
 const SAVE_PATHS = new Set(['/api/chats/save', '/api/chats/group/save']);
 const MIN_GZIP_BYTES = 32 * 1024;
 
-/** @type {null | { ctx: any, inflight: Map<string, Promise<Response>>, gzipBroken: boolean, saved: number }} */
+/** @type {null | { ctx: any, inflight: Map<string, Promise<Response>>, gzipBroken: boolean, saved: number, translateGuarded: boolean }} */
 let s = null;
 
 function isPrivateHost(hostname) {
@@ -103,9 +107,41 @@ function makeFetch(original) {
     };
 }
 
+function isTranslateListener(fn) {
+    if (typeof fn !== 'function') return false;
+    const src = Function.prototype.toString.call(fn);
+    return src.includes('shouldTranslateFunction') && src.includes('translateFunction(');
+}
+
+function translateIdle(messageId) {
+    const c = s.ctx.st();
+    if (String(c.extensionSettings?.translate?.auto_mode ?? '').toLowerCase() !== 'none') return false;
+    const m = c.chat?.[Number(messageId)];
+    return !!m && !m.extra?.display_text;
+}
+
+/** Find the Translate extension's message update listener and put a guard around it. */
+function guardTranslate(tries = 0) {
+    if (!s || s.translateGuarded) return;
+    const c = s.ctx.st();
+    const list = c.eventSource?.events?.[c.eventTypes?.MESSAGE_UPDATED];
+    const i = Array.isArray(list) ? list.findIndex(isTranslateListener) : -1;
+    if (i === -1) {
+        // the built-in extension may still be loading; give up after half a minute (not installed / turned off)
+        if (tries < 15) setTimeout(() => guardTranslate(tries + 1), 2000);
+        return;
+    }
+    s.translateGuarded = true;
+    s.ctx.wrap(list, String(i), (original) => function (messageId, ...rest) {
+        if (s?.ctx.options.translateIdle !== false && translateIdle(messageId)) return Promise.resolve();
+        return original.call(this, messageId, ...rest);
+    }, 'Translate: MESSAGE_UPDATED');
+}
+
 export async function enable(ctx) {
-    s = { ctx, inflight: new Map(), gzipBroken: false, saved: 0 };
+    s = { ctx, inflight: new Map(), gzipBroken: false, saved: 0, translateGuarded: false };
     ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
+    guardTranslate();
 }
 
 export async function disable() {
