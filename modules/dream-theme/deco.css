@@ -523,6 +523,13 @@ html.mst-dream:not(.mst-dream-nodeco) :is(#left-nav-panel, #rm_api_block, #World
     background-position: center 45%;
 }
 
+/* the drawer's close button sits on the photo strip */
+html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #right-nav-panel) > .mst-dx {
+    margin-top: -68px;
+    margin-bottom: 34px;
+    padding-right: 6px;
+}
+
 /* ---------- motion ---------- */
 
 @keyframes mst-wc-double {

@@ -1,0 +1,194 @@
+/*
+ * Dreamcore loading screens (loading.js), laid out from the user's designs on a 390 x 844 phone:
+ * positions are percentages of that frame. Imported by style.css.
+ * Fixed with top/left and a height (SillyTavern's html transform breaks `bottom` on fixed elements).
+ */
+
+#mst-loading[hidden] {
+    display: none !important;
+}
+
+html.mst-dream #mst-loading {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #E2E5EC;
+    color: #3A4560;
+    font-family: var(--mainFontFamily);
+    opacity: 1;
+    transition: opacity 0.35s ease;
+}
+
+html.mst-dream #mst-loading.mst-ld-out {
+    opacity: 0;
+}
+
+#mst-loading .mst-ld-stage {
+    position: absolute;
+    inset: 0;
+}
+
+#mst-loading .mst-ld-stage > div {
+    position: absolute;
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+}
+
+/* sky: a pale white glow in the middle, the seam of the dreamcore clouds */
+#mst-loading .mst-ld-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(260px 200px at 50% 38%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(160px 60px at 20% 82%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%);
+}
+
+#mst-loading .mst-ld-cloud { opacity: 0.88; animation: mst-ld-drift 9s ease-in-out infinite alternate; }
+#mst-loading .mst-ld-pc1 { left: 7.7%; top: 7.1%; width: 33%; aspect-ratio: 277 / 82; background-image: url("img/cloud1.webp"); }
+#mst-loading .mst-ld-pc2 { left: 59%; top: 14.2%; width: 28%; aspect-ratio: 249 / 72; background-image: url("img/cloud3.webp"); animation-delay: -4s; }
+#mst-loading .mst-ld-tc1 { left: 7.7%; top: 5.9%; width: 36%; aspect-ratio: 300 / 136; background-image: url("img/cloud2.webp"); }
+#mst-loading .mst-ld-tc2 { left: 56.4%; top: 13%; width: 31%; aspect-ratio: 249 / 72; background-image: url("img/cloud3.webp"); animation-delay: -5s; }
+
+/* pool */
+#mst-loading .mst-ld-arch {
+    left: 26.9%;
+    top: 13%;
+    width: 46%;
+    aspect-ratio: 360 / 477;
+    max-height: 32%;
+    background-image: url("img/arch.webp");
+    background-position: center top;
+    filter: url(#mst-wc-wave) drop-shadow(0 -1.5px 0 rgba(176, 210, 188, 0.5)) drop-shadow(1.5px 1px 0 rgba(226, 184, 204, 0.45));
+}
+
+#mst-loading .mst-ld-water {
+    left: 0;
+    top: 64%;
+    width: 100%;
+    height: 36%;
+    background-image: url("img/water.webp");
+    background-size: cover !important;
+    background-position: 50% 100%;
+    filter: url(#mst-wc-wave);
+}
+
+/* two small mirror shards floating by the arch */
+#mst-loading .mst-ld-shard {
+    width: 11.5%;
+    aspect-ratio: 3 / 4;
+    border-radius: 4px;
+    background: rgba(236, 240, 248, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), inset 6px 6px 10px rgba(180, 200, 228, 0.6), 0 0 16px rgba(255, 255, 255, 0.8),
+        -1.5px 0 0 rgba(90, 205, 215, 0.4), 1.5px 0 0 rgba(235, 120, 190, 0.4);
+    opacity: 0.75;
+    animation: mst-ld-bob 5s ease-in-out infinite;
+}
+
+#mst-loading .mst-ld-s1 { left: 10.3%; top: 29.6%; transform: rotate(-6deg); }
+#mst-loading .mst-ld-s2 { left: 78.5%; top: 35.5%; width: 10.7%; transform: rotate(4deg); animation-delay: -2s; }
+
+/* town */
+#mst-loading .mst-ld-ground { left: 0; top: 49.8%; width: 100%; height: 50.2%; background: #D6E0D0; }
+#mst-loading .mst-ld-house { left: 48.7%; top: 37.7%; width: 54%; aspect-ratio: 360 / 211; background-image: url("img/house.webp"); }
+#mst-loading .mst-ld-road { left: 0; top: 49.8%; width: 100%; height: 50.2%; background-image: url("img/glitter.webp"); background-size: cover !important; background-position: 0 0; }
+#mst-loading .mst-ld-hedge { left: -2.6%; top: 35.5%; width: 20.5%; aspect-ratio: 200 / 519; background-image: url("img/hedge.webp"); }
+
+/* words */
+#mst-loading .mst-ld-kao,
+#mst-loading .mst-ld-title,
+#mst-loading .mst-ld-sub,
+#mst-loading .mst-ld-bar {
+    left: 0;
+    right: 0;
+    text-align: center;
+}
+
+#mst-loading .mst-ld-kao {
+    font-family: 'Gaegu', 'Noto Sans KR', sans-serif;
+    font-size: 30px;
+    white-space: nowrap;
+    color: #848CA2;
+    text-shadow: -2px 0 0 rgba(214, 160, 190, 0.8), 2px 0 0 rgba(150, 190, 214, 0.8) !important;
+    animation: mst-ld-kao 4s steps(1) infinite;
+}
+
+#mst-loading .mst-ld-title {
+    font-size: 18px;
+    color: #7C8399;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.9) !important;
+}
+
+#mst-loading .mst-ld-sub {
+    font-size: 13px;
+    color: #5B6681;
+}
+
+#mst-loading .mst-ld-bar {
+    left: 30.8%;
+    right: 30.8%;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.7);
+    overflow: hidden;
+}
+
+#mst-loading .mst-ld-bar i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 100%;
+    border-radius: 2px;
+    background: #B0A4D6;
+    box-shadow: -1px 0 0 rgba(90, 205, 215, 0.6), 1px 0 0 rgba(235, 120, 190, 0.6);
+    animation: mst-ld-bar 1.6s ease-in-out infinite;
+}
+
+#mst-loading[data-scene="pool"] .mst-ld-kao { top: 46.4%; }
+#mst-loading[data-scene="pool"] .mst-ld-title { top: 53%; }
+#mst-loading[data-scene="pool"] .mst-ld-sub { top: 56.9%; }
+#mst-loading[data-scene="pool"] .mst-ld-bar { top: 61.1%; }
+#mst-loading[data-scene="town"] .mst-ld-kao { top: 22.5%; }
+#mst-loading[data-scene="town"] .mst-ld-title { top: 30.6%; }
+#mst-loading[data-scene="town"] .mst-ld-sub { top: 34.4%; }
+#mst-loading[data-scene="town"] .mst-ld-bar { top: 38.6%; }
+
+/* film noise and a scan line over everything */
+#mst-loading .mst-ld-noise {
+    position: absolute;
+    inset: -40px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.38 0 0 0 0 0.5 0 0 0 1.2 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / 120px 120px;
+    opacity: 0.18;
+    animation: mst-ld-static 0.5s steps(4) infinite;
+}
+
+@keyframes mst-ld-drift { from { transform: translateX(0); } to { transform: translateX(14px); } }
+@keyframes mst-ld-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes mst-ld-bar { 0% { left: -40%; } 100% { left: 100%; } }
+@keyframes mst-ld-static { 0% { transform: translate(0, 0); } 25% { transform: translate(-30px, 20px); } 50% { transform: translate(20px, -30px); } 75% { transform: translate(-20px, -10px); } }
+@keyframes mst-ld-kao {
+    0%, 80%, 100% { opacity: 1; transform: none; }
+    82% { opacity: 0.85; transform: translateX(-2px); }
+    84% { transform: translateX(2px); }
+    86% { opacity: 0.3; transform: none; }
+    88% { opacity: 1; transform: translateX(-1px); }
+    90% { transform: none; }
+}
+
+html.mst-dream.mst-dream-still #mst-loading :is(.mst-ld-cloud, .mst-ld-shard, .mst-ld-kao, .mst-ld-noise) {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #mst-loading :is(.mst-ld-cloud, .mst-ld-shard, .mst-ld-kao, .mst-ld-noise) {
+        animation: none;
+    }
+}

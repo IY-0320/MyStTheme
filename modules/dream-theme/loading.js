@@ -1,0 +1,113 @@
+// Dreamcore loading screens, from the user's two designs:
+//  - "dream pool" while SillyTavern starts (from the moment this theme loads until APP_READY),
+//  - "dream town" while another chat opens (shown only if it takes longer than SHOW_AFTER ms).
+// A tap closes either one at once. Nothing from SillyTavern's own files: events and clicks only.
+
+const SHOW_AFTER = 300;
+const MIN_SHOWN = 700;
+const GIVE_UP = 12000;
+
+const SCENES = {
+    pool: {
+        title: '물 아래로 내려가는 중',
+        sub: '물결이 잦아들면 들어갈게',
+        html: `<div class="mst-ld-cloud mst-ld-pc1"></div><div class="mst-ld-cloud mst-ld-pc2"></div>
+            <div class="mst-ld-water"></div><div class="mst-ld-arch"></div>
+            <div class="mst-ld-shard mst-ld-s1"></div><div class="mst-ld-shard mst-ld-s2"></div>`,
+    },
+    town: {
+        title: '골목을 지나는 중',
+        sub: '길에 무지개가 번졌어',
+        html: `<div class="mst-ld-cloud mst-ld-tc1"></div><div class="mst-ld-cloud mst-ld-tc2"></div>
+            <div class="mst-ld-ground"></div><div class="mst-ld-house"></div>
+            <div class="mst-ld-road"></div><div class="mst-ld-hedge"></div>`,
+    },
+};
+
+// Taps that open a chat: SillyTavern's recent chats, chat files, character and group lists, MST's character list.
+const OPENERS = '.recentChat, .select_chat_block, #rm_print_characters_block .character_select, #rm_print_characters_block .group_select, .mst-cs [data-act="openchat"]';
+const NOT_OPENERS = 'button, .menu_button, .recentChatPinned, [class*="fa-"], input, textarea';
+
+export function startLoading(ctx) {
+    const st = () => ctx.st();
+    const el = document.createElement('div');
+    el.id = 'mst-loading';
+    el.hidden = true;
+    el.setAttribute('aria-live', 'polite');
+    document.body.append(el);
+    ctx.cleanup(() => el.remove());
+
+    let shownAt = 0;
+    let showTimer = 0;
+    let giveUp = 0;
+    let closeTimer = 0;
+
+    const clearTimers = () => { clearTimeout(showTimer); clearTimeout(giveUp); clearTimeout(closeTimer); showTimer = giveUp = closeTimer = 0; };
+    ctx.cleanup(clearTimers);
+
+    const paint = (kind) => {
+        const s = SCENES[kind];
+        el.dataset.scene = kind;
+        el.innerHTML = `<div class="mst-ld-stage">${s.html}
+            <div class="mst-ld-kao">⸜( ◜࿁◝ )⸝</div>
+            <div class="mst-ld-title">${s.title}</div>
+            <div class="mst-ld-sub">${s.sub}</div>
+            <div class="mst-ld-bar"><i></i></div></div>
+            <div class="mst-ld-noise"></div>`;
+    };
+
+    const show = (kind) => {
+        showTimer = 0;
+        if (ctx.options.loading === false) return;
+        paint(kind);
+        el.hidden = false;
+        el.classList.remove('mst-ld-out');
+        shownAt = Date.now();
+        giveUp = setTimeout(hide, GIVE_UP);
+    };
+
+    const hide = () => {
+        clearTimeout(showTimer);
+        showTimer = 0;
+        if (el.hidden) return;
+        clearTimeout(giveUp);
+        const wait = Math.max(0, MIN_SHOWN - (Date.now() - shownAt));
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+            el.classList.add('mst-ld-out');
+            closeTimer = setTimeout(() => { el.hidden = true; el.classList.remove('mst-ld-out'); el.innerHTML = ''; }, 380);
+        }, wait);
+    };
+
+    const schedule = (kind) => {
+        if (!el.hidden || showTimer) return;
+        showTimer = setTimeout(() => show(kind), SHOW_AFTER);
+    };
+
+    ctx.listen(el, 'click', () => { clearTimers(); el.hidden = true; el.innerHTML = ''; });
+
+    // start: APP_READY fires at once for late listeners, so turning the theme on later shows nothing
+    showTimer = setTimeout(() => show('pool'), 120);
+    ctx.on(st().eventTypes.APP_READY, hide);
+
+    // another chat: wait for the chat to change and its messages to be drawn
+    ctx.on(st().eventTypes.CHAT_CHANGED, () => requestAnimationFrame(() => requestAnimationFrame(hide)));
+
+    ctx.listen(document, 'click', (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        const hit = t?.closest(OPENERS);
+        if (!hit || t.closest(NOT_OPENERS) && !t.closest('.mst-cs [data-act="openchat"]')) return;
+        if (isCurrent(hit, st())) return;
+        schedule('town');
+    }, true);
+}
+
+/** The tap is on the chat that is already open: nothing will load. */
+function isCurrent(hit, c) {
+    const chatId = String(c.getCurrentChatId?.() ?? '');
+    const file = (hit.getAttribute('file_name') || hit.dataset.file || '').replace(/\.jsonl$/, '');
+    if (file) return file === chatId;
+    const chid = hit.getAttribute('chid') ?? hit.getAttribute('data-chid');
+    if (chid != null && c.characterId != null) return String(c.characterId) === String(chid);
+    return false;
+}

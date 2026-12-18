@@ -73,6 +73,9 @@ async function run(browser) {
             const b = getComputedStyle(box, '::before'); return b.backgroundImage.slice(-24) + '|' + b.height; }, holder);
         await shot(page, `t14-drawer-${name}`);
         check(`drawer ${name}: photo strip on top`, r.includes(want) && r.endsWith('|64px'), r);
+        const x = await page.evaluate((h) => { const box = document.querySelector(`#${h} .drawer-content.openDrawer`) || document.querySelector('#left-nav-panel.openDrawer'); const b = box?.querySelector(':scope > .mst-dx .mst-dx-b'); if (!b) return 'none';
+            const br = box.getBoundingClientRect(), xr = b.getBoundingClientRect(); return Math.round(xr.top - br.top); }, holder);
+        check(`drawer ${name}: ✕ sits on the photo strip`, typeof x === 'number' && x >= 0 && x < 40, String(x));
         await toggle(page, holder);
         await page.waitForTimeout(500);
     }

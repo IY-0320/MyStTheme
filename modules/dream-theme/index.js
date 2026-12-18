@@ -40,6 +40,7 @@ import { startQuick } from './qr.js';
 import { startPreset } from './preset.js';
 import { startDrawers } from './drawers.js';
 import { startLobby } from './lobby.js';
+import { startLoading } from './loading.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&family=VT323&display=swap';
 
@@ -193,6 +194,7 @@ export async function enable(ctx) {
     const preset = startPreset(ctx);
     startDrawers(ctx);
     startLobby(ctx);
+    startLoading(ctx);
     const dial = startDial(ctx, side);
     if (chat?.hooks) chat.hooks.onDial = () => dial.open();
     if (side?.hooks) {
