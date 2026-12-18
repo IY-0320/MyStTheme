@@ -80,7 +80,7 @@ const stub = (page, { person }) => page.evaluate(({ person }) => {
         c.extensionSettings.connectionManager.profiles.push({ id: 'mst-t4-prof', name: 'MST test profile' });
     }
     c.extensionSettings.autopic2 = {
-        style: 'masterpiece, pastel dreamcore',
+        style: 'masterpiece, pastel dreamcore, intricate forest background',
         negative: 'lowres',
         profileId: 'mst-t4-prof',
         library: person ? [{ id: 'p1', name: 'Seraphina', appearance: '1girl, pink hair, amber eyes', outfit: 'white dress', negative: 'short hair' }] : [],
@@ -168,7 +168,7 @@ async function run(browser) {
     check('one picture drawn', s.draws.length === 1, String(s.draws.length));
     check('quiet, frame-shaped size inside the free limit, no extend', d && d.args.quiet === 'true' && Number(d.args.width) % 64 === 0 && Number(d.args.height) % 64 === 0 && Number(d.args.height) > Number(d.args.width) * 2 && d.args.width * d.args.height <= 1024 * 1024 && d.args.extend === 'false', JSON.stringify(d?.args));
     check('prompt = SceneBook+ style + person look + tags + framing',
-        d && d.prompt === 'masterpiece, pastel dreamcore, 1girl, pink hair, amber eyes, white dress, smile, waving, looking at viewer, solo, cowboy shot', d?.prompt);
+        d && d.prompt === 'masterpiece, pastel dreamcore, 1girl, pink hair, amber eyes, white dress, smile, waving, looking at viewer, solo, cowboy shot, simple background', d?.prompt);
     check('negative = SceneBook+ + person + ours', d && /^lowres, short hair, multiple people/.test(d.args.negative), d?.args.negative);
     check('tags asked with SceneBook+ profile, reply included', s.asks.length === 1 && s.asks[0].id === 'mst-t4-prof' && s.asks[0].kind === 'expr' && /waves at you/.test(s.asks[0].user), JSON.stringify(s.asks));
     check('picture kept on the message', s.rec?.url === 'user/images/Seraphina/mst-nai-1.png', JSON.stringify(s.rec));

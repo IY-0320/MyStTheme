@@ -548,3 +548,65 @@ html.mst-dream.mst-dream-kb #form_sheld {
 html.mst-dream.mst-dream-kb #chat {
     margin-bottom: var(--mst-kb, 0px);
 }
+
+/* SillyTavern marks the oldest message still sent to the AI with a thick dotted top border
+   (.lastInContext, !important). Same meaning, in the theme's look: a thin line seen double
+   in the gap above the bubble. Drawn on .mes_block::before (static, so it sits against .mes)
+   because the bubble's own ::before/::after belong to the weirdcore frame. */
+html.mst-dream #chat .mes.lastInContext {
+    margin-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes.lastInContext {
+    border-top-color: transparent !important;
+}
+
+html.mst-dream #chat .mes.lastInContext > .mes_block::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: -10px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, transparent, rgba(160, 140, 200, 0.8) 18%, rgba(160, 140, 200, 0.8) 82%, transparent);
+    box-shadow: 2px 1px 0 rgba(235, 120, 190, 0.35), -2px -1px 0 rgba(90, 205, 215, 0.35);
+    pointer-events: none;
+}
+
+/* "Show more messages" at the top of a long chat: a see-through pill with the doubled
+   holographic outline, Korean label (the English text is shrunk away). */
+html.mst-dream #chat #show_more_messages {
+    margin: 8px auto 14px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    outline: none;
+    border: 1.5px solid rgba(176, 164, 214, 0.9);
+    background-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 2px 1px 0 rgba(235, 140, 195, 0.4), -2px -1px 0 rgba(95, 200, 210, 0.35), 0 0 14px rgba(255, 255, 255, 0.8);
+    font-size: 0;
+    line-height: 1;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+html.mst-dream #chat #show_more_messages::after {
+    content: "↑ 이전 이야기 더 보기";
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: #8C78AE;
+}
+
+html.mst-dream #chat #show_more_messages:hover {
+    filter: none;
+    background-color: rgba(255, 255, 255, 0.75);
+}
+
+html.mst-dream #chat #show_more_messages:active {
+    transform: scale(0.96);
+    background-color: rgba(238, 232, 246, 0.9);
+}

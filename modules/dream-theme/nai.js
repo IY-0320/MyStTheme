@@ -35,8 +35,15 @@ const EXPRESSION_SYSTEM = [
     'You turn a roleplay reply into image tags for a single character portrait.',
     'Write only Danbooru-style English tags, comma separated, on one line.',
     'Describe the named character only: facial expression, eyes and gaze, mouth, blush or tears, head tilt, body pose, arms and hands, what they hold.',
-    'At most 14 tags. No hair, eye color, body type, clothing or background unless the reply changes them. No names, no sentences, no explanations.',
+    'At most 14 tags. No hair, eye color, body type or clothing unless the reply changes them. No names, no sentences, no explanations.',
+    'End with one background tag: a single plain color that fits the mood of the reply (for example orange background, light blue background, pastel pink background).',
+    'Only if the reply clearly names a place, use one short simple place tag instead (for example classroom, kitchen, park).',
+    'No dark, horror, chaotic or abstract backgrounds unless the reply is clearly frightening.',
 ].join(' ');
+
+// Background words in the shared art style would fight the plain background asked for above.
+const BACKGROUND_WORDS = /\b(background|backdrop|scenery|landscape|foliage|bokeh)\b/i;
+const noBackground = (text) => String(text ?? '').split(',').filter(t => !BACKGROUND_WORDS.test(t)).join(',');
 
 const LOOK_SYSTEM = [
     'You turn a character description into image tags for a portrait.',
@@ -131,11 +138,11 @@ export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
     }
     const reply = String(msg?.mes ?? '').replace(/\{\{img::[^}]*\}\}/gi, '').slice(-2500);
     const tags = reply.trim()
-        ? cleanTags(await ask(ctx, sb?.profileId, EXPRESSION_SYSTEM, `Character: ${ch.name}\n\nLatest reply:\n${reply}\n\nTags:`, signal), 14)
+        ? cleanTags(await ask(ctx, sb?.profileId, EXPRESSION_SYSTEM, `Character: ${ch.name}\n\nLatest reply:\n${reply}\n\nTags:`, signal), 15)
         : '';
     return {
-        prompt: join(sb?.style, look, tags, 'solo, cowboy shot'),
-        negative: join(sb?.negative, person?.negative, 'multiple people, text, speech bubble, watermark'),
+        prompt: join(noBackground(sb?.style), look, tags, 'solo, cowboy shot, simple background'),
+        negative: join(sb?.negative, person?.negative, 'multiple people, text, speech bubble, watermark, detailed background, dark background, horror, chaotic background'),
         look,
         tags,
         from,
