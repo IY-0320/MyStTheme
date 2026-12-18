@@ -1,0 +1,150 @@
+/*
+ * MyStTheme start screen (served by the plugin at /api/plugins/mst/splash.css, imported by data/_css/user.css).
+ * SillyTavern's start cover #preloader becomes the dream pool (the extension's loading screen, same places);
+ * the "Initializing…" window on top of it is made see-through and its blur-out is turned off.
+ * Pictures come from the extension's own folder.
+ */
+
+#preloader {
+    background-color: #E2E5EC !important;
+    color: #3A4560 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-image:
+        radial-gradient(260px 200px at 50% 38%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
+        url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/cloud1.webp"),
+        url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/cloud3.webp"),
+        url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/arch.webp"),
+        url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/water.webp") !important;
+    background-repeat: no-repeat !important;
+    background-position:
+        0 0,
+        left 7.7vw top 7.1vh,
+        left 59vw top 14.2vh,
+        center top 13vh,
+        center bottom !important;
+    background-size:
+        100% 100%,
+        33vw auto,
+        28vw auto,
+        min(46vw, calc(32vh * 360 / 477)) auto,
+        max(100vw, calc(36dvh * 360 / 162)) auto !important;
+}
+
+#preloader::before,
+#preloader::after {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    pointer-events: none;
+}
+
+#preloader::before {
+    content: "⸜( ◜࿁◝ )⸝";
+    top: 46.4%;
+    font-family: 'Gaegu', 'Noto Sans KR', sans-serif;
+    font-size: 30px;
+    white-space: nowrap;
+    color: #848CA2;
+    text-shadow: -2px 0 0 rgba(214, 160, 190, 0.8), 2px 0 0 rgba(150, 190, 214, 0.8);
+}
+
+#preloader::after {
+    content: "물 아래로 내려가는 중";
+    top: 53%;
+    font-size: 18px;
+    color: #7C8399;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+/* SillyTavern's "Initializing…" window: see-through, no logo or words, its spinner becomes the small bar */
+dialog:has(#loader.splash-screen),
+dialog:has(#loader.splash-screen) .popup-body,
+dialog:has(#loader.splash-screen) .popup-content {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+dialog:has(#loader.splash-screen)::backdrop {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+#loader.splash-screen > .splash-logo {
+    display: none !important;
+}
+
+/* the "Initializing…" line becomes the second line of the pool words */
+#loader.splash-screen > .splash-message {
+    position: fixed !important;
+    top: 56.9vh;
+    top: 56.9dvh;
+    left: 0;
+    right: 0;
+    margin: 0 !important;
+    font-size: 0 !important;
+    text-align: center;
+}
+
+#loader.splash-screen > .splash-message::after {
+    content: "물결이 잦아들면 들어갈게";
+    font-size: 13px;
+    font-weight: 400;
+    color: #5B6681;
+}
+
+#loader.splash-screen,
+#loader.splash-screen #load-spinner {
+    transition: none !important;
+    filter: none !important;
+}
+
+#loader.splash-screen #load-spinner {
+    position: fixed !important;
+    top: 61.1vh !important;
+    top: 61.1dvh !important;
+    left: 30.8vw !important;
+    width: 38.4vw !important;
+    height: 3px !important;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* the spinner is a spinning Font Awesome gear: stop the turn and drop the gear glyph */
+#loader.splash-screen #load-spinner {
+    animation: none !important;
+    transform: none !important;
+    font-size: 0 !important;
+}
+
+#loader.splash-screen #load-spinner::before {
+    content: none !important;
+    display: none !important;
+}
+
+#loader.splash-screen #load-spinner > * {
+    display: none !important;
+}
+
+#loader.splash-screen #load-spinner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 40%;
+    height: 100%;
+    border-radius: 2px;
+    background: #B0A4D6;
+    animation: mst-splash-bar 1.6s ease-in-out infinite;
+}
+
+@keyframes mst-splash-bar {
+    0% { left: -40%; }
+    100% { left: 100%; }
+}

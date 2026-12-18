@@ -238,6 +238,7 @@ export async function disable() {
 }
 
 export function onOptionChange(ctx, key) {
+    if (key === 'loading') import('../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);
 }

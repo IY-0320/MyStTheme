@@ -48,6 +48,7 @@ async function main() {
         }
         await modulesStarted;
         if (!safe.active) markBootStable();
+        if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
     });
 }
 

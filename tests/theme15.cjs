@@ -72,7 +72,7 @@ async function run(browser) {
     await page.waitForTimeout(400);
     await shot(page, 't15-pool');
     await page.waitForTimeout(3500);
-    check('start: dream pool screen shown', seen.length > 0 && seen[0].startsWith('pool|true|물 아래로'), JSON.stringify(seen));
+    check('start: the extension draws no late start pool (the server plugin does it)', seen.length === 0, JSON.stringify(seen));
     check('start: gone once SillyTavern is ready', (await state(page)) === 'hidden', await state(page));
 
     await openChat(page);

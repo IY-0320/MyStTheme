@@ -1,5 +1,5 @@
 // Dreamcore loading screens, from the user's two designs:
-//  - "dream pool" while SillyTavern starts (from the moment this theme loads until APP_READY),
+//  - "dream pool": kept for the scene list; at start it is drawn by the MST server plugin (server-plugin/mst),
 //  - "dream town" while another chat opens (shown only if it takes longer than SHOW_AFTER ms).
 // A tap closes either one at once. Nothing from SillyTavern's own files: events and clicks only.
 
@@ -86,9 +86,8 @@ export function startLoading(ctx) {
 
     ctx.listen(el, 'click', () => { clearTimers(); el.hidden = true; el.innerHTML = ''; });
 
-    // start: APP_READY fires at once for late listeners, so turning the theme on later shows nothing
-    showTimer = setTimeout(() => show('pool'), 120);
-    ctx.on(st().eventTypes.APP_READY, hide);
+    // The start pool is no longer drawn here: the extension starts too late, so it only flashed for a
+    // moment just before entering. The MST server plugin paints it from SillyTavern's first frame instead.
 
     // another chat: wait for the chat to change and its messages to be drawn
     ctx.on(st().eventTypes.CHAT_CHANGED, () => requestAnimationFrame(() => requestAnimationFrame(hide)));
