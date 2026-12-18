@@ -76,7 +76,9 @@ html.mst-dream #mst-side.mst-side-me :is(.mst-side-change, button[data-short="ch
 /* ---------- 0.1.54: SillyTavern's start screen keeps only the recent chats, as little memo windows ---------- */
 /* Hidden (not removed) while the theme is on: logo and version, help / GitHub / Discord / temporary chat,
    the assistant's welcome message and hint, the API / character / extensions buttons. */
-html.mst-dream.mst-lobby #chat:has(> .welcomePanel) > .mes,
+/* .mst-lb-welcome: lobby.js, while #chat holds SillyTavern's welcome panel. Not #chat:has(> .welcomePanel):
+   a :has() on #chat makes the browser restyle the whole chat on every change inside it (each streamed word). */
+html.mst-dream.mst-lobby.mst-lb-welcome #chat > .mes,
 html.mst-dream.mst-lobby .welcomePanel :is(.welcomeHeaderTitle, .welcomeShortcuts, .recentChatsTitle) {
     display: none !important;
 }

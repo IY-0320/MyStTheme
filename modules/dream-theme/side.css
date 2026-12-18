@@ -347,21 +347,25 @@ html.mst-dream #qr--bar {
 }
 
 /* NovelAI picture: drawing indicator and picker section */
-#mst-side .mst-side-busy::before {
-    content: "그리는 중…";
-    position: absolute;
-    left: 50%;
-    bottom: 10px;
-    transform: translateX(-50%);
-    z-index: 2;
+/* A separate tag under the picture: the picture's ::before/::after belong to the
+   weirdcore frame, and sharing them left a white arch sticking out while drawing. */
+#mst-side .mst-side-busytag {
+    display: none;
+    position: relative;
+    z-index: 4;
+    width: fit-content;
+    margin: -26px auto 6px;
     padding: 3px 8px;
     border-radius: 10px;
     background: rgba(255, 255, 255, .85);
     color: #6B5A8A;
     font-size: 11px;
+    line-height: 1.3;
     white-space: nowrap;
+    pointer-events: none;
     animation: mst-side-pulse 1.2s ease-in-out infinite;
 }
+#mst-side .mst-side-photo.mst-side-busy + .mst-side-busytag { display: block; }
 @keyframes mst-side-pulse { 50% { opacity: .45; } }
 #mst-side-pick .mst-side-nai { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 #mst-side-pick .mst-side-nai button {

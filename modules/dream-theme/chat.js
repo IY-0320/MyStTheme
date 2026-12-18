@@ -148,6 +148,21 @@ export function startChat(ctx) {
     }, { childList: true });
     ctx.cleanup(() => chat.querySelectorAll('.mst-dc-more').forEach(el => el.remove()));
 
+    // mark the message whose edit box is open (CSS hides its ⋯ then); SillyTavern puts no mark of its own
+    const markEditing = () => {
+        const box = document.getElementById('curEditTextarea');
+        const now = box?.closest('#chat .mes') ?? null;
+        chat.querySelectorAll(':scope > .mes.mst-dc-editing').forEach((m) => { if (m !== now) m.classList.remove('mst-dc-editing'); });
+        now?.classList.add('mst-dc-editing');
+    };
+    const markSoon = () => requestAnimationFrame(() => requestAnimationFrame(markEditing));
+    ctx.listen(chat, 'click', (e) => {
+        if (e.target instanceof Element && e.target.closest('.mes_edit, .mes_edit_done, .mes_edit_cancel, .mes_edit_delete, .mes_edit_copy')) markSoon();
+    }, true);
+    for (const ev of ['MESSAGE_EDITED', 'MESSAGE_UPDATED', 'MESSAGE_DELETED', 'CHAT_CHANGED', 'MESSAGE_SWIPED']) if (st().eventTypes[ev]) ctx.on(st().eventTypes[ev], markSoon);
+    ctx.listen(document, 'focusin', (e) => { if (e.target?.id === 'curEditTextarea') markEditing(); });
+    ctx.cleanup(() => chat.querySelectorAll('.mst-dc-editing').forEach((m) => m.classList.remove('mst-dc-editing')));
+
     ctx.listen(chat, 'click', (e) => {
         const more = e.target.closest('.mst-dc-more');
         if (!more) return;

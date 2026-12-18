@@ -100,6 +100,7 @@ export function startSide(ctx) {
     panel.id = 'mst-side';
     panel.innerHTML = `
         <div class="mst-side-photo" data-src=""></div>
+        <div class="mst-side-busytag" aria-live="polite">그리는 중…</div>
         <div class="mst-side-name"></div>
         <button type="button" class="mst-side-change">바꾸기</button>
         <div class="mst-side-short"></div>

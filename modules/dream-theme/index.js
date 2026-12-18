@@ -150,6 +150,7 @@ export async function enable(ctx) {
     font.dataset.mstModule = 'dream-theme';
     document.head.appendChild(font);
     ctx.cleanup(() => font.remove());
+    import('./fontwarm.js').then((m) => m.warmFonts(ctx)).catch(() => {});
 
     // The phone's status bar and the strip under the input take the page's theme color
     // (SillyTavern sets a dark grey one); match the sky so the top and bottom do not stand out.

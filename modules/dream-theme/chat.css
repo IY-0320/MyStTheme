@@ -190,7 +190,8 @@ html.mst-dream #chat .mes.mst-dc-show .mst-dc-more {
     background: rgba(238, 232, 246, 0.9);
 }
 
-html.mst-dream #chat .mes:has(#curEditTextarea) .mst-dc-more {
+/* .mst-dc-editing: chat.js, while the message's edit box is open (not .mes:has(#curEditTextarea), see lobby.css) */
+html.mst-dream #chat .mes.mst-dc-editing .mst-dc-more {
     display: none;
 }
 

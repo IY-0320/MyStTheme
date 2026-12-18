@@ -53,6 +53,30 @@ const check = (label, ok, extra = '') => {
     check('Tailor ⌃ button opens and closes the MST quick reply panel', qr.opened && qr.closed, JSON.stringify(qr));
     check('Tailor\'s own handler does not also run (its bar is hidden here)', qr.tailor === 0, String(qr.tailor));
 
+    // ST-QuickActions' ⌃ arrow (a div next to the wand, with its own click handler), in a chat and in the lobby
+    const stqa = async () => page.evaluate(async () => {
+        const b = document.createElement('div');
+        b.id = 'stqa_qr_arrow'; b.className = 'fa-solid interactable fa-chevron-up';
+        let own = 0; b.addEventListener('click', () => { own++; });
+        document.getElementById('leftSendForm').append(b);
+        b.click();
+        await new Promise((r) => setTimeout(r, 200));
+        const opened = !!document.getElementById('mst-qr') && !document.getElementById('mst-qr').hidden;
+        b.click();
+        await new Promise((r) => setTimeout(r, 200));
+        const closed = document.getElementById('mst-qr')?.hidden;
+        b.remove();
+        return { opened, closed, own };
+    });
+    const qa = await stqa();
+    check('QuickActions ⌃ arrow opens and closes the MST quick reply panel', qa.opened && qa.closed && qa.own === 0, JSON.stringify(qa));
+    await page.evaluate(() => document.querySelector('#option_close_chat')?.click());
+    await page.waitForTimeout(1500);
+    const qaLobby = await stqa();
+    check('QuickActions ⌃ arrow works in the lobby too', qaLobby.opened && qaLobby.closed && qaLobby.own === 0, JSON.stringify(qaLobby));
+    await page.evaluate(async () => { const c = SillyTavern.getContext(); await c.selectCharacterById(c.characters.findIndex((x) => x.avatar === 'default_Seraphina.png')); });
+    await page.waitForTimeout(1500);
+
     // side tab
     await page.evaluate(() => { document.documentElement.classList.remove('mst-side-open'); document.documentElement.classList.add('mst-side-closed'); });
     await page.waitForTimeout(200);

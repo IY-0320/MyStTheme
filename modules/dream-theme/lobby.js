@@ -29,13 +29,17 @@ export function startLobby(ctx) {
         const c = st();
         return !c.groupId && (c.characterId === undefined || c.characterId === null || c.characterId === '');
     };
+    const chat = document.getElementById('chat');
     function update() {
         root.classList.toggle('mst-lobby', inLobby());
+        root.classList.toggle('mst-lb-welcome', !!chat?.querySelector(':scope > .welcomePanel'));
     }
     update();
+    // the welcome panel comes and goes as a direct child of #chat (only childList of #chat itself is watched)
+    if (chat) ctx.observe(chat, () => update(), { childList: true });
     const ev = st().eventTypes;
     ctx.on(ev.CHAT_CHANGED, update);
     if (ev.APP_READY) ctx.on(ev.APP_READY, update);
-    ctx.cleanup(() => root.classList.remove('mst-lobby'));
+    ctx.cleanup(() => root.classList.remove('mst-lobby', 'mst-lb-welcome'));
     return { update };
 }
