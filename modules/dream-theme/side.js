@@ -540,8 +540,10 @@ export function startSide(ctx) {
             <button type="button" class="mst-side-fitbtn">지금 그림 위치 맞추기</button>
             <div class="mst-side-pick-sub">카드 사진</div>
             <div class="mst-side-grid"><button type="button" class="mst-side-cell${!cur || cur.src !== 'gallery' ? ' on' : ''}" data-src="card"><img src="${esc(thumbUrl(ch))}" alt=""></button></div>
-            <div class="mst-side-pick-sub">갤러리 <small>(움짤·짧은 영상도 돼요 · 꾹 누르면 지우기)</small></div>
+            <div class="mst-side-pick-sub mst-side-gal-head"><span>갤러리 <small>(꾹 누르면 여러 개 지우기)</small></span><button type="button" class="mst-side-up">＋ 올리기</button></div>
+            <input type="file" class="mst-side-file" accept="image/*,video/*" multiple hidden>
             <div class="mst-side-grid mst-side-gallery"><div class="mst-side-note">불러오는 중…</div></div>
+            <div class="mst-side-delbar" hidden><button type="button" class="mst-side-delgo" disabled>지우기 (0개)</button><button type="button" class="mst-side-delno">취소</button></div>
             <label class="mst-side-check mst-side-tags"><input type="checkbox" ${side.followTags ? 'checked' : ''}><span>답에 표정 태그(<span class="mst-side-tag">{{img::이름}}</span>)가 있으면 그 표정 에셋 먼저 보여 주기</span></label>`;
         document.body.append(shadeEl, pickerEl);
         place();
@@ -585,7 +587,70 @@ export function startSide(ctx) {
             ctx.saveData();
             later();
         });
-        // Hold a gallery picture to delete it (from SillyTavern's gallery, like its own delete).
+        // Gallery: hold a picture to start choosing several to delete; ＋ 올리기 adds files.
+        // Both use SillyTavern's own gallery (the same folder and calls as its Gallery window).
+        const galBox = pickerEl.querySelector('.mst-side-gallery');
+        const delBar = pickerEl.querySelector('.mst-side-delbar');
+        const delGo = pickerEl.querySelector('.mst-side-delgo');
+        const EMPTY = '<div class="mst-side-note">갤러리가 비어 있어요. 위의 ＋ 올리기로 그림·움짤(GIF)·짧은 영상(MP4)을 넣을 수 있어요.</div>';
+        let choosing = false;
+        const chosen = new Set();
+        function showChoice() {
+            for (const cell of galBox.querySelectorAll('.mst-side-cell')) cell.classList.toggle('picked', chosen.has(cell.dataset.url));
+            delGo.textContent = `지우기 (${chosen.size}개)`;
+            delGo.disabled = !chosen.size;
+        }
+        function startChoosing(cell) {
+            choosing = true;
+            chosen.clear();
+            if (cell) chosen.add(cell.dataset.url);
+            pickerEl.classList.add('mst-side-choosing');
+            delBar.hidden = false;
+            showChoice();
+        }
+        function stopChoosing() {
+            choosing = false;
+            chosen.clear();
+            pickerEl?.classList.remove('mst-side-choosing');
+            delBar.hidden = true;
+            showChoice();
+        }
+        pickerEl.querySelector('.mst-side-delno').addEventListener('click', stopChoosing);
+        delGo.addEventListener('click', async () => {
+            const urls = [...chosen];
+            if (!urls.length) return;
+            const c = st();
+            const what = `${urls.length}개를 갤러리에서 지울까요?`;
+            const yes = c.callGenericPopup ? await c.callGenericPopup(what, c.POPUP_TYPE.CONFIRM) : window.confirm(what);
+            if (!yes || !pickerEl) return;
+            delGo.disabled = true;
+            let done = 0;
+            const failed = [];
+            for (const url of urls) {
+                try {
+                    const r = await fetch('/api/images/delete', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ path: url }) });
+                    if (!r.ok) throw new Error(await r.text());
+                    await c.eventSource.emit(c.eventTypes.MEDIA_ATTACHMENT_DELETED, url);
+                    done++;
+                    galBox.querySelector(`.mst-side-cell[data-url="${CSS.escape(url)}"]`)?.remove();
+                } catch (err) {
+                    failed.push(String(err?.message ?? err));
+                }
+            }
+            if (done) toastr.success(`${done}개를 갤러리에서 지웠어요.`);
+            if (failed.length) toastr.error(failed[0], `${failed.length}개를 못 지웠어요`);
+            if (!galBox.querySelector('.mst-side-cell')) galBox.innerHTML = EMPTY;
+            // the shown picture was one of them: back to the card picture
+            const p = side.pick[ch.avatar];
+            if (p?.src === 'gallery' && urls.includes(p.url) && !galBox.querySelector(`.mst-side-cell[data-url="${CSS.escape(p.url)}"]`)) {
+                side.pick[ch.avatar] = { src: 'card' };
+                pickerEl?.querySelector('.mst-side-cell[data-src="card"]')?.classList.add('on');
+                ctx.saveData();
+                later();
+            }
+            stopChoosing();
+        });
+
         let hold = null;
         let held = false;
         const endHold = () => {
@@ -596,11 +661,11 @@ export function startSide(ctx) {
             endHold();
             held = false;
             const cell = e.target.closest('.mst-side-cell[data-src="gallery"]');
-            if (!cell || e.button > 0) return;
-            hold = { cell, x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+            if (!cell || choosing || e.button > 0) return;
+            hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => {
                 hold = null;
                 held = true;
-                askDelete(cell);
+                startChoosing(cell);
             }, HOLD_MS) };
         });
         pickerEl.addEventListener('pointermove', (e) => {
@@ -611,33 +676,52 @@ export function startSide(ctx) {
         pickerEl.addEventListener('contextmenu', (e) => {
             if (e.target.closest('.mst-side-cell[data-src="gallery"]')) e.preventDefault();
         });
-        async function askDelete(cell) {
+
+        // ＋ 올리기
+        const fileIn = pickerEl.querySelector('.mst-side-file');
+        const upBtn = pickerEl.querySelector('.mst-side-up');
+        upBtn.addEventListener('click', () => fileIn.click());
+        fileIn.addEventListener('change', async () => {
+            const files = [...fileIn.files];
+            fileIn.value = '';
+            if (!files.length) return;
             const c = st();
-            const url = cell.dataset.url;
-            const what = `이 그림을 갤러리에서 지울까요?\n${cell.title || ''}`;
-            const yes = c.callGenericPopup ? await c.callGenericPopup(esc(what).replace(/\n/g, '<br>'), c.POPUP_TYPE.CONFIRM) : window.confirm(what);
-            if (!yes) return;
-            try {
-                const r = await fetch('/api/images/delete', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ path: url }) });
-                if (!r.ok) throw new Error(await r.text());
-                await c.eventSource.emit(c.eventTypes.MEDIA_ATTACHMENT_DELETED, url);
-            } catch (err) {
-                toastr.error(String(err?.message ?? err), '그림을 못 지웠어요');
-                return;
+            upBtn.disabled = true;
+            upBtn.textContent = '올리는 중…';
+            let done = 0;
+            const failed = [];
+            const have = new Set([...galBox.querySelectorAll('.mst-side-cell')].map(x => x.title));
+            for (const file of files) {
+                try {
+                    let ext = (file.name.match(/\.([a-z0-9]+)$/i)?.[1] || file.type.split('/')[1] || '').toLowerCase();
+                    if (ext === 'quicktime') ext = 'mov';
+                    let base = file.name.replace(/\.[^.]*$/, '').replace(/\./g, '_') || String(Date.now());
+                    if (have.has(`${base}.${ext}`)) base = `${base}_${Date.now()}`;
+                    const data = await new Promise((resolve, reject) => {
+                        const fr = new FileReader();
+                        fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+                        fr.onerror = () => reject(fr.error);
+                        fr.readAsDataURL(file);
+                    });
+                    const r = await fetch('/api/images/upload', {
+                        method: 'POST',
+                        headers: c.getRequestHeaders(),
+                        body: JSON.stringify({ image: data, format: ext, ch_name: galleryFolder(ch), filename: base }),
+                    });
+                    if (!r.ok) throw new Error((await r.json().catch(() => null))?.error || r.statusText);
+                    have.add(`${base}.${ext}`);
+                    done++;
+                } catch (err) {
+                    failed.push(`${file.name}: ${err?.message ?? err}`);
+                }
             }
-            toastr.success('갤러리에서 지웠어요.');
-            const box = cell.parentElement;
-            cell.remove();
-            if (box && !box.querySelector('.mst-side-cell')) box.innerHTML = '<div class="mst-side-note">갤러리가 비어 있어요. 캐릭터 카드의 ⋯ → 갤러리에서 그림을 올리면 여기 나와요.</div>';
-            // the shown picture was this one: back to the card picture
-            const p = side.pick[ch.avatar];
-            if (p?.src === 'gallery' && p.url === url) {
-                side.pick[ch.avatar] = { src: 'card' };
-                pickerEl?.querySelector('.mst-side-cell[data-src="card"]')?.classList.add('on');
-                ctx.saveData();
-                later();
-            }
-        }
+            if (!pickerEl) return;
+            upBtn.disabled = false;
+            upBtn.textContent = '＋ 올리기';
+            if (done) toastr.success(`${done}개를 갤러리에 올렸어요.`);
+            if (failed.length) toastr.error(failed[0], `${failed.length}개를 못 올렸어요`);
+            if (done) await fillGallery();
+        });
 
         pickerEl.addEventListener('click', (e) => {
             const cell = e.target.closest('.mst-side-cell');
@@ -646,24 +730,36 @@ export function startSide(ctx) {
                 held = false;
                 return;
             }
+            if (choosing) {
+                if (cell.dataset.src !== 'gallery') return;
+                const url = cell.dataset.url;
+                if (chosen.has(url)) chosen.delete(url);
+                else chosen.add(url);
+                showChoice();
+                return;
+            }
             side.pick[ch.avatar] = cell.dataset.src === 'gallery' ? { src: 'gallery', url: cell.dataset.url } : { src: 'card' };
             ctx.saveData();
             closePicker();
             dropNai().finally(later);
         });
 
-        const items = await galleryItems(ch);
-        if (!pickerEl) return;
-        const box = pickerEl.querySelector('.mst-side-gallery');
-        box.innerHTML = items.length
-            ? items.map(it => {
-                const on = cur?.src === 'gallery' && cur.url === it.url ? ' on' : '';
-                const media = VIDEO_RE.test(it.file)
-                    ? `<video src="${esc(it.url)}" muted loop playsinline autoplay></video>`
-                    : `<img src="${esc(it.url)}" alt="" loading="lazy" decoding="async">`;
-                return `<button type="button" class="mst-side-cell${on}" data-src="gallery" data-url="${esc(it.url)}" title="${esc(it.file)}">${media}</button>`;
-            }).join('')
-            : '<div class="mst-side-note">갤러리가 비어 있어요. 캐릭터 카드의 ⋯ → 갤러리에서 그림을 올리면 여기 나와요.</div>';
+        async function fillGallery() {
+            const items = await galleryItems(ch);
+            if (!pickerEl) return;
+            const picked = side.pick[ch.avatar];
+            galBox.innerHTML = items.length
+                ? items.map(it => {
+                    const on = picked?.src === 'gallery' && picked.url === it.url ? ' on' : '';
+                    const media = VIDEO_RE.test(it.file)
+                        ? `<video src="${esc(it.url)}" muted loop playsinline autoplay></video>`
+                        : `<img src="${esc(it.url)}" alt="" loading="lazy" decoding="async">`;
+                    return `<button type="button" class="mst-side-cell${on}" data-src="gallery" data-url="${esc(it.url)}" title="${esc(it.file)}">${media}</button>`;
+                }).join('')
+                : EMPTY;
+            showChoice();
+        }
+        await fillGallery();
         place();
     }
 

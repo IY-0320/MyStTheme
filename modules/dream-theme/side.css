@@ -516,3 +516,64 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
 #mst-side-pick.mst-side-fitwin .mst-side-nai {
     justify-content: center;
 }
+
+/* ---------- 갤러리: ＋ 올리기, choosing several to delete ---------- */
+#mst-side-pick .mst-side-gal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+#mst-side-pick .mst-side-up {
+    flex: none;
+    padding: 5px 12px;
+    border: 1px solid #EEE9F3;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #5B6681;
+    font-size: 12px;
+}
+#mst-side-pick .mst-side-up:disabled { opacity: .6; }
+#mst-side-pick .mst-side-cell { position: relative; }
+#mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell { border-color: #E3DDEC; }
+#mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    background: rgba(91, 102, 129, .35);
+    box-shadow: 0 0 0 1px rgba(91, 102, 129, .3);
+}
+#mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell.picked { border-color: #D9708F; }
+#mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell.picked::after {
+    content: '✓';
+    color: #FFFFFF;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: center;
+    background: #D9708F;
+}
+#mst-side-pick .mst-side-delbar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 8px;
+    padding: 10px 0 4px;
+    background: #FAF9FC;
+}
+#mst-side-pick .mst-side-delbar[hidden] { display: none; }
+#mst-side-pick .mst-side-delbar button {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 16px;
+    font-size: 13px;
+    border: 1px solid #EEE9F3;
+    background: #FFFFFF;
+    color: #5B6681;
+}
+#mst-side-pick .mst-side-delbar .mst-side-delgo { background: #D9708F; border-color: #D9708F; color: #FFFFFF; }
+#mst-side-pick .mst-side-delbar .mst-side-delgo:disabled { opacity: .5; }

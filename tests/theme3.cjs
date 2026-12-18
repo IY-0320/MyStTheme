@@ -164,36 +164,74 @@ async function run(browser) {
     await page.waitForTimeout(200);
     check('tap outside closes 바꾸기', !(await page.$('#mst-side-pick')));
 
-    // hold a gallery picture to delete it
-    await page.evaluate(async () => {
-        const c = SillyTavern.getContext();
-        const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-        await fetch('/api/images/upload', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ image: png, format: 'png', ch_name: 'Seraphina', filename: 'mst-del' }) });
-    });
-    const cellSel = '#mst-side-pick .mst-side-cell[title="mst-del.png"]';
+    // ＋ 올리기: two files at once into the character's gallery
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     await page.click('#mst-side .mst-side-change');
-    await page.waitForSelector(cellSel, { timeout: 5000 });
-    await page.click(cellSel); // pick it, so deleting it falls back to the card
-    await waitSrc(page, 'mst-del');
+    await page.waitForSelector('#mst-side-pick .mst-side-gallery .mst-side-cell', { timeout: 5000 });
+    await page.setInputFiles('#mst-side-pick .mst-side-file', [
+        { name: 'mst-del1.png', mimeType: 'image/png', buffer: PNG },
+        { name: 'mst-del2.png', mimeType: 'image/png', buffer: PNG },
+    ]);
+    const c1 = '#mst-side-pick .mst-side-cell[title="mst-del1.png"]';
+    const c2 = '#mst-side-pick .mst-side-cell[title="mst-del2.png"]';
+    await page.waitForSelector(c2, { timeout: 8000 }).catch(() => {});
+    check('＋ 올리기 adds both files to the gallery', !!(await page.$(c1)) && !!(await page.$(c2)));
+    await page.click(c1); // pick it, so deleting it falls back to the card
+    await waitSrc(page, 'mst-del1');
     await page.click('#mst-side .mst-side-change');
-    await page.waitForSelector(cellSel, { timeout: 5000 });
-    const cb = await page.locator(cellSel).boundingBox();
+    await page.waitForSelector(c1, { timeout: 5000 });
+
+    // hold one: choosing mode, then tap another
+    const cb = await page.locator(c1).boundingBox();
     await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(800);
     await page.mouse.up();
+    await page.waitForTimeout(200);
+    const chooseState = () => page.evaluate(() => ({
+        choosing: document.getElementById('mst-side-pick')?.classList.contains('mst-side-choosing'),
+        picked: [...document.querySelectorAll('#mst-side-pick .mst-side-cell.picked')].map((c) => c.title),
+        bar: !document.querySelector('#mst-side-pick .mst-side-delbar').hidden,
+        go: document.querySelector('#mst-side-pick .mst-side-delgo')?.textContent,
+        popup: !!document.querySelector('.popup .popup-button-ok'),
+    }));
+    let C = await chooseState();
+    check('holding a picture starts choosing (that one checked, no question yet)', C.choosing && C.picked.join() === 'mst-del1.png' && C.bar && !C.popup, JSON.stringify(C));
+    await page.click(c2);
+    await page.waitForTimeout(150);
+    C = await chooseState();
+    check('tapping another adds it; button counts 2', C.picked.length === 2 && /2개/.test(C.go), JSON.stringify(C));
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/t3-choose.png` });
+    await page.click('#mst-side-pick .mst-side-delgo');
     await page.waitForSelector('.popup .popup-button-ok', { timeout: 3000 }).catch(() => {});
-    check('holding a gallery picture asks to delete it (window stays open)', !!(await page.$('.popup .popup-button-ok')) && !!(await page.$('#mst-side-pick')));
+    check('지우기 asks once', !!(await page.$('.popup .popup-button-ok')));
     await page.click('.popup .popup-button-ok');
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(900);
     const after = await page.evaluate(async () => {
         const c = SillyTavern.getContext();
         const r = await fetch('/api/images/list', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ folder: 'Seraphina', type: 7 }) });
-        return { files: await r.json(), cell: !!document.querySelector('#mst-side-pick .mst-side-cell[title="mst-del.png"]'), card: !!document.querySelector('#mst-side-pick .mst-side-cell[data-src="card"].on') };
+        return {
+            files: await r.json(),
+            cells: [...document.querySelectorAll('#mst-side-pick .mst-side-gallery .mst-side-cell')].map((x) => x.title),
+            card: !!document.querySelector('#mst-side-pick .mst-side-cell[data-src="card"].on'),
+            choosing: document.getElementById('mst-side-pick')?.classList.contains('mst-side-choosing'),
+        };
     });
-    check('deleted from the gallery and from the window; card chosen again', !after.files.includes('mst-del.png') && !after.cell && after.card, JSON.stringify(after));
+    check('both deleted from the gallery and the window; card chosen again; back to normal', !after.files.some((f) => f.startsWith('mst-del')) && !after.cells.some((f) => f.startsWith('mst-del')) && after.card && !after.choosing, JSON.stringify(after));
     await page.waitForTimeout(600);
     check('side panel no longer shows the deleted picture', !/mst-del/.test((await look(page)).src), (await look(page)).src);
+
+    // cancel leaves everything
+    const still = '#mst-side-pick .mst-side-cell[title="mst-still.png"]';
+    const sb = await page.locator(still).boundingBox();
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    await page.mouse.up();
+    await page.click('#mst-side-pick .mst-side-delno');
+    await page.waitForTimeout(150);
+    C = await chooseState();
+    check('취소 ends choosing, nothing deleted', !C.choosing && !C.bar && !!(await page.$(still)), JSON.stringify(C));
     await page.mouse.click(5, 5);
     await page.waitForTimeout(200);
 
