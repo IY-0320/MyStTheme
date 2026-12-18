@@ -15,6 +15,8 @@
  *    (pink title bar, sky blue lines, glitched edge).
  * 6. Side panel: camcorder viewfinder on the picture (ghosted ring, corners, blinking REC), picture wobbling.
  * 7. Bottom row and input with a tape color split, glitter flash on send.
+ * 9. Photos from the user's moodboard (original colors) as photo strips on window heads and drawers, and the
+ *    pink sky train behind the lobby. Never on the chat screen.
  * Glows use !important: SillyTavern's "no text shadows" setting (body.noShadows) removes every text-shadow.
  * Motion stops with the theme's "still" option and with the phone's reduce-motion setting.
  */
@@ -451,6 +453,91 @@ html.mst-dream:not(.mst-dream-nodeco) {
     94% { transform: translateX(2px); }
     95% { transform: translateX(-1px) skewX(-1deg); }
     96%, 100% { transform: none; }
+}
+
+
+/* ---------- 9. photos from the user's moodboard on the windows and the lobby (original colors) ---------- */
+/* Only the windows and the lobby: the chat screen gets no more pictures (the user's rule). */
+
+html.mst-dream:not(.mst-dream-nodeco) {
+    --mst-ph-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 -18px 22px -14px rgba(46, 42, 62, 0.35),
+        -1.5px 0 0 rgba(90, 205, 215, 0.45), 1.5px 0 0 rgba(235, 120, 190, 0.45);
+}
+
+/* a photo strip as the window head; the title and buttons sit on small white chips over it */
+html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head,
+html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-top,
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header {
+    min-height: 70px;
+    align-items: flex-start;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    padding: 8px 8px 8px 10px;
+    border-radius: 16px;
+    background-position: center 55%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: var(--mst-ph-edge);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head { background-image: url("img/ph-office.webp"); background-position: center 40%; }
+html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-top { background-image: url("img/ph-chairs.webp"); background-position: center 60%; }
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header { background-image: url("img/ph-exit.webp"); background-position: center 52%; }
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head b,
+html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-toptitle,
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header > b {
+    padding: 1px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #3A4560;
+    line-height: 1.6;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head .mst-pr-x,
+html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-top .mst-cs-tool,
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
+    padding: 5px;
+    color: #5B6681;
+}
+
+/* SillyTavern's drawers: a photo strip on top (pink house or balloon office) */
+html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #right-nav-panel)::before {
+    content: "";
+    display: block;
+    flex: none;
+    height: 64px;
+    margin: 0 0 10px;
+    border-radius: 16px;
+    background: url("img/ph-balloons.webp") center 30% / cover no-repeat;
+    box-shadow: var(--mst-ph-edge);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) :is(#left-nav-panel, #rm_api_block, #WorldInfo, #Backgrounds)::before {
+    background-image: url("img/ph-pinkhouse.webp");
+    background-position: center 45%;
+}
+
+/* the lobby (no chat open): the pink sky train behind everything, slightly washed so the lobby stays readable */
+html.mst-dream:not(.mst-dream-nodeco).mst-lobby #mst-dream-scene {
+    background: url("img/ph-train.webp") center / cover no-repeat;
+}
+
+html.mst-dream:not(.mst-dream-nodeco).mst-lobby #mst-dream-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(246, 242, 246, 0.28);
+    box-shadow: inset 0 0 40px 10px rgba(246, 242, 246, 0.6);
+}
+
+html.mst-dream:not(.mst-dream-nodeco).mst-lobby #mst-dream-scene :is(.mst-dream-rainbow, .mst-dream-floor, .mst-dream-arch, .mst-dream-icon, .mst-wc-cloud, .mst-wc-cap) {
+    display: none;
 }
 
 /* ---------- motion ---------- */
