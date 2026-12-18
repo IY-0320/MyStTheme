@@ -55,6 +55,7 @@ export const MODULES = [
                 key: 'inputRows', type: 'select', label: '입력창 모양', default: 'double',
                 choices: [{ value: 'double', label: '두 줄 (위: 글 쓰는 칸, 아래: 아이콘 줄)' }, { value: 'single', label: '한 줄' }],
             },
+            { key: 'sendBtn', type: 'bool', label: '입력창 보내기 버튼(↑) 보이기 (꺼도 → 버튼·엔터로 보내요)', default: true },
         ],
     },
     {

@@ -64,6 +64,17 @@ const WC_CAPTIONS = [
     '전에도 여기 왔었지?',
 ];
 
+// Cut-out pieces from the user's photos (img/pc-*): one stands in the scene, a new one each time a chat opens.
+const WC_PIECES = ['exitcloud', 'ladderdoor', 'qdoor', 'pinkhouse', 'house'];
+
+function pickPiece(scene) {
+    const el = scene?.querySelector('.mst-wc-piece');
+    if (!el) return;
+    const now = el.dataset.piece;
+    const pool = WC_PIECES.filter((x) => x !== now);
+    el.dataset.piece = pool[Math.floor(Math.random() * pool.length)];
+}
+
 function sceneHtml() {
     const icons = ICONS.map(([x, y, size, color, rot, d]) => `<svg class="mst-dream-icon" viewBox="0 0 24 24" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;stroke:${color};transform:rotate(${rot}deg)"><path d="${d}"></path></svg>`).join('');
     return `<div class="mst-dream-rainbow"></div>
@@ -75,6 +86,8 @@ function sceneHtml() {
         <div class="mst-dream-sparkle"></div>
         <div class="mst-wc-cloud mst-wc-c1"></div>
         <div class="mst-wc-cloud mst-wc-c2"></div>
+        <div class="mst-wc-piece"></div>
+        <div class="mst-wc-moon"></div>
         <div class="mst-wc-cap">${WC_CAPTIONS[Math.floor(Math.random() * WC_CAPTIONS.length)]}</div>
         <div class="mst-wc-band"></div>
         <div class="mst-wc-vignette"></div>`;
@@ -89,6 +102,7 @@ function applyOptions(ctx) {
     root.toggle('mst-dream-notop', !ctx.options.topBar);
     root.toggle('mst-dream-in1', ctx.options.inputRows === 'single');
     root.toggle('mst-dream-nodeco', ctx.options.weirdDeco === false);
+    root.toggle('mst-dream-nosend', ctx.options.sendBtn === false);
 }
 
 // The keyboard part can be switched on and off on its own: it runs with its own
@@ -120,7 +134,7 @@ function syncKeyboard(ctx) {
 
 export async function enable(ctx) {
     ctx.rootClass('mst-dream');
-    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nodeco'));
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nodeco', 'mst-dream-nosend'));
     applyOptions(ctx);
 
     const font = document.createElement('link');
@@ -153,6 +167,8 @@ export async function enable(ctx) {
     scene.id = 'mst-dream-scene';
     scene.setAttribute('aria-hidden', 'true');
     scene.innerHTML = sceneHtml();
+    pickPiece(scene);
+    ctx.on(SillyTavern.getContext().eventTypes.CHAT_CHANGED, () => pickPiece(scene));
     const bg = document.getElementById('bg1');
     if (bg?.parentElement) bg.after(scene);
     else document.body.prepend(scene);

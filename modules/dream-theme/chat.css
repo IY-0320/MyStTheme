@@ -411,6 +411,11 @@ html.mst-dream #send_form .mes_stop {
     padding: 0;
 }
 
+/* option: no send button (the → on the row sends when there is text, and Enter) */
+html.mst-dream.mst-dream-nosend #rightSendForm>#send_but {
+    display: none !important;
+}
+
 html.mst-dream #send_but::before {
     content: "\f062";
 }
