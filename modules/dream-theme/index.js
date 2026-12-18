@@ -129,6 +129,21 @@ export async function enable(ctx) {
     ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-gentle', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nodeco', 'mst-dream-nosend'));
     applyOptions(ctx);
 
+    // Window and drawer photo strips are drawn the first time a window opens; a picture that is only fetched
+    // then shows up a moment late and the window looks like it blinks. Fetch and decode them now, when idle.
+    const PRELOAD = ['ph-balloons', 'ph-chairs', 'ph-exit', 'ph-office', 'ph-pinkhouse', 'arch', 'cloud1', 'cloud2', 'cloud3'];
+    const kept = [];
+    const preload = () => {
+        for (const n of PRELOAD) {
+            const img = new Image();
+            img.src = new URL(`./img/${n}.webp`, import.meta.url).href;
+            img.decode?.().catch(() => {});
+            kept.push(img); // held so the decoded picture stays in memory while the theme is on
+        }
+    };
+    (window.requestIdleCallback ?? ((f) => setTimeout(f, 800)))(preload);
+    ctx.cleanup(() => { kept.length = 0; });
+
     const font = document.createElement('link');
     font.rel = 'stylesheet';
     font.href = FONT_URL;

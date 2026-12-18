@@ -150,6 +150,15 @@ export function startSide(ctx) {
 
     ctx.listen(panel.querySelector('.mst-side-close'), 'click', () => setOpen(false));
     ctx.listen(tab, 'click', () => setOpen(true));
+    // In the web view app a quick tap on the edge sometimes gives no click (the edge swipe eats it):
+    // open on lifting the finger too, unless it moved like a scroll.
+    let down = null;
+    ctx.listen(tab, 'pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    ctx.listen(tab, 'pointerup', (e) => {
+        if (down && Math.abs(e.clientX - down.x) < 12 && Math.abs(e.clientY - down.y) < 12) setOpen(true);
+        down = null;
+    });
+    ctx.listen(tab, 'pointercancel', () => { down = null; });
     ctx.listen(panel.querySelector('.mst-side-change'), 'click', (e) => {
         e.stopPropagation();
         openPicker();

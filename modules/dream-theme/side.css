@@ -211,6 +211,21 @@ html.mst-dream.mst-side-closed #mst-side-tab {
     cursor: pointer;
 }
 
+/* the tab is thin to look at but takes a finger: an invisible 48px wide, taller touch area */
+html.mst-dream.mst-side-closed #mst-side-tab {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html.mst-dream.mst-side-closed #mst-side-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -16px;
+    bottom: -16px;
+    width: 48px;
+}
+
 html.mst-dream #mst-side-tab .mst-side-face {
     width: 22px;
     height: 22px;
