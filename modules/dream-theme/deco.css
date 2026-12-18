@@ -1,0 +1,168 @@
+/*
+ * Dreamcore decoration, step 1: bubbles and text inside them. Imported by style.css.
+ * Everything is under html.mst-dream:not(.mst-dream-nodeco) so the
+ * "decoration" option turns it all off at once.
+ *
+ * 1. Bubble edge with a thin green / pink color fringe.
+ * 2. A small sticker on the top right corner of character bubbles
+ *    (cloud, mirror shard, sparkle, taking turns).
+ * 3. Name as a ticket.
+ * 4. Text: "speech" highlighter, *thought* frosted glass, quote as a wave line,
+ *    code block as a dream diary sheet with tape.
+ * All drawn with CSS and inline SVG, no pictures to load.
+ */
+
+/* ---------- 1. color fringe on the bubble edge ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes {
+    box-shadow:
+        -1px -1px 0 rgba(176, 210, 188, 0.55),
+        1px 1px 0 rgba(226, 184, 204, 0.6),
+        0 2px 10px rgba(58, 69, 96, 0.06);
+}
+
+/* ---------- 2. corner stickers (character bubbles only) ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]):not([is_system="true"])::after {
+    content: "";
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    width: 26px;
+    height: 20px;
+    pointer-events: none;
+    background: no-repeat center / contain;
+    /* cloud with the color fringe */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cg transform='translate(-0.8 -0.8)' fill='%23B0D2BC' opacity='.7'%3E%3Cpath d='M6 17h14a4 4 0 0 0 .6-8 6 6 0 0 0-11.3-1.6A4.8 4.8 0 0 0 6 17z'/%3E%3C/g%3E%3Cg transform='translate(0.8 0.8)' fill='%23E2B8CC' opacity='.7'%3E%3Cpath d='M6 17h14a4 4 0 0 0 .6-8 6 6 0 0 0-11.3-1.6A4.8 4.8 0 0 0 6 17z'/%3E%3C/g%3E%3Cpath d='M6 17h14a4 4 0 0 0 .6-8 6 6 0 0 0-11.3-1.6A4.8 4.8 0 0 0 6 17z' fill='%23fff'/%3E%3C/svg%3E");
+    filter: drop-shadow(0 1px 1px rgba(58, 69, 96, 0.12));
+}
+
+/* mirror shard */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]):not([is_system="true"]):nth-child(3n+1)::after {
+    width: 18px;
+    height: 22px;
+    top: -10px;
+    transform: rotate(14deg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F4F8FC'/%3E%3Cstop offset='.5' stop-color='%23C9DAEC'/%3E%3Cstop offset='1' stop-color='%23E6D6EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 1l12 2.5L17 20 1 21z' fill='url(%23g)' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M5 4l5 1-4 6z' fill='%23fff' opacity='.85'/%3E%3C/svg%3E");
+}
+
+/* sparkle */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]):not([is_system="true"]):nth-child(3n+2)::after {
+    width: 20px;
+    height: 20px;
+    top: -10px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z' fill='%23D9CCF0' stroke='%23fff' stroke-width='.8'/%3E%3Ccircle cx='17' cy='3' r='1.3' fill='%23F3C9D3'/%3E%3C/svg%3E");
+}
+
+/* ---------- 3. name as a ticket ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text {
+    display: inline-block;
+    padding: 0 9px;
+    border-radius: 3px;
+    line-height: 20px;
+    background: #DFE9F4;
+    color: #5B6681;
+    /* half circle notches on both ends */
+    -webkit-mask:
+        radial-gradient(circle 3.5px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 3.5px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+    mask:
+        radial-gradient(circle 3.5px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 3.5px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"] .ch_name .name_text {
+    background: #E9E1F4;
+}
+
+/* ---------- 4. text inside the bubble ---------- */
+
+/* "speech": a soft pink highlighter on the lower half of the line */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text q {
+    background: linear-gradient(transparent 60%, rgba(243, 201, 211, 0.55) 60%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding: 0 1px;
+}
+
+/* *thought*: frosted glass, wrapping line by line */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text em {
+    padding: 1px 5px;
+    border-radius: 7px;
+    background: rgba(226, 232, 244, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* no glass inside speech or inside code */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text q em,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre em {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+/* quote: a wavy line on the left instead of a straight bar */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote {
+    margin: 8px 0;
+    padding: 4px 10px 4px 16px;
+    border: 0;
+    border-radius: 0 12px 12px 0;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0c3 4 3 4 0 8s-3 4 0 8' fill='none' stroke='%23B9C8E6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") left top / 8px 16px repeat-y,
+        linear-gradient(90deg, rgba(223, 233, 244, 0.6), rgba(223, 233, 244, 0));
+    color: var(--mst-text-dim);
+}
+
+/* code block: dream diary sheet, sky grid paper with a strip of tape */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
+    position: relative;
+    margin: 14px 2px 8px;
+    padding: 0;
+    border: 1px solid #DCE4EF;
+    border-radius: 12px;
+    background:
+        linear-gradient(rgba(185, 200, 230, 0.22) 1px, transparent 1px) 0 0 / 14px 14px,
+        linear-gradient(90deg, rgba(185, 200, 230, 0.22) 1px, transparent 1px) 0 0 / 14px 14px,
+        #FBFCFE;
+    box-shadow: 0 2px 8px rgba(58, 69, 96, 0.06);
+    overflow: visible;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 58px;
+    height: 16px;
+    margin-left: -29px;
+    transform: rotate(-3deg);
+    background: repeating-linear-gradient(90deg, rgba(243, 201, 211, 0.75) 0 6px, rgba(248, 222, 228, 0.75) 6px 12px);
+    box-shadow: 0 1px 2px rgba(58, 69, 96, 0.08);
+    pointer-events: none;
+    z-index: 1;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code {
+    padding: 16px 14px 12px;
+    border-radius: 12px;
+    background: transparent !important;
+    color: #4E5872;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* code colors in the same pastel ink instead of the bright highlighter set */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code [class^="hljs-"],
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code [class*=" hljs-"] {
+    color: #8A7DB5;
+    font-style: normal;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code .hljs-string,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code .hljs-number {
+    color: #B0607A;
+}

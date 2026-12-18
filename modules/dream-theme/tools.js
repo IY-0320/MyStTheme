@@ -78,14 +78,14 @@ export function collectTools(c, opt = {}) {
         known.add(id);
         const el = document.getElementById(id);
         if (!el || (!opt.all && !applies(c, id, el))) continue;
-        items.push({ key: `st:${id}`, group, label, icon: el.querySelector('i')?.className || 'fa-solid fa-circle', run: () => $(el).trigger('click') });
+        items.push({ key: `st:${id}`, group, label, icon: el.querySelector('i')?.className || 'fa-solid fa-circle', run: () => el.click() });
     }
     // anything else in the ≡ menu (other extensions add rows there too)
     for (const el of document.querySelectorAll('#options .options-content > a, #options .options-content > div')) {
         if (!el.id || known.has(el.id) || ST_SKIP.has(el.id) || (!opt.all && !shown(el))) continue;
         const label = el.textContent.replace(/\s+/g, ' ').trim();
         if (!label) continue;
-        items.push({ key: `st:${el.id}`, group: 'chat', label, icon: el.querySelector('i')?.className || 'fa-solid fa-circle', run: () => $(el).trigger('click') });
+        items.push({ key: `st:${el.id}`, group: 'chat', label, icon: el.querySelector('i')?.className || 'fa-solid fa-circle', run: () => el.click() });
     }
     for (const it of readMenu()) {
         items.push({ key: `wand:${it.key}`, group: 'wand', label: it.label, icon: it.icon.fa || 'fa-solid fa-cube', run: () => pressWand(it.key) });

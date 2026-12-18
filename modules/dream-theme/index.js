@@ -72,6 +72,7 @@ function applyOptions(ctx) {
     root.toggle('mst-dream-noswipe', ctx.options.swipes === false);
     root.toggle('mst-dream-notop', !ctx.options.topBar);
     root.toggle('mst-dream-in1', ctx.options.inputRows === 'single');
+    root.toggle('mst-dream-nodeco', ctx.options.deco === false);
 }
 
 // The keyboard part can be switched on and off on its own: it runs with its own
@@ -103,7 +104,7 @@ function syncKeyboard(ctx) {
 
 export async function enable(ctx) {
     ctx.rootClass('mst-dream');
-    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1'));
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nodeco'));
     applyOptions(ctx);
 
     const font = document.createElement('link');

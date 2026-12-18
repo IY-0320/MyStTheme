@@ -47,6 +47,7 @@ export const MODULES = [
             },
             { key: 'scene', type: 'bool', label: '바닥·아치 문·무지개·작은 그림 그리기', default: true },
             { key: 'motion', type: 'bool', label: '빛 번짐·반짝임 움직이기', default: true },
+            { key: 'deco', type: 'bool', label: '말풍선·글 꾸미기 (시험판 — 다시 만드는 중)', default: false },
             { key: 'swipes', type: 'bool', label: '말풍선 아래 스와이프 표시 (‹ 1/2 ›)', default: true },
             { key: 'kbStable', type: 'bool', label: '화면 높이 고정 + 키보드가 열리면 입력칸만 올리기', default: true },
             { key: 'topBar', type: 'bool', label: '위쪽 아이콘 막대 보이기 (끄면 다이얼 → 도구판에서 열어요)', default: false },

@@ -25,6 +25,7 @@
 - 0.1.0: 1단계 뼈대 (아래 "한 일").
 - 0.1.1: 시험용 "기기 표시"가 폰에서 화면 밖으로 나가던 것 고침 + 표시 위치 진단 기록.
 - 0.1.31: 테마 3단계 — 다이얼 반달 메뉴(로비·서재·프리셋·퀵리플·다시·도구판·설정 + 가운데 쓰기)와 전체 도구판(찾기, 이 답변·이 대화·마법봉·설정), 위쪽 아이콘 막대 숨김(옵션 topBar).
+- 0.1.41: 드림코어 꾸미기 1단계(말풍선·글 속) — `modules/dream-theme/deco.css`(새): 말풍선 테두리 초록·분홍 색수차, 캐릭터 말풍선 오른쪽 위 스티커(구름·거울 조각·반짝이가 nth-child(3n)로 돌아감, ::after), 이름 = 티켓 이름표(양끝 반원 홈 mask), "대사"(q) 분홍 형광펜, *생각*(em) 뿌연 유리(줄마다 clone), 인용 = 왼쪽 물결선, 코드블록 = 꿈 일지(하늘 모눈 + 분홍 테이프 pre::before, hljs 색을 파스텔로). 옵션 `deco`(말풍선·글 꾸미기, 기본 켬, 끄면 html.mst-dream-nodeco). 도구판 ≡ 메뉴 확장 버튼 고침: `$(el).trigger('click')` → `el.click()` (jQuery는 `<a>`에 진짜 click을 안 보내서 확장 장바구니처럼 addEventListener로 단 확장이 안 열렸음). **사용자 반응: "별로다, 드림코어랑 어울리게! 저건 그냥 파스텔 톤이고 아무런 효과도 없잖니, 필요하면 외부자료 끌어다가 써"** → deco 옵션 기본 꺼짐(시험판), 새로 짬. 새 계획(사용자에게 물어봄): 사용자 로딩 시안 속 사진 조각(무지개 테두리 구름 3·수영장 물결·아치+풀밭+거울·분홍 집·반짝이 길·덤불, scratchpad/design/assets/에 뽑아 둠)을 스티커·배경으로, 말풍선 = 뿌연 유리(backdrop blur)+홀로그램 테두리+물결 빛, 이름 홀로그램 글자, 대사 빛 번짐, 반짝임, 캠코더 날짜 글씨, 과다노출·비네트·VHS 번짐. 견본 화면 한 장을 먼저 그림으로 보여 주고 승인 받은 뒤 적용. 예전 계획: 꾸미기는 차근차근 — 다음 3 구분선·빈 곳, 4 세로창 떠다니는 거울 조각·물결 빛, 5 입력창 무지개 선·보내기 반짝이, 6 창 머리 구름 띠·별 스티커.
 - 0.1.40: Interpres 번역 아이콘을 테마에 맞는 가는 선 그림(말풍선 두 개, A·가, 22px, 테마 글자색)으로 — 사용자: 무료판 A文 아이콘이 "너무 구리다, 테마랑 안 어울려".
 - 0.1.39: 입력창 두 줄(위 글 칸, 아래 아이콘 줄)이 기본, 옵션으로 한 줄. ST 재단사 스크립트가 입력창 줄 수를 정하면 그쪽을 따름. Interpres 입력창 번역 아이콘 깨짐(⊠) 고침.
 - 0.1.38: 세로창 달 "프리셋" = 실리태번 AI 응답(세부 값) 서랍(반달 ☰ 프리셋은 그대로 MST 프리셋 창), 꺼내기 바로가기에 로어북·서식·연결·세부 값, 고치기 버튼 줄·입력칸 아이콘 테마 모양(버튼이 말풍선 밖으로 안 나가게), 로비 6단계 1부(카오모지·말풍선·나).
@@ -351,6 +352,7 @@
   - `tests/conv11.cjs` (PC·폰): 정보 화면·대화 수·태그 떼기/붙이기/새 태그·Escape는 메뉴 먼저, 다른 캐릭터 카드 편집 → 대화 열림·창 안 편집 칸·써서 저장됨·뒤로 두 번·닫으면 서랍으로, 줄 태그 버튼, 고르기(즐겨찾기·태그·복제·삭제에서 지금 캐릭터 빠짐), 폴더 관리(이름·색·종류·끌기·새 폴더·지우기·스위치), 끄기. 전부 통과. conv10(편집 화면 먼저로 고침)·conv6·smoke 통과.
 
 ### 사용자 폰 확인 목록 (한꺼번에 하기로 함, 2026-12-17)
+- 0.1.41: 말풍선 스티커·이름표·형광펜·생각 유리·물결 인용·꿈 일지 코드블록이 예쁜지, Interpres 번역문·상태창 코드블록에서 괜찮은지, 도구판에서 확장 장바구니가 열리는지.
 사용자가 "나중에 한꺼번에 테스트"하기로 함. 결과를 받으면 줄마다 ✅/❌ 적고 고칠 것.
 - 테마 2-1 (0.1.25~26): 키보드 위 입력칸 ✅, 말풍선 누르면 ⋯ → 메뉴 ✅, ↻ = 재생성 (확인 전), 스와이프 표시 끄고 켜기 (확인 전).
 - 테마 2-2 (0.1.27): 세로창 때문에 채팅 폭이 좁지 않은지, 갤러리 그림·움짤 고르기, 캐릭터 에셋 확장 `{{img::}}` 태그로 표정 바뀜, 빠른 버튼 = 퀵리플 줄 숨기기/보이기.
@@ -539,6 +541,8 @@
 | `modules/dream-theme/windows.css` | 테마 5단계: MST 창들을 테마 모양으로 |
 | `tests/theme8.cjs` | 테마 5단계 2부 점검 (나머지 MST 창 8개) |
 | `tests/theme12.cjs` | 0.1.39 점검 (입력창 두 줄·한 줄·재단사 호환·Interpres 아이콘) |
+| `tests/theme13.cjs` | 0.1.41 점검 (말풍선·글 꾸미기, 꾸미기 옵션, 도구판의 다른 확장 ≡ 버튼) |
+| `modules/dream-theme/deco.css` | 드림코어 꾸미기 (말풍선·글 속) |
 | `tests/theme11.cjs` | 0.1.38 점검 (달 프리셋 서랍, 꺼내기 서랍 바로가기, 고치기 버튼, 입력 아이콘, 로비 구석) |
 | `modules/dream-theme/lobby.js`, `lobby.css` | 테마 6단계 1부: 로비 카오모지·말풍선·나 |
 | `tests/theme10.cjs` | 0.1.36 폰 고침 점검 (탭 높이, NAI 크기, 위치 맞추기, 프리셋 스크롤, 서랍 ✕) |
@@ -579,6 +583,7 @@
 - 모듈은 APP_READY 전에 바로 시작 (첫 채팅 그리기 전에 최적화가 걸리게). 설정 화면은 APP_READY 때.
 
 ## 4. 겪은 문제와 교훈
+- **도구판에서 다른 버튼을 대신 누를 때는 `el.click()`**: jQuery `.trigger('click')`은 `<a>`에서 진짜 click 이벤트를 안 보내서(jQuery special.click._default) addEventListener로 단 다른 확장 처리기가 안 돎. 실리태번 자기 버튼(jQuery 처리기)은 el.click()으로도 그대로 돎.
 - **다른 확장·스크립트가 입력창을 꾸밀 때**: 재단사처럼 inline 스타일로 바꾸는 것과 싸우지 말고(!important 안 씀), 그쪽이 남기는 표시(data-stt-input-layout)를 보고 물러나기. 그리고 확장 아이콘이 깨지면(⊠) Font Awesome 유료판 클래스를 쓰는지 먼저 보기. (0.1.39)
 - **폰에서 스크롤이 안 될 때**: 스크롤 칸 안을 자주 innerHTML로 다시 그리면, 손가락 아래 요소가 바뀌어 폰이 스크롤을 멈출 수 있음. 같은 내용이면 안 쓰고, 손가락이 닿아 있을 땐 미루기. 시험에선 CDP `Input.dispatchTouchEvent`(touchStart/Move/End)로 손가락 스크롤을 흉내 냄(synthesizeScrollGesture는 이 환경에서 믿을 수 없었음). (0.1.36)
 - **실리태번 폰 서랍 규칙은 !important** (`top: var(--topBarBlockSize)`, `width: 100dvw` 등). 테마로 바꾸려면 우리도 !important. 그리고 같은 파일(style.css)에 예전 단계 규칙이 뒤에 있으면 그게 이김 — 새 css 파일을 더할 때 옛 규칙과 겹치는지 먼저 grep. (0.1.35)
@@ -667,6 +672,6 @@
    - 최적화 모듈: `ST_URL=http://127.0.0.1:8000/ node tests/speed.cjs` (Seraphina 캐릭터 필요).
    - 최적화 3차: `node tests/speed3.cjs` (speed.cjs 뒤에).
    - 내부 파일 기능: `node tests/speed4.cjs`.
-   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`, 2부: `node tests/conv11.cjs`, 디스크립션 보기: `node tests/conv12.cjs`. 문단 재생성: `node tests/conv13.cjs` (가짜 AI를 5006으로 띄움). 월드인포 찾아 바꾸기: `node tests/conv14.cjs`. 층 관리기: `node tests/conv15.cjs`, 고치기: `node tests/conv16.cjs` (가짜 AI를 5006으로 띄움), 3부: `node tests/conv17.cjs`. 테마 1단계: `node tests/theme1.cjs`, 2-1판: `node tests/theme2.cjs` (가짜 AI를 5006으로 띄움), 2-2판: `node tests/theme3.cjs` (ST_DATA = 시험 실리태번 data/default-user), 2-3판 NAI: `node tests/theme4.cjs` (ST_DATA 같음), 3단계: `node tests/theme5.cjs`, 4단계: `node tests/theme6.cjs`, 5단계 1부: `node tests/theme7.cjs`, 2부: `node tests/theme8.cjs`, 3부: `node tests/theme9.cjs`, 0.1.36 고침: `node tests/theme10.cjs`, 0.1.38: `node tests/theme11.cjs`, 0.1.39: `node tests/theme12.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
+   - 편의 1차: `node tests/conv1.cjs`. 편의 2차: `node tests/conv2.cjs`. 연결 프로필 목록: `node tests/conv5.cjs`. 프리셋 폴더: `node tests/conv6.cjs`, 자세히 보기 창: `node tests/conv7.cjs`. 채팅 파일 창 정리: `node tests/conv8.cjs`. 요술봉 서랍: `node tests/conv9.cjs`. 캐릭터 목록 창: `node tests/conv10.cjs`, 2부: `node tests/conv11.cjs`, 디스크립션 보기: `node tests/conv12.cjs`. 문단 재생성: `node tests/conv13.cjs` (가짜 AI를 5006으로 띄움). 월드인포 찾아 바꾸기: `node tests/conv14.cjs`. 층 관리기: `node tests/conv15.cjs`, 고치기: `node tests/conv16.cjs` (가짜 AI를 5006으로 띄움), 3부: `node tests/conv17.cjs`. 테마 1단계: `node tests/theme1.cjs`, 2-1판: `node tests/theme2.cjs` (가짜 AI를 5006으로 띄움), 2-2판: `node tests/theme3.cjs` (ST_DATA = 시험 실리태번 data/default-user), 2-3판 NAI: `node tests/theme4.cjs` (ST_DATA 같음), 3단계: `node tests/theme5.cjs`, 4단계: `node tests/theme6.cjs`, 5단계 1부: `node tests/theme7.cjs`, 2부: `node tests/theme8.cjs`, 3부: `node tests/theme9.cjs`, 0.1.36 고침: `node tests/theme10.cjs`, 0.1.38: `node tests/theme11.cjs`, 0.1.39: `node tests/theme12.cjs`, 0.1.41: `node tests/theme13.cjs`. 진짜 생성: `node tests/conv3.cjs`, `node tests/conv4.cjs [real|interpres|breeze]` (가짜 AI를 5006 포트로 스스로 띄움. conv4의 interpres·breeze 단계는 시험 실리태번 third-party에 그 확장이 있어야 함).
    - 최적화 2차: 큰 배경 만들기 `python3 -c "from PIL import Image; Image.linear_gradient('L').resize((4000,2500)).convert('RGB').save('data/default-user/backgrounds/mst-big.png')"` 뒤 `node tests/speed2.cjs`.
 5. 실물 기기: 확장 설치 → 설정 화면 → "기기 표시" 켜기 → 구석 표시가 맞는지, 끄면 사라지는지.
