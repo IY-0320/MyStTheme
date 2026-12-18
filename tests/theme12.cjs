@@ -118,14 +118,15 @@ async function run(browser) {
 
     const two = await layout(page);
     await shot(page, 't12-two');
+    if (SHOTS) { const b = await page.locator('#send_form').boundingBox(); await page.screenshot({ path: path.join(SHOTS, 't12-icon.png'), clip: { x: b.x + b.width - 90, y: b.y + b.height - 50, width: 90, height: 50 } }); }
     check('two rows: text across the whole input on top', two.taW > two.formW - 40, JSON.stringify(two));
     check('two rows: all icons below the text, the right buttons at the right end', two.iconsBelow && two.formRight - two.lastRight < 16, JSON.stringify(two));
     const icon = await page.evaluate(() => {
         const i = document.querySelector('#icb_input_translate > i');
         const cs = getComputedStyle(i, '::before');
-        return { font: getComputedStyle(i).fontFamily, content: cs.content, w: i.getBoundingClientRect().width };
+        return { mask: (cs.webkitMaskImage || cs.maskImage || '').slice(0, 30), content: cs.content, w: i.getBoundingClientRect().width, color: getComputedStyle(i).color };
     });
-    check('Interpres translate icon uses the free Font Awesome language glyph', /Font Awesome 6 Free/.test(icon.font) && icon.content.includes('\uf1ab'), JSON.stringify(icon));
+    check('Interpres translate icon: our thin-line picture in the theme ink', icon.mask.startsWith('url("data:image/svg') && icon.w === 22 && icon.color === 'rgb(91, 102, 129)', JSON.stringify(icon));
 
     await setOption(page, 'inputRows', 'single');
     await page.waitForTimeout(400);
