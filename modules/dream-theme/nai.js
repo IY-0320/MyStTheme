@@ -134,7 +134,7 @@ export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
         ? cleanTags(await ask(ctx, sb?.profileId, EXPRESSION_SYSTEM, `Character: ${ch.name}\n\nLatest reply:\n${reply}\n\nTags:`, signal), 14)
         : '';
     return {
-        prompt: join(sb?.style, look, tags, 'solo, full body'),
+        prompt: join(sb?.style, look, tags, 'solo, cowboy shot'),
         negative: join(sb?.negative, person?.negative, 'multiple people, text, speech bubble, watermark'),
         look,
         tags,
