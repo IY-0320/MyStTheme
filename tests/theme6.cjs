@@ -219,7 +219,9 @@ async function run(browser) {
         $('#main_api').val('openai').trigger('change');
         await new Promise((r) => setTimeout(r, 800));
     });
-    await page.click('#mst-side [data-short="preset"]');
+    await page.click('#mst-dc-row [data-act="dial"]');
+    await page.waitForTimeout(500);
+    await page.click('#mst-dial .mst-dial-b[data-act="preset"]');
     await page.waitForTimeout(400);
     const P = () => page.evaluate(() => {
         const p = document.querySelector('#mst-preset');

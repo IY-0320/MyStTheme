@@ -39,8 +39,9 @@ import { startDial } from './dial.js';
 import { startQuick } from './qr.js';
 import { startPreset } from './preset.js';
 import { startDrawers } from './drawers.js';
+import { startLobby } from './lobby.js';
 
-const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&display=swap';
 
 // Small line icons that float in the background: [left %, top %, size px, color, rotate deg, path]
 const ICONS = [
@@ -125,6 +126,7 @@ export async function enable(ctx) {
     const quick = startQuick(ctx);
     const preset = startPreset(ctx);
     startDrawers(ctx);
+    startLobby(ctx);
     const dial = startDial(ctx, side);
     if (chat?.hooks) chat.hooks.onDial = () => dial.open();
     if (side?.hooks) {

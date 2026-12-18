@@ -201,8 +201,54 @@ html.mst-dream #chat .mes.mst-dc-probe .extraMesButtons {
 }
 
 /* While a message is being edited, keep its edit buttons readable. */
+/* the name and the edit buttons share a row; when they do not fit, the buttons take their own row */
+html.mst-dream #chat .mes .ch_name {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+html.mst-dream #chat .mes .mes_edit_buttons {
+    gap: 4px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    margin-left: auto;
+    max-width: 100%;
+}
+
 html.mst-dream #chat .mes .mes_edit_buttons .menu_button {
-    border-radius: 12px;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    border: 1px solid #EEE9F3;
+    background: rgba(255, 255, 255, 0.95);
+    color: #5B6681;
+    font-size: 13px;
+    opacity: 1;
+    filter: none;
+    box-shadow: 0 2px 6px rgba(58, 69, 96, 0.06);
+    backdrop-filter: none;
+}
+
+html.mst-dream #chat .mes .mes_edit_buttons .menu_button:hover {
+    background: #F2EEF7;
+}
+
+/* ✓ save: lilac, the one to press */
+html.mst-dream #chat .mes .mes_edit_buttons .mes_edit_done {
+    background: linear-gradient(135deg, #CDB8F0, #A9C6F2);
+    border-color: transparent;
+    color: #FFFFFF;
+}
+
+html.mst-dream #chat .mes .mes_edit_buttons .mes_edit_cancel {
+    color: #B0607A;
 }
 
 /* ---------- 2. bottom row ---------- */
@@ -337,6 +383,27 @@ html.mst-dream #send_form .mes_stop {
 
 html.mst-dream #send_but::before {
     content: "\f062";
+}
+
+/* the other icons in the input (SillyTavern's and other extensions'): soft theme ink, no boxes */
+html.mst-dream :is(#leftSendForm, #rightSendForm)>:not(#send_but):not(.mes_stop) {
+    color: #5B6681;
+    opacity: 0.9;
+    filter: none;
+    background-color: transparent;
+    box-shadow: none;
+    border-color: transparent;
+    text-shadow: none;
+}
+
+html.mst-dream :is(#leftSendForm, #rightSendForm)>:not(#send_but):not(.mes_stop):hover {
+    opacity: 1;
+    color: #3A4560;
+}
+
+html.mst-dream :is(#leftSendForm, #rightSendForm) img {
+    filter: grayscale(1) brightness(0.55) sepia(0.25) hue-rotate(190deg);
+    opacity: 0.85;
 }
 
 /* ---------- 4. message menu ---------- */

@@ -147,7 +147,9 @@ async function run(browser) {
     await page.evaluate(() => { const c = SillyTavern.getContext(); c.extensionSettings.MyStTheme.modules['dream-theme'].data.side.fit = {}; });
 
     /* ---------- 4. preset panel: a redraw that changes nothing leaves the buttons alone; finger scroll ---------- */
-    await page.click('#mst-side [data-short="preset"]');
+    await page.click('#mst-dc-row [data-act="dial"]');
+    await page.waitForTimeout(500);
+    await page.click('#mst-dial .mst-dial-b[data-act="preset"]');
     await page.waitForTimeout(800);
     const same = await page.evaluate(async () => {
         const first = document.querySelector('#mst-preset .mst-pr-item, #mst-preset .mst-pr-note');

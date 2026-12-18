@@ -23,14 +23,25 @@ const IC = {
     sparkle: 'M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z',
     moon: 'M15 4a8 8 0 1 0 5 13 7 7 0 0 1-5-13z',
     heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    book: 'M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 23H19M9 7h6',
+    quill: 'M20 4c-6 1-10 5-12 11l-2 5 5-2c6-2 10-6 11-12zM8 15l4-4',
+    link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    dial: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
 };
+
+// fixed shortcuts that open a SillyTavern drawer
+const DRAWER_OF = { preset: 'ai-config-button', lore: 'WI-SP-button', format: 'advanced-formatting-button', conn: 'sys-settings-button', detail: 'ai-config-button' };
 
 // The four fixed shortcuts; the rest come from the toolbox (tools.js).
 const FIXED = [
     { id: 'menu', label: '메뉴', full: '전체 메뉴', icon: 'cloud', title: '전체 도구판' },
     { id: 'quick', label: '빠른', full: '빠른 (퀵리플)', icon: 'sparkle', title: '퀵리플 판' },
-    { id: 'preset', label: '프리셋', full: '프리셋', icon: 'moon', title: '프리셋 판' },
+    { id: 'preset', label: '프리셋', full: '프리셋 (세부 값)', icon: 'moon', title: 'AI 응답 세부 값' },
     { id: 'char', label: '캐릭터', full: '캐릭터', icon: 'heart', title: '캐릭터 카드' },
+    { id: 'lore', label: '로어북', full: '로어북', icon: 'book', title: '로어북' },
+    { id: 'format', label: '서식', full: '서식', icon: 'quill', title: '서식' },
+    { id: 'conn', label: '연결', full: '연결', icon: 'link', title: '연결 (API)' },
+    { id: 'detail', label: '세부 값', full: '세부 값', icon: 'dial', title: 'AI 응답 세부 값' },
 ];
 const DEFAULT_SHORTS = ['menu', 'quick', 'preset', 'char'];
 const MAX_SHORTS = 5;
@@ -145,7 +156,10 @@ export function startSide(ctx) {
         const b = e.target.closest('button[data-short]');
         if (!b) return;
         e.stopPropagation();
-        runShortcut(b.dataset.short);
+        // on the side panel the moon opens SillyTavern's AI response drawer; the half moon's 프리셋 keeps the preset panel
+        const key = b.dataset.short;
+        if (DRAWER_OF[key]) openTopDrawer(DRAWER_OF[key]);
+        else runShortcut(key);
     });
 
     /* ---------- shortcuts ---------- */
@@ -169,6 +183,7 @@ export function startSide(ctx) {
     function runShortcut(id) {
         if (id === 'more') return openShorts();
         if (id === 'char') return openTopDrawer('rightNavHolder');
+        if (id !== 'preset' && DRAWER_OF[id]) return openTopDrawer(DRAWER_OF[id]);
         if (id === 'menu' || id === 'quick' || id === 'preset') {
             const fn = hooks[id];
             if (fn) fn();

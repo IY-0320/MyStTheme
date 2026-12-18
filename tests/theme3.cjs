@@ -166,11 +166,11 @@ async function run(browser) {
 
     // shortcuts
     await page.click('#mst-side [data-short="preset"]');
-    await page.waitForTimeout(400);
-    check('프리셋 opens the preset panel', await page.evaluate(() => !document.getElementById('mst-preset').hidden));
-    await page.click('#mst-side [data-short="preset"]');
-    await page.waitForTimeout(300);
-    check('pressing it again closes it', await page.evaluate(() => document.getElementById('mst-preset').hidden));
+    await page.waitForTimeout(700);
+    check('프리셋 (moon) opens the AI response drawer, not the panel', await page.evaluate(() => document.getElementById('left-nav-panel').classList.contains('openDrawer') && document.getElementById('mst-preset').hidden));
+    await page.evaluate(() => document.querySelector('#left-nav-panel .mst-dx-b')?.click());
+    await page.waitForTimeout(600);
+    check('✕ closes it again', await page.evaluate(() => !document.getElementById('left-nav-panel').classList.contains('openDrawer')));
     await page.click('#mst-side [data-short="char"]');
     await page.waitForTimeout(800);
     check('캐릭터 opens the character panel', await page.evaluate(() => document.getElementById('right-nav-panel').classList.contains('openDrawer')));

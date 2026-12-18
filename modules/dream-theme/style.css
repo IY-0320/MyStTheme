@@ -19,6 +19,7 @@
 @import url('preset.css');
 @import url('windows.css');
 @import url('st.css');
+@import url('lobby.css');
 
 /* ---------- 1. colors ---------- */
 html.mst-dream {
