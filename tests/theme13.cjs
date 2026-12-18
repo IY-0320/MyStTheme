@@ -80,8 +80,7 @@ const look = (page) => page.evaluate(() => {
         sideName: (() => { const n = document.querySelector('#mst-side .mst-side-name'); return n ? (st(n).webkitBackgroundClip || st(n).backgroundClip) : 'none'; })(),
         input: st(document.getElementById('send_form')).boxShadow,
         winBtns: st(pre, '::after').backgroundImage.startsWith('url("data:image/svg'),
-        piece: (() => { const el = document.querySelector('#mst-dream-scene .mst-wc-piece'); return el ? el.dataset.piece + '|' + getComputedStyle(el).backgroundImage.slice(-24) : 'missing'; })(),
-        moon: scene('.mst-wc-moon'),
+        pieces: document.querySelectorAll('#mst-dream-scene .mst-wc-piece, #mst-dream-scene .mst-wc-moon').length,
         meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
         haze: (() => { const h = document.querySelector('#mst-wc-over .mst-wc-haze'); return h ? st(h).boxShadow : ''; })(),
         overflowX: document.getElementById('chat').scrollWidth - document.getElementById('chat').clientWidth,
@@ -108,9 +107,9 @@ async function run(browser) {
     if (SHOTS) { const b = await page.locator('#chat .mes[mesid="2"]').boundingBox(); await page.screenshot({ path: path.join(SHOTS, 't13-mes.png'), clip: { x: 0, y: Math.max(0, b.y - 16), width: 412, height: Math.min(b.height + 30, 700) } }); }
     check('on by default: see-through bubble with an outline seen double', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && /^1(\.5)?px|drop-shadow/.test(on.rim), JSON.stringify([on.bg, on.rim]));
     check('static and haze over the chat, scan band only in the background; arch wobbles', on.over === 'block,block,block' && on.wave, JSON.stringify([on.over, on.wave]));
-    check('character bubbles get a sticker (cloud, star...), the user bubble none', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/st-star') && on.stickers[1] === 'none', JSON.stringify(on.stickers.map((x) => x.slice(-20))));
-    check('stickers take turns', on.stickers[2] !== on.stickers[3]);
-    check('scene: a cut-out piece from the photos and a moon', /img\/pc-/.test(on.piece) && on.moon, JSON.stringify([on.piece, on.moon]));
+    check('character bubbles get a cloud photo, the user bubble none', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/cloud') && on.stickers[1] === 'none', JSON.stringify(on.stickers.map((x) => x.slice(-20))));
+    check('clouds take turns', on.stickers[2] !== on.stickers[3]);
+    check('no photo pieces in the chat scene', on.pieces === 0, String(on.pieces));
     check('name: violet letters with grain, seen double', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
     check('time: small, in the theme lavender', on.timeSize === '12px|rgb(167, 157, 198)', on.timeSize);
