@@ -663,6 +663,11 @@ html.mst-dream #chat .mes_reasoning {
     display: none;
 }
 
+/* SillyTavern caps the chat at the screen minus the input (--bottomFormBlockSize): lift the cap while tucked. */
+html.mst-dream.mst-tuck #chat {
+    max-height: none !important;
+}
+
 html.mst-dream.mst-tuck #form_sheld {
     margin-bottom: calc(-1 * var(--mst-tuck-h, 0px));
     animation: mst-tuck-down 0.22s ease-out;
