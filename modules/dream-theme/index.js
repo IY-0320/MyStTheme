@@ -138,6 +138,34 @@ export async function enable(ctx) {
     else document.body.prepend(scene);
     ctx.cleanup(() => scene.remove());
 
+    // weirdcore layers: static and a scan band over the chat (under the buttons),
+    // and the SVG filters for the water wobble (used from deco.css by url(#id))
+    const over = document.createElement('div');
+    over.id = 'mst-wc-over';
+    over.setAttribute('aria-hidden', 'true');
+    over.innerHTML = '<div class="mst-wc-static"></div><div class="mst-wc-band"></div><div class="mst-wc-haze"></div>';
+    document.getElementById('sheld')?.append(over);
+    ctx.cleanup(() => over.remove());
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    defs.id = 'mst-wc-defs';
+    defs.setAttribute('aria-hidden', 'true');
+    defs.setAttribute('width', '0');
+    defs.setAttribute('height', '0');
+    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    defs.innerHTML = `
+        <filter id="mst-wc-wave" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3" result="t">
+                <animate attributeName="baseFrequency" dur="14s" values="0.012 0.04;0.016 0.05;0.012 0.04" repeatCount="indefinite"/>
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="mst-wc-wave-still" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3" result="t"/>
+            <feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>`;
+    document.body.append(defs);
+    ctx.cleanup(() => defs.remove());
+
     const chat = startChat(ctx);
     const side = startSide(ctx);
     const quick = startQuick(ctx);

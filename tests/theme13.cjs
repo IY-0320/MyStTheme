@@ -63,7 +63,9 @@ const look = (page) => page.evaluate(() => {
     const scene = (sel) => { const el = document.querySelector(`#mst-dream-scene ${sel}`); return el && el.getClientRects().length > 0; };
     return {
         bg: st(m).backgroundColor,
-        rim: st(m, '::before').backgroundImage.slice(0, 15),
+        rim: st(m, '::before').borderTopWidth + '|' + st(m, '::before').filter.slice(0, 11),
+        over: ['.mst-wc-static', '.mst-wc-band', '.mst-wc-haze'].map((x) => { const el = document.querySelector(`#mst-wc-over ${x}`); return el ? getComputedStyle(el).display : 'missing'; }).join(','),
+        wave: !!document.querySelector('#mst-wc-defs #mst-wc-wave') && /mst-wc-wave/.test(st(document.querySelector('.mst-dream-arch')).filter),
         stickers: [0, 1, 2, 3].map(after),
         nameClip: name.webkitBackgroundClip || name.backgroundClip, nameBg: name.backgroundImage.slice(0, 30), nameFilter: name.filter,
         timeFont: st(time).fontFamily, timeCut: time.scrollWidth > time.clientWidth + 1,
@@ -98,13 +100,14 @@ async function run(browser) {
     await page.waitForTimeout(300);
     await shot(page, 't13-deco');
     if (SHOTS) { const b = await page.locator('#chat .mes[mesid="2"]').boundingBox(); await page.screenshot({ path: path.join(SHOTS, 't13-mes.png'), clip: { x: 0, y: Math.max(0, b.y - 16), width: 412, height: Math.min(b.height + 30, 700) } }); }
-    check('on by default: see-through bubble with a holographic rim', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && on.rim.startsWith('linear-gradient'), JSON.stringify([on.bg, on.rim]));
+    check('on by default: see-through bubble with an outline seen double', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && /^1(\.5)?px|drop-shadow/.test(on.rim), JSON.stringify([on.bg, on.rim]));
+    check('static, scan band and haze over the chat; arch wobbles through the water filter', on.over === 'block,block,block' && on.wave, JSON.stringify([on.over, on.wave]));
     check('character bubbles get a cloud photo, the user bubble none', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/cloud') && on.stickers[1] === 'none', JSON.stringify(on.stickers.map((x) => x.slice(-20))));
     check('clouds take turns', on.stickers[2] !== on.stickers[3]);
-    check('name: holographic letters with grain and a color split', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
+    check('name: violet letters with grain, seen double', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
     check('"speech" glows, *thought* is foggy', on.q !== 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
-    check('code block: muted old system window, no gradient', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgb(247, 246, 242)' && on.preImg === 'none', JSON.stringify([on.win, on.codeBg, on.preImg]));
+    check('code block: muted old system window, no gradient', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.codeBg, on.preImg]));
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
     check('side picture: camcorder viewfinder (REC + 8 corner lines + scan lines)', on.rec === '"● REC"|9', on.rec);
@@ -114,7 +117,7 @@ async function run(browser) {
     await setOption(page, 'weirdDeco', false);
     await page.waitForTimeout(300);
     const plain = await look(page);
-    check('decoration option off: no clouds, plain name, no caption', plain.stickers[0] === 'none' && plain.nameBg === 'none' && !plain.caption && plain.rim === 'none', JSON.stringify([plain.stickers[0], plain.nameBg, plain.caption, plain.rim]));
+    check('decoration option off: no clouds, plain name, no caption', plain.stickers[0] === 'none' && plain.nameBg === 'none' && !plain.caption && plain.rim.startsWith('0px'), JSON.stringify([plain.stickers[0], plain.nameBg, plain.caption, plain.rim]));
     await setOption(page, 'weirdDeco', true);
     await page.waitForTimeout(300);
 
