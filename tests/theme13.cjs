@@ -130,6 +130,30 @@ async function run(browser) {
         return { animate: document.querySelectorAll('#mst-wc-defs animate').length, band: bcs ? [bcs.filter, bcs.mixBlendMode] : null, filterKf };
     });
     check('no moving SVG ripple, no keyframes that animate a filter, band without blur or blend', heat.animate === 0 && heat.filterKf.length === 0 && (!heat.band || (heat.band[0] === 'none' && heat.band[1] === 'normal')), JSON.stringify(heat));
+    // 0.1.56: "now and then" mode: nothing runs between moments; a moment class plays one short animation
+    const gentle = await page.evaluate(async () => {
+        const c = SillyTavern.getContext();
+        c.extensionSettings.MyStTheme.modules['dream-theme'].options.motionMode = 'gentle';
+        const l = await import('/scripts/extensions/third-party/MyStTheme/core/loader.js');
+        await l.notifyOptionChange('dream-theme', 'motionMode');
+        await new Promise((r) => setTimeout(r, 400));
+        const root = document.documentElement;
+        for (const k of [...root.classList]) if (k.startsWith('mst-wc-b-')) root.classList.remove(k);
+        document.querySelectorAll('.mst-wc-bx, .mst-wc-bn, .mst-wc-bq').forEach((e) => e.classList.remove('mst-wc-bx', 'mst-wc-bn', 'mst-wc-bq'));
+        await new Promise((r) => setTimeout(r, 300));
+        const idle = document.getAnimations().filter((a) => a.playState === 'running' && a.animationName).map((a) => a.animationName);
+        root.classList.add('mst-wc-b-band');
+        await new Promise((r) => setTimeout(r, 100));
+        const band = document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName);
+        root.classList.remove('mst-wc-b-band');
+        const mes = document.querySelector('#chat > .mes'); mes?.classList.add('mst-wc-bx');
+        await new Promise((r) => setTimeout(r, 100));
+        const glitch = document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName);
+        mes?.classList.remove('mst-wc-bx');
+        return { cls: root.classList.contains('mst-dream-gentle'), idle, band: band.includes('mst-wc-b-band'), glitch: glitch.includes('mst-wc-b-glitch') && glitch.includes('mst-wc-b-double') };
+    });
+    check('"now and then": nothing moves between moments', gentle.cls && gentle.idle.length === 0, JSON.stringify(gentle.idle));
+    check('"now and then": a moment plays (band, bubble glitch + double outline)', gentle.band && gentle.glitch, JSON.stringify(gentle));
     const metaAfterSt = await page.evaluate(async () => { document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgba(255, 255, 255, 1)'); await new Promise((r) => setTimeout(r, 50)); return document.querySelector('meta[name="theme-color"]').getAttribute('content'); });
     check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E8E8EE', metaAfterSt);
     check('haze only on the sides (no white bands at top and bottom)', /inset/.test(on.haze) && !/0px 0px 28px/.test(on.haze), on.haze);

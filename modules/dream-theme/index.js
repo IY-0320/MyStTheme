@@ -41,6 +41,7 @@ import { startPreset } from './preset.js';
 import { startDrawers } from './drawers.js';
 import { startLobby } from './lobby.js';
 import { startLoading } from './loading.js';
+import { startMotion } from './motion.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&family=VT323&display=swap';
 
@@ -85,7 +86,10 @@ function applyOptions(ctx) {
     const root = document.documentElement.classList;
     root.toggle('mst-dream-stbg', ctx.options.background === 'st');
     root.toggle('mst-dream-noscene', !ctx.options.scene);
-    root.toggle('mst-dream-still', !ctx.options.motion);
+    // motion: 'gentle' (still, with a short moment now and then; motion.js), 'live' (always moving), 'still'
+    const mode = ctx.options.motionMode || 'gentle';
+    root.toggle('mst-dream-still', mode === 'still');
+    root.toggle('mst-dream-gentle', mode === 'gentle');
     root.toggle('mst-dream-noswipe', ctx.options.swipes === false);
     root.toggle('mst-dream-notop', !ctx.options.topBar);
     root.toggle('mst-dream-in1', ctx.options.inputRows === 'single');
@@ -122,7 +126,7 @@ function syncKeyboard(ctx) {
 
 export async function enable(ctx) {
     ctx.rootClass('mst-dream');
-    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nodeco', 'mst-dream-nosend'));
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-dream-stbg', 'mst-dream-noscene', 'mst-dream-still', 'mst-dream-gentle', 'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nodeco', 'mst-dream-nosend'));
     applyOptions(ctx);
 
     const font = document.createElement('link');
@@ -193,6 +197,7 @@ export async function enable(ctx) {
     startDrawers(ctx);
     startLobby(ctx);
     startLoading(ctx);
+    startMotion(ctx);
     const dial = startDial(ctx, side);
     if (chat?.hooks) chat.hooks.onDial = () => dial.open();
     if (side?.hooks) {

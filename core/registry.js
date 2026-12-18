@@ -46,7 +46,10 @@ export const MODULES = [
                 choices: [{ value: 'sky', label: '하늘 복도 (그려진 배경)' }, { value: 'st', label: '실리태번 배경 그림 + 필름 효과' }],
             },
             { key: 'scene', type: 'bool', label: '바닥·아치 문·무지개·작은 그림 그리기', default: true },
-            { key: 'motion', type: 'bool', label: '빛 번짐·반짝임 움직이기', default: true },
+            {
+                key: 'motionMode', type: 'select', label: '꾸밈 움직임 (계속 움직이면 폰이 뜨거워져요)', default: 'gentle',
+                choices: [{ value: 'gentle', label: '가끔 (10~18초에 한 번 잠깐)' }, { value: 'live', label: '계속 (예전처럼)' }, { value: 'still', label: '없음' }],
+            },
             { key: 'weirdDeco', type: 'bool', label: '위어드코어 꾸미기 (유리 말풍선·구름·캠코더 시간·이상한 문구)', default: true },
             { key: 'swipes', type: 'bool', label: '말풍선 아래 스와이프 표시 (‹ 1/2 ›)', default: true },
             { key: 'kbStable', type: 'bool', label: '화면 높이 고정 + 키보드가 열리면 입력칸만 올리기', default: true },

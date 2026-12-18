@@ -126,10 +126,16 @@ async function run(browser, kase) {
     o = await look(page);
     check('option: scene off hides drawings', o.floorShown === 'none' && o.bg1.includes('linear-gradient'));
     await setOption(page, 'scene', true);
-    await setOption(page, 'motion', false);
+    await setOption(page, 'motionMode', 'gentle');
     o = await look(page);
-    check('option: still', o.cls.includes('mst-dream-still'));
-    await setOption(page, 'motion', true);
+    check('motion: "now and then"', o.cls.includes('mst-dream-gentle') && !o.cls.includes('mst-dream-still'));
+    await setOption(page, 'motionMode', 'still');
+    o = await look(page);
+    check('option: still', o.cls.includes('mst-dream-still') && !o.cls.includes('mst-dream-gentle'));
+    await setOption(page, 'motionMode', 'live');
+    o = await look(page);
+    check('option: always moving', !o.cls.includes('mst-dream-still') && !o.cls.includes('mst-dream-gentle'));
+    await setOption(page, 'motionMode', 'gentle');
 
     // off again: everything back
     await setModules(page, {});

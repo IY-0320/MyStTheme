@@ -607,26 +607,27 @@ html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #rig
     90% { opacity: 0.8; transform: translateX(2px); }
 }
 
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes::before,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes::after,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .ch_name .name_text,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes_text blockquote,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-name,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) .mst-dream-arch,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo :is(img, video),
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #chat .mes_text pre {
-    animation: none;
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #chat .mes::before,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #chat .mes,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #chat .mes::after,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #chat .ch_name .name_text,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #chat .mes_text blockquote,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-name,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) .mst-dream-arch,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo :is(img, video),
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #chat .mes_text pre {
+    /* !important: some moving rules are more specific (nth-child bubbles, the corner cloud) */
+    animation: none !important;
 }
 
 /* still: the pictures keep the same fixed ripple and stop swaying */
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) .mst-dream-arch {
+html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) .mst-dream-arch {
     filter: url(#mst-wc-wave-still) blur(0.3px) saturate(0.9);
 }
 
@@ -646,6 +647,84 @@ html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) .mst-dream-arch {
     html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,
     html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band,
     html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
-        animation: none;
+        animation: none !important;
     }
+}
+
+/* ---------- 10. "now and then" motion (0.1.56, the default) ----------
+ * Anything that moves forever makes the phone redraw the screen 60 times a second, and phones ran hot.
+ * In the default mode (html.mst-dream-gentle) everything above stands still, and motion.js plays one short
+ * moment every 10-18 seconds: a bubble glitch, a name slice, the double outline, the rolling band, the static,
+ * the REC blink, the caption drifting out of focus. Nothing runs between the moments. */
+
+html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bx {
+    animation: mst-wc-b-glitch 0.5s steps(1) 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bx::before {
+    animation: mst-wc-b-double 1.2s ease-in-out 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bn .ch_name .name_text {
+    animation: mst-wc-b-slice 0.45s steps(1) 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text :is(blockquote, pre) {
+    animation: mst-wc-b-glitch 0.4s steps(1) 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle.mst-wc-b-band:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
+    animation: mst-wc-b-band 1.8s linear 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle.mst-wc-b-static:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static {
+    animation: mst-wc-static 0.5s steps(4) 2 !important;
+}
+
+html.mst-dream.mst-dream-gentle.mst-wc-b-rec:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after {
+    animation: mst-wc-b-rec 1.6s steps(1) 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle.mst-wc-b-cap:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap {
+    animation: mst-wc-b-cap 2.4s ease-in-out 1 !important;
+}
+
+html.mst-dream.mst-dream-gentle.mst-wc-b-sway:not(.mst-dream-nodeco) :is(.mst-dream-arch, #mst-side .mst-side-photo :is(img, video)) {
+    animation: mst-wc-sway 2.6s ease-in-out 1 !important;
+}
+
+@keyframes mst-wc-b-glitch {
+    0%, 60%, 100% { transform: none; }
+    20% { transform: translateX(3px) skewX(-2deg); }
+    40% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+}
+
+@keyframes mst-wc-b-double {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+@keyframes mst-wc-b-slice {
+    0%, 100% { clip-path: none; transform: none; }
+    25% { clip-path: inset(0 0 55% 0); transform: translateX(2px); }
+    50% { clip-path: inset(45% 0 0 0); transform: translateX(-3px); }
+    75% { clip-path: inset(20% 0 30% 0); transform: translateX(1px); }
+}
+
+@keyframes mst-wc-b-band {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 1; transform: translateY(110vh); }
+}
+
+@keyframes mst-wc-b-rec {
+    0%, 25%, 50%, 75%, 100% { color: #F48FB4; }
+    12%, 37%, 62%, 87% { color: rgba(244, 143, 180, 0.2); }
+}
+
+@keyframes mst-wc-b-cap {
+    0%, 100% { opacity: 1; }
+    40% { opacity: 0.5; }
+    70% { opacity: 0.25; }
+    75% { opacity: 0.85; }
 }
