@@ -76,6 +76,7 @@ function sceneHtml() {
         <div class="mst-wc-cloud mst-wc-c1"></div>
         <div class="mst-wc-cloud mst-wc-c2"></div>
         <div class="mst-wc-cap">${WC_CAPTIONS[Math.floor(Math.random() * WC_CAPTIONS.length)]}</div>
+        <div class="mst-wc-band"></div>
         <div class="mst-wc-vignette"></div>`;
 }
 
@@ -138,12 +139,12 @@ export async function enable(ctx) {
     else document.body.prepend(scene);
     ctx.cleanup(() => scene.remove());
 
-    // weirdcore layers: static and a scan band over the chat (under the buttons),
+    // weirdcore layers: static and haze over the chat (under the buttons; the scan band is in the scene),
     // and the SVG filters for the water wobble (used from deco.css by url(#id))
     const over = document.createElement('div');
     over.id = 'mst-wc-over';
     over.setAttribute('aria-hidden', 'true');
-    over.innerHTML = '<div class="mst-wc-static"></div><div class="mst-wc-band"></div><div class="mst-wc-haze"></div>';
+    over.innerHTML = '<div class="mst-wc-static"></div><div class="mst-wc-haze"></div>';
     document.getElementById('sheld')?.append(over);
     ctx.cleanup(() => over.remove());
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

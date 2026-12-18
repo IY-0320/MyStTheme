@@ -5,8 +5,8 @@
  * The user's rule: effects, not gradients (glitch, static, haze, water wobble, distortion, double vision, blur).
  *
  * 1. Scene: photo arch wobbling like seen through water, floating clouds, one odd caption that drifts in
- *    and out of focus, vignette. Over the chat (#mst-wc-over, index.js): moving static, a scan band that
- *    sweeps down now and then, hazy edges.
+ *    and out of focus, a scan band that rolls down now and then, vignette. Over the chat (#mst-wc-over,
+ *    index.js): moving static, hazy edges.
  * 2. Bubbles: see-through, a lavender outline seen double (a pink and a cyan ghost that drift apart and
  *    back), cloud photo stickers, a short glitch now and then.
  * 3. Names: one muted violet with film grain, seen double, sliced by a glitch now and then.
@@ -37,6 +37,7 @@ html.mst-dream:not(.mst-dream-nodeco) .mst-dream-arch {
 }
 
 html.mst-dream #mst-dream-scene .mst-wc-cloud,
+html.mst-dream #mst-dream-scene .mst-wc-band,
 html.mst-dream #mst-dream-scene .mst-wc-cap,
 html.mst-dream #mst-dream-scene .mst-wc-vignette {
     display: none;
@@ -124,8 +125,9 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static {
     animation: mst-wc-static 0.5s steps(4) infinite;
 }
 
-/* a pale band that rolls down the screen now and then, like a tape that needs tracking */
-html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-band {
+/* a pale band that rolls down the background now and then, like a tape that needs tracking (behind the chat) */
+html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
+    display: block;
     left: 0;
     right: 0;
     top: -40px;
@@ -229,11 +231,12 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text {
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp {
     font-family: 'VT323', monospace;
-    font-size: 14px;
-    letter-spacing: 0;
+    font-size: 12px;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: #F0A36C;
-    text-shadow: 0 0 4px rgba(240, 163, 108, 0.55), -1px 0 rgba(242, 120, 160, 0.35) !important;
+    color: #A79DC6;
+    text-shadow: -1px 0 var(--mst-wc-ghost-c), 1px 0 var(--mst-wc-ghost-p) !important;
+    opacity: 0.85;
     /* only the last message has the swipe arrows on the right */
     max-width: calc(100% - 28px);
 }
@@ -244,7 +247,7 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes.last_mes:not([is_user="true"]) 
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp::before {
     content: "▶ ";
-    font-size: 11px;
+    font-size: 9px;
 }
 
 /* ---------- 5. text ---------- */
@@ -492,7 +495,7 @@ html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-name,,
 html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,,
 html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,,
 html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,,
-html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-band {
+html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
     animation: none;
 }
 
@@ -517,7 +520,7 @@ html.mst-dream.mst-dream-still:not(.mst-dream-nodeco) #mst-side .mst-side-photo 
     html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,,
     html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,,
     html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-static,,
-    html.mst-dream:not(.mst-dream-nodeco) #mst-wc-over .mst-wc-band {
+    html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-band {
         animation: none;
     }
 }

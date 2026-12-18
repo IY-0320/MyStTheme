@@ -64,7 +64,8 @@ const look = (page) => page.evaluate(() => {
     return {
         bg: st(m).backgroundColor,
         rim: st(m, '::before').borderTopWidth + '|' + st(m, '::before').filter.slice(0, 11),
-        over: ['.mst-wc-static', '.mst-wc-band', '.mst-wc-haze'].map((x) => { const el = document.querySelector(`#mst-wc-over ${x}`); return el ? getComputedStyle(el).display : 'missing'; }).join(','),
+        over: ['#mst-wc-over .mst-wc-static', '#mst-wc-over .mst-wc-haze', '#mst-dream-scene .mst-wc-band'].map((x) => { const el = document.querySelector(x); return el ? getComputedStyle(el).display : 'missing'; }).join(',') + (document.querySelector('#mst-wc-over .mst-wc-band') ? ',band-over-chat' : ''),
+        timeSize: st(time).fontSize + '|' + st(time).color,
         wave: !!document.querySelector('#mst-wc-defs #mst-wc-wave') && /mst-wc-wave/.test(st(document.querySelector('.mst-dream-arch')).filter),
         stickers: [0, 1, 2, 3].map(after),
         nameClip: name.webkitBackgroundClip || name.backgroundClip, nameBg: name.backgroundImage.slice(0, 30), nameFilter: name.filter,
@@ -101,11 +102,12 @@ async function run(browser) {
     await shot(page, 't13-deco');
     if (SHOTS) { const b = await page.locator('#chat .mes[mesid="2"]').boundingBox(); await page.screenshot({ path: path.join(SHOTS, 't13-mes.png'), clip: { x: 0, y: Math.max(0, b.y - 16), width: 412, height: Math.min(b.height + 30, 700) } }); }
     check('on by default: see-through bubble with an outline seen double', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && /^1(\.5)?px|drop-shadow/.test(on.rim), JSON.stringify([on.bg, on.rim]));
-    check('static, scan band and haze over the chat; arch wobbles through the water filter', on.over === 'block,block,block' && on.wave, JSON.stringify([on.over, on.wave]));
+    check('static and haze over the chat, scan band only in the background; arch wobbles', on.over === 'block,block,block' && on.wave, JSON.stringify([on.over, on.wave]));
     check('character bubbles get a cloud photo, the user bubble none', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/cloud') && on.stickers[1] === 'none', JSON.stringify(on.stickers.map((x) => x.slice(-20))));
     check('clouds take turns', on.stickers[2] !== on.stickers[3]);
     check('name: violet letters with grain, seen double', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
+    check('time: small, in the theme lavender', on.timeSize === '12px|rgb(167, 157, 198)', on.timeSize);
     check('"speech" glows, *thought* is foggy', on.q !== 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
     check('code block: muted old system window, no gradient', on.win === '"memo.txt"|"_ □ ×"' && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.codeBg, on.preImg]));
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
