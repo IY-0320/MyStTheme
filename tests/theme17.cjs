@@ -72,6 +72,20 @@ const check = (label, ok, extra = '') => {
     await page.waitForTimeout(200);
     check('tab opens on finger lift (no click needed)', await page.evaluate(() => document.documentElement.classList.contains('mst-side-open')));
 
+    // 0.1.62: a tap on the tab opens the panel and presses nothing inside it (the 캐릭터 button sits under the finger)
+    await page.evaluate(() => {
+        const c = SillyTavern.getContext();
+        const d = c.extensionSettings.MyStTheme.modules['dream-theme'];
+        document.documentElement.classList.remove('mst-side-open'); document.documentElement.classList.add('mst-side-closed');
+        if (d.data?.side) d.data.side.open = false;
+        document.getElementById('right-nav-panel').classList.remove('openDrawer');
+    });
+    await page.waitForTimeout(300);
+    const tp = await page.evaluate(() => { const t = document.getElementById('mst-side-tab').getBoundingClientRect(); return { x: t.left + t.width / 2, y: t.top + t.height / 2 }; });
+    await page.touchscreen.tap(tp.x, tp.y);
+    await page.waitForTimeout(1000);
+    const ghost = await page.evaluate(() => ({ open: document.documentElement.classList.contains('mst-side-open'), right: document.getElementById('right-nav-panel').classList.contains('openDrawer') }));
+    check('tab tap opens the panel and nothing under the finger', ghost.open && !ghost.right, JSON.stringify(ghost));
     // window pictures fetched ahead
     await page.waitForTimeout(1500);
     check('window photo strips fetched before any window opens', pics.size >= 5, [...pics].join(','));

@@ -154,10 +154,22 @@ export function startSide(ctx) {
     // open on lifting the finger too, unless it moved like a scroll.
     let down = null;
     ctx.listen(tab, 'pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    // the click that follows such a lift lands on the panel that just opened (on its 캐릭터 button, say): swallow it
+    let swallowUntil = 0;
     ctx.listen(tab, 'pointerup', (e) => {
-        if (down && Math.abs(e.clientX - down.x) < 12 && Math.abs(e.clientY - down.y) < 12) setOpen(true);
+        if (down && Math.abs(e.clientX - down.x) < 12 && Math.abs(e.clientY - down.y) < 12 && !root.classList.contains('mst-side-open')) {
+            setOpen(true);
+            swallowUntil = performance.now() + 700;
+        }
         down = null;
     });
+    ctx.listen(document, 'click', (e) => {
+        if (performance.now() > swallowUntil) return;
+        swallowUntil = 0;
+        if (e.target instanceof Element && e.target.closest('#mst-side-tab')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    }, true);
     ctx.listen(tab, 'pointercancel', () => { down = null; });
     ctx.listen(panel.querySelector('.mst-side-change'), 'click', (e) => {
         e.stopPropagation();
