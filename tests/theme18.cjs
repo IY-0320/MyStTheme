@@ -161,7 +161,7 @@ async function run(browser) {
         const r = d.querySelector('.mes_reasoning');
         const sum = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
         const btn = getComputedStyle(d.querySelector('.mes_reasoning_copy'));
-        const open = { sum: sum.backgroundImage, sky: getComputedStyle(r, '::before').backgroundImage, pad: parseFloat(getComputedStyle(r).paddingTop), rim: getComputedStyle(r).borderTopWidth, bg: getComputedStyle(r).backgroundImage, btn: btn.backgroundImage + ' ' + btn.borderTopWidth };
+        const open = { sum: sum.backgroundImage, sky: getComputedStyle(r, '::before').backgroundImage, pad: parseFloat(getComputedStyle(r).paddingTop), rim: getComputedStyle(r).borderTopWidth, mask: getComputedStyle(r).maskImage || getComputedStyle(r).webkitMaskImage, end: getComputedStyle(r, '::after').backgroundImage, btn: btn.backgroundImage + ' ' + btn.borderTopWidth };
         d.open = false;
         const s2 = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
         const closed = { bar: s2.backgroundImage, h: parseFloat(s2.height), border: s2.borderBottomWidth, mask: s2.maskImage || s2.webkitMaskImage };
@@ -170,7 +170,7 @@ async function run(browser) {
     });
     await page.waitForTimeout(600);
     await shot(page, 't18-reasoning');
-    check('reasoning: folded = rimless fading night strip; open = same strip, no picture, no box, quiet buttons', !!rs && /rs-strip/.test(rs.closed.bar) && rs.closed.h < 60 && rs.closed.border === '0px' && /gradient/.test(rs.closed.mask) && /rs-strip/.test(rs.open.sum) && rs.open.sky === 'none' && rs.open.rim === '0px' && /radial/.test(rs.open.bg) && rs.open.btn === 'none 0px' && /DREAMING/.test(rs.cap), JSON.stringify(rs));
+    check('reasoning: folded = rimless fading night strip; open = big moon sky, no box, edges fade, star-eye-star end, quiet buttons', !!rs && /rs-strip/.test(rs.closed.bar) && rs.closed.h < 60 && rs.closed.border === '0px' && /gradient/.test(rs.closed.mask) && rs.open.sum === 'none' && /rs-moonsky/.test(rs.open.sky) && rs.open.pad > 90 && rs.open.rim === '0px' && /gradient/.test(rs.open.mask) && /svg/.test(rs.open.end) && rs.open.btn === 'none 0px' && /DREAMING/.test(rs.cap), JSON.stringify(rs));
     await page.evaluate(() => { document.getElementById('mst-test-rs').open = false; });
     await page.waitForTimeout(300);
     await shot(page, 't18-reasoning-closed');

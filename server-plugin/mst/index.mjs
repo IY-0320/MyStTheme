@@ -122,6 +122,7 @@ export async function init(router) {
     let state = readState();
     const splashCss = fs.readFileSync(path.join(HERE, 'splash.css'), 'utf8');
     ensureImport();
+    inlinePictures(splashCss); // read the pictures now, so the first start after a restart is not slow
 
     router.get('/ping', (_req, res) => {
         res.set('Cache-Control', 'no-store');

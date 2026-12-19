@@ -260,9 +260,13 @@ html.mst-dream.mst-dream-still #mst-loading .mst-ld-noise {
 @keyframes mst-pre-in { to { opacity: 1; } }
 
 /* holding the start screen until the lobby is drawn, then a soft fade */
+#preloader.mst-pre-held {
+    will-change: opacity;
+}
+
 #preloader.mst-pre-out {
     opacity: 0 !important;
-    transition: opacity 0.35s ease !important;
+    transition: opacity 0.45s ease !important;
     pointer-events: none;
 }
 

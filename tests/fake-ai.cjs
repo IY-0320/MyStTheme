@@ -60,6 +60,8 @@ http.createServer((req, res) => {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }] }));
         }
+        const wait = Number(process.env.FIRST_MS || 0); // a model that thinks before the first word
+        if (wait && !req.__waited) { req.__waited = true; return setTimeout(() => req.emit('end'), wait); }
         if (!json.stream) {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             return res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: REPLY }, finish_reason: 'stop' }] }));

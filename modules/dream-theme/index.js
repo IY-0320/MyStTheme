@@ -211,7 +211,7 @@ export async function enable(ctx) {
 
     // Pictures that only show once something is opened (the reasoning sky): fetch and decode them now,
     // or the first opening blinks while they load (user 2026-12-19).
-    for (const f of ['rs-strip.webp']) {
+    for (const f of ['rs-moonsky.webp', 'rs-strip.webp']) {
         const img = new Image();
         img.src = new URL(`./img/${f}`, import.meta.url).href;
         img.decode?.().catch(() => {});

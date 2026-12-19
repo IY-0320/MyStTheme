@@ -117,6 +117,8 @@ function isCurrent(hit, c) {
 
 const HOLD_MAX = 3000;
 const IMG_WAIT = 700;
+const QUIET = 200;
+const QUIET_MAX = 1500;
 
 /**
  * SillyTavern takes its start cover (#preloader, painted as the pool by the MST server plugin) away as
@@ -148,7 +150,7 @@ function holdStartCover(ctx) {
         clearTimeout(capTimer);
         if (!pre.isConnected) return;
         pre.classList.add('mst-pre-out');
-        setTimeout(() => pre.remove(), 400);
+        setTimeout(() => pre.remove(), 500);
     };
     ctx.cleanup(() => { if (!done) { done = true; mo.disconnect(); clearTimeout(capTimer); } });
 
@@ -158,6 +160,18 @@ function holdStartCover(ctx) {
         while (!document.querySelector('#chat .mes') && Date.now() - t0 < HOLD_MAX) {
             await new Promise((r) => setTimeout(r, 50));
         }
+        // then until the page holds still (the side panel and the lobby fill in a moment later)
+        await new Promise((resolve) => {
+            let quiet = 0;
+            const end = Date.now() + QUIET_MAX;
+            const mo2 = new MutationObserver((list) => {
+                if (list.some((m) => !pre.contains(m.target))) { clearTimeout(quiet); quiet = setTimeout(done2, QUIET); }
+            });
+            const done2 = () => { mo2.disconnect(); clearTimeout(quiet); clearTimeout(cap2); resolve(); };
+            const cap2 = setTimeout(done2, Math.max(0, end - Date.now()));
+            mo2.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'style', 'class', 'data-src'] });
+            quiet = setTimeout(done2, QUIET);
+        });
         const imgs = [...document.querySelectorAll('#chat img, #mst-side img')].filter((i) => !i.complete);
         await Promise.race([Promise.all(imgs.map((i) => i.decode?.().catch(() => {}))), new Promise((r) => setTimeout(r, IMG_WAIT))]);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -168,6 +182,7 @@ function holdStartCover(ctx) {
         parent.insertBefore(pre, next?.parentNode === parent ? next : parent.firstChild);
         if (held) return;
         held = true;
+        pre.classList.add('mst-pre-held'); // its own layer, so the fade out is cheap
         if (loader) {
             // SillyTavern blurs and hides the loader on its way out: undo that, it now lives on the cover
             loader.style.filter = '';

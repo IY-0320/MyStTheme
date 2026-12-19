@@ -441,10 +441,18 @@
     margin: 0;
 }
 
-.mst-fm-num.text_pole {
-    width: 70px;
+.mst-fm-num.text_pole,
+.mst-fm-row > input.mst-fm-num.text_pole {
+    flex: none;
+    width: 70px !important;
+    max-width: 70px;
     margin: 0;
     text-align: center;
+}
+
+/* the words keep their room: a wide number box squeezed them to one letter a line (found 2026-12-19) */
+.mst-fm-row > span {
+    min-width: 8em;
 }
 
 .mst-fm-prow {
