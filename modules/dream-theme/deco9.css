@@ -288,14 +288,12 @@ html.mst-dream #toast-container .toast-close-button {
     z-index: 5;
 }
 
-/* blue: mailbox, a small house, a cloud, the moon, a smiling star */
+/* blue: mailbox, a small house, a cloud (the moon and the smiling star were taken off: user 2026-12-19) */
 html.mst-dream #toast-container > .toast-info {
     --mst-cut: url("img/st-mailbox.webp");
     --mst-many:
         url("img/pc-house.webp") right 4px bottom 6px / 22px auto no-repeat,
-        url("img/cloud1.webp") 60% 4px / 46px auto no-repeat,
-        url("img/st-moon.webp") right 34px top 6px / 14px auto no-repeat,
-        url("img/st-star.webp") left 0 bottom 4px / 18px auto no-repeat;
+        url("img/cloud1.webp") 60% 4px / 46px auto no-repeat;
 }
 
 /* green: the tea party inside on the right, balloons, a pink house, a cloud, a green balloon */
