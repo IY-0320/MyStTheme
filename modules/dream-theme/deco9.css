@@ -33,11 +33,6 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes::before {
     animation: none !important;
 }
 
-/* my messages start further in (margin-left 40px): their lines still reach the left edge */
-html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"]::before {
-    left: -40px;
-}
-
 /* only the names in the chat; the name under the side picture keeps its glitch (user 2026-12-19) */
 html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text {
     filter: none;
@@ -483,7 +478,7 @@ html.mst-dream #stqa_floating_panel {
     --stqa_shortcut_opacity: 0.9 !important;
 }
 html.mst-dream #stqa_floating_panel.stqa_in_flow {
-    border-top: 1.5px dotted #D4C9EA !important;
+    border-top: 0 !important;
     gap: 2px;
 }
 html.mst-dream #stqa_floating_panel:not(.stqa_in_flow) {
@@ -514,4 +509,16 @@ html.mst-dream #stqa_floating_panel .stqa_link_letter {
 }
 html.mst-dream #stqa_floating_panel:not(.stqa_in_flow) > .stqa_floating_toggle {
     background: rgba(250, 248, 253, 0.98) !important;
+}
+
+/* ---------- inline code: was a white box with white words (the theme turns --black70a white) ---------- */
+html.mst-dream #chat .mes_text code:not(pre code),
+html.mst-dream #chat .mes_reasoning code:not(pre code) {
+    border: 0;
+    border-radius: 6px;
+    background: rgba(212, 201, 234, 0.35);
+    color: #5B6681;
+    padding: 0 4px;
+    text-shadow: none;
+    font-style: normal;
 }

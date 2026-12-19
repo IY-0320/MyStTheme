@@ -154,14 +154,14 @@ async function run(browser) {
         if (!t || !host) return null;
         const d = t.cloneNode(true); d.open = true; d.id = 'mst-test-rs';
         d.querySelector('.mes_reasoning_header_title').textContent = '2분 동안 생각함';
-        d.querySelector('.mes_reasoning').innerHTML = '<p>그녀는 방금 면접 이야기를 꺼냈다. 표정을 먼저 읽고, 묻기 전에 의자를 당겨 앉는 편이 자연스럽겠다…</p>';
+        d.querySelector('.mes_reasoning').innerHTML = '<p><code>[CRITICAL INSTRUCTION]</code> 그녀는 방금 면접 이야기를 꺼냈다. 표정을 먼저 읽고, 묻기 전에 의자를 당겨 앉는 편이 자연스럽겠다…</p>';
         d.dataset.hasContent = 'true'; host.closest('.mes').classList.add('reasoning');
         host.before(d);
         const chat = document.getElementById('chat'); chat.scrollTop = chat.scrollHeight;
         const r = d.querySelector('.mes_reasoning');
         const sum = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
         const btn = getComputedStyle(d.querySelector('.mes_reasoning_copy'));
-        const open = { sum: sum.backgroundImage, sky: getComputedStyle(r, '::before').backgroundImage, pad: parseFloat(getComputedStyle(r).paddingTop), btn: btn.backgroundImage + ' ' + btn.borderTopWidth };
+        const open = { sum: sum.backgroundImage, sky: getComputedStyle(r, '::before').backgroundImage, pad: parseFloat(getComputedStyle(r).paddingTop), rim: getComputedStyle(r).borderTopWidth, bg: getComputedStyle(r).backgroundImage, btn: btn.backgroundImage + ' ' + btn.borderTopWidth };
         d.open = false;
         const s2 = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
         const closed = { bar: s2.backgroundImage, h: parseFloat(s2.height), border: s2.borderBottomWidth, mask: s2.maskImage || s2.webkitMaskImage };
@@ -170,7 +170,7 @@ async function run(browser) {
     });
     await page.waitForTimeout(600);
     await shot(page, 't18-reasoning');
-    check('reasoning: folded = rimless fading night strip; open = big sky panel, quiet buttons', !!rs && /rs-strip/.test(rs.closed.bar) && rs.closed.h < 60 && rs.closed.border === '0px' && /gradient/.test(rs.closed.mask) && rs.open.sum === 'none' && /rs-moonsky/.test(rs.open.sky) && rs.open.pad > 90 && rs.open.btn === 'none 0px' && /DREAMING/.test(rs.cap), JSON.stringify(rs));
+    check('reasoning: folded = rimless fading night strip; open = same strip, no picture, no box, quiet buttons', !!rs && /rs-strip/.test(rs.closed.bar) && rs.closed.h < 60 && rs.closed.border === '0px' && /gradient/.test(rs.closed.mask) && /rs-strip/.test(rs.open.sum) && rs.open.sky === 'none' && rs.open.rim === '0px' && /radial/.test(rs.open.bg) && rs.open.btn === 'none 0px' && /DREAMING/.test(rs.cap), JSON.stringify(rs));
     await page.evaluate(() => { document.getElementById('mst-test-rs').open = false; });
     await page.waitForTimeout(300);
     await shot(page, 't18-reasoning-closed');

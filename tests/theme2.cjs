@@ -131,7 +131,7 @@ async function run(browser) {
     check('ruled band bubble, no rounded box (0.1.87)', L.radius === '0px', L.radius);
     check('no big picture by the bubble', L.avatar === 'none', L.avatar);
     check('SillyTavern message icons hidden', L.mesButtons === 'none', L.mesButtons);
-    check('my bubble starts further right', L.userLeft > L.botLeft + 20, `${L.userLeft} vs ${L.botLeft}`);
+    check('my bubble starts at the same left as the bot (user 2026-12-19)', Math.abs(L.userLeft - L.botLeft) < 2, `${L.userLeft} vs ${L.botLeft}`);
     const inside = (b, o) => b && o && b.left >= o.left - 1 && b.right <= o.right + 1 && b.top >= o.top - 1 && b.bottom <= o.bottom + 1;
     check('time in the footer of the bubble', inside(L.timeBox, L.lastBox) && L.timeBox.bottom > L.lastBox.bottom - 24, JSON.stringify(L.timeBox));
     check('swipes ‹ 1/2 › in the footer', inside(L.counterBox, L.lastBox) && inside(L.rightBox, L.lastBox) && inside(L.leftBox, L.lastBox) && L.leftBox.right <= L.counterBox.left + 2 && L.counterBox.right <= L.rightBox.left + 2, `${L.counterText} ${JSON.stringify([L.leftBox?.left, L.counterBox?.left, L.rightBox?.left])}`);
