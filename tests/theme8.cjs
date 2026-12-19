@@ -163,14 +163,13 @@ async function run(browser) {
         await page.evaluate(async () => {
             document.querySelector('#extensions-settings-button > .drawer-toggle')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
             await new Promise((r) => setTimeout(r, 600));
-            const head = document.querySelector('#mst-settings .inline-drawer-toggle');
-            if (!document.querySelector('#mst-settings .inline-drawer-content')?.offsetParent) head?.click();
+            if (document.getElementById('mst-settings')?.hidden) document.querySelector('#mst-entry .mst-entry-head')?.click();
             await new Promise((r) => setTimeout(r, 300));
-            document.querySelector('#mst-settings')?.scrollIntoView();
         });
         await page.waitForTimeout(400);
         await shot(page, 't8-set');
         looks.setCard = await winLook(page, '#mst-settings .mst-module');
+        await page.evaluate(() => document.querySelector('#mst-settings [data-action="close"]')?.click());
         await page.evaluate(() => document.querySelector('#extensions-settings-button > .drawer-toggle')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
         await page.waitForTimeout(400);
     }

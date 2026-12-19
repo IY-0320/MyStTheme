@@ -1,4 +1,5 @@
-// Settings panel inside SillyTavern's Extensions drawer.
+// MST settings: a strip in SillyTavern's Extensions drawer that opens MST's own window (user 2026-12-19:
+// "too many features": tabs 편의 / 최적화 / 테마 / 도구, and a search over every module).
 
 import { CATEGORIES, MODULES } from '../core/registry.js';
 import { getSettings, getModuleRecord, saveSettings, setModuleOption, exportSettings, importSettings } from '../core/settings.js';
@@ -10,6 +11,14 @@ import { listPatches } from '../core/patch.js';
 import { observerCount } from '../core/observer.js';
 
 const log = createLogger('panel');
+
+/** The window's tabs: categories of core/registry.js, and 도구 (device, settings transfer, log, troubleshooting, test modules). */
+const TABS = [
+    { key: 'convenience', name: '편의', icon: 'fa-wand-magic-sparkles' },
+    { key: 'speed', name: '최적화', icon: 'fa-gauge-high' },
+    { key: 'look', name: '테마', icon: 'fa-palette' },
+    { key: 'tools', name: '도구', icon: 'fa-toolbox' },
+];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -96,8 +105,9 @@ function moduleHtml(meta) {
     const record = getModuleRecord(meta.id);
     const devices = DEVICE_KINDS.map((k) => `<button type="button" class="mst-chip" data-module="${esc(meta.id)}" data-device="${k}" aria-pressed="${record.devices[k]}">${DEVICE_LABELS[k]}</button>`).join('');
     const options = (meta.options ?? []).map((opt) => optionHtml(meta, opt, record.options[opt.key])).join('');
+    const words = [meta.name, meta.desc, ...(meta.options ?? []).flatMap((o) => [o.label, ...(o.choices ?? []).map((c) => c.label)])].join(' ').toLowerCase();
     return `
-        <div class="mst-module" data-module-row="${esc(meta.id)}">
+        <div class="mst-module" data-module-row="${esc(meta.id)}" data-search="${esc(words)}">
             <div class="mst-module-head">
                 <label class="checkbox_label mst-module-name">
                     <input type="checkbox" data-module="${esc(meta.id)}" data-role="enabled" ${record.enabled ? 'checked' : ''}>
@@ -124,7 +134,7 @@ function categoriesHtml() {
         const mods = MODULES.filter((m) => m.category === cat.key);
         if (!mods.length) return '';
         return `
-            <div class="mst-category">
+            <div class="mst-category" data-tab-of="${cat.key === 'test' ? 'tools' : esc(cat.key)}">
                 <div class="mst-category-title"><i class="fa-solid ${esc(cat.icon)}"></i> ${esc(cat.name)}</div>
                 ${mods.map(moduleHtml).join('')}
             </div>`;
@@ -143,25 +153,40 @@ function panelHtml({ device, safe, version }) {
             <button type="button" class="menu_button" data-action="safe-off">세이프 모드 끄고 다시 불러오기</button>
         </div>` : '';
 
+    const tabs = TABS.map((t) => `<button type="button" class="mst-tab" role="tab" data-tab="${t.key}" aria-selected="${t.key === TABS[0].key}"><i class="fa-solid ${t.icon}"></i><span>${t.name}</span></button>`).join('');
     return `
-    <div id="mst-settings" class="mst-settings extension_settings">
+    <div id="mst-entry" class="mst-entry extension_settings">
         <div class="inline-drawer">
-            <div class="inline-drawer-toggle inline-drawer-header">
+            <div class="inline-drawer-header mst-entry-head" role="button" tabindex="0" data-action="open" title="MyStTheme 설정 창 열기">
                 <b>MyStTheme</b>
                 ${version ? `<small class="mst-head-ver">v${esc(version)}</small>` : ''}
-                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+                <i class="mst-entry-icon fa-solid fa-arrow-up-right-from-square"></i>
             </div>
-            <div class="inline-drawer-content">
+        </div>
+    </div>
+    <div id="mst-settings" class="mst-settings mst-win" role="dialog" aria-label="MyStTheme 설정" data-tab="${TABS[0].key}" hidden>
+        <div class="mst-win-head">
+            <b>MyStTheme</b>
+            ${version ? `<small class="mst-head-ver">v${esc(version)}</small>` : ''}
+            <button type="button" class="mst-win-x" data-action="close" title="닫기"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <label class="mst-win-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" data-role="search" placeholder="기능 찾기 (이름·설명·옵션)" autocomplete="off">
+        </label>
+        <div class="mst-win-tabs" role="tablist">${tabs}</div>
+        <div class="mst-win-body">
                 ${safeBox}
+                <div class="mst-modules">${categoriesHtml()}</div>
+                <div class="mst-search-empty" data-role="search-empty" hidden>찾는 기능이 없어요.</div>
+
+                <div class="mst-tools-tab" data-tab-of="tools">
                 <div class="mst-summary" data-role="summary"></div>
 
                 <label class="mst-opt mst-opt-row" for="mst-device">
                     <span>기기 종류</span>
                     <select id="mst-device" class="text_pole" data-role="device">${deviceOptions}</select>
                 </label>
-
-                <div class="mst-modules">${categoriesHtml()}</div>
-
                 <details class="mst-tools">
                     <summary>설정 옮기기</summary>
                     <div class="mst-tools-body">
@@ -206,9 +231,10 @@ function panelHtml({ device, safe, version }) {
                 </details>
 
                 <div class="mst-version">MyStTheme ${esc(version)}</div>
-            </div>
+                </div>
         </div>
-    </div>`;
+    </div>
+    <div id="mst-win-shade" hidden></div>`;
 }
 
 /**
@@ -227,8 +253,14 @@ export async function mountPanel(env) {
         version = (await (await fetch(new URL('manifest.json', env.baseUrl))).json()).version ?? '';
     } catch { /* version is only informative */ }
 
-    host.insertAdjacentHTML('beforeend', panelHtml({ device, safe, version }));
-    const root = /** @type {HTMLElement} */ (host.querySelector('#mst-settings'));
+    const tmp = document.createElement('div');
+    tmp.innerHTML = panelHtml({ device, safe, version });
+    const entry = /** @type {HTMLElement} */ (tmp.querySelector('#mst-entry'));
+    const root = /** @type {HTMLElement} */ (tmp.querySelector('#mst-settings'));
+    const shade = /** @type {HTMLElement} */ (tmp.querySelector('#mst-win-shade'));
+    host.append(entry);
+    // the window lives on <body>: the drawer it opens from is closed (display: none) most of the time
+    document.body.append(shade, root);
     const $ = (sel) => root.querySelector(sel);
 
     function refreshModule(id) {
@@ -273,8 +305,7 @@ export async function mountPanel(env) {
     refreshLog();
     // While the panel is folded, log lines and resizes (the phone keyboard sends many) only mark it
     // stale; it catches up when it is opened.
-    const icon = root.querySelector('.inline-drawer-icon');
-    const isOpen = () => !!icon?.classList.contains('up');
+    const isOpen = () => !root.hidden;
     let staleSummary = false;
     let staleLog = false;
     onModuleState((id) => {
@@ -283,11 +314,75 @@ export async function mountPanel(env) {
     });
     onLog(() => { if (isOpen()) refreshLog(); else staleLog = true; });
     window.addEventListener('resize', () => { if (isOpen()) refreshSummary(); else staleSummary = true; }, { passive: true });
-    root.querySelector('.inline-drawer-toggle')?.addEventListener('click', () => setTimeout(() => {
-        if (!isOpen()) return;
+    window.addEventListener('resize', () => { if (isOpen()) place(); }, { passive: true });
+    window.visualViewport?.addEventListener('resize', () => { if (isOpen()) place(); });
+
+    /* ---------- the window ---------- */
+
+    /** Place it from the top-left (SillyTavern's html transform moves fixed boxes; bottom would go off screen). */
+    function place() {
+        const vw = window.innerWidth;
+        const vh = window.visualViewport?.height ?? window.innerHeight;
+        const w = Math.min(560, vw - 16);
+        const h = Math.min(820, vh - 16);
+        const left = Math.round((vw - w) / 2);
+        const top = Math.round(Math.max(8, (vh - h) / 2));
+        root.style.width = `${w}px`;
+        root.style.height = `${h}px`;
+        for (const [el, x, y] of [[root, left, top], [shade, 0, 0]]) {
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            const r = el.getBoundingClientRect();
+            if (Math.abs(r.left - x) > 0.5) el.style.left = `${Math.round(2 * x - r.left)}px`;
+            if (Math.abs(r.top - y) > 0.5) el.style.top = `${Math.round(2 * y - r.top)}px`;
+        }
+    }
+    function openWin() {
+        shade.hidden = false;
+        root.hidden = false;
+        place();
         if (staleSummary) { staleSummary = false; refreshSummary(); }
         if (staleLog) { staleLog = false; refreshLog(); }
-    }));
+    }
+    function closeWin() {
+        root.hidden = true;
+        shade.hidden = true;
+    }
+    entry.addEventListener('click', openWin);
+    entry.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWin(); } });
+    shade.addEventListener('pointerdown', (e) => { e.preventDefault(); closeWin(); });
+    // SillyTavern closes its open drawer on any press outside it (on <html>); a press in this window or on
+    // its shade should leave the extensions drawer under it as it was.
+    for (const el of [root, shade]) for (const type of ['mousedown', 'touchstart']) el.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
+    // Escape closes only this window (SillyTavern would close the drawer under it too)
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !isOpen()) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        closeWin();
+    }, true);
+
+    function showTab(key) {
+        root.dataset.tab = key;
+        root.querySelectorAll('.mst-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === key)));
+        $('.mst-win-body').scrollTop = 0;
+    }
+
+    // Search: every tab at once, modules whose name, description or option words hold all the typed words.
+    function runSearch() {
+        const q = $('[data-role="search"]').value.trim().toLowerCase();
+        root.classList.toggle('mst-searching', !!q);
+        const words = q.split(/\s+/).filter(Boolean);
+        let shown = 0;
+        root.querySelectorAll('.mst-module').forEach((m) => {
+            const hit = !q || words.every((w) => m.dataset.search.includes(w));
+            m.hidden = !hit;
+            if (hit) shown++;
+        });
+        root.querySelectorAll('.mst-category').forEach((c) => { c.hidden = !!q && !c.querySelector('.mst-module:not([hidden])'); });
+        $('[data-role="search-empty"]').hidden = !q || shown > 0;
+    }
+    $('[data-role="search"]').addEventListener('input', runSearch);
 
     // Module switches, device chips, options
     root.addEventListener('change', (event) => {
@@ -322,6 +417,16 @@ export async function mountPanel(env) {
     root.addEventListener('click', async (event) => {
         const target = /** @type {HTMLElement} */ (event.target);
 
+        const tab = target.closest('.mst-tab');
+        if (tab instanceof HTMLElement) {
+            showTab(tab.dataset.tab);
+            return;
+        }
+        if (target.closest('[data-action="close"]')) {
+            closeWin();
+            return;
+        }
+
         const chip = target.closest('[data-device]');
         if (chip instanceof HTMLElement && chip.dataset.module) {
             const record = getModuleRecord(chip.dataset.module);
@@ -340,6 +445,7 @@ export async function mountPanel(env) {
             if (body instanceof HTMLElement) {
                 body.hidden = !body.hidden;
                 more.setAttribute('aria-expanded', String(!body.hidden));
+                more.closest('.mst-module')?.classList.toggle('mst-open', !body.hidden);
             }
             return;
         }
@@ -370,6 +476,7 @@ export async function mountPanel(env) {
         importSettings(text);
         // Rebuild the module list so every control shows the imported values.
         $('.mst-modules').innerHTML = categoriesHtml();
+        runSearch();
         $('[data-role="device"]').value = getSettings().device;
         env.applyDeviceOverride().then(refreshAll);
         refreshAll();

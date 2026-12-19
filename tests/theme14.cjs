@@ -81,7 +81,7 @@ async function run(browser) {
     }
 
     // MST settings head (in the extensions drawer)
-    const setBg = await bgOf(page, '#mst-settings > .inline-drawer > .inline-drawer-header');
+    const setBg = await bgOf(page, '#mst-entry > .inline-drawer > .inline-drawer-header');
     check('MST settings head: the moon strip (0.1.89)', setBg.includes('img/rs-strip'), setBg.slice(-30));
     await toggle(page, 'extensions-settings-button');
     await page.waitForTimeout(700);
@@ -107,7 +107,7 @@ async function run(browser) {
     // decoration off: no photos
     await page.evaluate(async (BASE) => { const c = SillyTavern.getContext(); c.extensionSettings.MyStTheme.modules['dream-theme'].options.weirdDeco = false; const l = await import(`${BASE}/core/loader.js`); await l.notifyOptionChange('dream-theme', 'weirdDeco'); }, BASE);
     await page.waitForTimeout(500);
-    const offBg = await bgOf(page, '#mst-settings > .inline-drawer > .inline-drawer-header');
+    const offBg = await bgOf(page, '#mst-entry > .inline-drawer > .inline-drawer-header');
     check('decoration off: no photo strips', !offBg.includes('ph-'), offBg.slice(-30));
     await page.evaluate(async (BASE) => { const c = SillyTavern.getContext(); c.extensionSettings.MyStTheme.modules['dream-theme'].options.weirdDeco = true; const l = await import(`${BASE}/core/loader.js`); await l.notifyOptionChange('dream-theme', 'weirdDeco'); }, BASE);
 

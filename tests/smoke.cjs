@@ -61,9 +61,9 @@ async function openPanel(page) {
         if (toggle && !document.querySelector('#rm_extensions_block')?.classList.contains('openDrawer')) toggle.click();
     });
     await page.waitForTimeout(600);
-    const content = page.locator('#mst-settings .inline-drawer-content');
-    if (!(await content.isVisible())) await page.locator('#mst-settings .inline-drawer-toggle').click();
-    await page.locator('#mst-settings').scrollIntoViewIfNeeded();
+    // 0.1.96: the drawer holds a strip that opens MST's own window; the test module is on the 도구 tab
+    if (!(await page.locator('#mst-settings').isVisible())) await page.locator('#mst-entry .mst-entry-head').click();
+    await page.locator('#mst-settings .mst-tab[data-tab="tools"]').click();
     await page.waitForTimeout(400);
 }
 

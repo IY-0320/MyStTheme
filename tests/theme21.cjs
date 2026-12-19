@@ -74,6 +74,8 @@ async function run(browser) {
     await page.waitForFunction(() => window.SillyTavern?.getContext?.().extensionSettings?.MyStTheme, null, { timeout: 60000 });
     await page.waitForTimeout(2500);
     await setup(page);
+    await setOption(page, 'dcPlace', 'gap'); // an earlier test may have left 'inside' saved with the module already running
+    await setOption(page, 'dcPins', []);
     await openChat(page);
     await page.waitForTimeout(1500);
 

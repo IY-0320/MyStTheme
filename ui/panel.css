@@ -8,18 +8,172 @@
     --mst-muted: var(--mst-text-dim);
 }
 
-/* Spacing between the blocks with margins, not flex gap: SillyTavern opens and closes the drawer by
-   setting display itself, and a display here kept it open from the start with the arrow pointing
-   the wrong way (user 2026-12-19). */
-#mst-settings .inline-drawer-content > * + * {
-    margin-top: var(--mst-gap);
+/* ---------- the strip in the Extensions drawer: tap opens the window ---------- */
+#mst-entry .mst-entry-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
 }
 
+#mst-entry .mst-entry-icon {
+    margin-left: auto;
+    opacity: 0.7;
+}
+
+#mst-entry .mst-head-ver,
 #mst-settings .mst-head-ver {
     margin-left: 6px;
     font-size: 10px;
     opacity: 0.6;
     align-self: center;
+}
+
+/* ---------- the window (placed by panel.js from the top-left) ---------- */
+#mst-win-shade {
+    position: fixed;
+    z-index: 9000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+#mst-settings.mst-win {
+    position: fixed;
+    z-index: 9001;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--mst-line);
+    border-radius: var(--mst-r-l);
+    background: var(--mst-surface);
+    color: var(--mst-text);
+    box-shadow: var(--mst-shadow);
+    font-family: var(--mst-font);
+}
+
+#mst-settings[hidden],
+#mst-win-shade[hidden] {
+    display: none !important;
+}
+
+#mst-settings .mst-win-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px 6px 14px;
+}
+
+#mst-settings .mst-win-x {
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#mst-settings .mst-win-search {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 0 12px;
+    border: 1px solid var(--mst-line);
+    border-radius: 18px;
+    background: var(--mst-surface-alt);
+}
+
+#mst-settings .mst-win-search i {
+    opacity: 0.6;
+}
+
+#mst-settings .mst-win-search input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+}
+
+#mst-settings .mst-win-tabs {
+    flex: none;
+    display: flex;
+    gap: 4px;
+    margin: 8px 12px 4px;
+}
+
+#mst-settings .mst-tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--mst-text-dim);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#mst-settings .mst-tab[aria-selected="true"] {
+    background: var(--mst-accent-soft);
+    color: var(--mst-text);
+}
+
+#mst-settings.mst-searching .mst-win-tabs {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+#mst-settings .mst-win-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 12px 16px;
+}
+
+/* one tab at a time; while searching, every tab's matches */
+#mst-settings:not(.mst-searching) [data-tab-of] { display: none; }
+#mst-settings:not(.mst-searching)[data-tab="convenience"] .mst-category[data-tab-of="convenience"],
+#mst-settings:not(.mst-searching)[data-tab="speed"] .mst-category[data-tab-of="speed"],
+#mst-settings:not(.mst-searching)[data-tab="look"] .mst-category[data-tab-of="look"],
+#mst-settings:not(.mst-searching)[data-tab="tools"] .mst-category[data-tab-of="tools"] { display: flex; }
+#mst-settings:not(.mst-searching)[data-tab="tools"] .mst-tools-tab { display: block; }
+#mst-settings.mst-searching .mst-tools-tab { display: none; }
+#mst-settings .mst-module[hidden],
+#mst-settings .mst-category[hidden] { display: none !important; }
+
+#mst-settings .mst-search-empty {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--mst-text-dim);
+}
+
+/* folded modules show two lines of their description; ⌄ shows it all */
+#mst-settings .mst-module:not(.mst-open) .mst-module-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Spacing between the blocks */
+#mst-settings .mst-win-body > * + *,
+#mst-settings .mst-tools-tab > * + * {
+    margin-top: var(--mst-gap);
 }
 
 /* iOS Safari zooms into inputs with a font smaller than 16px. */

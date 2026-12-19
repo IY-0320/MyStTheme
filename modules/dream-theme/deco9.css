@@ -390,9 +390,9 @@ html.mst-dream #toast-container > .toast-error .action-loader-stop { color: #E6D
  * The moonlit strip (the user tried the EXIT photo too and liked the moon better): it fades away
  * downwards (no rim), "▶ MyStTheme" in small white typewriter letters with the version beside it,
  * and a quiet white chevron left of the moon.
- * The triangle turns (▼) while the panel is open. */
+ * Since 0.1.96 it opens MST's own window (ui/panel.js); the window's head is the same strip. */
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header {
     min-height: 44px;
     margin-bottom: 6px;
     padding: 0 12px 0 14px;
@@ -406,7 +406,7 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
     mask: linear-gradient(#000 45%, transparent);
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header > b {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header > b {
     padding: 0;
     border-radius: 0;
     background: none;
@@ -416,7 +416,7 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
     text-shadow: 0 0 6px rgba(43, 40, 64, 0.9), 0 0 2px rgba(43, 40, 64, 0.9);
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header > b::before {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header > b::before {
     content: "\25B6";
     display: inline-block;
     margin-right: 8px;
@@ -424,11 +424,7 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
     transition: transform 0.2s ease;
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header:has(.inline-drawer-icon.up) > b::before {
-    transform: rotate(90deg);
-}
-
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-head-ver {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry .mst-head-ver {
     flex: 1;
     margin: 0;
     color: rgba(240, 236, 250, 0.7);
@@ -438,7 +434,7 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-head-ver {
     opacity: 1;
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header .mst-entry-icon {
     margin-right: 40px;
     padding: 0;
     border-radius: 0;
@@ -451,8 +447,33 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
     filter: none;
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon.down::before { content: "\f078"; }
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon.up::before { content: "\f077"; }
+
+/* the window's own head: the same moonlit strip, the close × in white */
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-win-head {
+    min-height: 48px;
+    padding: 0 10px 0 16px;
+    background: url("img/rs-strip.webp") right 46px center / auto 100% no-repeat, #0B0A14;
+    -webkit-mask: linear-gradient(#000 55%, transparent);
+    mask: linear-gradient(#000 55%, transparent);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-win-head > b {
+    color: #F3EFFC;
+    font: normal 12px/1 monospace;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 6px rgba(43, 40, 64, 0.9);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-win-head .mst-head-ver {
+    color: rgba(240, 236, 250, 0.7);
+    font: normal 10px/1 monospace;
+    opacity: 1;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-win-x {
+    color: rgba(240, 236, 250, 0.85);
+    text-shadow: 0 0 5px rgba(43, 40, 64, 0.9);
+}
 
 /* ---------- ST-QuickActions shortcut row (user 2026-12-19): quiet theme ink, a dotted lilac seam,
    a soft lilac pill when pressed or on. Its own colour variable is copied from the input bar, so it is set

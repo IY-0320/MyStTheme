@@ -440,7 +440,7 @@ html.mst-dream:not(.mst-dream-nodeco) {
 /* a photo strip as the window head; the title and buttons sit on small white chips over it */
 html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head,
 html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-top,
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header {
     min-height: 70px;
     align-items: flex-start;
     box-sizing: border-box;
@@ -455,11 +455,11 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
 
 html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head { background-image: url("img/ph-office.webp"); background-position: center 40%; }
 html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-top { background-image: url("img/ph-chairs.webp"); background-position: center 60%; }
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header { background-image: url("img/ph-exit.webp"); background-position: center 52%; }
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header { background-image: url("img/ph-exit.webp"); background-position: center 52%; }
 
 html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head b,
 html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-toptitle,
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header > b {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header > b {
     padding: 1px 10px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.85);
@@ -469,12 +469,12 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
 
 html.mst-dream:not(.mst-dream-nodeco) #mst-preset .mst-pr-head .mst-pr-x,
 html.mst-dream:not(.mst-dream-nodeco) .mst-cs .mst-cs-top .mst-cs-tool,
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
     background-color: rgba(255, 255, 255, 0.85);
     border-radius: 12px;
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
+html.mst-dream:not(.mst-dream-nodeco) #mst-entry > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
     padding: 5px;
     color: #5B6681;
 }

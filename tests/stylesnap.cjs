@@ -39,7 +39,7 @@ const USER_ON = ['dream-theme', 'light-ui', 'chat-files-lite', 'request-diet', '
     const ok = await page.evaluate((d) => { const t = document.querySelector(d + ' .drawer-toggle') || document.querySelector(d + ' > .drawer-toggle') || document.querySelector(d); if (!t) return false; t.click(); return true; }, d);
     if (!ok) { console.log('no', d); continue; }
     await page.waitForTimeout(1800);
-    if (d === '#extensions-settings-button') await page.evaluate(() => { const h = document.querySelector('#mst-settings .inline-drawer-toggle, #mst-settings-root .inline-drawer-toggle, [id^="mst-settings"] .inline-drawer-toggle'); h?.click(); });
+    if (d === '#extensions-settings-button') await page.evaluate(() => { const h = document.querySelector('#mst-entry .mst-entry-head, #mst-settings .inline-drawer-toggle'); h?.click(); });
     await page.waitForTimeout(800);
     await take('drawer' + d);
     await page.evaluate((d) => { const t = document.querySelector(d + ' .drawer-toggle') || document.querySelector(d); t?.click(); }, d);

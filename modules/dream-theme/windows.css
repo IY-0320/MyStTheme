@@ -607,7 +607,33 @@ html.mst-dream #chat .mst-eh-buttons .menu_button.mst-eh-done {
     color: #FFFFFF;
 }
 
-/* MST settings in the extensions drawer */
+/* MST settings window (ui/panel.js, opened from the strip in the extensions drawer) */
+html.mst-dream #mst-settings.mst-win {
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 26px;
+    background: var(--mst-w-bg);
+    box-shadow: var(--mst-w-shadow);
+}
+
+html.mst-dream #mst-win-shade {
+    background: rgba(58, 69, 96, 0.28);
+}
+
+html.mst-dream #mst-settings .mst-win-search {
+    border: 1px solid var(--mst-w-line);
+    background: var(--mst-w-field);
+    color: var(--mst-w-ink);
+}
+
+html.mst-dream #mst-settings .mst-tab {
+    color: var(--mst-w-dim);
+}
+
+html.mst-dream #mst-settings .mst-tab[aria-selected="true"] {
+    background: var(--mst-w-on);
+    color: var(--mst-w-ink);
+}
+
 html.mst-dream #mst-settings {
     --mst-radius: 16px;
     --mst-border: var(--mst-w-line);
