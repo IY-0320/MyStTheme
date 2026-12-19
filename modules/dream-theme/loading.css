@@ -50,6 +50,10 @@ html.mst-dream #mst-loading.mst-ld-out {
         radial-gradient(160px 60px at 20% 82%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%);
 }
 
+/* clouds only on the town (the pool's were taken out: user 2026-12-19) */
+#mst-loading .mst-ld-cloud { opacity: 0.88; animation: mst-ld-drift 9s ease-in-out infinite alternate; }
+#mst-loading .mst-ld-tc1 { left: 7.7%; top: 5.9%; width: 36%; aspect-ratio: 300 / 136; background-image: url("img/cloud2.webp"); }
+#mst-loading .mst-ld-tc2 { left: 56.4%; top: 13%; width: 31%; aspect-ratio: 249 / 72; background-image: url("img/cloud3.webp"); animation-delay: -5s; }
 
 /* pool */
 #mst-loading .mst-ld-arch {
@@ -165,6 +169,7 @@ html.mst-dream #mst-loading.mst-ld-out {
     animation: mst-ld-static 0.5s steps(4) infinite;
 }
 
+@keyframes mst-ld-drift { from { transform: translateX(0); } to { transform: translateX(14px); } }
 @keyframes mst-ld-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
 @keyframes mst-ld-bar { 0% { left: -40%; } 100% { left: 100%; } }
 @keyframes mst-ld-static { 0% { transform: translate(0, 0); } 25% { transform: translate(-30px, 20px); } 50% { transform: translate(20px, -30px); } 75% { transform: translate(-20px, -10px); } }
@@ -177,6 +182,7 @@ html.mst-dream #mst-loading.mst-ld-out {
     90% { transform: none; }
 }
 
+html.mst-dream.mst-dream-still #mst-loading .mst-ld-cloud,
 html.mst-dream.mst-dream-still #mst-loading .mst-ld-shard,
 html.mst-dream.mst-dream-still #mst-loading .mst-ld-kao,
 html.mst-dream.mst-dream-still #mst-loading .mst-ld-noise {
@@ -184,7 +190,8 @@ html.mst-dream.mst-dream-still #mst-loading .mst-ld-noise {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #mst-loading .mst-ld-shard,
+    #mst-loading .mst-ld-cloud,
+#mst-loading .mst-ld-shard,
 #mst-loading .mst-ld-kao,
 #mst-loading .mst-ld-noise {
         animation: none;

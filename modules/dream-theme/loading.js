@@ -19,7 +19,8 @@ const SCENES = {
     town: {
         title: '골목을 지나는 중',
         sub: '길에 무지개가 번졌어',
-        html: `<div class="mst-ld-ground"></div><div class="mst-ld-house"></div>
+        html: `<div class="mst-ld-cloud mst-ld-tc1"></div><div class="mst-ld-cloud mst-ld-tc2"></div>
+            <div class="mst-ld-ground"></div><div class="mst-ld-house"></div>
             <div class="mst-ld-road"></div><div class="mst-ld-hedge"></div>`,
     },
 };
