@@ -235,15 +235,28 @@ html.mst-dream #toast-container .toast-message {
 }
 
 html.mst-dream #toast-container .toast-title::after {
-    content: " \2726  \22C6";
+    content: "\00A0\2726\00A0\00A0\22C6";
     font-size: 10px;
     letter-spacing: 2px;
     color: var(--mst-t);
 }
 
-html.mst-dream #toast-container .toast-message::after {
-    content: " \02DA  \00B7";
+/* The little marks are glued to the last word (no-break spaces) so they never sit alone on an
+   extra line; a message made of lines (reply info) gets them on its last line (user 2026-12-19:
+   the space below was bigger than the space above). Korean words are not split. */
+html.mst-dream #toast-container .toast-message {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+html.mst-dream #toast-container .toast-message::after,
+html.mst-dream #toast-container .toast-message > div:last-child::after {
+    content: "\00A0\02DA\00A0\00B7";
     color: var(--mst-t);
+}
+
+html.mst-dream #toast-container .toast-message:has(> div)::after {
+    content: none;
 }
 
 html.mst-dream #toast-container .mst-kao {
@@ -354,7 +367,8 @@ html.mst-dream #toast-container > .toast-error .toast-message label {
     color: #DCD0E3;
 }
 
-html.mst-dream #toast-container > .toast-error .toast-title::after { content: " \22EF  \2299"; color: #FF9DB6; }
-html.mst-dream #toast-container > .toast-error .toast-message::after { content: " \00B7"; color: #B9A8C6; }
+html.mst-dream #toast-container > .toast-error .toast-title::after { content: "\00A0\22EF\00A0\00A0\2299"; color: #FF9DB6; }
+html.mst-dream #toast-container > .toast-error :is(.toast-message, .toast-message > div:last-child)::after { content: "\00A0\00B7"; color: #B9A8C6; }
+html.mst-dream #toast-container > .toast-error .toast-message:has(> div)::after { content: none; }
 html.mst-dream #toast-container > .toast-error .toast-close-button,
 html.mst-dream #toast-container > .toast-error .action-loader-stop { color: #E6DCEB; }
