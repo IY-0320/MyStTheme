@@ -617,52 +617,158 @@ html.mst-dream #send_textarea.mst-dc-nohint::placeholder {
     color: transparent;
 }
 
-/* Reasoning ("Thought for …"): a see-through pill with the doubled outline instead of SillyTavern's
-   dark grey box, and a soft fogged panel for the thoughts themselves. */
+/* Reasoning ("Thought for …"), sample 1 "behind the curtain" (user liked it, 2026-12-19):
+   folded, a pill with a small arched curtain door; open, a night sky with the moon above the thoughts. */
+html.mst-dream #chat .mes_reasoning_details {
+    width: 100%;
+}
+
 html.mst-dream #chat .mes_reasoning_header {
     margin: 4px 0 8px;
-    padding: 6px 14px;
+    padding: 5px 14px 5px 6px;
     padding-right: calc(0.7em + 18px);
+    gap: 8px;
+    align-items: center;
     border-radius: 999px;
-    border: 1px solid rgba(176, 164, 214, 0.9);
-    background-color: rgba(255, 255, 255, 0.55);
-    box-shadow: 1.5px 1px 0 rgba(235, 140, 195, 0.35), -1.5px -1px 0 rgba(95, 200, 210, 0.3);
+    border: 1.5px solid rgba(169, 155, 214, 0.7);
+    background-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 2px 1px 0 rgba(156, 200, 230, 0.55), -2px -1px 0 rgba(235, 160, 188, 0.55), 0 6px 18px rgba(74, 78, 106, 0.1);
     color: #7C6FA6;
     font-size: 13px;
     width: fit-content;
     max-width: 100%;
 }
 
+html.mst-dream #chat .mes_reasoning_header_title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
 html.mst-dream #chat .mes_reasoning_header_title::before {
-    content: "☁ ";
-    opacity: 0.8;
+    content: "";
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px 13px 4px 4px;
+    background: url("img/rs-door.webp") center 30% / cover, #2B2840;
 }
 
 html.mst-dream #chat .mes_reasoning_arrow {
-    color: #9A8FC0;
+    color: #B0A6D4;
+    font-size: 10px;
 }
 
 html.mst-dream #chat .mes_reasoning {
-    margin: 0 0 10px;
-    padding: 8px 12px 8px 14px;
-    border: 0;
-    border-left: 2px solid rgba(176, 164, 214, 0.9);
-    border-radius: 4px 12px 12px 4px;
-    background-color: rgba(240, 236, 248, 0.55);
-    color: rgba(91, 96, 125, 0.92);
+    position: relative;
+    margin: 0 0 12px;
+    padding: 104px 16px 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: rgba(246, 243, 251, 0.92);
+    box-shadow: 2px 1px 0 rgba(156, 200, 230, 0.55), -2px -1px 0 rgba(235, 160, 188, 0.55), 0 6px 18px rgba(74, 78, 106, 0.1);
+    color: #6E6A8C;
     font-size: 0.92em;
-    line-height: 1.6;
+    font-style: italic;
+    line-height: 1.65;
+    text-shadow: 0 0 6px rgba(201, 194, 242, 0.9);
 }
 
-/* ---------- the input fades out until touched (tuck.js, user 2026-12-19) ----------
-   Only the opacity changes: the input and the round buttons keep their place, and stay tappable. */
+html.mst-dream #chat .mes_reasoning::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 112px;
+    background: url("img/rs-moonsky.webp") center 30% / cover;
+    -webkit-mask: linear-gradient(#000 55%, transparent);
+    mask: linear-gradient(#000 55%, transparent);
+    opacity: 0.9;
+    pointer-events: none;
+}
 
-html.mst-dream.mst-fade #form_sheld {
+html.mst-dream #chat .mes_reasoning::after {
+    content: "\25B6  DREAMING...";
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    font: normal 11px/1 monospace;
+    letter-spacing: 0.1em;
+    color: #EDE9FA;
+    text-shadow: 0 0 6px rgba(43, 40, 64, 0.8);
+    pointer-events: none;
+}
+
+html.mst-dream #chat .mes_reasoning > * {
+    position: relative;
+}
+
+/* ---------- tap to tuck the bottom away (tuck.js) ---------- */
+
+/* The bottom is pushed down with a negative margin (the chat, flex: 1, takes the room) and
+   a short transform plays the slide; nothing is animated in the layout itself. */
+
+#mst-tuck-handle {
+    display: none;
+}
+
+/* SillyTavern caps the chat at the screen minus the input (--bottomFormBlockSize): lift the cap while tucked. */
+html.mst-dream.mst-tuck #chat {
+    max-height: none !important;
+}
+
+html.mst-dream.mst-tuck #form_sheld {
+    margin-bottom: calc(-1 * var(--mst-tuck-h, 0px));
+    animation: mst-tuck-down 0.22s ease-out;
+}
+
+html.mst-dream.mst-untuck #form_sheld {
+    animation: mst-tuck-up 0.22s ease-out;
+}
+
+@keyframes mst-tuck-down {
+    from { transform: translateY(calc(-1 * var(--mst-tuck-h, 0px))); }
+    to { transform: none; }
+}
+
+@keyframes mst-tuck-up {
+    from { transform: translateY(var(--mst-tuck-h, 0px)); }
+    to { transform: none; }
+}
+
+html.mst-dream.mst-tuck #mst-dc-row {
     opacity: 0;
-    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
 }
 
-html.mst-dream.mst-fade:is(.mst-fade-show, .mst-dial-open, .mst-qr-open, .mst-preset-open) #form_sheld {
-    opacity: 1;
+html.mst-dream.mst-tuck #mst-dc-row > button {
+    pointer-events: none;
 }
+
+html.mst-dream.mst-tuck #mst-tuck-handle {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -16px;
+    height: 44px;
+    z-index: 32;
+    cursor: pointer;
+}
+
+html.mst-dream.mst-tuck #mst-tuck-handle::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    width: 64px;
+    height: 5px;
+    margin-left: -32px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #EBA0BC, #A99BD6, #9CC8E6);
+    box-shadow: 2px 1px 0 rgba(155, 200, 230, 0.45), -2px -1px 0 rgba(235, 160, 188, 0.45);
+}
+
 

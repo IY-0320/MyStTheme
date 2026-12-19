@@ -245,9 +245,7 @@ export async function disable() {
 export function onOptionChange(ctx, key) {
     if (key === 'loading') import('../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
     if (key === 'tapHide') {
-        const on = ctx.options.tapHide !== false;
-        document.documentElement.classList.toggle('mst-fade', on);
-        if (!on) document.documentElement.classList.remove('mst-fade-show');
+        if (ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck', 'mst-untuck');
     }
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);
