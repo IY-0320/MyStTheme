@@ -73,6 +73,8 @@
 - `pc-*`: 사진 속 장소·물건 (pc-exitarch 12, pc-exitcloud 22, pc-house 13, pc-ladderdoor 16, pc-pinkhouse 21, pc-qdoor 11)
 - `st-*`: 스티커처럼 붙일 소품
   - 풍선: st-balloon-blue / -lilac / -pink (17), st-balloon-pink-round, st-balloon-bunch (33), st-copier-balloon (29)
+  - 통째 풍선 (33, 9-2차에 다시 땀): st-balloon-floor-pink / -rose / -green / -blue, 세 개 다발 st-balloon-trio
+  - 주의: st-float-ring, st-balloon-pink·-lilac·-blue, st-balloon-bunch는 가장자리가 잘려 있음(사용자: 어색함). 쓸 때 잘린 쪽이 보이지 않게 하거나 쓰지 않기
   - 그 밖의 소품: st-cat 10, st-crt 15, st-fluff 20, st-star 20, st-tv 20, st-teaset 14, st-mailbox 32, st-float-ring 35, st-moon (출처 기록 없음)
 - `tx-*`: 질감 (tx-tv-static 34, TV 화면 지직임)
 - 누끼는 rembg(u2net·isnet·birefnet)로 땄어요. 가장자리에 분홍·하늘 테두리가 남은 것도 있어요.
@@ -96,6 +98,7 @@ AS-Chat, AS-ChatClosed, AS-Lobby, AS-Presets, AS-QuickReply, AS-Shortcuts, AS-To
 | 7-3 | 실제 테마 화면에 미리 얹어 봄: 말풍선은 지금 테마 그대로 + 내 말풍선에 풍선·별 누끼, 인용·코드는 7-2 모양 | 인용 칸 디자인이 계속 그대로 → 바꾸기, 메모창 색감 조정, 알림은 TV 빼고 누끼가 고양이처럼 튀어나오게 |
 | 8 | 인용 = 꿈속 기차 승차권(버터색 종이, 왼쪽 구멍 뚫린 가장자리, '꿈속행 ✦ 편도' 도장 글씨), 메모창 = 10번 창 제목줄을 분홍→라벤더로 색 바꿈·✕ 단추, 알림 = 지금 테마 카드 + 종류별 누끼가 위로 튀어나옴(알림 = 우체통 32, 됐어요 = 풍선 묶음 33, 잠깐만요 = 물음표 문 11, 문제 = 구름 위 문 22) | (기다리는 중) |
 | 9 | 인용 두 가지 견본: A = 하얀 막 + 수영장 튜브·분홍 풍선 누끼, B = 하늘색 쪽지 + 밝게 고친 구름 누끼. 메모창 ✕ = 10번 레퍼에서 오려 낸 버튼(19×15). 알림창 = 종류마다 연한 색, 점선 테두리, 위로 튀어나온 누끼 + 오른쪽 위 작은 누끼, ✦ 반짝이. (작은 비눗방울 누끼는 흰 바탕에서 안 보여서 뺌) | 답 기다리는 중 |
+| 9-2 | 사용자: 잘린 누끼가 어색함 → 33번 레퍼 바닥 풍선을 통째로 다시 땀(st-balloon-floor-pink/-rose/-green/-blue), 그 풍선으로 세 개짜리 다발(st-balloon-trio)을 만듦. 수영장 튜브는 레퍼에서부터 잘려 있어서 뺌. 말풍선은 글리치(분홍·하늘 겹선, 이름 겹침·끊김, 날짜 색 번짐)를 빼고 연보라 선 + 안쪽 흰 선만 남김. 대신 메모창에 글리치(창 겹그림자, 제목·글씨 색 번짐, 가는 줄무늬). | 답 기다리는 중 |
 
 ## 새 자료를 받으면
 
