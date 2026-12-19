@@ -387,3 +387,71 @@ html.mst-dream #toast-container > .toast-error :is(.toast-message, .toast-messag
 html.mst-dream #toast-container > .toast-error .toast-message:has(> div)::after { content: none; }
 html.mst-dream #toast-container > .toast-error .toast-close-button,
 html.mst-dream #toast-container > .toast-error .action-loader-stop { color: #E6DCEB; }
+
+/* ---------- MST settings head: made the way the reasoning strip is (user 2026-12-19) ----------
+ * The moonlit strip (the user tried the EXIT photo too and liked the moon better): it fades away
+ * downwards (no rim), "▶ MyStTheme" in small white typewriter letters with the version beside it,
+ * and a quiet white chevron left of the moon.
+ * The triangle turns (▼) while the panel is open. */
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header {
+    min-height: 44px;
+    margin-bottom: 6px;
+    padding: 0 12px 0 14px;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    background: url("img/rs-strip.webp") right center / auto 100% no-repeat, #0B0A14;
+    box-shadow: none;
+    -webkit-mask: linear-gradient(#000 45%, transparent);
+    mask: linear-gradient(#000 45%, transparent);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header > b {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: #F3EFFC;
+    font: normal 12px/1 monospace;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 6px rgba(43, 40, 64, 0.9), 0 0 2px rgba(43, 40, 64, 0.9);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header > b::before {
+    content: "\25B6";
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header:has(.inline-drawer-icon.up) > b::before {
+    transform: rotate(90deg);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings .mst-head-ver {
+    flex: 1;
+    margin: 0;
+    color: rgba(240, 236, 250, 0.7);
+    font: normal 10px/1 monospace;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 5px rgba(43, 40, 64, 0.9);
+    opacity: 1;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon {
+    margin-right: 40px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: rgba(240, 236, 250, 0.75);
+    font-size: 12px;
+    text-shadow: 0 0 5px rgba(43, 40, 64, 0.9);
+    opacity: 1;
+    filter: none;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon.down::before { content: "\f078"; }
+html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon.up::before { content: "\f077"; }
