@@ -678,31 +678,35 @@ html.mst-dream #chat .mes_reasoning_header {
     max-width: 100%;
 }
 
+/* Only "DREAMING…" is written; the time ("Thought for …") and the chevron are hidden, and the
+   triangle in front turns to show folded (▶) or open (▼) (user 2026-12-19). */
 html.mst-dream #chat .mes_reasoning_header_title {
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0;
 }
 
 html.mst-dream #chat .mes_reasoning_header_title::before {
-    content: "\25B6  DREAMING\2026   ";
+    content: "DREAMING\2026";
     font: normal 11px/1 monospace;
     letter-spacing: 0.1em;
 }
 
-html.mst-dream #chat .mes_reasoning_arrow {
-    position: static;
+html.mst-dream #chat .mes_reasoning_header::before {
+    content: "\25B6";
     flex: none;
-    width: auto;
-    height: auto;
-    transform: none;
-    color: #E6E0F6;
-    font-size: 10px;
+    font-size: 11px;
+    line-height: 1;
+    transition: transform 0.2s ease;
 }
 
-html.mst-dream #chat .mes_reasoning_details:not([open]) .mes_reasoning_arrow {
-    transform: rotate(180deg);
+html.mst-dream #chat .mes_reasoning_details[open] .mes_reasoning_header::before {
+    transform: rotate(90deg);
+}
+
+html.mst-dream #chat .mes_reasoning_arrow {
+    display: none !important;
 }
 
 /* copy, edit, collapse-all (and the edit-mode check / bin / cross): quiet white marks on the sky */
@@ -748,7 +752,7 @@ html.mst-dream #chat .mes_reasoning {
     border-radius: 18px;
     overflow: hidden;
     background-color: rgba(246, 243, 251, 0.92);
-    box-shadow: 2px 1px 0 rgba(156, 200, 230, 0.55), -2px -1px 0 rgba(235, 160, 188, 0.55), 0 6px 18px rgba(74, 78, 106, 0.1);
+    box-shadow: 0 6px 18px rgba(74, 78, 106, 0.1);
     color: #6E6A8C;
     font-size: 0.92em;
     font-style: italic;

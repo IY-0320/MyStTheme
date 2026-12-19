@@ -174,8 +174,39 @@ async function run(browser) {
     await page.evaluate(() => { document.getElementById('mst-test-rs').open = false; });
     await page.waitForTimeout(300);
     await shot(page, 't18-reasoning-closed');
-    const arrow = await page.evaluate(() => { const a = document.querySelector('#mst-test-rs .mes_reasoning_arrow').getBoundingClientRect(); const b = document.querySelector('#mst-test-rs .mes_reasoning_summary').getBoundingClientRect(); return a.width > 0 && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; });
-    check('folded: the arrow shows inside the strip', arrow);
+    const mark = await page.evaluate(async () => {
+        const d = document.getElementById('mst-test-rs');
+        const h = d.querySelector('.mes_reasoning_header');
+        const t = d.querySelector('.mes_reasoning_header_title');
+        const closed = getComputedStyle(h, '::before').transform;
+        d.open = true;
+        await new Promise((r) => setTimeout(r, 300));
+        const open = getComputedStyle(h, '::before').transform;
+        const panel = getComputedStyle(d.querySelector('.mes_reasoning')).boxShadow;
+        d.open = false;
+        return { tri: getComputedStyle(h, '::before').content, closed, open, words: getComputedStyle(t).fontSize, chevron: getComputedStyle(d.querySelector('.mes_reasoning_arrow')).display, panel };
+    });
+    check('0.1.84: the triangle is the fold mark (turns when open), no time words, no chevron', mark.tri === '"▶"' && mark.closed === 'none' && mark.open !== 'none' && mark.words === '0px' && mark.chevron === 'none', JSON.stringify(mark));
+    check('0.1.84: the open panel has no pink/sky double outline', !/156, 200, 230|235, 160, 188/.test(mark.panel), mark.panel);
+    // 0.1.84: coming back from the home screen, the height is held for a moment.
+    const held = await page.evaluate(async () => {
+        const root = document.documentElement;
+        const before = root.style.getPropertyValue('--mst-app-h');
+        let vis = 'hidden';
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => vis });
+        document.dispatchEvent(new Event('visibilitychange'));
+        vis = 'visible';
+        document.dispatchEvent(new Event('visibilitychange'));
+        return before;
+    });
+    await page.setViewportSize({ width: 384, height: 700 });
+    await page.waitForTimeout(300);
+    const during = await page.evaluate(() => document.documentElement.style.getPropertyValue('--mst-app-h'));
+    await page.waitForTimeout(1200);
+    const after = await page.evaluate(() => document.documentElement.style.getPropertyValue('--mst-app-h'));
+    check('0.1.84: right after coming back the screen height holds, then is measured once', during === held && after === '700px', JSON.stringify([held, during, after]));
+    await page.setViewportSize({ width: 384, height: 790 });
+    await page.waitForTimeout(400);
     check('no page errors', errors.length === 0, errors.join(' | '));
     await context.close();
 }

@@ -24,10 +24,15 @@ export function startKeyboard(ctx) {
     let kb = -1;
     let frame = 0;
     let stopped = false;
+    // Coming back from the home screen, the phone reports odd heights for a moment and the
+    // screen would jump up and down (user 2026-12-19): hold still, then measure once.
+    let holdUntil = 0;
+    let holdTimer = 0;
 
     function update(force) {
         frame = 0;
         if (stopped) return;
+        if (Date.now() < holdUntil) return;
         const h = Math.round(Math.max(window.innerHeight, vv ? vv.height : 0));
         if (force || !H || h > H || !typing()) H = h;
         const visibleBottom = vv ? vv.height + vv.offsetTop : window.innerHeight;
@@ -48,6 +53,7 @@ export function startKeyboard(ctx) {
     ctx.cleanup(() => {
         stopped = true;
         cancelAnimationFrame(frame);
+        clearTimeout(holdTimer);
         root.style.removeProperty('--mst-app-h');
         root.style.removeProperty('--mst-kb');
     });
@@ -60,6 +66,18 @@ export function startKeyboard(ctx) {
     ctx.listen(document, 'focusin', later);
     ctx.listen(document, 'focusout', () => setTimeout(later, 100));
     ctx.listen(window, 'orientationchange', () => setTimeout(() => update(true), 350));
+    ctx.listen(document, 'visibilitychange', () => {
+        clearTimeout(holdTimer);
+        if (document.visibilityState !== 'visible') {
+            holdUntil = Number.MAX_SAFE_INTEGER;
+            return;
+        }
+        holdUntil = Date.now() + 1000;
+        holdTimer = setTimeout(() => {
+            holdUntil = 0;
+            update(!typing());
+        }, 1000);
+    });
 
     return {
         get height() {
