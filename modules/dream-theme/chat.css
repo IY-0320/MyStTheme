@@ -654,68 +654,15 @@ html.mst-dream #chat .mes_reasoning {
     line-height: 1.6;
 }
 
-/* ---------- tap to tuck the bottom away (tuck.js) ---------- */
+/* ---------- the input fades out until touched (tuck.js, user 2026-12-19) ----------
+   Only the opacity changes: the input and the round buttons keep their place, and stay tappable. */
 
-/* The bottom is pushed down with a negative margin (the chat, flex: 1, takes the room) and
-   a short transform plays the slide; nothing is animated in the layout itself. */
-
-#mst-tuck-handle {
-    display: none;
-}
-
-/* SillyTavern caps the chat at the screen minus the input (--bottomFormBlockSize): lift the cap while tucked. */
-html.mst-dream.mst-tuck #chat {
-    max-height: none !important;
-}
-
-html.mst-dream.mst-tuck #form_sheld {
-    margin-bottom: calc(-1 * var(--mst-tuck-h, 0px));
-    animation: mst-tuck-down 0.22s ease-out;
-}
-
-html.mst-dream.mst-untuck #form_sheld {
-    animation: mst-tuck-up 0.22s ease-out;
-}
-
-@keyframes mst-tuck-down {
-    from { transform: translateY(calc(-1 * var(--mst-tuck-h, 0px))); }
-    to { transform: none; }
-}
-
-@keyframes mst-tuck-up {
-    from { transform: translateY(var(--mst-tuck-h, 0px)); }
-    to { transform: none; }
-}
-
-html.mst-dream.mst-tuck #mst-dc-row {
+html.mst-dream.mst-fade #form_sheld {
     opacity: 0;
-    pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html.mst-dream.mst-tuck #mst-dc-row > button {
-    pointer-events: none;
+html.mst-dream.mst-fade:is(.mst-fade-show, .mst-dial-open, .mst-qr-open, .mst-preset-open) #form_sheld {
+    opacity: 1;
 }
 
-html.mst-dream.mst-tuck #mst-tuck-handle {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -16px;
-    height: 44px;
-    z-index: 32;
-    cursor: pointer;
-}
-
-html.mst-dream.mst-tuck #mst-tuck-handle::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 12px;
-    width: 64px;
-    height: 5px;
-    margin-left: -32px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #EBA0BC, #A99BD6, #9CC8E6);
-    box-shadow: 2px 1px 0 rgba(155, 200, 230, 0.45), -2px -1px 0 rgba(235, 160, 188, 0.45);
-}

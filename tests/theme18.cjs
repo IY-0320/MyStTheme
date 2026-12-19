@@ -1,3 +1,4 @@
+// Dreamcore theme 0.1.78: the input and the round buttons fade out until touched (tuck.js). Android phone.
 // (setup copied from theme13)
 // Dreamcore theme 0.1.42: weirdcore decoration (glass bubbles with a holographic rim, color-split cloud photos,
 // grainy holographic names, camcorder time, glowing speech, foggy thought, old system window code block,
@@ -56,11 +57,14 @@ const setOption = (page, key, value) => page.evaluate(async ({ key, value, BASE 
 
 
 const state = (page) => page.evaluate(() => {
-    const f = document.getElementById('form_sheld').getBoundingClientRect();
-    const row = getComputedStyle(document.getElementById('mst-dc-row'));
-    return { tuck: document.documentElement.classList.contains('mst-tuck'), formTop: Math.round(f.top), vh: innerHeight, rowOp: row.opacity,
-        chatBottom: Math.round(document.getElementById('chat').getBoundingClientRect().bottom) };
+    const f = document.getElementById('form_sheld');
+    const root = document.documentElement;
+    return { fade: root.classList.contains('mst-fade'), show: root.classList.contains('mst-fade-show'), op: getComputedStyle(f).opacity,
+        top: Math.round(f.getBoundingClientRect().top), dial: root.classList.contains('mst-dial-open'),
+        focus: document.activeElement?.id || '' };
 });
+
+const wait = (page, ms) => page.waitForTimeout(ms);
 
 async function run(browser) {
     console.log('\n[phone]');
@@ -71,54 +75,62 @@ async function run(browser) {
     await page.goto(ST_URL);
     await page.waitForFunction(() => window.SillyTavern?.getContext?.().extensionSettings?.MyStTheme, null, { timeout: 60000 });
     await page.waitForTimeout(2500);
+    await page.evaluate(() => { const m = SillyTavern.getContext().extensionSettings.MyStTheme.modules['dream-theme']; m.options ??= {}; m.options.tapHide = true; });
     await setModules(page, { 'dream-theme': true });
     await openChat(page);
-    await page.waitForTimeout(1500);
-    const a = await state(page);
-    // empty space: the chat's top-left padding area below the last message
-    const empty = await page.evaluate(() => {
-        const chat = document.getElementById('chat');
-        const r = chat.getBoundingClientRect();
-        for (let y = r.bottom - 30; y > r.top + 20; y -= 20) for (const x of [6, r.width / 2, r.width - 8]) {
-            const el = document.elementFromPoint(x, y);
-            if (el && (el === chat || chat.contains(el)) && !el.closest('.mes, button, a')) return { x, y };
-        }
-        return null;
-    });
-    check('found an empty spot in the chat', !!empty, JSON.stringify(empty));
-    if (!empty) return;
-    await page.mouse.click(empty.x, empty.y);
-    await page.waitForTimeout(500);
-    const b = await state(page);
-    await shot(page, 't18-tucked');
-    check('tap on empty space tucks the bottom away, leaving a thin handle', b.tuck && b.vh - b.formTop <= 20 && b.vh - b.formTop >= 8 && b.rowOp === '0', JSON.stringify([a, b]));
-    check('the chat grows into the room', b.chatBottom > a.chatBottom + 40, JSON.stringify([a.chatBottom, b.chatBottom]));
-    await page.mouse.click(206, b.vh - 8);
-    await page.waitForTimeout(500);
-    const c = await state(page);
-    check('tapping the handle brings it back', !c.tuck && c.formTop === a.formTop && c.rowOp === '1', JSON.stringify(c));
-    const mb = await page.locator('#chat .mes[mesid="2"] .mes_text').boundingBox();
-    await page.mouse.click(mb.x + 20, mb.y + 10);
-    await page.waitForTimeout(400);
-    check('tap on a message does nothing here', !(await state(page)).tuck);
-    await page.mouse.click(empty.x, empty.y);
-    await page.waitForTimeout(400);
-    await page.click('#send_textarea', { force: true }).catch(() => {});
-    await page.waitForTimeout(400);
-    const d = await state(page);
-    check('focusing the input brings it back', !d.tuck, JSON.stringify(d));
-    await page.mouse.click(empty.x, empty.y);
-    await page.waitForTimeout(400);
-    check('a tap while the input has focus (no keyboard) still tucks', (await state(page)).tuck);
-    await page.click('#mst-tuck-handle');
-    await page.waitForTimeout(400);
+    await wait(page, 1500);
+    // a desktop-like browser puts the cursor in the box when a chat opens; phones do not
     await page.evaluate(() => document.activeElement?.blur());
+    await wait(page, 3400);
+
+    const a = await state(page);
+    await shot(page, 't18-hidden');
+    check('the input and the round buttons are see-through at first, still in place', a.fade && !a.show && a.op === '0', JSON.stringify(a));
+
+    await page.tap('#mst-dc-row .mst-dc-dial');
+    await wait(page, 700);
+    const b = await state(page);
+    check('a tap on a button while hidden only brings the bar back (the dial does not open)', b.show && b.op === '1' && !b.dial && b.top === a.top, JSON.stringify(b));
+    await shot(page, 't18-shown');
+
+    await page.tap('#mst-dc-row .mst-dc-dial');
+    await wait(page, 500);
+    const c = await state(page);
+    check('once shown, the same tap works', c.dial, JSON.stringify(c));
+    await wait(page, 3000);
+    check('the bar stays while the dial is open', (await state(page)).op === '1');
+    await page.keyboard.press('Escape');
+    await wait(page, 3400);
+    const d = await state(page);
+    check('after the dial closes, fades out a few seconds later', !d.dial && !d.show && d.op === '0', JSON.stringify(d));
+
+    await page.tap('#send_textarea');
+    await wait(page, 700);
+    const e = await state(page);
+    check('a tap on the text box focuses it and shows the bar', e.show && e.op === '1' && e.focus === 'send_textarea', JSON.stringify(e));
+    await wait(page, 3500);
+    check('stays while typing', (await state(page)).show);
+    await page.evaluate(() => document.activeElement?.blur());
+    await wait(page, 3400);
+    const f = await state(page);
+    check('fades out after the box loses focus', !f.show && f.op === '0', JSON.stringify(f));
+
+    const qr = await page.evaluate(async () => { document.documentElement.classList.add('mst-qr-open'); await new Promise((r) => setTimeout(r, 700)); const op = getComputedStyle(document.getElementById('form_sheld')).opacity; document.documentElement.classList.remove('mst-qr-open'); return op; });
+    check('while the quick replies panel (inside the input area) is open, it is shown', qr === '1', qr);
+
     await setOption(page, 'tapHide', false);
-    await page.mouse.click(empty.x, empty.y);
-    await page.waitForTimeout(400);
-    check('option off: nothing tucks', !(await state(page)).tuck);
+    await wait(page, 700);
+    const g = await state(page);
+    check('option off: always visible', !g.fade && g.op === '1', JSON.stringify(g));
+    await page.tap('#mst-dc-row .mst-dc-dial');
+    await wait(page, 400);
+    check('option off: the first tap works right away', (await state(page)).dial);
     await setOption(page, 'tapHide', true);
     check('no page errors', errors.length === 0, errors.join(' | '));
+    await page.evaluate(async (FILE) => {
+        const c = SillyTavern.getContext();
+        await fetch('/api/chats/delete', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ chatfile: `${FILE}.jsonl`, avatar_url: 'default_Seraphina.png' }) });
+    }, FILE);
     await context.close();
 }
 

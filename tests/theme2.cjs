@@ -24,6 +24,8 @@ const setModules = (page, map) => page.evaluate(async ({ map, BASE }) => {
     const mods = c.extensionSettings.MyStTheme.modules;
     for (const rec of Object.values(mods)) rec.enabled = false;
     for (const [id, on] of Object.entries(map)) mods[id].enabled = on;
+    // 0.1.78: the bottom bar fades until touched and the first tap only shows it; these checks press it directly
+    if (mods['dream-theme']) { mods['dream-theme'].options ??= {}; mods['dream-theme'].options.tapHide = false; }
     c.saveSettingsDebounced();
     const loader = await import(`${BASE}/core/loader.js`);
     await loader.syncModules();
