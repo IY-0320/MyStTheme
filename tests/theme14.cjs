@@ -82,7 +82,7 @@ async function run(browser) {
 
     // MST settings head (in the extensions drawer)
     const setBg = await bgOf(page, '#mst-settings > .inline-drawer > .inline-drawer-header');
-    check('MST settings head: the EXIT door', setBg.includes('img/ph-exit'), setBg.slice(-30));
+    check('MST settings head: the moon strip (0.1.89)', setBg.includes('img/rs-strip'), setBg.slice(-30));
     await toggle(page, 'extensions-settings-button');
     await page.waitForTimeout(700);
     await page.evaluate(() => document.getElementById('mst-settings')?.scrollIntoView({ block: 'start' }));

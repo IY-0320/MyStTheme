@@ -2,7 +2,7 @@
  * MyStTheme start screen (served by the plugin at /api/plugins/mst/splash.css, imported by data/_css/user.css).
  * SillyTavern's start cover #preloader becomes the dream pool (the extension's loading screen, same places);
  * the "Initializing…" window on top of it is made see-through and its blur-out is turned off.
- * Pictures come from the extension's own folder.
+ * Pictures come from the extension's own folder. No clouds (user 2026-12-19).
  */
 
 #preloader {
@@ -12,21 +12,15 @@
     backdrop-filter: none !important;
     background-image:
         radial-gradient(260px 200px at 50% 38%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
-        url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/cloud1.webp"),
-        url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/cloud3.webp"),
         url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/arch.webp"),
         url("/scripts/extensions/third-party/MyStTheme/modules/dream-theme/img/water.webp") !important;
     background-repeat: no-repeat !important;
     background-position:
         0 0,
-        left 7.7vw top 7.1vh,
-        left 59vw top 14.2vh,
         center top 13vh,
         center bottom !important;
     background-size:
         100% 100%,
-        33vw auto,
-        28vw auto,
         min(46vw, calc(32vh * 360 / 477)) auto,
         max(100vw, calc(36dvh * 360 / 162)) auto !important;
 }

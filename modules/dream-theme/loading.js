@@ -13,15 +13,13 @@ const SCENES = {
     pool: {
         title: '물 아래로 내려가는 중',
         sub: '물결이 잦아들면 들어갈게',
-        html: `<div class="mst-ld-cloud mst-ld-pc1"></div><div class="mst-ld-cloud mst-ld-pc2"></div>
-            <div class="mst-ld-water"></div><div class="mst-ld-arch"></div>
+        html: `<div class="mst-ld-water"></div><div class="mst-ld-arch"></div>
             <div class="mst-ld-shard mst-ld-s1"></div><div class="mst-ld-shard mst-ld-s2"></div>`,
     },
     town: {
         title: '골목을 지나는 중',
         sub: '길에 무지개가 번졌어',
-        html: `<div class="mst-ld-cloud mst-ld-tc1"></div><div class="mst-ld-cloud mst-ld-tc2"></div>
-            <div class="mst-ld-ground"></div><div class="mst-ld-house"></div>
+        html: `<div class="mst-ld-ground"></div><div class="mst-ld-house"></div>
             <div class="mst-ld-road"></div><div class="mst-ld-hedge"></div>`,
     },
 };
