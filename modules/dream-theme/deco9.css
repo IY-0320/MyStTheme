@@ -1,0 +1,360 @@
+/* Decoration round 9 (design sample 9, 2026-12-19). Loaded after deco.css and wins over it.
+ * Rules from the user: no glitch on text bubbles (it moves to the memo window), cut-outs only (no photos
+ * inside bubbles), cut-outs must be whole (no cropped edges), my quotes = balloons, bot quotes = curtain tent.
+ * Cut-outs: design/cutouts (refs 10, 14, 15, 16, 17, 20, 31, 32, 33), resized copies in img/. */
+
+/* ---------- bubbles: one clean lavender line with an inner white line, nothing seen double ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes::before {
+    border-color: #D4C9EA;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+    filter: none;
+    animation: none !important;
+}
+
+/* only the names in the chat; the name under the side picture keeps its glitch (user 2026-12-19) */
+html.mst-dream:not(.mst-dream-nodeco) #chat .ch_name .name_text {
+    filter: none;
+    animation: none !important;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp {
+    text-shadow: none !important;
+}
+
+/* my bubble: a pink balloon tied to the top left corner and a small yellow star on the top right */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"]::after {
+    content: "";
+    position: absolute;
+    left: -14px;
+    right: 10px;
+    top: -18px;
+    height: 46px;
+    background:
+        url("img/st-balloon-pink-round.webp") left top / 30px auto no-repeat,
+        url("img/star-y.webp") right 4px top 6px / 16px auto no-repeat;
+    pointer-events: none;
+    animation: none;
+    z-index: 2;
+}
+
+/* ---------- quotes ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_block {
+    overflow: visible;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote {
+    position: relative;
+    animation: none !important;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote::before,
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+/* my quote: a pale card with whole balloons from ref 33 on two corners */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"] .mes_text blockquote {
+    margin: 16px 14px 12px 4px;
+    padding: 10px 16px;
+    border: 1px solid rgba(214, 200, 236, 0.9);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 3px 10px rgba(150, 130, 190, 0.12);
+    color: #6B6690;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"] .mes_text blockquote::before {
+    right: -14px;
+    top: -20px;
+    width: 38px;
+    height: 34px;
+    background: url("img/st-balloon-floor-pink.webp") center / contain no-repeat;
+    transform: rotate(8deg);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"] .mes_text blockquote::after {
+    left: -12px;
+    bottom: -12px;
+    width: 28px;
+    height: 27px;
+    background: url("img/st-balloon-floor-green.webp") center / contain no-repeat;
+}
+
+/* bot quote: the curtain tent from ref 31, a lace valance across the top and two layers of lace curtains */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]) .mes_text blockquote {
+    margin: 26px 34px 18px;
+    padding: 20px 16px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #FBEAF1 0%, #FFF6F9 60%, #F6EEF8 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(190, 140, 170, 0.18);
+    color: #86607A;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]) .mes_text blockquote::before {
+    left: -34px;
+    right: -34px;
+    top: -10px;
+    height: 26px;
+    background: url("img/st-curtain-valance.webp") center top / auto 26px repeat-x;
+    filter: drop-shadow(0 2px 2px rgba(170, 120, 150, 0.25));
+    z-index: 2;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes:not([is_user="true"]) .mes_text blockquote::after {
+    left: -34px;
+    right: -34px;
+    top: 2px;
+    bottom: -8px;
+    background:
+        url("img/st-curtain-left.webp") left top / 30px 100% no-repeat,
+        url("img/st-curtain-right.webp") right top / 30px 100% no-repeat,
+        url("img/st-curtain-right.webp") left 18px top / 20px 88% no-repeat,
+        url("img/st-curtain-left.webp") right 18px top / 20px 88% no-repeat;
+    z-index: 1;
+}
+
+/* ---------- code block: the memo window (title bar and x cut from ref 10), the glitch lives here now ---------- */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
+    position: relative;
+    overflow: visible;
+    margin: 30px 4px 12px;
+    padding: 0;
+    border: 2px solid #DCCFE9;
+    border-radius: 4px;
+    background: #FBF7FC;
+    /* the window seen double: a pink and a cyan ghost */
+    box-shadow: 3px 2px 0 rgba(235, 120, 190, 0.45), -3px -1px 0 rgba(90, 205, 215, 0.45), 0 4px 12px rgba(150, 120, 180, 0.15);
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::before {
+    content: "memo.txt";
+    position: static;
+    display: flex;
+    align-items: center;
+    height: 19px;
+    margin: 0;
+    padding: 0 26px 0 7px;
+    background: url("img/memo-bar.webp") 0 0 / 100% 100%;
+    color: #FFFFFF;
+    font: 10px monospace;
+    line-height: 1;
+    letter-spacing: 0.5px;
+    text-shadow: -1.5px 0 rgba(90, 205, 215, 0.9), 1.5px 0 rgba(255, 120, 190, 0.9) !important;
+}
+
+/* the x button (cut from ref 10) and the black cat with many eyes sitting on the window, as one picture */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre::after {
+    content: "";
+    position: absolute;
+    top: -34px;
+    right: 3px;
+    width: 66px;
+    height: 51px;
+    padding: 0;
+    background:
+        url("img/memo-x.webp") right 0 bottom 0 / 19px 15px no-repeat,
+        url("img/st-cat.webp") left 0 top 0 / 26px 36px no-repeat;
+    image-rendering: auto;
+    pointer-events: none;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre code {
+    display: block;
+    padding: 8px 10px;
+    border: 0;
+    background-color: transparent !important;
+    /* thin scan lines */
+    background-image: repeating-linear-gradient(0deg, rgba(160, 140, 200, 0.07) 0 1px, transparent 1px 3px) !important;
+    background-size: auto !important;
+    background-position: 0 0 !important;
+    color: #6B5F80;
+    font: 11px/1.6 monospace;
+    text-shadow: -1px 0 rgba(90, 205, 215, 0.45), 1px 0 rgba(235, 120, 190, 0.45) !important;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre .code-copy {
+    top: 24px;
+}
+
+/* ---------- notifications: a card per kind with real cut-outs popping out of it ----------
+ * ::before holds the big cut-out, ::after paints the small ones as layers of one picture (cheap).
+ * blue info = mailbox, green success = tea party, orange warning = door on a cloud,
+ * red error = dark and eerie (static, the black cat with many eyes, a ladder door). Text is centered. */
+
+html.mst-dream #toast-container > .toast {
+    --mst-tint: #EFEAFB;
+    overflow: visible;
+    margin-top: 30px;
+    padding: 11px 60px;
+    border: 1.5px dashed var(--mst-t);
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--mst-tint) 0%, rgba(255, 255, 255, 0.96) 55%) !important;
+    box-shadow: 0 6px 20px rgba(58, 69, 96, 0.12);
+    text-align: center;
+}
+
+html.mst-dream #toast-container > .toast:hover {
+    box-shadow: 0 8px 24px rgba(58, 69, 96, 0.16);
+}
+
+html.mst-dream #toast-container > .toast::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: -26px;
+    width: 42px;
+    height: 54px;
+    border-radius: 0;
+    background: var(--mst-cut) center bottom / contain no-repeat;
+    box-shadow: none;
+    filter: drop-shadow(0 2px 2px rgba(70, 60, 90, 0.22));
+    pointer-events: none;
+    z-index: 4;
+}
+
+html.mst-dream #toast-container > .toast::after {
+    content: "";
+    position: absolute;
+    inset: -18px -12px -12px -10px;
+    background: var(--mst-many, none);
+    filter: drop-shadow(0 1px 1.5px rgba(70, 60, 90, 0.2));
+    pointer-events: none;
+    z-index: 3;
+}
+
+html.mst-dream #toast-container .toast-title,
+html.mst-dream #toast-container .toast-message {
+    text-align: center;
+}
+
+html.mst-dream #toast-container .toast-title::after {
+    content: " \2726  \22C6";
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--mst-t);
+}
+
+html.mst-dream #toast-container .toast-message::after {
+    content: " \02DA  \00B7";
+    color: var(--mst-t);
+}
+
+html.mst-dream #toast-container .mst-kao {
+    margin-right: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+html.mst-dream #toast-container .toast-close-button {
+    position: absolute;
+    right: 12px;
+    top: auto;
+    bottom: 6px;
+    z-index: 5;
+}
+
+/* blue: mailbox, a small house, a cloud, the moon, a smiling star */
+html.mst-dream #toast-container > .toast-info {
+    --mst-cut: url("img/st-mailbox.webp");
+    --mst-many:
+        url("img/pc-house.webp") right 4px bottom 6px / 22px auto no-repeat,
+        url("img/cloud1.webp") 60% 4px / 46px auto no-repeat,
+        url("img/st-moon.webp") right 34px top 6px / 14px auto no-repeat,
+        url("img/st-star.webp") left 0 bottom 4px / 18px auto no-repeat;
+}
+
+/* green: the tea party inside on the right, balloons, a pink house, a cloud, a green balloon */
+html.mst-dream #toast-container > .toast-success {
+    --mst-tint: #E6F6EF;
+    --mst-cut: url("img/st-teaset.webp");
+    --mst-many:
+        url("img/st-balloon-trio.webp") right 64px top 0 / 22px auto no-repeat,
+        url("img/cloud1.webp") left 2px bottom 0 / 42px auto no-repeat,
+        url("img/st-balloon-floor-green.webp") left 4px top 4px / 16px auto no-repeat;
+    padding-left: 60px;
+    padding-right: 84px;
+}
+
+html.mst-dream #toast-container > .toast-success::before {
+    left: auto;
+    right: 16px;
+    top: auto;
+    bottom: 6px;
+    width: 60px;
+    height: 44px;
+    z-index: 1;
+}
+
+/* orange: a big door on a cloud sinking into the bottom right, an old monitor, a question door, a balloon */
+html.mst-dream #toast-container > .toast-warning {
+    --mst-tint: #FDEBD8;
+    --mst-cut: url("img/pc-exitcloud.webp");
+    --mst-many:
+        url("img/st-crt.webp") left 0 top 2px / 34px auto no-repeat,
+        url("img/st-balloon-floor-rose.webp") 52% 4px / 16px auto no-repeat,
+        url("img/cloud3.webp") left 40px bottom 0 / 40px auto no-repeat,
+        url("img/pc-qdoor.webp") right 0 top 0 / 16px auto no-repeat;
+    border-color: #E9B98A;
+}
+
+html.mst-dream #toast-container > .toast-warning::before {
+    left: auto;
+    right: -14px;
+    top: auto;
+    bottom: -18px;
+    width: 66px;
+    height: 60px;
+}
+
+/* red: dusky and eerie */
+html.mst-dream #toast-container > .toast-error {
+    --mst-cut: url("img/st-cat.webp");
+    padding-left: 44px;
+    padding-right: 44px;
+    border-color: #8C6E99;
+    background: url("img/tx-tv-static.webp") center / cover, linear-gradient(160deg, #4A3D57 0%, #2F2838 70%) !important;
+    background-blend-mode: soft-light, normal;
+    box-shadow: 0 0 0 1px rgba(255, 140, 170, 0.18), 0 6px 18px rgba(30, 20, 40, 0.45), inset 0 0 22px rgba(0, 0, 0, 0.45);
+    color: #E6DCEB;
+}
+
+html.mst-dream #toast-container > .toast-error::before {
+    left: 12px;
+    top: -30px;
+    width: 34px;
+    height: 50px;
+    filter: drop-shadow(0 0 4px rgba(255, 120, 160, 0.45));
+}
+
+html.mst-dream #toast-container > .toast-error::after {
+    inset: -26px 16px auto auto;
+    width: 18px;
+    height: 40px;
+    background: url("img/pc-ladderdoor.webp") center / contain no-repeat;
+    opacity: 0.85;
+    filter: grayscale(0.4) brightness(0.8) drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
+}
+
+html.mst-dream #toast-container > .toast-error .toast-title {
+    color: #FFB3C6;
+    letter-spacing: 0;
+    text-shadow: -1px 0 rgba(90, 205, 215, 0.7), 1px 0 rgba(255, 60, 110, 0.8), 0 0 8px rgba(255, 90, 130, 0.45) !important;
+}
+
+html.mst-dream #toast-container > .toast-error .toast-message,
+html.mst-dream #toast-container > .toast-error .toast-message a,
+html.mst-dream #toast-container > .toast-error .toast-message label {
+    color: #DCD0E3;
+}
+
+html.mst-dream #toast-container > .toast-error .toast-title::after { content: " \22EF  \2299"; color: #FF9DB6; }
+html.mst-dream #toast-container > .toast-error .toast-message::after { content: " \00B7"; color: #B9A8C6; }
+html.mst-dream #toast-container > .toast-error .toast-close-button,
+html.mst-dream #toast-container > .toast-error .action-loader-stop { color: #E6DCEB; }

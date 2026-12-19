@@ -649,15 +649,6 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text pre {
  * moment every 10-18 seconds: a quote or code block glitch, a name slice, the double outline, the rolling band, the static,
  * the REC blink, the caption drifting out of focus. Nothing runs between the moments. */
 
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bx::before {
-    animation: mst-wc-b-double 1.2s ease-in-out 1 !important;
-}
-
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bn .ch_name .name_text {
-    animation: mst-wc-b-slice 0.45s steps(1) 1 !important;
-}
-
-html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text blockquote,
 html.mst-dream.mst-dream-gentle:not(.mst-dream-nodeco) #chat .mes.mst-wc-bq .mes_text pre {
     animation: mst-wc-b-glitch 0.4s steps(1) 1 !important;
 }

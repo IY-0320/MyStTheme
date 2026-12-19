@@ -77,9 +77,9 @@ const look = (page) => page.evaluate(() => {
         caption: scene('.mst-wc-cap') ? document.querySelector('#mst-dream-scene .mst-wc-cap').textContent : '',
         clouds: scene('.mst-wc-c1') && scene('.mst-wc-c2'), vignette: scene('.mst-wc-vignette'),
         rec: (() => { const ph = document.querySelector('#mst-side .mst-side-photo'); if (!ph) return 'no photo'; const a = st(ph, '::after'); return a.content + '|' + (a.backgroundImage.match(/linear-gradient/g) || []).length; })(),
-        sideName: (() => { const n = document.querySelector('#mst-side .mst-side-name'); return n ? (st(n).webkitBackgroundClip || st(n).backgroundClip) : 'none'; })(),
+        sideName: (() => { const n = document.querySelector('#mst-side .mst-side-name'); return n ? (st(n).webkitBackgroundClip || st(n).backgroundClip) + '|' + st(n).filter.slice(0, 11) : 'none'; })(),
         input: st(document.getElementById('send_form')).boxShadow,
-        winBtns: st(pre, '::after').backgroundImage.startsWith('url("data:image/svg'),
+        winBtns: /memo-x/.test(st(pre, '::after').backgroundImage) && /st-cat/.test(st(pre, '::after').backgroundImage),
         pieces: document.querySelectorAll('#mst-dream-scene .mst-wc-piece, #mst-dream-scene .mst-wc-moon').length,
         meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
         haze: (() => { const h = document.querySelector('#mst-wc-over .mst-wc-haze'); return h ? st(h).boxShadow : ''; })(),
@@ -105,16 +105,16 @@ async function run(browser) {
     await page.waitForTimeout(300);
     await shot(page, 't13-deco');
     if (SHOTS) { const b = await page.locator('#chat .mes[mesid="2"]').boundingBox(); await page.screenshot({ path: path.join(SHOTS, 't13-mes.png'), clip: { x: 0, y: Math.max(0, b.y - 16), width: 412, height: Math.min(b.height + 30, 700) } }); }
-    check('on by default: see-through bubble with an outline seen double', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && /^1(\.5)?px|drop-shadow/.test(on.rim), JSON.stringify([on.bg, on.rim]));
+    check('on by default: see-through bubble with a plain outline (no glitch, 0.1.77)', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && /^1(\.5)?px\|none/.test(on.rim), JSON.stringify([on.bg, on.rim]));
     check('static and haze over the chat, scan band only in the background; arch wobbles', on.over === 'block,block,block' && on.wave, JSON.stringify([on.over, on.wave]));
-    check('character bubbles get a cloud photo, the user bubble none', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/cloud') && on.stickers[1] === 'none', JSON.stringify(on.stickers.map((x) => x.slice(-20))));
+    check('character bubbles get a cloud photo, the user bubble a balloon and a star', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/cloud') && on.stickers[1].includes('st-balloon-pink-round') && on.stickers[1].includes('star-y'), JSON.stringify(on.stickers.map((x) => x.slice(-20))));
     check('clouds take turns', on.stickers[2] !== on.stickers[3]);
     check('no photo pieces in the chat scene', on.pieces === 0, String(on.pieces));
-    check('name: violet letters with grain, seen double', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && /drop-shadow/.test(on.nameFilter), JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
+    check('name: violet letters with grain, not seen double (0.1.77)', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && on.nameFilter === 'none', JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
     check('time: small, in the theme lavender', on.timeSize === '12px|rgb(167, 157, 198)', on.timeSize);
     check('"speech" has no glow (user: hurts the eyes), *thought* is foggy', on.q === 'none' && on.em !== 'none', JSON.stringify([on.q, on.em]));
-    check('code block: old pixel window (memo.txt, NE.SE, pixel buttons), no gradient fill', on.win === '"memo.txt"|"NE.SE ⇕"' && on.winBtns && on.codeBg === 'rgb(246, 244, 249)' && on.preImg === 'none', JSON.stringify([on.win, on.winBtns, on.codeBg, on.preImg]));
+    check('code block: memo window (memo.txt, cut-out x and cat on top, scan lines), no gradient fill', on.win === '"memo.txt"|""' && on.winBtns && on.codeBg === 'rgba(0, 0, 0, 0)' && on.preImg === 'none', JSON.stringify([on.win, on.winBtns, on.codeBg, on.preImg]));
     check('status bar color matches the sky', on.meta === '#E8E8EE', on.meta);
     // the user's Android web view app colors the phone's bars from #top-settings-holder
     const holder = await page.evaluate(() => getComputedStyle(document.getElementById('top-settings-holder')).backgroundColor);
@@ -146,21 +146,21 @@ async function run(browser) {
         await new Promise((r) => setTimeout(r, 100));
         const band = document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName);
         root.classList.remove('mst-wc-b-band');
-        const mes = document.querySelector('#chat > .mes'); mes?.classList.add('mst-wc-bx');
+        const mes = [...document.querySelectorAll('#chat > .mes')].find((m) => m.querySelector('.mes_text pre')); mes?.classList.add('mst-wc-bq');
         await new Promise((r) => setTimeout(r, 100));
         const glitch = document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName);
-        mes?.classList.remove('mst-wc-bx');
-        return { cls: root.classList.contains('mst-dream-gentle'), idle, band: band.includes('mst-wc-b-band'), glitch: !glitch.includes('mst-wc-b-glitch') && glitch.includes('mst-wc-b-double'), still: (() => { const st = getComputedStyle(document.querySelector('#chat > .mes')); return st.animationName; })() };
+        mes?.classList.remove('mst-wc-bq');
+        return { cls: root.classList.contains('mst-dream-gentle'), idle, band: band.includes('mst-wc-b-band'), glitch: glitch.includes('mst-wc-b-glitch') && !glitch.includes('mst-wc-b-double'), still: (() => { const st = getComputedStyle(document.querySelector('#chat > .mes')); return st.animationName; })() };
     });
     check('"now and then": nothing moves between moments', gentle.cls && gentle.idle.length === 0, JSON.stringify(gentle.idle));
-    check('"now and then": a moment plays (band, double outline; the bubble itself stays still)', gentle.band && gentle.glitch && gentle.still === 'none', JSON.stringify(gentle));
+    check('"now and then": a moment plays (band, memo window glitch; the bubble itself stays still)', gentle.band && gentle.glitch && gentle.still === 'none', JSON.stringify(gentle));
     const metaAfterSt = await page.evaluate(async () => { document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgba(255, 255, 255, 1)'); await new Promise((r) => setTimeout(r, 50)); return document.querySelector('meta[name="theme-color"]').getAttribute('content'); });
     check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E8E8EE', metaAfterSt);
     check('haze only on the sides (no white bands at top and bottom)', /inset/.test(on.haze) && !/0px 0px 28px/.test(on.haze), on.haze);
     check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
     check('side picture: camcorder viewfinder (REC + 8 corner lines + scan lines)', on.rec === '"● REC"|9', on.rec);
-    check('side name: noisy holographic letters', on.sideName.includes('text'), on.sideName);
+    check('side name: noisy holographic letters, still seen double (user keeps this glitch)', on.sideName.includes('text') && on.sideName.includes('drop-shadow'), on.sideName);
     check('input: tape color split on the edge', /90, 205, 215/.test(on.input) && /235, 120, 190/.test(on.input), on.input);
 
     const sendShown = await page.evaluate(() => getComputedStyle(document.getElementById('send_but')).display);

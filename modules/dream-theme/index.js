@@ -43,6 +43,7 @@ import { startDrawers } from './drawers.js';
 import { startLobby } from './lobby.js';
 import { startLoading } from './loading.js';
 import { startMotion } from './motion.js';
+import { startToastFaces } from './toastkao.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&family=VT323&display=swap';
 
@@ -216,6 +217,7 @@ export async function enable(ctx) {
     startLobby(ctx);
     startLoading(ctx);
     startMotion(ctx);
+    startToastFaces(ctx);
     const dial = startDial(ctx, side);
     if (chat?.hooks) chat.hooks.onDial = () => dial.open();
     if (side?.hooks) {
