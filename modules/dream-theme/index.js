@@ -77,8 +77,6 @@ function sceneHtml() {
         <div class="mst-dream-grain"></div>
         <div class="mst-dream-leak"></div>
         <div class="mst-dream-sparkle"></div>
-        <div class="mst-wc-cloud mst-wc-c1"></div>
-        <div class="mst-wc-cloud mst-wc-c2"></div>
         <div class="mst-wc-cap">${WC_CAPTIONS[Math.floor(Math.random() * WC_CAPTIONS.length)]}</div>
         <div class="mst-wc-band"></div>
         <div class="mst-wc-vignette"></div>`;

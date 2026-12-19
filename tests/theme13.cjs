@@ -79,7 +79,7 @@ const look = (page) => page.evaluate(() => {
         codeBg: st(pre.querySelector('code')).backgroundColor,
         preImg: st(pre).backgroundImage,
         caption: scene('.mst-wc-cap') ? document.querySelector('#mst-dream-scene .mst-wc-cap').textContent : '',
-        clouds: scene('.mst-wc-c1') && scene('.mst-wc-c2'), vignette: scene('.mst-wc-vignette'),
+        clouds: !!document.querySelector('#mst-dream-scene .mst-wc-cloud'), vignette: scene('.mst-wc-vignette'),
         rec: (() => { const ph = document.querySelector('#mst-side .mst-side-photo'); if (!ph) return 'no photo'; const a = st(ph, '::after'); return a.content + '|' + (a.backgroundImage.match(/linear-gradient/g) || []).length; })(),
         sideName: (() => { const n = document.querySelector('#mst-side .mst-side-name'); return n ? (st(n).webkitBackgroundClip || st(n).backgroundClip) + '|' + st(n).filter.slice(0, 11) : 'none'; })(),
         input: st(document.getElementById('send_form')).boxShadow,
@@ -160,7 +160,7 @@ async function run(browser) {
     const metaAfterSt = await page.evaluate(async () => { document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgba(255, 255, 255, 1)'); await new Promise((r) => setTimeout(r, 50)); return document.querySelector('meta[name="theme-color"]').getAttribute('content'); });
     check('status bar color stays when SillyTavern rewrites it', metaAfterSt === '#E8E8EE', metaAfterSt);
     check('haze only on the sides (no white bands at top and bottom)', /inset/.test(on.haze) && !/0px 0px 28px/.test(on.haze), on.haze);
-    check('scene: odd caption, clouds, vignette', on.caption.length > 3 && on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
+    check('scene: odd caption, vignette, no clouds (0.1.92)', on.caption.length > 3 && !on.clouds && on.vignette, JSON.stringify([on.caption, on.clouds, on.vignette]));
     check('nothing sticks out sideways', on.overflowX <= 0, String(on.overflowX));
     check('side picture: camcorder viewfinder (REC + 8 corner lines + scan lines)', on.rec === '"● REC"|9', on.rec);
     check('side name: noisy holographic letters, still seen double (user keeps this glitch)', on.sideName.includes('text') && on.sideName.includes('drop-shadow'), on.sideName);

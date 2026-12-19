@@ -4,7 +4,7 @@
  * Pictures in img/ are cut from the user's own loading designs and toned to the theme colors.
  * The user's rule: effects, not gradients (glitch, static, haze, water wobble, distortion, double vision, blur).
  *
- * 1. Scene: photo arch wobbling like seen through water, floating clouds, one odd caption that drifts in
+ * 1. Scene: photo arch wobbling like seen through water (no clouds since 0.1.92), one odd caption that drifts in
  *    and out of focus, a scan band that rolls down now and then, vignette. Over the chat (#mst-wc-over,
  *    index.js): moving static, hazy edges.
  * 2. Bubbles: see-through, a lavender outline seen double (a pink and a cyan ghost that drift apart and
@@ -43,37 +43,13 @@ html.mst-dream:not(.mst-dream-nodeco) .mst-dream-arch {
     animation: mst-wc-sway 9s ease-in-out infinite;
 }
 
-html.mst-dream #mst-dream-scene .mst-wc-cloud,
 html.mst-dream #mst-dream-scene .mst-wc-band,
 html.mst-dream #mst-dream-scene .mst-wc-cap,
 html.mst-dream #mst-dream-scene .mst-wc-vignette {
     display: none;
 }
 
-html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud {
-    display: block;
-    background: center / contain no-repeat;
-    opacity: 0.85;
-    animation: mst-wc-drift 26s ease-in-out infinite alternate;
-}
-
-html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-c1 {
-    left: 52%;
-    top: 7%;
-    width: 150px;
-    height: 46px;
-    background-image: url("img/cloud1.webp");
-}
-
-html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-c2 {
-    left: 40%;
-    top: 68%;
-    width: 120px;
-    height: 54px;
-    background-image: url("img/cloud2.webp");
-    animation-duration: 34s;
-    animation-direction: alternate-reverse;
-}
+/* (the two drifting scene clouds were taken out: user 2026-12-19 "챗화면에서 배경 구름은 없애자") */
 
 /* one odd line in the empty space, slightly out of focus with a color split */
 html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap {
@@ -586,11 +562,6 @@ html.mst-dream:not(.mst-dream-nodeco) :is(.drawer-content, #left-nav-panel, #rig
     50% { transform: translateY(-3px); }
 }
 
-@keyframes mst-wc-drift {
-    from { transform: translateX(-14px); }
-    to { transform: translateX(14px); }
-}
-
 @keyframes mst-wc-flicker {
     0%, 86%, 92%, 100% { opacity: 1; }
     88% { opacity: 0.25; }
@@ -605,7 +576,6 @@ html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #c
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-name,
-html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) .mst-dream-arch,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo img,
 html.mst-dream:is(.mst-dream-still, .mst-dream-gentle):not(.mst-dream-nodeco) #mst-side .mst-side-photo video,
@@ -631,7 +601,6 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes_text blockquote,
 html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::before,
 html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo::after,
 html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-name,
-html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cloud,
 html.mst-dream:not(.mst-dream-nodeco) #mst-dream-scene .mst-wc-cap,
 html.mst-dream:not(.mst-dream-nodeco) .mst-dream-arch,
 html.mst-dream:not(.mst-dream-nodeco) #mst-side .mst-side-photo img,
