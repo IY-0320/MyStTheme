@@ -13,7 +13,7 @@ const SCENES = {
     pool: {
         title: '물 아래로 내려가는 중',
         sub: '물결이 잦아들면 들어갈게',
-        html: `<div class="mst-ld-water"></div><div class="mst-ld-arch"></div>
+        html: `<div class="mst-ld-water"></div><div class="mst-ld-glint mst-glint"></div><div class="mst-ld-arch"></div>
             <div class="mst-ld-shard mst-ld-s1"></div><div class="mst-ld-shard mst-ld-s2"></div>`,
     },
     town: {
@@ -89,7 +89,9 @@ export function startLoading(ctx) {
     ctx.listen(el, 'click', () => { clearTimers(); el.hidden = true; el.innerHTML = ''; });
 
     // The start pool is no longer drawn here: the extension starts too late, so it only flashed for a
-    // moment just before entering. The MST server plugin paints it from SillyTavern's first frame instead.
+    // moment just before entering. The MST server plugin paints it from SillyTavern's first frame instead,
+    // and holdStartCover keeps it up until the first screen is drawn.
+    holdStartCover(ctx);
 
     // another chat: wait for the chat to change and its messages to be drawn
     ctx.on(st().eventTypes.CHAT_CHANGED, () => requestAnimationFrame(() => requestAnimationFrame(hide)));
@@ -111,4 +113,72 @@ function isCurrent(hit, c) {
     const chid = hit.getAttribute('chid') ?? hit.getAttribute('data-chid');
     if (chid != null && c.characterId != null) return String(c.characterId) === String(chid);
     return false;
+}
+
+const HOLD_MAX = 3000;
+const IMG_WAIT = 700;
+
+/**
+ * SillyTavern takes its start cover (#preloader, painted as the pool by the MST server plugin) away as
+ * soon as its loader closes, before the lobby's recent chats and the side picture are drawn: the user
+ * saw the screen change twice (user 2026-12-19). Put the cover straight back (a MutationObserver runs
+ * before the next paint, so no frame goes without it), with the loader's words and bar, and fade it out
+ * once the first screen is drawn (at most HOLD_MAX ms). A tap lets go at once.
+ */
+function holdStartCover(ctx) {
+    const pre = document.getElementById('preloader');
+    if (!pre || ctx.options.loading === false) return;
+    if (!/arch|data:image/.test(getComputedStyle(pre).backgroundImage)) return; // plugin start screen off
+    const parent = pre.parentNode;
+    const next = pre.nextSibling;
+    const loader = document.querySelector('#loader.splash-screen');
+    const barStart = loader?.querySelector('#load-spinner')?.getAnimations({ subtree: true })[0]?.startTime ?? null;
+
+    const glint = document.createElement('div');
+    glint.className = 'mst-glint mst-pre-glint';
+    pre.append(glint);
+
+    let held = false;
+    let done = false;
+    let capTimer = 0;
+    const release = () => {
+        if (done) return;
+        done = true;
+        mo.disconnect();
+        clearTimeout(capTimer);
+        if (!pre.isConnected) return;
+        pre.classList.add('mst-pre-out');
+        setTimeout(() => pre.remove(), 400);
+    };
+    ctx.cleanup(() => { if (!done) { done = true; mo.disconnect(); clearTimeout(capTimer); } });
+
+    const firstScreenDrawn = async () => {
+        const t0 = Date.now();
+        // the lobby's recent chats or the open chat's messages
+        while (!document.querySelector('#chat .mes') && Date.now() - t0 < HOLD_MAX) {
+            await new Promise((r) => setTimeout(r, 50));
+        }
+        const imgs = [...document.querySelectorAll('#chat img, #mst-side img')].filter((i) => !i.complete);
+        await Promise.race([Promise.all(imgs.map((i) => i.decode?.().catch(() => {}))), new Promise((r) => setTimeout(r, IMG_WAIT))]);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    };
+
+    const mo = new MutationObserver(() => {
+        if (done || pre.isConnected) return;
+        parent.insertBefore(pre, next?.parentNode === parent ? next : parent.firstChild);
+        if (held) return;
+        held = true;
+        if (loader) {
+            // SillyTavern blurs and hides the loader on its way out: undo that, it now lives on the cover
+            loader.style.filter = '';
+            loader.style.opacity = '';
+            pre.append(loader);
+            const a = loader.querySelector('#load-spinner')?.getAnimations({ subtree: true })[0];
+            if (a && barStart != null) a.startTime = barStart;
+        }
+        capTimer = setTimeout(release, HOLD_MAX);
+        pre.addEventListener('click', release, { once: true });
+        firstScreenDrawn().then(release);
+    });
+    mo.observe(parent, { childList: true });
 }

@@ -19,7 +19,7 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen (more to come).',
 };
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -34,6 +34,40 @@ const KAOMOJI = [
     '(ᵕ—ᴗ—)', '(・・ )?', '⊂(・▽・⊂)', '( ˘͈ ᵕ ˘͈ )', '(°ロ°) !', '(˘ᵕ˘)zZ',
 ];
 const pick = () => KAOMOJI[Math.floor(Math.random() * KAOMOJI.length)];
+
+// The start screen's pictures, put inside splash.css so they arrive with it: fetched on their own they
+// popped in a moment after the first frame (user 2026-12-19). Read from the extension's folder,
+// wherever SillyTavern keeps it; if it is not found the plain address is left (the picture still loads).
+const IMG_URL = /url\("\/scripts\/extensions\/third-party\/MyStTheme\/modules\/dream-theme\/img\/([\w-]+)\.webp"\)/g;
+const pictureCache = new Map();
+
+function extensionImgDirs() {
+    const root = process.cwd();
+    const data = path.resolve(globalThis.DATA_ROOT || './data');
+    const dirs = [path.join(root, 'public', 'scripts', 'extensions', 'third-party', 'MyStTheme')];
+    try {
+        for (const user of fs.readdirSync(data)) dirs.push(path.join(data, user, 'extensions', 'MyStTheme'));
+    } catch { /* no data folder */ }
+    return dirs.map((d) => path.join(d, 'modules', 'dream-theme', 'img'));
+}
+
+function inlinePictures(css) {
+    const dirs = extensionImgDirs();
+    return css.replace(IMG_URL, (whole, name) => {
+        for (const dir of dirs) {
+            const file = path.join(dir, `${name}.webp`);
+            try {
+                const st = fs.statSync(file);
+                const hit = pictureCache.get(file);
+                if (hit && hit.mtime === st.mtimeMs) return hit.url;
+                const url = `url("data:image/webp;base64,${fs.readFileSync(file).toString('base64')}")`;
+                pictureCache.set(file, { mtime: st.mtimeMs, url });
+                return url;
+            } catch { /* not in this folder */ }
+        }
+        return whole;
+    });
+}
 
 function readState() {
     try {
@@ -96,7 +130,7 @@ export async function init(router) {
 
     router.get('/splash.css', (_req, res) => {
         res.set('Cache-Control', 'no-store');
-        res.type('text/css').send(state.splash ? splashCss.replace('__MST_KAOMOJI__', pick()) : '/* MyStTheme start screen: off */\n');
+        res.type('text/css').send(state.splash ? inlinePictures(splashCss).replace('__MST_KAOMOJI__', pick()) : '/* MyStTheme start screen: off */\n');
     });
 
     router.post('/splash', async (req, res) => {

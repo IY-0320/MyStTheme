@@ -197,3 +197,78 @@ html.mst-dream.mst-dream-still #mst-loading .mst-ld-noise {
         animation: none;
     }
 }
+
+/* ---------- water glints (user 2026-12-19: "물결 더 선명하게, 일렁이게") ----------
+   A sharp drawn net of pool light (img/caustic.webp, tiles side by side) on top of the water photo,
+   in two layers drifting opposite ways so the light seems to ripple. Moved with transform only,
+   so the phone does not repaint the water every frame. Short screens only: kept moving even in still mode. */
+.mst-glint {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mst-glint::before,
+.mst-glint::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    background: url("img/caustic.webp") repeat-x;
+    will-change: transform;
+}
+
+.mst-glint::before {
+    width: 300%;
+    aspect-ratio: 2160 / 324;
+    background-size: 33.3333% 100%;
+    opacity: 0.75;
+    animation: mst-glint-a 16s linear infinite;
+}
+
+.mst-glint::after {
+    width: 200%;
+    aspect-ratio: 1440 / 420;
+    background-size: 50% 100%;
+    opacity: 0.5;
+    animation: mst-glint-b 23s linear infinite;
+}
+
+@keyframes mst-glint-a { from { transform: translateX(0); } to { transform: translateX(-33.3333%); } }
+@keyframes mst-glint-b { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+#mst-loading .mst-ld-stage > .mst-ld-glint {
+    left: 0;
+    top: 64%;
+    width: 100%;
+    height: 36%;
+}
+
+/* the start screen (MST server plugin's #preloader) gets the same glints over its water picture,
+   sized like that picture: width max(100vw, 80dvh), height 45% of it, at the bottom, centred */
+#preloader > .mst-pre-glint {
+    position: fixed;
+    --w: max(100vw, calc(36dvh * 360 / 162));
+    width: var(--w);
+    height: calc(var(--w) * 162 / 360);
+    left: calc(50vw - var(--w) / 2);
+    top: calc(100dvh - var(--w) * 162 / 360);
+    opacity: 0;
+    animation: mst-pre-in 0.9s ease forwards;
+}
+
+@keyframes mst-pre-in { to { opacity: 1; } }
+
+/* holding the start screen until the lobby is drawn, then a soft fade */
+#preloader.mst-pre-out {
+    opacity: 0 !important;
+    transition: opacity 0.35s ease !important;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mst-glint::before,
+    .mst-glint::after {
+        animation: none;
+    }
+}
