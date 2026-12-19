@@ -455,3 +455,44 @@ html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-d
 
 html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon.down::before { content: "\f078"; }
 html.mst-dream:not(.mst-dream-nodeco) #mst-settings > .inline-drawer > .inline-drawer-header .inline-drawer-icon.up::before { content: "\f077"; }
+
+/* ---------- ST-QuickActions shortcut row (user 2026-12-19): quiet theme ink, a dotted lilac seam,
+   a soft lilac pill when pressed or on. Its own colour variable is copied from the input bar, so it is set
+   here to the theme's ink. ---------- */
+html.mst-dream #stqa_floating_panel {
+    --stqa_shortcut_color: #5B6681 !important;
+    --stqa_shortcut_opacity: 0.9 !important;
+}
+html.mst-dream #stqa_floating_panel.stqa_in_flow {
+    border-top: 1.5px dotted #D4C9EA !important;
+    gap: 2px;
+}
+html.mst-dream #stqa_floating_panel:not(.stqa_in_flow) {
+    background: rgba(250, 248, 253, 0.94) !important;
+    border: 1px solid #E2DAF0 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 18px rgba(74, 78, 106, 0.12) !important;
+    backdrop-filter: none !important;
+}
+html.mst-dream #stqa_floating_panel .stqa_floating_button {
+    color: #5B6681;
+    border-radius: 16px;
+    background: transparent;
+    text-shadow: none;
+}
+html.mst-dream #stqa_floating_panel .stqa_floating_button:is(:hover, :active) {
+    color: #3A4560;
+    background: rgba(212, 201, 234, 0.35);
+}
+html.mst-dream #stqa_floating_panel .stqa_floating_button.stqa_on {
+    color: #6E5FA8;
+    background: rgba(212, 201, 234, 0.45);
+}
+html.mst-dream #stqa_floating_panel .stqa_link_letter {
+    font-family: ui-monospace, "Courier New", monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+}
+html.mst-dream #stqa_floating_panel:not(.stqa_in_flow) > .stqa_floating_toggle {
+    background: rgba(250, 248, 253, 0.98) !important;
+}

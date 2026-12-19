@@ -71,6 +71,16 @@
     --mst-ic-wand-sparkles: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72%22 /%3E%3Cpath d=%22m14 7 3 3%22 /%3E%3Cpath d=%22M5 6v4%22 /%3E%3Cpath d=%22M19 14v4%22 /%3E%3Cpath d=%22M10 2v2%22 /%3E%3Cpath d=%22M7 8H3%22 /%3E%3Cpath d=%22M21 16h-4%22 /%3E%3Cpath d=%22M11 3H9%22 /%3E%3C/svg%3E");
     --mst-ic-x: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M18 6 6 18%22 /%3E%3Cpath d=%22m6 6 12 12%22 /%3E%3C/svg%3E");
     --mst-ic-zap: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z%22 /%3E%3C/svg%3E");
+    --mst-ic-trash: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M10 11v6%22 /%3E%3Cpath d=%22M14 11v6%22 /%3E%3Cpath d=%22M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6%22 /%3E%3Cpath d=%22M3 6h18%22 /%3E%3Cpath d=%22M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2%22 /%3E%3C/svg%3E");
+    --mst-ic-chevrons-up: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22m17 11-5-5-5 5%22 /%3E%3Cpath d=%22m17 18-5-5-5 5%22 /%3E%3C/svg%3E");
+    --mst-ic-chevrons-down: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22m7 6 5 5 5-5%22 /%3E%3Cpath d=%22m7 13 5 5 5-5%22 /%3E%3C/svg%3E");
+    --mst-ic-chevron-left: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22m15 18-6-6 6-6%22 /%3E%3C/svg%3E");
+    --mst-ic-chevron-right: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22m9 18 6-6-6-6%22 /%3E%3C/svg%3E");
+    --mst-ic-hash: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M4 9h16%22 /%3E%3Cpath d=%22M4 15h16%22 /%3E%3Cpath d=%22M10 3 8 21%22 /%3E%3Cpath d=%22M16 3l-2 18%22 /%3E%3C/svg%3E");
+    --mst-ic-eye-off: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49%22 /%3E%3Cpath d=%22M14.084 14.158a3 3 0 0 1-4.242-4.242%22 /%3E%3Cpath d=%22M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143%22 /%3E%3Cpath d=%22m2 2 20 20%22 /%3E%3C/svg%3E");
+    --mst-ic-eraser: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21%22 /%3E%3Cpath d=%22m5.082 11.09 8.828 8.828%22 /%3E%3C/svg%3E");
+    --mst-ic-search: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22m21 21-4.34-4.34%22 /%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%228%22 /%3E%3C/svg%3E");
+    --mst-ic-rotate-ccw: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E%3Cpath d=%22M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8%22 /%3E%3Cpath d=%22M3 3v5h5%22 /%3E%3C/svg%3E");
 }
 
 html.mst-dream :is(#leftSendForm, #rightSendForm, #mst-dc-row, #mst-side .mst-side-short) .fa-sliders::before,
@@ -241,3 +251,112 @@ html.mst-dream :is(#leftSendForm, #rightSendForm, #mst-dc-row, #mst-side .mst-si
 html.mst-dream :is(#leftSendForm, #rightSendForm, #mst-dc-row, #mst-side .mst-side-short) .fa-calendar::before { --mst-ic: var(--mst-ic-calendar); }
 html.mst-dream :is(#leftSendForm, #rightSendForm, #mst-dc-row, #mst-side .mst-side-short) .fa-note-sticky::before { --mst-ic: var(--mst-ic-sticky-note); }
 html.mst-dream #send_but::before { --mst-ic: var(--mst-ic-arrow-up); }
+
+/* ST-QuickActions shortcut row (user 2026-12-19): the same thin line icons, the ink of the input bar */
+html.mst-dream #stqa_floating_panel .fa-trash-can::before,
+html.mst-dream #stqa_floating_panel .fa-trash::before,
+html.mst-dream #stqa_floating_panel .fa-angles-up::before,
+html.mst-dream #stqa_floating_panel .fa-angles-down::before,
+html.mst-dream #stqa_floating_panel .fa-angle-up::before,
+html.mst-dream #stqa_floating_panel .fa-angle-down::before,
+html.mst-dream #stqa_floating_panel .fa-chevron-up::before,
+html.mst-dream #stqa_floating_panel .fa-chevron-down::before,
+html.mst-dream #stqa_floating_panel .fa-chevron-left::before,
+html.mst-dream #stqa_floating_panel .fa-chevron-right::before,
+html.mst-dream #stqa_floating_panel .fa-hashtag::before,
+html.mst-dream #stqa_floating_panel .fa-eye-slash::before,
+html.mst-dream #stqa_floating_panel .fa-eye::before,
+html.mst-dream #stqa_floating_panel .fa-id-badge::before,
+html.mst-dream #stqa_floating_panel .fa-id-card::before,
+html.mst-dream #stqa_floating_panel .fa-address-card::before,
+html.mst-dream #stqa_floating_panel .fa-eraser::before,
+html.mst-dream #stqa_floating_panel .fa-magnifying-glass::before,
+html.mst-dream #stqa_floating_panel .fa-rotate-left::before,
+html.mst-dream #stqa_floating_panel .fa-rotate-right::before,
+html.mst-dream #stqa_floating_panel .fa-repeat::before,
+html.mst-dream #stqa_floating_panel .fa-language::before,
+html.mst-dream #stqa_floating_panel .fa-star::before,
+html.mst-dream #stqa_floating_panel .fa-user::before,
+html.mst-dream #stqa_floating_panel .fa-user-pen::before,
+html.mst-dream #stqa_floating_panel .fa-plus::before,
+html.mst-dream #stqa_floating_panel .fa-pen::before,
+html.mst-dream #stqa_floating_panel .fa-link::before,
+html.mst-dream #stqa_floating_panel .fa-xmark::before,
+html.mst-dream #stqa_floating_panel .fa-ellipsis::before,
+html.mst-dream #stqa_floating_panel .fa-bars::before,
+html.mst-dream #stqa_floating_panel .fa-wand-magic-sparkles::before,
+html.mst-dream #stqa_floating_panel .fa-message::before,
+html.mst-dream #stqa_floating_panel .fa-comment::before,
+html.mst-dream #stqa_floating_panel .fa-comments::before,
+html.mst-dream #stqa_floating_panel .fa-bolt::before,
+html.mst-dream #stqa_floating_panel .fa-arrow-right::before,
+html.mst-dream #stqa_floating_panel .fa-arrow-up::before,
+html.mst-dream #stqa_floating_panel .fa-image::before,
+html.mst-dream #stqa_floating_panel .fa-palette::before,
+html.mst-dream #stqa_floating_panel .fa-globe::before,
+html.mst-dream #stqa_floating_panel .fa-robot::before,
+html.mst-dream #stqa_floating_panel .fa-puzzle-piece::before,
+html.mst-dream #stqa_floating_panel .fa-sliders::before,
+html.mst-dream #stqa_floating_panel .fa-file-lines::before,
+html.mst-dream #stqa_floating_panel .fa-clock::before,
+html.mst-dream #stqa_floating_panel .fa-heart::before,
+html.mst-dream #stqa_floating_panel .fa-book::before,
+html.mst-dream #stqa_floating_panel .fa-square::before {
+    content: "" !important;
+    display: inline-block;
+    width: var(--mst-ic-size, 18px);
+    height: var(--mst-ic-size, 18px);
+    vertical-align: middle;
+    background-color: currentColor;
+    -webkit-mask: var(--mst-ic) center / contain no-repeat;
+    mask: var(--mst-ic) center / contain no-repeat;
+}
+html.mst-dream #stqa_floating_panel .fa-trash-can::before { --mst-ic: var(--mst-ic-trash); }
+html.mst-dream #stqa_floating_panel .fa-trash::before { --mst-ic: var(--mst-ic-trash); }
+html.mst-dream #stqa_floating_panel .fa-angles-up::before { --mst-ic: var(--mst-ic-chevrons-up); }
+html.mst-dream #stqa_floating_panel .fa-angles-down::before { --mst-ic: var(--mst-ic-chevrons-down); }
+html.mst-dream #stqa_floating_panel .fa-angle-up::before { --mst-ic: var(--mst-ic-chevron-up); }
+html.mst-dream #stqa_floating_panel .fa-angle-down::before { --mst-ic: var(--mst-ic-chevron-down); }
+html.mst-dream #stqa_floating_panel .fa-chevron-up::before { --mst-ic: var(--mst-ic-chevron-up); }
+html.mst-dream #stqa_floating_panel .fa-chevron-down::before { --mst-ic: var(--mst-ic-chevron-down); }
+html.mst-dream #stqa_floating_panel .fa-chevron-left::before { --mst-ic: var(--mst-ic-chevron-left); }
+html.mst-dream #stqa_floating_panel .fa-chevron-right::before { --mst-ic: var(--mst-ic-chevron-right); }
+html.mst-dream #stqa_floating_panel .fa-hashtag::before { --mst-ic: var(--mst-ic-hash); }
+html.mst-dream #stqa_floating_panel .fa-eye-slash::before { --mst-ic: var(--mst-ic-eye-off); }
+html.mst-dream #stqa_floating_panel .fa-eye::before { --mst-ic: var(--mst-ic-eye); }
+html.mst-dream #stqa_floating_panel .fa-id-badge::before { --mst-ic: var(--mst-ic-id-card); }
+html.mst-dream #stqa_floating_panel .fa-id-card::before { --mst-ic: var(--mst-ic-id-card); }
+html.mst-dream #stqa_floating_panel .fa-address-card::before { --mst-ic: var(--mst-ic-id-card); }
+html.mst-dream #stqa_floating_panel .fa-eraser::before { --mst-ic: var(--mst-ic-eraser); }
+html.mst-dream #stqa_floating_panel .fa-magnifying-glass::before { --mst-ic: var(--mst-ic-search); }
+html.mst-dream #stqa_floating_panel .fa-rotate-left::before { --mst-ic: var(--mst-ic-rotate-ccw); }
+html.mst-dream #stqa_floating_panel .fa-rotate-right::before { --mst-ic: var(--mst-ic-rotate-cw); }
+html.mst-dream #stqa_floating_panel .fa-repeat::before { --mst-ic: var(--mst-ic-repeat); }
+html.mst-dream #stqa_floating_panel .fa-language::before { --mst-ic: var(--mst-ic-languages); }
+html.mst-dream #stqa_floating_panel .fa-star::before { --mst-ic: var(--mst-ic-star); }
+html.mst-dream #stqa_floating_panel .fa-user::before { --mst-ic: var(--mst-ic-user); }
+html.mst-dream #stqa_floating_panel .fa-user-pen::before { --mst-ic: var(--mst-ic-user-pen); }
+html.mst-dream #stqa_floating_panel .fa-plus::before { --mst-ic: var(--mst-ic-plus); }
+html.mst-dream #stqa_floating_panel .fa-pen::before { --mst-ic: var(--mst-ic-pencil); }
+html.mst-dream #stqa_floating_panel .fa-link::before { --mst-ic: var(--mst-ic-link); }
+html.mst-dream #stqa_floating_panel .fa-xmark::before { --mst-ic: var(--mst-ic-x); }
+html.mst-dream #stqa_floating_panel .fa-ellipsis::before { --mst-ic: var(--mst-ic-ellipsis); }
+html.mst-dream #stqa_floating_panel .fa-bars::before { --mst-ic: var(--mst-ic-menu); }
+html.mst-dream #stqa_floating_panel .fa-wand-magic-sparkles::before { --mst-ic: var(--mst-ic-wand-sparkles); }
+html.mst-dream #stqa_floating_panel .fa-message::before { --mst-ic: var(--mst-ic-message-square); }
+html.mst-dream #stqa_floating_panel .fa-comment::before { --mst-ic: var(--mst-ic-message-square); }
+html.mst-dream #stqa_floating_panel .fa-comments::before { --mst-ic: var(--mst-ic-messages-square); }
+html.mst-dream #stqa_floating_panel .fa-bolt::before { --mst-ic: var(--mst-ic-zap); }
+html.mst-dream #stqa_floating_panel .fa-arrow-right::before { --mst-ic: var(--mst-ic-arrow-right); }
+html.mst-dream #stqa_floating_panel .fa-arrow-up::before { --mst-ic: var(--mst-ic-arrow-up); }
+html.mst-dream #stqa_floating_panel .fa-image::before { --mst-ic: var(--mst-ic-image); }
+html.mst-dream #stqa_floating_panel .fa-palette::before { --mst-ic: var(--mst-ic-palette); }
+html.mst-dream #stqa_floating_panel .fa-globe::before { --mst-ic: var(--mst-ic-globe); }
+html.mst-dream #stqa_floating_panel .fa-robot::before { --mst-ic: var(--mst-ic-bot); }
+html.mst-dream #stqa_floating_panel .fa-puzzle-piece::before { --mst-ic: var(--mst-ic-puzzle); }
+html.mst-dream #stqa_floating_panel .fa-sliders::before { --mst-ic: var(--mst-ic-sliders-horizontal); }
+html.mst-dream #stqa_floating_panel .fa-file-lines::before { --mst-ic: var(--mst-ic-file-text); }
+html.mst-dream #stqa_floating_panel .fa-clock::before { --mst-ic: var(--mst-ic-clock); }
+html.mst-dream #stqa_floating_panel .fa-heart::before { --mst-ic: var(--mst-ic-heart); }
+html.mst-dream #stqa_floating_panel .fa-book::before { --mst-ic: var(--mst-ic-book); }
+html.mst-dream #stqa_floating_panel .fa-square::before { --mst-ic: var(--mst-ic-square); }
