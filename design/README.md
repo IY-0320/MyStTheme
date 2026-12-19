@@ -75,7 +75,7 @@
   - 풍선: st-balloon-blue / -lilac / -pink (17), st-balloon-pink-round, st-balloon-bunch (33), st-copier-balloon (29)
   - 통째 풍선 (33, 9-2차에 다시 땀): st-balloon-floor-pink / -rose / -green / -blue, 세 개 다발 st-balloon-trio
   - 주의: st-float-ring, st-balloon-pink·-lilac·-blue, st-balloon-bunch는 가장자리가 잘려 있음(사용자: 어색함). 쓸 때 잘린 쪽이 보이지 않게 하거나 쓰지 않기
-  - 커튼 천막 (31): st-curtain-tent(통째), 나눈 조각 st-curtain-top / -left / -right, 레이스 주름 띠 st-curtain-valance(어두운 구멍은 분홍으로 메움)
+  - 커튼 천막 (31): st-curtain-tent(통째), 나눈 조각 st-curtain-top / -left / -right, 레이스 주름 띠 st-curtain-valance(어두운 구멍은 분홍으로 메움, 무늬가 고른 조각 + 좌우 뒤집은 조각을 붙여 이음새 없이 반복)
   - 그 밖의 소품: st-cat 10, st-crt 15, st-fluff 20, st-star 20, st-tv 20, st-teaset 14, st-mailbox 32, st-float-ring 35, st-moon (출처 기록 없음)
 - `tx-*`: 질감 (tx-tv-static 34, TV 화면 지직임)
 - 누끼는 rembg(u2net·isnet·birefnet)로 땄어요. 가장자리에 분홍·하늘 테두리가 남은 것도 있어요.
