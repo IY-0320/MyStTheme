@@ -719,6 +719,12 @@ html.mst-dream.mst-tuck #chat {
     max-height: none !important;
 }
 
+/* The pushed-down input still counts in the outer frame's scroll size, so #sheld (overflow: auto)
+   would get its own scrollbar and the chat would get narrower: the lines re-wrap (user 2026-12-19). */
+html.mst-dream.mst-tuck #sheld {
+    overflow: hidden !important;
+}
+
 html.mst-dream.mst-tuck #form_sheld {
     margin-bottom: calc(-1 * var(--mst-tuck-h, 0px));
     animation: mst-tuck-down 0.22s ease-out;

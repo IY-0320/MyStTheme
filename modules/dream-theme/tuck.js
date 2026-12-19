@@ -1,16 +1,11 @@
-// Dreamcore theme: tap the chat to tuck the bottom away (user 2026-12-19: "our own way").
+// Dreamcore theme: a tap outside the input tucks the bottom away (user 2026-12-19: "our own way").
 //
-// A tap anywhere on the chat (a message or the empty space, but not a button, a link or a
-// menu) slides the input and the row of round buttons down, leaving a thin handle at the
-// bottom; the chat grows into the freed room. Tapping the handle or the chat again brings
-// them back. Nothing happens while the keyboard or the dial is open, when the tap only closed
-// a drawer or a menu, or when text is being selected. The option tapHide turns it off.
+// A tap anywhere on the chat (a message, a button in it, or the empty space) slides the input
+// and the row of round buttons down, leaving a thin handle at the bottom; the chat grows into
+// the freed room. Only the handle (or focusing the text box) brings them back. Taps on the
+// quick replies, the dial, the preset panel, drawers, the side panel or popups never tuck,
+// and nothing happens while one of those or the keyboard is open. The option tapHide turns it off.
 
-// Things inside the chat that do their own job when tapped.
-const SKIP = 'button, a, input, textarea, select, label, summary, details, [contenteditable="true"], [role="button"], '
-    + '.menu_button, .mes_button, .mes_buttons, .extraMesButtons, .mes_edit_buttons, .swipe_left, .swipe_right, '
-    + '.swipes-counter, .avatar, .mes_img_container, .mes_reasoning_actions, .interactable, .fa-solid, .fa-regular, '
-    + '#show_more_messages, .code-copy, #toast-container, .popup, dialog';
 const HANDLE = 14;
 
 /** The on-screen keyboard is up (kb.js keeps its height in --mst-kb; else the visual viewport shrinks). */
@@ -22,7 +17,7 @@ function keyboardUp() {
 
 /** A tap that counts: on the chat or on the bare background around it. */
 function onChat(t, chat) {
-    if (chat.contains(t)) return !t.closest(SKIP);
+    if (chat.contains(t)) return !t.closest('#toast-container, .popup, dialog');
     return t === document.body || t === document.documentElement
         || t.id === 'sheld' || t.id === 'bg1' || t.id === 'bg_custom';
 }
@@ -48,6 +43,8 @@ export function startTuck(ctx) {
         const stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
         if (on) root.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
         root.classList.toggle('mst-tuck', on);
+        const sheld = document.getElementById('sheld');
+        if (sheld) sheld.scrollTop = 0;
         root.classList.toggle('mst-untuck', !on);
         clearTimeout(untuckTimer);
         if (!on) untuckTimer = setTimeout(() => root.classList.remove('mst-untuck'), 300);
@@ -80,7 +77,7 @@ export function startTuck(ctx) {
         // A long press that selected words is not a tap.
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed && String(sel).trim()) return;
-        set(!root.classList.contains('mst-tuck'));
+        set(true);
     });
 
     // Bring it back whenever it is needed: typing, a new chat.

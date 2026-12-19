@@ -76,6 +76,7 @@ async function run(browser) {
     await openChat(page);
     await page.waitForTimeout(1500);
     const a = await state(page);
+    const aw = await page.evaluate(() => Math.round(document.querySelector('#chat .last_mes').getBoundingClientRect().width));
     // empty space: the chat's top-left padding area below the last message
     const empty = await page.evaluate(() => {
         const chat = document.getElementById('chat');
@@ -104,10 +105,15 @@ async function run(browser) {
     check('0.1.79: a tap on a message tucks too', (await state(page)).tuck);
     await page.mouse.click(mb.x + 20, mb.y + 10);
     await page.waitForTimeout(400);
-    check('a second tap on the message brings it back', !(await state(page)).tuck);
-    await page.evaluate(() => { const b = document.querySelector('#chat .mes[mesid="2"] .mes_button, #chat .mes[mesid="2"] .mes_edit'); if (b) b.click(); });
+    check('0.1.80: a second tap stays tucked (only the handle brings it back)', (await state(page)).tuck);
+    const widths = await page.evaluate(() => { const s = document.getElementById('sheld'); return { w: Math.round(document.querySelector('#chat .last_mes').getBoundingClientRect().width), over: s.scrollHeight > s.clientHeight, ov: getComputedStyle(s).overflowY }; });
+    check('0.1.80: tucked, the outer frame has no scrollbar and bubbles keep their width', widths.w === aw && widths.ov === 'hidden', JSON.stringify([aw, widths]));
+    await page.click('#mst-tuck-handle');
+    await page.waitForTimeout(400);
+    check('the handle brings it back', !(await state(page)).tuck);
+    const qrIn = await page.evaluate(() => { const p = document.querySelector('#form_sheld [class*="qr"], #form_sheld [id*="qr"]'); if (!p) return 'none'; p.dispatchEvent(new MouseEvent('click', { bubbles: true })); return p.id || p.className; });
     await page.waitForTimeout(300);
-    check('a message button does not tuck', !(await state(page)).tuck);
+    check('a tap inside the input area (QR panel lives there) does not tuck', !(await state(page)).tuck, qrIn);
     await page.keyboard.press('Escape').catch(() => {});
     await page.mouse.click(empty.x, empty.y);
     await page.waitForTimeout(400);
