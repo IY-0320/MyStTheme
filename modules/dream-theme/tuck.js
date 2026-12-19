@@ -37,13 +37,17 @@ export function startTuck(ctx) {
 
     let busyAtDown = false;
     let untuckTimer = 0;
+    let tapTimer = 0;
+    const sheld = document.getElementById('sheld');
+    // A message (or its reasoning) is open for editing: never tuck then (user 2026-12-19: a
+    // triple tap opens the editor, and tucking under it pushed the bubble off the screen).
+    const editing = () => !!chat.querySelector('.edit_textarea, .reasoning_edit_textarea');
 
     function set(on) {
         if (on === root.classList.contains('mst-tuck')) return;
         const stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
         if (on) root.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
         root.classList.toggle('mst-tuck', on);
-        const sheld = document.getElementById('sheld');
         if (sheld) sheld.scrollTop = 0;
         root.classList.toggle('mst-untuck', !on);
         clearTimeout(untuckTimer);
@@ -52,6 +56,7 @@ export function startTuck(ctx) {
     }
     ctx.cleanup(() => {
         clearTimeout(untuckTimer);
+        clearTimeout(tapTimer);
         root.classList.remove('mst-tuck', 'mst-untuck');
         root.style.removeProperty('--mst-tuck-h');
     });
@@ -77,11 +82,23 @@ export function startTuck(ctx) {
         // A long press that selected words is not a tap.
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed && String(sel).trim()) return;
-        set(true);
+        if (editing()) return;
+        // Wait a moment: a double or triple tap (the editor) is not a tap to tuck.
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { if (!editing()) set(true); }, 400);
     });
 
-    // Bring it back whenever it is needed: typing, a new chat.
-    ctx.listen(document, 'focusin', (e) => { if (form.contains(e.target)) set(false); });
+    // Bring it back whenever it is needed: typing (in the input or in a message editor), a new chat.
+    ctx.listen(document, 'focusin', (e) => {
+        const t = e.target;
+        if (form.contains(t)) { set(false); return; }
+        if (t instanceof Element && chat.contains(t) && t.matches('textarea, input, [contenteditable="true"]')) {
+            clearTimeout(tapTimer);
+            set(false);
+        }
+    });
+    // Focusing a box can scroll the outer frame even with overflow hidden: keep it in place while tucked.
+    if (sheld) ctx.listen(sheld, 'scroll', () => { if (root.classList.contains('mst-tuck') && sheld.scrollTop) sheld.scrollTop = 0; });
     ctx.on(ctx.st().eventTypes.CHAT_CHANGED, () => set(false));
     return { reset: () => set(false) };
 }
