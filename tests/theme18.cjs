@@ -146,11 +146,16 @@ async function run(browser) {
         const r = d.querySelector('.mes_reasoning');
         const sum = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
         const btn = getComputedStyle(d.querySelector('.mes_reasoning_copy'));
-        return { bar: sum.backgroundImage, h: parseFloat(sum.height), cap: getComputedStyle(d.querySelector('.mes_reasoning_header_title'), '::before').content, btn: btn.borderRadius + ' ' + btn.width, pad: getComputedStyle(r).paddingTop };
+        const open = { sum: sum.backgroundImage, sky: getComputedStyle(r, '::before').backgroundImage, pad: parseFloat(getComputedStyle(r).paddingTop), btn: btn.backgroundImage + ' ' + btn.borderTopWidth };
+        d.open = false;
+        const s2 = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
+        const closed = { bar: s2.backgroundImage, h: parseFloat(s2.height), border: s2.borderBottomWidth, mask: s2.maskImage || s2.webkitMaskImage };
+        d.open = true;
+        return { open, closed, cap: getComputedStyle(d.querySelector('.mes_reasoning_header_title'), '::before').content };
     });
     await page.waitForTimeout(600);
     await shot(page, 't18-reasoning');
-    check('reasoning: a thin night-sky strip with DREAMING, round glass buttons', !!rs && /rs-strip/.test(rs.bar) && /linear-gradient/.test(rs.bar) && rs.h < 60 && /DREAMING/.test(rs.cap) && rs.btn === '50% 28px' && parseFloat(rs.pad) < 20, JSON.stringify(rs));
+    check('reasoning: folded = rimless fading night strip; open = big sky panel, quiet buttons', !!rs && /rs-strip/.test(rs.closed.bar) && rs.closed.h < 60 && rs.closed.border === '0px' && /gradient/.test(rs.closed.mask) && rs.open.sum === 'none' && /rs-moonsky/.test(rs.open.sky) && rs.open.pad > 90 && rs.open.btn === 'none 0px' && /DREAMING/.test(rs.cap), JSON.stringify(rs));
     await page.evaluate(() => { document.getElementById('mst-test-rs').open = false; });
     await page.waitForTimeout(300);
     await shot(page, 't18-reasoning-closed');

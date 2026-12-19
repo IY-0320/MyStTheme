@@ -618,9 +618,9 @@ html.mst-dream #send_textarea.mst-dc-nohint::placeholder {
 }
 
 /* Reasoning ("Thought for …"), sample 1 "behind the curtain", reshaped (user 2026-12-19):
-   the summary is a thin strip of the moonlit night sky, dark at the top and fading to light below,
-   with "▶ DREAMING… · <time>" and the arrow in it; the copy / edit buttons sit as small glass dots
-   at its right end. Opened, the thoughts hang right under the strip. */
+   folded, the summary is a thin strip of the moonlit night sky that fades away downwards (no rim);
+   opened, the 0.1.79 look: a panel with the big moonlit sky at its top, the summary words and
+   quiet white buttons lying on that sky. */
 html.mst-dream #chat .mes_reasoning_details {
     width: 100%;
     margin: 4px 0 10px;
@@ -628,19 +628,18 @@ html.mst-dream #chat .mes_reasoning_details {
 
 html.mst-dream #chat .mes_reasoning_details .mes_reasoning_summary {
     position: relative;
+    z-index: 1;
     margin: 0;
     min-height: 44px;
     padding: 0 8px 0 14px;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 8px;
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
-    border-radius: 14px;
-    background:
-        linear-gradient(180deg, rgba(246, 243, 251, 0) 12%, rgba(246, 243, 251, 0.35) 55%, rgba(246, 243, 251, 0.9) 100%),
-        url("img/rs-strip.webp") right center / auto 100% no-repeat,
-        #0B0A14;
-    box-shadow: 2px 1px 0 rgba(156, 200, 230, 0.55), -2px -1px 0 rgba(235, 160, 188, 0.55), 0 4px 14px rgba(74, 78, 106, 0.12);
+    gap: 6px;
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    background: url("img/rs-strip.webp") right center / auto 100% no-repeat, #0B0A14;
+    -webkit-mask: linear-gradient(#000 45%, transparent);
+    mask: linear-gradient(#000 45%, transparent);
     overflow: hidden;
 }
 
@@ -649,9 +648,11 @@ html.mst-dream #chat .mes_reasoning_details:not([open]) .mes_reasoning_summary {
     padding-right: 50px;
 }
 
+/* opened: the summary has no strip of its own, it lies on the panel's sky */
 html.mst-dream #chat .mes_reasoning_details[open] .mes_reasoning_summary {
-    border-radius: 14px 14px 0 0;
-    border-bottom: 0;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
 }
 
 html.mst-dream #chat .mes_reasoning_header_block {
@@ -704,47 +705,47 @@ html.mst-dream #chat .mes_reasoning_details:not([open]) .mes_reasoning_arrow {
     transform: rotate(180deg);
 }
 
-/* copy, edit, collapse-all (and the edit-mode check / bin / cross) */
+/* copy, edit, collapse-all (and the edit-mode check / bin / cross): quiet white marks on the sky */
 html.mst-dream #chat .mes_reasoning_actions {
     flex: none;
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 2px;
     align-items: center;
     margin: 0;
 }
 
 html.mst-dream #chat .mes_reasoning_actions .mes_button,
 html.mst-dream #chat .mes_reasoning_actions .menu_button {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     min-width: 0;
     margin: 0;
     padding: 0;
     line-height: 26px;
     text-align: center;
+    border: 0;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    background: rgba(255, 255, 255, 0.62);
-    box-shadow: 1px 1px 0 rgba(156, 200, 230, 0.6), -1px -1px 0 rgba(235, 160, 188, 0.6);
-    color: #6E5FA8;
+    background: none;
+    box-shadow: none;
+    color: rgba(240, 236, 250, 0.7);
     font-size: 11px;
+    text-shadow: 0 0 5px rgba(43, 40, 64, 0.9);
     opacity: 1;
     filter: none;
 }
 
 html.mst-dream #chat .mes_reasoning_actions .mes_button:active,
 html.mst-dream #chat .mes_reasoning_actions .menu_button:active {
-    transform: scale(0.92);
-    background: rgba(255, 255, 255, 0.9);
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.15);
 }
 
 html.mst-dream #chat .mes_reasoning {
     position: relative;
-    margin: 0;
-    padding: 12px 16px 14px;
+    margin: -44px 0 0;
+    padding: 100px 16px 14px;
     border: 1.5px solid rgba(255, 255, 255, 0.95);
-    border-top: 0;
-    border-radius: 0 0 16px 16px;
+    border-radius: 18px;
     overflow: hidden;
     background-color: rgba(246, 243, 251, 0.92);
     box-shadow: 2px 1px 0 rgba(156, 200, 230, 0.55), -2px -1px 0 rgba(235, 160, 188, 0.55), 0 6px 18px rgba(74, 78, 106, 0.1);
@@ -753,6 +754,24 @@ html.mst-dream #chat .mes_reasoning {
     font-style: italic;
     line-height: 1.65;
     text-shadow: 0 0 6px rgba(201, 194, 242, 0.9);
+}
+
+html.mst-dream #chat .mes_reasoning::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 112px;
+    background: url("img/rs-moonsky.webp") center 30% / cover;
+    -webkit-mask: linear-gradient(#000 55%, transparent);
+    mask: linear-gradient(#000 55%, transparent);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+html.mst-dream #chat .mes_reasoning > * {
+    position: relative;
 }
 
 /* ---------- tap to tuck the bottom away (tuck.js) ---------- */
