@@ -25,7 +25,7 @@ const setModules = (page, map) => page.evaluate(async ({ map, BASE }) => {
     for (const rec of Object.values(mods)) rec.enabled = false;
     for (const [id, on] of Object.entries(map)) mods[id].enabled = on;
     // 0.1.78: the bottom bar fades until touched and the first tap only shows it; these checks press it directly
-    if (mods['dream-theme']) { mods['dream-theme'].options ??= {}; mods['dream-theme'].options.tapHide = false; }
+    if (mods['dream-theme']) { mods['dream-theme'].options ??= {}; mods['dream-theme'].options.tapHide = false; mods['dream-theme'].options.dcPlace = 'inside'; } // 0.1.95: these checks are for the tap-to-show ⋯
     c.saveSettingsDebounced();
     const loader = await import(`${BASE}/core/loader.js`);
     await loader.syncModules();

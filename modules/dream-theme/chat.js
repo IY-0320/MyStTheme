@@ -12,7 +12,7 @@
 
 // Parts of a bubble that keep their own tap (the ⋯ does not show for them).
 const OWN_TAP = [
-    '.mes_edit_buttons', '.swipe_left', '.swipe_right', '.swipes-counter', '.mst-dc-more', '.avatar',
+    '.mes_edit_buttons', '.swipe_left', '.swipe_right', '.swipes-counter', '.mst-dc-more', '.mst-dc-pins', '.avatar',
     'textarea', 'input', 'select', 'button', 'a', 'summary', '.mes_img', '.mes_media_wrapper img', '[contenteditable="true"]',
 ].join(',');
 
@@ -43,6 +43,19 @@ function iconClasses(btn) {
 function labelOf(btn) {
     return (btn.getAttribute('title') || btn.dataset.tooltip || btn.getAttribute('aria-label') || btn.textContent || '').split('\n')[0].trim();
 }
+
+/** Buttons that can be taken out of the ⋯ menu and set beside it (option dcPins); each presses SillyTavern's own. */
+const PINS = {
+    edit: { icon: 'fa-solid fa-pencil', label: '고치기', sel: '.mes_edit' },
+    copy: { icon: 'fa-solid fa-copy', label: '복사', sel: '.mes_copy' },
+    translate: { icon: 'fa-solid fa-language', label: '번역', sel: '.mes_translate' },
+    image: { icon: 'fa-solid fa-paintbrush', label: '그림 만들기', sel: '.sd_message_gen' },
+    narrate: { icon: 'fa-solid fa-bullhorn', label: '읽어 주기', sel: '.mes_narrate' },
+    hide: { icon: 'fa-solid fa-eye', label: '프롬프트에서 빼기/넣기', sel: '.mes_hide, .mes_unhide' },
+    checkpoint: { icon: 'fa-solid fa-flag-checkered', label: '체크포인트', sel: '.mes_create_bookmark' },
+    branch: { icon: 'fa-solid fa-code-branch', label: '분기', sel: '.mes_create_branch' },
+    delete: { icon: 'fa-solid fa-xmark', label: '지우기', sel: null },
+};
 
 function isEditing(mes) {
     return !!mes.querySelector('#curEditTextarea');
@@ -152,10 +165,49 @@ export function startChat(ctx) {
         more.title = '메뉴';
         mes.appendChild(more);
     }
-    const addAll = () => chat.querySelectorAll(':scope > .mes').forEach(addMore);
+    /* ---------- buttons taken out of the ⋯ (option dcPins) ---------- */
+    const pinKeys = () => (Array.isArray(ctx.options.dcPins) ? ctx.options.dcPins : []).filter((k) => PINS[k]);
+    let pinHtml = '';
+    const makePinHtml = () => {
+        pinHtml = pinKeys().map((k) => `<div class="mst-dc-pin ${PINS[k].icon}${k === 'delete' ? ' mst-dc-danger' : ''}" data-pin="${k}" title="${PINS[k].label}"></div>`).join('');
+    };
+    makePinHtml();
+    function addPins(mes) {
+        mes.querySelector(':scope > .mst-dc-pins')?.remove();
+        if (!pinHtml) return;
+        const box = document.createElement('div');
+        box.className = 'mst-dc-pins';
+        box.innerHTML = pinHtml;
+        mes.appendChild(box);
+    }
+    const addAll = () => chat.querySelectorAll(':scope > .mes').forEach((m) => { addMore(m); addPins(m); });
     addAll();
+    hooks.syncPins = () => {
+        makePinHtml();
+        chat.querySelectorAll(':scope > .mes').forEach(addPins);
+    };
+    ctx.cleanup(() => chat.querySelectorAll('.mst-dc-pins').forEach((el) => el.remove()));
+    ctx.listen(chat, 'click', (e) => {
+        const pin = e.target.closest('.mst-dc-pin');
+        if (!pin) return;
+        e.stopPropagation();
+        const mes = pin.closest('.mes');
+        if (!mes || isEditing(mes)) return;
+        try {
+            if (pin.dataset.pin === 'delete') {
+                const out = deleteMes(mes);
+                if (out?.catch) out.catch((err) => ctx.log.error('Delete failed', err));
+                return;
+            }
+            const target = pinTarget(mes, pin.dataset.pin);
+            if (target) press(target);
+            else toastr.info('이 메시지에서는 지금 쓸 수 없어요.');
+        } catch (err) {
+            ctx.log.error('Pin action failed', err);
+        }
+    });
     ctx.observe(chat, (records) => {
-        for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains('mes')) addMore(n);
+        for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains('mes')) { addMore(n); addPins(n); }
     }, { childList: true });
     ctx.cleanup(() => chat.querySelectorAll('.mst-dc-more').forEach(el => el.remove()));
 
@@ -235,6 +287,25 @@ export function startChat(ctx) {
         return list;
     }
 
+    /** Delete the message (or, with several swipes, let SillyTavern ask: this swipe or the whole message). */
+    function deleteMes(mes) {
+        const id = Number(mes.getAttribute('mesid'));
+        const msg = st().chat?.[id];
+        if (!msg) return;
+        const swipes = Array.isArray(msg.swipes) ? msg.swipes.length : 0;
+        return st().deleteMessage(id, swipes > 1 ? (msg.swipe_id ?? 0) : undefined, true);
+    }
+
+    /** SillyTavern's own button for a pin that this bubble really shows now (eye: the hide or the unhide one). */
+    function pinTarget(mes, key) {
+        const sel = PINS[key]?.sel;
+        if (!sel) return null;
+        mes.classList.add('mst-dc-probe');
+        const el = [...mes.querySelectorAll(sel)].find((b) => b.getClientRects().length > 0) ?? null;
+        mes.classList.remove('mst-dc-probe');
+        return el;
+    }
+
     function openMenu(mes, x, y) {
         closeMenu();
         if (!mes || isEditing(mes)) return;
@@ -256,8 +327,8 @@ export function startChat(ctx) {
         items.push('hr');
         const swipes = Array.isArray(msg.swipes) ? msg.swipes.length : 0;
         items.push({
-            icon: 'fa-solid fa-trash-can', label: swipes > 1 ? '지우기 (이 스와이프 또는 메시지)' : '지우기', danger: true,
-            run: () => st().deleteMessage(id, swipes > 1 ? (msg.swipe_id ?? 0) : undefined, true),
+            icon: 'fa-solid fa-xmark', label: swipes > 1 ? '지우기 (이 스와이프 또는 메시지)' : '지우기', danger: true,
+            run: () => deleteMes(mes),
         });
 
         shadeEl = document.createElement('div');

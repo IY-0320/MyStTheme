@@ -95,11 +95,14 @@ function applyOptions(ctx) {
     root.toggle('mst-dream-in1', ctx.options.inputRows === 'single');
     root.toggle('mst-dream-nodeco', ctx.options.weirdDeco === false);
     root.toggle('mst-dream-nosend', ctx.options.sendBtn === false);
+    root.toggle('mst-dc-gap', ctx.options.dcPlace !== 'inside');
 }
 
 // The keyboard part can be switched on and off on its own: it runs with its own
 // cleanup list so turning the option off undoes only that part.
 let kbPart = null;
+// the chat screen's hooks (chat.js), for options that rebuild its buttons
+let chatApi = null;
 
 function syncKeyboard(ctx) {
     if (ctx.options.kbStable && !kbPart) {
@@ -215,6 +218,7 @@ export async function enable(ctx) {
     }
 
     const chat = startChat(ctx);
+    chatApi = chat;
     startTuck(ctx);
     const side = startSide(ctx);
     const quick = startQuick(ctx);
@@ -253,6 +257,7 @@ export function onOptionChange(ctx, key) {
     if (key === 'tapHide') {
         if (ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck', 'mst-untuck');
     }
+    if (key === 'dcPins') chatApi?.hooks?.syncPins?.();
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);
 }

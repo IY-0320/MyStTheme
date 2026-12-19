@@ -191,6 +191,78 @@ html.mst-dream #chat .mes.mst-dc-show .mst-dc-more {
     background: rgba(238, 232, 246, 0.9);
 }
 
+/* Buttons taken out of the ⋯ (option dcPins): a small row to the left of the ⋯, shown with it. */
+html.mst-dream .mst-dc-pins {
+    position: absolute;
+    right: 42px;
+    top: 6px;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.mst-dream .mst-dc-pin {
+    width: 30px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    color: var(--mst-text-dim);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+html.mst-dream .mst-dc-pin.mst-dc-danger {
+    font-size: 14px;
+}
+
+/* the eye shows crossed out on a message left out of the prompt */
+html.mst-dream #chat .mes[is_system="true"] .mst-dc-pin[data-pin="hide"]::before {
+    content: "\f070";
+}
+
+html.mst-dream #chat .mes.mst-dc-show .mst-dc-pins {
+    opacity: 0.75;
+    pointer-events: auto;
+}
+
+html.mst-dream .mst-dc-pin:active,
+html.mst-dream .mst-dc-more:active {
+    background: rgba(212, 201, 234, 0.55);
+}
+
+/* Option "메시지 사이" (root .mst-dc-gap, the default): more room between messages, and the ⋯ (with the
+   taken-out buttons) sits in that room above the bubble's right end, always shown (user 2026-12-19). */
+html.mst-dream.mst-dc-gap #chat .mes {
+    margin-top: 32px;
+}
+
+html.mst-dream.mst-dc-gap .mst-dc-more,
+html.mst-dream.mst-dc-gap .mst-dc-pins {
+    top: -31px;
+    opacity: 0.75;
+    pointer-events: auto;
+}
+
+html.mst-dream.mst-dc-gap .mst-dc-more {
+    right: 4px;
+    background: rgba(238, 232, 246, 0.9);
+}
+
+html.mst-dream.mst-dc-gap .mst-dc-pins {
+    right: 38px;
+}
+
+html.mst-dream.mst-dc-gap .mst-dc-pin {
+    background: rgba(238, 232, 246, 0.75);
+}
+
+html.mst-dream #chat .mes.mst-dc-editing .mst-dc-pins {
+    display: none;
+}
+
 /* .mst-dc-editing: chat.js, while the message's edit box is open (not .mes:has(#curEditTextarea), see lobby.css) */
 html.mst-dream #chat .mes.mst-dc-editing .mst-dc-more {
     display: none;
