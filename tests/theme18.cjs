@@ -144,12 +144,18 @@ async function run(browser) {
         host.before(d);
         const chat = document.getElementById('chat'); chat.scrollTop = chat.scrollHeight;
         const r = d.querySelector('.mes_reasoning');
-        const door = getComputedStyle(d.querySelector('.mes_reasoning_header_title'), '::before').backgroundImage;
-        return { door, sky: getComputedStyle(r, '::before').backgroundImage, cap: getComputedStyle(r, '::after').content, pad: getComputedStyle(r).paddingTop };
+        const sum = getComputedStyle(d.querySelector('.mes_reasoning_summary'));
+        const btn = getComputedStyle(d.querySelector('.mes_reasoning_copy'));
+        return { bar: sum.backgroundImage, h: parseFloat(sum.height), cap: getComputedStyle(d.querySelector('.mes_reasoning_header_title'), '::before').content, btn: btn.borderRadius + ' ' + btn.width, pad: getComputedStyle(r).paddingTop };
     });
     await page.waitForTimeout(600);
     await shot(page, 't18-reasoning');
-    check('reasoning: door on the pill, moon sky and DREAMING caption', !!rs && /rs-door/.test(rs.door) && /rs-moonsky/.test(rs.sky) && /DREAMING/.test(rs.cap) && parseFloat(rs.pad) > 90, JSON.stringify(rs));
+    check('reasoning: a thin night-sky strip with DREAMING, round glass buttons', !!rs && /rs-strip/.test(rs.bar) && /linear-gradient/.test(rs.bar) && rs.h < 60 && /DREAMING/.test(rs.cap) && rs.btn === '50% 28px' && parseFloat(rs.pad) < 20, JSON.stringify(rs));
+    await page.evaluate(() => { document.getElementById('mst-test-rs').open = false; });
+    await page.waitForTimeout(300);
+    await shot(page, 't18-reasoning-closed');
+    const arrow = await page.evaluate(() => { const a = document.querySelector('#mst-test-rs .mes_reasoning_arrow').getBoundingClientRect(); const b = document.querySelector('#mst-test-rs .mes_reasoning_summary').getBoundingClientRect(); return a.width > 0 && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; });
+    check('folded: the arrow shows inside the strip', arrow);
     check('no page errors', errors.length === 0, errors.join(' | '));
     await context.close();
 }
