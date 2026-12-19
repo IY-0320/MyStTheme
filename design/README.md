@@ -75,7 +75,7 @@
   - 풍선: st-balloon-blue / -lilac / -pink (17), st-balloon-pink-round, st-balloon-bunch (33), st-copier-balloon (29)
   - 통째 풍선 (33, 9-2차에 다시 땀): st-balloon-floor-pink / -rose / -green / -blue, 세 개 다발 st-balloon-trio
   - 주의: st-float-ring, st-balloon-pink·-lilac·-blue, st-balloon-bunch는 가장자리가 잘려 있음(사용자: 어색함). 쓸 때 잘린 쪽이 보이지 않게 하거나 쓰지 않기
-  - 커튼 천막 (31): st-curtain-tent(통째), 나눈 조각 st-curtain-top / -left / -right (st-curtain-lace는 화질이 나빠 안 씀)
+  - 커튼 천막 (31): st-curtain-tent(통째), 나눈 조각 st-curtain-top / -left / -right, 레이스 주름 띠 st-curtain-valance(어두운 구멍은 분홍으로 메움)
   - 그 밖의 소품: st-cat 10, st-crt 15, st-fluff 20, st-star 20, st-tv 20, st-teaset 14, st-mailbox 32, st-float-ring 35, st-moon (출처 기록 없음)
 - `tx-*`: 질감 (tx-tv-static 34, TV 화면 지직임)
 - 누끼는 rembg(u2net·isnet·birefnet)로 땄어요. 가장자리에 분홍·하늘 테두리가 남은 것도 있어요.
@@ -102,6 +102,7 @@ AS-Chat, AS-ChatClosed, AS-Lobby, AS-Presets, AS-QuickReply, AS-Shortcuts, AS-To
 | 9-2 | 사용자: 잘린 누끼가 어색함 → 33번 레퍼 바닥 풍선을 통째로 다시 땀(st-balloon-floor-pink/-rose/-green/-blue), 그 풍선으로 세 개짜리 다발(st-balloon-trio)을 만듦. 수영장 튜브는 레퍼에서부터 잘려 있어서 뺌. 말풍선은 글리치(분홍·하늘 겹선, 이름 겹침·끊김, 날짜 색 번짐)를 빼고 연보라 선 + 안쪽 흰 선만 남김. 대신 메모창에 글리치(창 겹그림자, 제목·글씨 색 번짐, 가는 줄무늬). | 답 기다리는 중 |
 | 9-3 | (경고 알림창은 사용자 "너무 맘에 들어, 끝!" → 확정) 사용자: 알림창을 풍선·별 말고 다른 누끼로 더 꾸미기, 경고는 음산하고 무섭게. 알림 = 우체통 + 작은 집, 오류 = 구름 위 문 + 옛날 모니터, 완료 = 티파티 테이블 + 풍선 다발, 경고 = 어두운 보라 바탕에 지지직 화면 결, 눈 달린 검은 고양이 + 사다리 문, 제목은 붉게 번지는 글씨, ( ⊙ _ ⊙ ). | 답 기다리는 중 |
 | 9-4 | 사용자: 누끼가 다 같은 자리, 2개뿐 → 알림·오류·완료에 누끼 4~5개씩 여기저기(한 겹에 그림 여러 장을 겹쳐 그려서 가볍게). 알림 = 우체통·작은 집·구름·달·웃는 별, 오류 = 구름 위 문(오른쪽 아래)·옛날 모니터·분홍 풍선·물음표 문·구름, 완료 = 티파티(왼쪽 아래)·풍선 다발·분홍 집·구름·연두 풍선. "우산을 접자" 인용 = 31번 레퍼의 구름 커튼 천막(새 누끼 st-curtain-top/-left/-right, 통째 st-curtain-tent) | 답 기다리는 중 |
+| 9-5 | 사용자: 커튼 칸 "헐 이거 예뻐!!! 구름 빼고 레이스 더 추가" → 구름 전부 뺌, 위에 레이스 주름 띠(st-curtain-valance, 가로로 이어 붙임), 양옆 커튼 두 겹 | 답 기다리는 중 |
 
 ## 새 자료를 받으면
 
