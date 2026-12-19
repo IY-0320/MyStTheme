@@ -207,6 +207,11 @@ async function run(browser) {
     check('0.1.84: right after coming back the screen height holds, then is measured once', during === held && after === '700px', JSON.stringify([held, during, after]));
     await page.setViewportSize({ width: 384, height: 790 });
     await page.waitForTimeout(400);
+    const bars = await page.evaluate(() => {
+        const els = [document.getElementById('chat'), document.getElementById('sheld'), document.querySelector('#extensions_settings'), document.querySelector('.drawer-content')].filter(Boolean);
+        return els.map((e) => getComputedStyle(e).scrollbarWidth);
+    });
+    check('0.1.86: no scrollbars in the chat or the windows', bars.length > 0 && bars.every((b) => b === 'none'), JSON.stringify(bars));
     check('no page errors', errors.length === 0, errors.join(' | '));
     await context.close();
 }

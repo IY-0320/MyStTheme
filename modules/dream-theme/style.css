@@ -25,6 +25,20 @@
 @import url('icons.css');
 @import url('deco9.css');
 
+/* No scrollbars anywhere while the theme is on (user 2026-12-19): SillyTavern styles them, so on a
+   phone they take room, and a window got narrower (its lines re-wrapped) once its bar appeared.
+   Scrolling with the finger still works. */
+html.mst-dream,
+html.mst-dream * {
+    scrollbar-width: none !important;
+}
+
+html.mst-dream ::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+}
+
 /* ---------- 1. colors ---------- */
 html.mst-dream {
     --SmartThemeBodyColor: #3A4560 !important;
