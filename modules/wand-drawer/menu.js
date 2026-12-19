@@ -95,13 +95,14 @@ export function press(key, at) {
     if (!root || !item) return false;
     const html = document.documentElement;
     if (at) {
-        html.style.setProperty('--mst-wd-px', '0px');
-        html.style.setProperty('--mst-wd-py', '0px');
+        // the place goes on the menu itself: a variable changed on <html> restyles the whole page
+        root.style.setProperty('--mst-wd-px', '0px');
+        root.style.setProperty('--mst-wd-py', '0px');
         html.classList.add('mst-wd-probe');
         const m = root.getBoundingClientRect();
         const r = item.el.getBoundingClientRect();
-        html.style.setProperty('--mst-wd-px', `${Math.round(at.left - (r.left - m.left))}px`);
-        html.style.setProperty('--mst-wd-py', `${Math.round(at.top - (r.top - m.top))}px`);
+        root.style.setProperty('--mst-wd-px', `${Math.round(at.left - (r.left - m.left))}px`);
+        root.style.setProperty('--mst-wd-py', `${Math.round(at.top - (r.top - m.top))}px`);
     }
     try {
         item.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
@@ -115,6 +116,6 @@ export function press(key, at) {
 export function endProbe() {
     const html = document.documentElement;
     html.classList.remove('mst-wd-probe');
-    html.style.removeProperty('--mst-wd-px');
-    html.style.removeProperty('--mst-wd-py');
+    menuEl()?.style.removeProperty('--mst-wd-px');
+    menuEl()?.style.removeProperty('--mst-wd-py');
 }

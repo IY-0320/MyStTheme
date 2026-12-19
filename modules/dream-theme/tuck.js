@@ -8,9 +8,9 @@
 
 const HANDLE = 14;
 
-/** The on-screen keyboard is up (kb.js keeps its height in --mst-kb; else the visual viewport shrinks). */
+/** The on-screen keyboard is up (kb.js keeps its height in html[data-mst-kb]; else the visual viewport shrinks). */
 function keyboardUp() {
-    const kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mst-kb')) || 0;
+    const kb = Number(document.documentElement.dataset.mstKb) || 0;
     const vv = window.visualViewport;
     return kb > 60 || (!!vv && window.innerHeight - vv.height > 120);
 }
@@ -46,7 +46,8 @@ export function startTuck(ctx) {
     function set(on) {
         if (on === root.classList.contains('mst-tuck')) return;
         const stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
-        if (on) root.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
+        // on the input box itself: a variable changed on <html> restyles the whole page
+        if (on) form.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
         root.classList.toggle('mst-tuck', on);
         if (sheld) sheld.scrollTop = 0;
         root.classList.toggle('mst-untuck', !on);
@@ -58,7 +59,7 @@ export function startTuck(ctx) {
         clearTimeout(untuckTimer);
         clearTimeout(tapTimer);
         root.classList.remove('mst-tuck', 'mst-untuck');
-        root.style.removeProperty('--mst-tuck-h');
+        form.style.removeProperty('--mst-tuck-h');
     });
 
     // Whether something (a drawer, a menu, the keyboard) was open when the finger went down:

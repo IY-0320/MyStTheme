@@ -271,12 +271,23 @@ export async function mountPanel(env) {
 
     refreshAll();
     refreshLog();
+    // While the panel is folded, log lines and resizes (the phone keyboard sends many) only mark it
+    // stale; it catches up when it is opened.
+    const icon = root.querySelector('.inline-drawer-icon');
+    const isOpen = () => !!icon?.classList.contains('up');
+    let staleSummary = false;
+    let staleLog = false;
     onModuleState((id) => {
         refreshModule(id);
-        refreshSummary();
+        if (isOpen()) refreshSummary(); else staleSummary = true;
     });
-    onLog(() => refreshLog());
-    window.addEventListener('resize', () => refreshSummary(), { passive: true });
+    onLog(() => { if (isOpen()) refreshLog(); else staleLog = true; });
+    window.addEventListener('resize', () => { if (isOpen()) refreshSummary(); else staleSummary = true; }, { passive: true });
+    root.querySelector('.inline-drawer-toggle')?.addEventListener('click', () => setTimeout(() => {
+        if (!isOpen()) return;
+        if (staleSummary) { staleSummary = false; refreshSummary(); }
+        if (staleLog) { staleLog = false; refreshLog(); }
+    }));
 
     // Module switches, device chips, options
     root.addEventListener('change', (event) => {

@@ -102,7 +102,7 @@ const look = (page) => page.evaluate(() => {
         vw: window.innerWidth,
         cls: document.documentElement.className,
         appH: document.documentElement.style.getPropertyValue('--mst-app-h'),
-        kb: document.documentElement.style.getPropertyValue('--mst-kb'),
+        kb: document.getElementById('form_sheld').style.getPropertyValue('--mst-kb'),
     };
 });
 
@@ -128,7 +128,7 @@ async function run(browser) {
     let L = await look(page);
     check('three bubbles', L.mesCount === 3, String(L.mesCount));
     check('a ⋯ in every bubble', L.moreCount === L.mesCount, `${L.moreCount}/${L.mesCount}`);
-    check('rounded bubble', L.radius === '18px', L.radius);
+    check('ruled band bubble, no rounded box (0.1.87)', L.radius === '0px', L.radius);
     check('no big picture by the bubble', L.avatar === 'none', L.avatar);
     check('SillyTavern message icons hidden', L.mesButtons === 'none', L.mesButtons);
     check('my bubble starts further right', L.userLeft > L.botLeft + 20, `${L.userLeft} vs ${L.botLeft}`);

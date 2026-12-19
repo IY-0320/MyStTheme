@@ -16,6 +16,8 @@ function typing() {
     return a.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|color|file|image)$/i.test(a.type);
 }
 
+const kbTargets = () => ['form_sheld', 'chat'].map((id) => document.getElementById(id)).filter(Boolean);
+
 export function startKeyboard(ctx) {
     const root = document.documentElement;
     const vv = window.visualViewport;
@@ -41,7 +43,10 @@ export function startKeyboard(ctx) {
         if (next === kb) return;
         const stick = chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
         kb = next;
-        root.style.setProperty('--mst-kb', `${kb}px`);
+        // Only the two boxes that move get the height (a non-inherited property, chat.css): changing it on
+        // <html> restyled the whole page on every frame of the keyboard animation.
+        for (const el of kbTargets()) el.style.setProperty('--mst-kb', `${kb}px`);
+        root.dataset.mstKb = String(kb);
         if (stick) chat.scrollTop = chat.scrollHeight;
     }
     const later = () => {
@@ -55,7 +60,8 @@ export function startKeyboard(ctx) {
         cancelAnimationFrame(frame);
         clearTimeout(holdTimer);
         root.style.removeProperty('--mst-app-h');
-        root.style.removeProperty('--mst-kb');
+        for (const el of kbTargets()) el.style.removeProperty('--mst-kb');
+        delete root.dataset.mstKb;
     });
 
     if (vv) {

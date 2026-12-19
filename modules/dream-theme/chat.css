@@ -518,6 +518,13 @@ html.mst-dream :is(#leftSendForm, #rightSendForm) img {
 
 /* ---------- 5. stable height + keyboard ---------- */
 
+/* kb.js sets this on #form_sheld and #chat only; not inherited, so a change restyles just those two */
+@property --mst-kb {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
 html.mst-dream.mst-dream-kb body {
     height: var(--mst-app-h) !important;
 }
