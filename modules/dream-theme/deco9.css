@@ -3,13 +3,39 @@
  * inside bubbles), cut-outs must be whole (no cropped edges), my quotes = balloons, bot quotes = curtain tent.
  * Cut-outs: design/cutouts (refs 10, 14, 15, 16, 17, 20, 31, 32, 33), resized copies in img/. */
 
-/* ---------- bubbles: one clean lavender line with an inner white line, nothing seen double ---------- */
+/* ---------- bubbles: ruled lines, not boxes (user 2026-12-19, drawn on a screenshot) ----------
+ * No rounded box and no side lines: a lavender line runs across the whole chat above and below each
+ * message, so two lines (=) sit between messages. The pale fill is a band of the same width. */
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes {
+    --mst-band: rgba(255, 255, 255, 0.55);
+    isolation: isolate;
+    border-radius: 0;
+    border-color: transparent;
+    background-color: transparent !important;
+    box-shadow: none;
+}
+
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"] {
+    --mst-band: rgba(240, 234, 250, 0.62);
+}
 
 html.mst-dream:not(.mst-dream-nodeco) #chat .mes::before {
-    border-color: #D4C9EA;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+    inset: -1px -12px;
+    border: 0;
+    border-top: 1.5px solid #D4C9EA;
+    border-bottom: 1.5px solid #D4C9EA;
+    border-radius: 0;
+    background: var(--mst-band);
+    z-index: -1;
+    box-shadow: none;
     filter: none;
     animation: none !important;
+}
+
+/* my messages start further in (margin-left 40px): their lines still reach the left edge */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"]::before {
+    left: -40px;
 }
 
 /* only the names in the chat; the name under the side picture keeps its glitch (user 2026-12-19) */
@@ -22,20 +48,9 @@ html.mst-dream:not(.mst-dream-nodeco) #chat .mes .timestamp {
     text-shadow: none !important;
 }
 
-/* my bubble: a pink balloon tied to the top left corner and a small yellow star on the top right */
-html.mst-dream:not(.mst-dream-nodeco) #chat .mes[is_user="true"]::after {
-    content: "";
-    position: absolute;
-    left: -14px;
-    right: 10px;
-    top: -18px;
-    height: 46px;
-    background:
-        url("img/st-balloon-pink-round.webp") left top / 30px auto no-repeat,
-        url("img/star-y.webp") right 4px top 6px / 16px auto no-repeat;
-    pointer-events: none;
-    animation: none;
-    z-index: 2;
+/* no stickers on the bubbles themselves (balloon, star, corner cloud) */
+html.mst-dream:not(.mst-dream-nodeco) #chat .mes::after {
+    content: none !important;
 }
 
 /* ---------- quotes ---------- */

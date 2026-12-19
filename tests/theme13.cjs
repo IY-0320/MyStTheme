@@ -70,6 +70,8 @@ const look = (page) => page.evaluate(() => {
         timeSize: st(time).fontSize + '|' + st(time).color,
         wave: !!document.querySelector('#mst-wc-defs #mst-wc-wave') && /mst-wc-wave/.test(st(document.querySelector('.mst-dream-arch')).filter),
         stickers: [0, 1, 2, 3].map(after),
+        stickerOn: [0, 1, 2, 3].map((id) => st(document.querySelector(`#chat .mes[mesid="${id}"]`), '::after').content),
+        band: (() => { const b = st(m, '::before'); return [b.backgroundColor, b.borderTopWidth, b.borderBottomWidth, b.borderLeftWidth, b.borderTopLeftRadius, b.left].join('|'); })(),
         nameClip: name.webkitBackgroundClip || name.backgroundClip, nameBg: name.backgroundImage.slice(0, 30), nameFilter: name.filter,
         timeFont: st(time).fontFamily, timeCut: time.scrollWidth > time.clientWidth + 1,
         q: st(m.querySelector('.mes_text q')).textShadow, em: st(m.querySelector('.mes_text em')).textShadow,
@@ -107,10 +109,9 @@ async function run(browser) {
     await page.waitForTimeout(300);
     await shot(page, 't13-deco');
     if (SHOTS) { const b = await page.locator('#chat .mes[mesid="2"]').boundingBox(); await page.screenshot({ path: path.join(SHOTS, 't13-mes.png'), clip: { x: 0, y: Math.max(0, b.y - 16), width: 412, height: Math.min(b.height + 30, 700) } }); }
-    check('on by default: see-through bubble with a plain outline (no glitch, 0.1.77)', /rgba\(255, 255, 255, 0\.55\)/.test(on.bg) && /^1(\.5)?px\|none/.test(on.rim), JSON.stringify([on.bg, on.rim]));
+    check('0.1.87: no box; a see-through band with ruled lines above and below, across the chat, no glitch', on.bg === 'rgba(0, 0, 0, 0)' && /^rgba\(255, 255, 255, 0\.55\)\|1(\.5)?px\|1(\.5)?px\|0px\|0px\|-12px$/.test(on.band) && /\|none/.test(on.rim), JSON.stringify([on.bg, on.band, on.rim]));
     check('static and haze over the chat, scan band only in the background; arch wobbles', on.over === 'block,block,block' && on.wave, JSON.stringify([on.over, on.wave]));
-    check('character bubbles get a cloud photo, the user bubble a balloon and a star', on.stickers[0].includes('img/cloud') && on.stickers[2].includes('img/cloud') && on.stickers[1].includes('st-balloon-pink-round') && on.stickers[1].includes('star-y'), JSON.stringify(on.stickers.map((x) => x.slice(-20))));
-    check('clouds take turns', on.stickers[2] !== on.stickers[3]);
+    check('0.1.87: no stickers on the bubbles (no balloon, star or corner cloud)', on.stickerOn.every((c) => c === 'none'), JSON.stringify(on.stickerOn));
     check('no photo pieces in the chat scene', on.pieces === 0, String(on.pieces));
     check('name: violet letters with grain, not seen double (0.1.77)', on.nameClip.includes('text') && on.nameBg.startsWith('url("data:image/svg') && on.nameFilter === 'none', JSON.stringify([on.nameClip, on.nameBg, on.nameFilter]));
     check('time: camcorder letters, not cut off', /VT323/.test(on.timeFont) && !on.timeCut, JSON.stringify([on.timeFont, on.timeCut]));
