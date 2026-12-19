@@ -148,6 +148,7 @@ function panelHtml({ device, safe, version }) {
         <div class="inline-drawer">
             <div class="inline-drawer-toggle inline-drawer-header">
                 <b>MyStTheme</b>
+                ${version ? `<small class="mst-head-ver">v${esc(version)}</small>` : ''}
                 <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
             </div>
             <div class="inline-drawer-content">

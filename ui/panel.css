@@ -8,10 +8,18 @@
     --mst-muted: var(--mst-text-dim);
 }
 
-#mst-settings .inline-drawer-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mst-gap);
+/* Spacing between the blocks with margins, not flex gap: SillyTavern opens and closes the drawer by
+   setting display itself, and a display here kept it open from the start with the arrow pointing
+   the wrong way (user 2026-12-19). */
+#mst-settings .inline-drawer-content > * + * {
+    margin-top: var(--mst-gap);
+}
+
+#mst-settings .mst-head-ver {
+    margin-left: 6px;
+    font-size: 10px;
+    opacity: 0.6;
+    align-self: center;
 }
 
 /* iOS Safari zooms into inputs with a font smaller than 16px. */
