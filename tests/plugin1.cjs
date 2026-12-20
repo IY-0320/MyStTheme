@@ -1,4 +1,5 @@
 // MST server plugin 0.1.0 (server-plugin/mst): SillyTavern's start cover is the dream pool from the first
+// (0.1.106) the start screen pictures come inside splash.css since 0.1.98 (data URIs), so the picture check accepts those too.
 // frame, the "Initializing…" window shows no logo or words, the extension draws no late pool any more, and
 // the extension switches the plugin's start screen with the dream theme. Needs the plugin installed in the
 // test SillyTavern (server-plugin/install.sh) and enableServerPlugins: true. Phone (S22 Ultra), slowed CPU.
@@ -45,7 +46,7 @@ async function watchStart(page, tag) {
             window.mstStart.push({
                 t: Math.round(performance.now() - t0),
                 pre: !!pre,
-                bg: cs ? cs.backgroundColor + '|' + /arch\.webp/.test(cs.backgroundImage) + '|' + cs.backdropFilter : '',
+                bg: cs ? cs.backgroundColor + '|' + /arch\.webp|data:image\/webp/.test(cs.backgroundImage) + '|' + cs.backdropFilter : '',
                 kao: pre ? getComputedStyle(pre, '::before').content : '',
                 loader: !!loader,
                 words: msg ? getComputedStyle(msg).fontSize + '|' + getComputedStyle(msg, '::after').content : '',

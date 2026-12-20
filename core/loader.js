@@ -1,6 +1,7 @@
 // Module loader. Decides which modules should run on this device, imports only
 // those, and starts / stops them when settings change.
 
+import { bootMarks } from './boot-mark.js';
 import { MODULES, getModuleMeta } from './registry.js';
 import { getModuleRecord } from './settings.js';
 import { createContext } from './context.js';
@@ -25,6 +26,11 @@ const listeners = new Set();
 /** @type {{ baseUrl: string, device: any, safe: boolean }} */
 let env = null;
 let syncing = Promise.resolve();
+// Convenience modules wait until SillyTavern is ready (user 2026-12-20: starting them while SillyTavern
+// switched its extensions on one by one kept those waiting). Speed and look modules start right away,
+// so they can act on the first screen. A module can ask to start early with `early: true`.
+let holdLater = true;
+const startsLater = (meta) => meta.category === 'convenience' && !meta.early;
 
 function setState(id, patch) {
     const next = { ...states.get(id), ...patch };
@@ -73,6 +79,7 @@ function loadCss(meta) {
 
 async function start(meta) {
     setState(meta.id, { status: 'loading', error: undefined });
+    const t0 = performance.now();
     let ctx = null;
     let link = null;
     try {
@@ -85,6 +92,7 @@ async function start(meta) {
         ctx = createContext(meta, { baseUrl: env.baseUrl, device: env.device });
         await mod.enable(ctx);
         setState(meta.id, { status: 'on', mod, ctx, link });
+        bootMarks.modules.push({ id: meta.id, start: t0, end: performance.now() });
         log.info(`${meta.id} on`);
     } catch (error) {
         log.error(`${meta.id} failed to start`, error);
@@ -116,11 +124,15 @@ async function runSync() {
     for (const meta of MODULES) {
         const state = states.get(meta.id);
         const want = shouldRun(meta.id);
-        if (want && (state.status === 'off' || state.status === 'error')) {
+        if (want && holdLater && startsLater(meta) && state.status === 'off') {
+            setState(meta.id, { status: 'loading', error: undefined });
+        } else if (want && (state.status === 'off' || state.status === 'error' || (state.status === 'loading' && !holdLater && !state.mod))) {
             await start(meta);
         } else if (want && state.status === 'needs-reload') {
             // Switched back on before the reload: it never stopped.
             setState(meta.id, { status: 'on' });
+        } else if (!want && state.status === 'loading' && !state.mod) {
+            setState(meta.id, { status: 'off' }); // was waiting to start, switched off meanwhile
         } else if (!want && state.status === 'on') {
             await stop(meta);
         }
@@ -134,6 +146,13 @@ async function runSync() {
 export function syncModules() {
     syncing = syncing.then(runSync, runSync);
     return syncing;
+}
+
+/** SillyTavern is ready and its first screen drawn: start the convenience modules too. */
+export function releaseLaterModules() {
+    if (!holdLater) return syncing;
+    holdLater = false;
+    return syncModules();
 }
 
 /** Restart a running module (e.g. after an option change it has no handler for). */

@@ -5,7 +5,7 @@ import { captureGlobalErrors, createLogger } from './core/log.js';
 import { checkSafeMode, markBootStable } from './core/safe-mode.js';
 import { loadSettings, getSettings } from './core/settings.js';
 import { detectDevice, resolveKind, applyDeviceClasses, watchWidthClasses } from './core/device.js';
-import { initLoader, syncModules } from './core/loader.js';
+import { initLoader, syncModules, releaseLaterModules } from './core/loader.js';
 import { startBootMarks } from './core/boot-mark.js';
 
 const BASE_URL = new URL('./', import.meta.url).href;
@@ -49,6 +49,13 @@ async function main() {
             log.error('Settings panel failed to load', error);
         }
         await modulesStarted;
+        // convenience modules: once the first screen is drawn and the page is quiet
+        await new Promise((resolve) => {
+            const go = () => resolve();
+            if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1500 });
+            else setTimeout(go, 300);
+        });
+        await releaseLaterModules();
         if (!safe.active) markBootStable();
         if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
     });

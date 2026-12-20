@@ -218,6 +218,17 @@ export async function bootTimeReport() {
         out.push('  (켜진 뒤에 따로 하는 일은 빠져 있어요. 끈 확장은 안 나오고, MST보다 먼저 켜진 기본 확장 몇 개는 못 잴 수 있어요.)');
     }
 
+    // MST's own modules start one after another next to SillyTavern's extensions
+    const mods = bootMarks.modules.filter((m) => m.start <= (bootMarks.appReady || until) + 5000);
+    if (mods.length) {
+        const first = Math.min(...mods.map((m) => m.start)), last = Math.max(...mods.map((m) => m.end));
+        let cpu = 0;
+        for (const [st, d] of bootMarks.longTasks) cpu += Math.max(0, Math.min(last, st + d) - Math.max(first, st));
+        out.push('', `MST 기능 켜기: ${sec(first)} ~ ${sec(last)} (${mods.length}개${bootMarks.longTasks.length ? `, 그동안 폰이 바쁨 ${sec(cpu)}` : ''}). 오래 걸린 것:`);
+        [...mods].sort((a, b) => (b.end - b.start) - (a.end - a.start)).slice(0, 6)
+            .forEach((m) => out.push(`  ${m.id}: ${sec(m.end - m.start)}`));
+    }
+
     const ext = steps.get('ext');
     if (ext?.items.size) {
         out.push('', '확장별 파일 받은 폭 (첫 파일~마지막 파일, 나중에 불러오는 파일까지):');
