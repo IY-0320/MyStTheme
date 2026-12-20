@@ -16,7 +16,7 @@ const log = createLogger('panel');
 const TABS = [
     { key: 'convenience', name: '편의', icon: 'fa-wand-magic-sparkles' },
     { key: 'speed', name: '최적화', icon: 'fa-gauge-high' },
-    { key: 'look', name: '테마', icon: 'fa-palette' },
+    { key: 'look', name: '테마(β)', icon: 'fa-palette' },
     { key: 'tools', name: '도구', icon: 'fa-toolbox' },
 ];
 

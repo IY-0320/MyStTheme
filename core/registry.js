@@ -22,7 +22,7 @@
 //   export function onOptionChange(ctx, key) optional. Without it the module is restarted when an option changes.
 
 export const CATEGORIES = [
-    { key: 'look', name: '테마·꾸미기', icon: 'fa-palette' },
+    { key: 'look', name: '테마·꾸미기(β)', icon: 'fa-palette' },
     { key: 'speed', name: '최적화', icon: 'fa-gauge-high' },
     { key: 'convenience', name: '편의 기능', icon: 'fa-wand-magic-sparkles' },
     { key: 'test', name: '시험용', icon: 'fa-flask' },
