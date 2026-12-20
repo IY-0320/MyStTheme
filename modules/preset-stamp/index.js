@@ -19,8 +19,8 @@
 // a chat is opened.
 //
 // Showing it:
-// - press the AI name on a message: a short toast (rows chosen in "알림에 보일 것")
-// - stamp button in the message's "..." buttons: a panel (rows in "패널에 보일 것")
+// - press the AI name on a message: a short toast (rows chosen in "알림에 넣을 정보")
+// - stamp button in the message's "..." buttons: a panel (rows in "패널에 넣을 정보")
 //   with the toggles, the ones changed since the previous AI reply first
 // - optional mark in the name line when toggles changed since the previous reply
 //
@@ -40,11 +40,11 @@ export const ROWS = [
     ['endpoint', '엔드포인트'],
     ['preset', '프리셋'],
     ['templates', '텍스트 완성 템플릿'],
-    ['time', '생성 시작 시각'],
-    ['duration', '걸린 시간'],
-    ['tokens', '토큰 수'],
-    ['reasoning', '추론 세기'],
-    ['reasoning_time', '추론 시간'],
+    ['time', '답 시작 시각'],
+    ['duration', '답 받는 데 든 시간'],
+    ['tokens', '토큰 개수'],
+    ['reasoning', '추론 강도'],
+    ['reasoning_time', '추론에 든 시간'],
     ['toggles', '토글'],
     ['translation', '번역 모델'],
 ];
@@ -407,12 +407,12 @@ function infoRows(id, picked) {
         add('지시 템플릿', offText(stamp.instruct) || '(알 수 없음)');
         add('시스템 프롬프트', offText(stamp.sysprompt) || '(알 수 없음)');
     }
-    if (has('time') && stamp?.at) add('생성 시작', new Date(stamp.at).toLocaleString('ko-KR'));
-    if (has('duration')) add('걸린 시간', durationText(between(message.gen_started, message.gen_finished)));
+    if (has('time') && stamp?.at) add('답 시작', new Date(stamp.at).toLocaleString('ko-KR'));
+    if (has('duration')) add('든 시간', durationText(between(message.gen_started, message.gen_finished)));
     const tokens = extra.token_count > 0 ? extra.token_count : countedTokens(message);
-    if (has('tokens') && tokens > 0) add('토큰 수', Number(tokens).toLocaleString('ko-KR'));
-    if (has('reasoning') && stamp?.reasoning) add('추론 세기', EFFORT[stamp.reasoning] || stamp.reasoning);
-    if (has('reasoning_time')) add('추론 시간', durationText(extra.reasoning_duration));
+    if (has('tokens') && tokens > 0) add('토큰 개수', Number(tokens).toLocaleString('ko-KR'));
+    if (has('reasoning') && stamp?.reasoning) add('추론 강도', EFFORT[stamp.reasoning] || stamp.reasoning);
+    if (has('reasoning_time')) add('추론에 든 시간', durationText(extra.reasoning_duration));
     const diff = stamp ? toggleDiff(previousAiStamp(c.chat, id), stamp) : null;
     if (has('toggles') && Array.isArray(stamp?.toggles)) add('토글', togglesLine(stamp, diff));
     const tr = extra.display_text ? extra[TRANSLATION_KEY] : null;

@@ -38,7 +38,7 @@ const BTN = 'mst-pr-btn';
 function makeBtn() {
     const b = document.createElement('div');
     b.className = `mes_button ${BTN} fa-solid fa-arrows-rotate interactable`;
-    b.title = '문단 재생성';
+    b.title = '문단만 다시 쓰기';
     b.tabIndex = 0;
     return b;
 }
@@ -70,7 +70,7 @@ function onDocClick(e) {
         e.stopPropagation();
         const id = Number(b.closest('.mes')?.getAttribute('mesid'));
         if (id !== lastReplyId()) {
-            toast()?.info('문단 재생성은 마지막 답에서만 할 수 있어요');
+            toast()?.info('문단만 다시 쓰기는 마지막 답에서만 할 수 있어요');
             return;
         }
         openFor(id, []);
@@ -130,7 +130,7 @@ function showSelBtn(rect) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'mst-pr-selbtn';
-        b.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i><span>문단 재생성</span>';
+        b.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i><span>문단만 다시 쓰기</span>';
         // phones drop the selection as the button is pressed: remember it was pressed
         b.addEventListener('pointerdown', () => { s.pressingSel = true; });
         document.body.append(b);
@@ -207,7 +207,7 @@ function openFor(id, nums) {
     const win = document.createElement('div');
     win.className = 'mst-pr';
     win.setAttribute('role', 'dialog');
-    win.setAttribute('aria-label', '문단 재생성');
+    win.setAttribute('aria-label', '문단만 다시 쓰기');
     document.body.append(win);
     s.win = win;
     win.addEventListener('click', onWinClick);
@@ -266,7 +266,7 @@ function paint() {
     </div>` : '';
     const pname = preset();
     s.win.innerHTML = `<div class="mst-pr-head" data-drag>
-            <i class="fa-solid fa-arrows-rotate"></i><strong>문단 재생성</strong><span class="mst-pr-grow"></span>
+            <i class="fa-solid fa-arrows-rotate"></i><strong>문단만 다시 쓰기</strong><span class="mst-pr-grow"></span>
             <button type="button" class="mst-pr-icon fa-solid fa-xmark" data-act="close" title="닫기"></button>
         </div>
         <div class="mst-pr-picks">
@@ -277,7 +277,7 @@ function paint() {
         </div>
         <div class="mst-pr-list">${paras}</div>
         ${o.error ? `<div class="mst-pr-error">${esc(o.error)}</div>` : ''}
-        <input type="text" class="mst-pr-wish" data-field="wish" placeholder="더 바라는 점 (적지 않아도 괜찮아요)" value="${esc(o.wish)}" autocomplete="off" enterkeyhint="send"${o.busy ? ' disabled' : ''}>
+        <input type="text" class="mst-pr-wish" data-field="wish" placeholder="이렇게 바꿔 줘 (비워 둬도 돼요)" value="${esc(o.wish)}" autocomplete="off" enterkeyhint="send"${o.busy ? ' disabled' : ''}>
         <div class="mst-pr-foot">
             <small>문단 ${o.picked.size}/${count} 선택</small>${nav}<span class="mst-pr-grow"></span>
             <span class="mst-pr-acts">${cand && !o.busy ? '<button type="button" class="mst-pr-btn2" data-act="put"><i class="fa-solid fa-check"></i>넣기</button>' : ''}
@@ -438,7 +438,7 @@ async function regenerate() {
     const o = s.open;
     if (!o || o.busy || !o.picked.size) return;
     if (R.generating()) {
-        toast()?.info('답을 받는 중에는 문단 재생성을 할 수 없어요. 다 받은 뒤에 눌러 주세요.');
+        toast()?.info('답을 받는 중에는 문단만 다시 쓰기를 할 수 없어요. 다 받은 뒤에 눌러 주세요.');
         return;
     }
     if (stale(o)) {

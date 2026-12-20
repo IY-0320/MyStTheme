@@ -39,6 +39,7 @@
 - 0.1.62: 세로창 탭 **유령 터치** 고침 (사용자 승인): 손을 뗄 때(pointerup) 세로창을 열면 0.7초 안의 다음 click 하나를 document 캡처 단계에서 막음(탭 자체 click은 통과). 0.1.57부터 그 click이 새로 열린 세로창의 '캐릭터' 바로가기를 눌러 캐릭터 서랍이 같이 열렸음. 열림 판단은 side.open이 아니라 html의 mst-side-open으로. theme17에 터치 확인 추가.
 - 0.1.63: **MST 서버 플러그인 1단계 = 첫 로딩 화면** (사용자 "플러그인 계획대로 진행해!"). `server-plugin/mst/`(index.mjs·splash.css) + `server-plugin/install.sh`(터묵스 한 줄 설치 `curl -fsSL https://raw.githubusercontent.com/iy-0320/MyStTheme/main/server-plugin/install.sh | bash`, 지우기는 `| bash -s -- remove`. 실리태번 폴더 찾기(~/SillyTavern 등, ST_DIR로 지정), plugins/mst에 파일 받기, config.yaml 백업 뒤 enableServerPlugins: true. **저장소가 공개 + main에 있어야** 받아짐). 플러그인은 실리태번 요청 순서를 건드리지 않고, 시작할 때 `data/_css/user.css` 맨 위에 `@import url("/api/plugins/mst/splash.css")` 두 줄만 넣음(user.css는 실리태번 첫 화면 `<head>`에서 바로 불림). splash.css = 실리태번 시작 덮개 `#preloader`를 꿈속 수영장(구름·아치·물·카오모지·"물 아래로 내려가는 중")으로, 위에 뜨는 "초기화 중…" 창은 투명·로고 숨김·글 = "물결이 잦아들면 들어갈게"·톱니(fa-spin)는 돌지 않는 가는 막대로·나갈 때 흐림 없앰. `core/plugin.js`: 확장이 드림 테마·로딩 화면 옵션을 보고 `/api/plugins/mst/splash`로 켜고 끔(테마가 켜져 있는데 이 기기에서 안 도는 경우 = PC는 건드리지 않음). 플러그인이 없으면 아무 일도 안 함. loading.js의 늦은 시작 수영장(0.7초 번쩍)은 뺌, 동네 로딩은 그대로. `tests/plugin1.cjs`(S22U·CPU 4배 느리게): 첫 순간부터 수영장, 초기화 창 글·로고·회전·흐림, 확장 수영장 안 나옴, 테마 끄면 원래 화면. theme15 시작 검사 바꿈.
 - 0.1.64: 사용자 폰에서 플러그인 설치·수영장 첫 화면 확인됨("수영장 화면 잘 나와!"). 사용자 요청 "카오모지도 접속할 때마다 다르게" → `modules/dream-theme/kaomoji.js`(24개, < > & " \ 없음) + 플러그인 index.mjs에 같은 목록, splash.css의 `__MST_KAOMOJI__`를 보낼 때마다 무작위로 바꿈(no-store). 동네 로딩도 열 때마다 다른 것(바로 전 것은 피함). 플러그인 0.1.1 — `core/plugin.js`가 깔린 플러그인이 옛 판이면 하루 한 번 "설치 명령을 한 번 더" 알림(파일 복사 설치라 저절로 안 바뀜). 플러그인 2단계 시작: **새 모듈 `paint-first` "메시지 먼저 그리기"**(속도, 모든 기기, 기본 켜짐, breeze srv:paint_first 대신 — 서버 없이 `ctx.wrap(eventSource,'emit')`): 신호 6개(CHAT_ID_CHANGED·MESSAGE_SWIPED·USER/CHARACTER_MESSAGE_RENDERED·MESSAGE_UPDATED·MORE_MESSAGES_LOADED)만 첫 처리기 전에 한 프레임 기다리고, 처리기들이 8ms 넘게 돌면 한 박자 쉼. 순서·하나씩 기다리기·오류 처리·autoFire는 원래 emit과 같게 다시 씀. 숨은 탭은 안 기다림. `tests/paint1.cjs`. 실리태번 채팅 열기는 메시지마다 신호를 안 보내서(printMessages) 긴 채팅 열기가 느려지지 않음.
+- 0.1.118: ① **속도 측정 켜고 끄기**: 도구 탭 '느린 곳 찾기' 맨 아래 칸(설정 MyStTheme.measure, 기본 켬). 끄면 index.js가 core/boot-mark.js·core/chat-mark.js를 아예 불러오지 않음(처음 켤 때 시간, 채팅 열기 시간, 확장별 '채팅 바뀜' 시간 모두). 바꾼 뒤 새로고침해야 적용(처음부터 재야 해서). 꺼져 있으면 '시작 시간 보기'·'채팅 열기 시간 보기'는 켜라는 안내만. 모듈별 켜는 시간은 core/loader.js의 moduleTimes로 옮김(loader가 boot-mark를 import 하지 않게). ② **요술봉 앱 서랍(wand-drawer) 없앰**(사용자: 안 씀). 드림 테마 도구판이 쓰던 요술봉 메뉴 읽기(menu.js)만 modules/dream-theme/wand-menu.js로 옮김. 설정에 남은 기록은 settings.js normalize에서 지움. tests/conv9.cjs 지움. ③ 사용자 결과(0.1.117): 서버 준비 1.1~1.3 → 0.9초, 확장 처리 1.2~1.4초 중 ST-memoria 0.6초(사용자가 잘 쓰는 확장, 그대로), 실리태번 본체 personas.js 0.6초(채팅 열 때마다 /api/avatars/get — 사용자: 0.5초면 그대로 둠).
 - 0.1.117: 사용자 채팅 열기 결과(17.42MB: 서버 준비 1.1~1.3초, 확장 처리 1.0~1.7초)에 맞춰 두 가지. ① **채팅 파일 빨리 받기**: 플러그인 0.1.8에 POST /chat-get·/group-chat-get. 실리태번 /api/chats/get은 파일 줄마다 JSON.parse 한 뒤 다시 통째로 stringify 해서 보내는데, 플러그인은 같은 길(아바타 이름에서 '.png' 한 번 뺀 폴더 + sanitize-filename(`${file_name}.jsonl`), 그룹은 groupChats + sanitize(`${id}.jsonl`))로 파일을 찾아 빈 줄 뺀 줄들을 '[' + join(',') + ']'로 그대로 보내고 X-MST-Lines에 줄 수. 이름에 / \ \0 .. 이 있거나, 폴더 밖이거나, 파일이 없거나 비면 409 → 확장은 원래 요청. 읽기만 함(쓰기 없음). sanitize-filename은 실리태번 node_modules에서 createRequire로; 없으면 기능 꺼짐(로그 'fast chat read off'). Cache-Control은 markPlain의 no-transform을 지우지 않게 덧붙임(처음엔 덮어써서 gzip 됐었음). 확장 request-diet 새 옵션 fastChat(기본 켬): POST /api/chats/get·/group/get(같은 주소, 쿼리 없음)을 플러그인으로 보내고, JSON.parse 되고 배열 길이 = X-MST-Lines이고 모두 객체일 때만 씀(아니면 원래 요청, 404면 그 뒤로 안 물어봄). 고장 줄 있는 파일은 parse 실패 → 원래 요청(실리태번은 고장 줄만 빼고 읽음). ② **확장별 '채팅 바뀜' 시간**: core/chat-mark.js startHandlerTiming — index.js main() 맨 앞(startBootMarks 옆)에서 core/patch.js wrap으로 eventSource.on/makeFirst/makeLast를 감싸 CHAT_CHANGED 처리기를 누가 달았는지 스택에서 이름(third-party 폴더 이름 / '기본: <이름>' / 'MST: <모듈>' / '실리태번 본체 (파일)'), MST 전에 달린 것은 '실리태번 본체·먼저 켜진 확장 (함수 이름)'. emit을 감싸 CHAT_CHANGED 때만 목록을 시간 재는 대리 함수로 잠깐 바꿔 원래 emit에 넘기고(emit이 바로 slice 함) 곧바로 원래 목록으로 되돌림 → removeListener 그대로 됨(시험). 보고 '확장들이 채팅 바뀜을 처리' 아래에 0.02초 넘는 것 상위 8개. 시험(tests/chatget1.cjs): 테스트 채팅 40개 모두 실리태번 답과 같음, 고장 줄·CRLF·그룹·이상한 이름 확인, 처리기 이름 나옴.
 - 0.1.116: 사용자 '채팅 열고 닫는 거 느려! 만들어줘' → 도구 탭 '느린 곳 찾기'에 **'채팅 열기 시간 보기'**. 새 core/chat-mark.js(index.js가 준비 뒤 startChatMarks): pointerdown 시각, PerformanceObserver(resource)로 /api/chats/get·save(그룹 포함) 시간·크기, #chat MutationObserver로 요청 뒤 첫 .mes, eventSource.makeFirst로 CHAT_CHANGED·CHAT_LOADED 시작, 그 뒤 두 프레임, longtask. 실리태번 순서: 저장 기다림 → clearChat → /api/chats/get → JSON → (saveChatConditional) loadItemizedPrompts → printMessages → CHAT_CHANGED(확장 처리기 차례로 await) → CHAT_LOADED. 보고(ui/speed-check.js chatOpenReport): 최근 5번, 단계 = 누른 뒤 요청까지(앞 채팅 저장 크기·시간)·서버 준비·받기(압축 여부)·폰이 읽고 준비·메시지 그리기·확장들 '채팅 바뀜' 처리·화면에 나오기·폰이 바쁨 + 최근 채팅 저장 5개. 시험(폰 CPU 4배, 300메시지 538KB): 모두 2.7~4.2초 = 읽기 0.9~1.3 + 그리기 0.9~1.7 + 확장들 0.7~1.0, 서버·받기 0초.
 - (결과) 사용자 결과(0.1.115 + 플러그인 0.1.7): **준비 끝 8.8초, 최근 3번 12.1/9.0/8.8 (가운데 9.0초) — 10초 아래 달성** (처음 21.2초). 설정 받기 2.7초 → 0.9초(같은 폰 안 압축 안 함 효과), JS-Slash-Runner 0.3초(버전 답 기억), 확장 켜기 모두 4.1초, 마무리 0.9초. '확장별 파일 받은 폭' MyStTheme 486KB(전 124~135KB) — 이 줄은 버튼 누를 때까지 나중에 불린 파일도 셈. 시험: css-editor의 CodeMirror는 시작·패널 열기로는 안 불리고 사용자 CSS 칸이 실제로 보일 때만 → 버그 아님.
@@ -328,7 +329,7 @@
   - 사용자 답: 1) 위쪽 막대 처음부터 숨김 + 다시 보이게 하는 옵션 2) 로비는 지금은 채팅 닫기 3) 설정 = 실리태번 사용자 설정(내 추천 — 막대를 숨기면 열 길이가 도구판뿐이라).
   - `modules/dream-theme/dial.js` + `dial.css`(style.css에서 @import): 다이얼 누르면 `#mst-dial`(body에 붙는 fixed 층, top/left 0 + 100vw × var(--mst-app-h, 100vh), fixTransform — 높이가 있는 상자라 안쪽은 bottom 써도 됨, z 4000). 덮개(연분홍 반투명, 누르면 닫힘) + 흰 반달(시안 좌표: 좌우 -40px, 바닥 -306px, 높이 560px 타원) + 버튼 7개(시안 390px 폰 자리: 가로 비율 0.054/0.131/0.292/0.5/0.708/0.869/0.946, 바닥에서 7/85/139/159/139/85/7px, 62px 원) + 가운데 90px "쓰기"(닫고 입력칸에 포커스). Esc·채팅 바뀜에도 닫힘. 다이얼이 실리태번 ≡ 메뉴를 열던 것(chat.js openStMenu)은 hooks.onDial이 없을 때만.
   - 버튼: 로비 = `#option_close_chat`, 서재 = `mst:char-shelf-open` 이벤트(캐릭터 목록 창 모듈이 켜져 있으면 그 창이 받아서 열고 detail.handled = true) 아니면 오른쪽 서랍 + `#rm_button_characters`, 프리셋·퀵리플 = side.runShortcut, 다시 = `#option_regenerate`, 설정 = `#user-settings-button` 서랍, 도구판 = 반달 위 도구판 켜고 끄기. 누르면 반달을 먼저 닫고 다음 프레임에 실행(실리태번 바깥 누름 닫기와 안 부딪히게).
-  - 도구판(`.mst-dial-tools`, 위 40px, 반달 위까지, 넘치면 스크롤): 찾기 칸(이름으로 걸러 맞는 묶음만), 묶음 4개를 열 때마다 새로 만듦 — 이 답변(대신 쓰기·이어서·지우기·토큰 확률), 이 대화(새 대화·대화 기록·책갈피·원래 대화로·저자 노트·CFG·단체로·대화 닫기 + ≡ 메뉴에 다른 확장이 넣은 줄), 마법봉(wand-drawer/menu.js의 readMenu/press를 가져다 씀 — 요술봉 메뉴 그대로), 설정(연결·AI 응답·서식·로어북·페르소나·배경·확장·사용자 설정·캐릭터 = 위 막대 서랍들의 .drawer-toggle 클릭). 책갈피·원래 대화로·단체로는 실리태번이 ≡ 메뉴를 열 때만 보이기를 정해서(bookmarks.js showBookmarksButtons) 같은 규칙으로 직접 판단(main_chat, 캐릭터 chat 있음, 그룹 아님).
+  - 도구판(`.mst-dial-tools`, 위 40px, 반달 위까지, 넘치면 스크롤): 찾기 칸(이름으로 걸러 맞는 묶음만), 묶음 4개를 열 때마다 새로 만듦 — 이 답변(대신 쓰기·이어서·지우기·토큰 확률), 이 대화(새 대화·대화 기록·책갈피·원래 대화로·저자 노트·CFG·단체로·대화 닫기 + ≡ 메뉴에 다른 확장이 넣은 줄), 마법봉(dream-theme/wand-menu.js의 readMenu/press를 씀 — 요술봉 메뉴 그대로), 설정(연결·AI 응답·서식·로어북·페르소나·배경·확장·사용자 설정·캐릭터 = 위 막대 서랍들의 .drawer-toggle 클릭). 책갈피·원래 대화로·단체로는 실리태번이 ≡ 메뉴를 열 때만 보이기를 정해서(bookmarks.js showBookmarksButtons) 같은 규칙으로 직접 판단(main_chat, 캐릭터 chat 있음, 그룹 아님).
   - 위 막대 숨김(html.mst-dream-notop, 옵션 topBar 기본 끔): #top-bar 숨김, #top-settings-holder 높이 0 + 그 안 .drawer-toggle(아이콘)만 숨김 — 서랍 내용(.drawer-content)은 그대로라 도구판에서 열림, #sheld top 0·높이 100dvh(키보드 모드면 --mst-app-h), 입력칸 요술봉 버튼 숨김(도구판 마법봉으로). 서랍은 실리태번처럼 바깥(위쪽 빈 줄)을 누르면 닫힘.
   - `tests/theme5.cjs`(폰): 막대·아이콘 숨김·채팅이 맨 위부터, 요술봉 숨김, 반달 열림(화면 전체), 버튼 7개 순서·호 모양·화면 안, 쓰기 가운데 아래, 도구판(반달 위, 묶음 4개, 원래 대화로는 갈래 채팅 아닐 땐 없음, 마법봉 = 요술봉 메뉴 줄 수), 찾기, 칩 → 서랍 열림·반달 닫힘, 설정·프리셋·서재(목록 창 끔/켬)·다시·쓰기·덮개 닫기, 옵션 켜면 막대 돌아옴, 로비 = 채팅 닫힘, 끄면 다 사라짐, 오류 없음. 통과. theme2의 다이얼 시험은 반달로 바꿈. theme1~4·conv10·smoke 통과.
 - **0.1.30** (사용자 신고 "답이 내 글에 들어감" 원인 찾음, 2026-12-17):
@@ -434,6 +435,7 @@
 디자인은 다시 하므로, **모양(예쁜지)은 디자인 다시 할 때 보고, 지금은 잘 보이는지·잘 눌리는지·버벅이지 않는지만** 보면 됨.
 
 **① 먼저 볼 것 (최근 고친 것)**
+- 0.1.118: 도구 탭 '속도 측정'을 껐다 켜고 새로고침 → 꺼져 있을 때 '시작 시간 보기'가 안내만 나오는지, 다시 켜면 재는지. 요술봉 메뉴가 원래대로 잘 열리는지.
 - 0.1.117: 터묵스에서 플러그인 설치 명령 다시 → 실리태번 껐다 켜기(터묵스에 'plugin 0.1.8 ready (… fast chat read on)') → 큰 채팅 두세 번 열고 닫기 → '채팅 열기 시간 보기' 결과 보내 주기(서버 준비 시간이 줄었는지, 어느 확장이 오래 걸리는지 이름이 나옴).
 - 0.1.116: 큰 채팅(16.85MB)을 두세 번 열고 닫은 뒤 '채팅 열기 시간 보기' 결과 보내 주기.
 - 0.1.115: '프롬프트 목록 가볍게'를 다시 켜고, 채팅을 연 상태에서 프리셋 창 토큰 숫자가 나오는지.
@@ -694,7 +696,7 @@
 | `modules/preset-folders/` | 프리셋 폴더 (C 편의 3차, logic.js = 계산, model.js = 자료·바꾸기·파일(이름 바꾸기·휴지통), index.js = 목록 창·버튼, detail.js = 자세히 보기 창) |
 | `tests/conv6.cjs` | 프리셋 폴더 점검 (시험 프리셋을 만들었다 지움) |
 | `modules/chat-files/` | 채팅 파일 창 정리 (C 편의 3차, archive.js = 보관함, index.js = 요청 지켜보기·창 꾸미기) |
-| `modules/wand-drawer/` | 요술봉 앱 서랍 (C 편의 3차, menu.js = 원래 목록 읽기·누르기, model.js = 자료·breeze 가져오기, index.js = 창·dock, edit.js = 편집) |
+| `modules/wand-drawer/` | (0.1.118에 없앰. 요술봉 메뉴 읽기는 `modules/dream-theme/wand-menu.js`) |
 | `modules/char-shelf/` | 캐릭터 목록 창 (C 편의 3차, data.js = 실리태번 자료·일, view.js = HTML, index.js = 창·화면 바꾸기, tags.js = 태그 일, editor.js = 편집 칸 빌려 오기, manage.js = 폴더 관리, card.js = 디스크립션 보기 창) |
 | `tests/conv12.cjs` | 디스크립션 보기 창 점검 |
 | `modules/para-regen/` | 문단 재생성 (text.js = 문단 나누기·지시·받은 글 읽기, request.js = 실리태번 프롬프트 + 보내기, index.js = 버튼·창·넣기) |
@@ -751,7 +753,7 @@
 | `tests/conv11.cjs` | 캐릭터 목록 창 2부 점검 (정보·편집·태그·고르기·폴더 관리) |
 | `core/search.js` | 초성·덜 친 글자 찾기 (프리셋 폴더·캐릭터 목록 창이 같이 씀) |
 | `tests/conv10.cjs` | 캐릭터 목록 창 1부 점검 (시험 캐릭터·그룹·태그를 만들었다 지움) |
-| `tests/conv9.cjs` | 요술봉 서랍 점검 (시험 줄 두 개를 목록에 넣음) |
+| `tests/conv9.cjs` | (0.1.118에 요술봉 서랍과 함께 지움) |
 | `tests/conv8.cjs` | 채팅 파일 창 정리 점검 (시험 채팅·보관 파일을 만들었다 지움, Seraphina 필요) |
 | `tests/conv7.cjs` | 프리셋 폴더 자세히 보기 창 점검 (시험 프리셋·휴지통 사본을 만들었다 지움) |
 | `tests/conv5.cjs` | 연결 프로필 목록 점검 (시험 프로필을 만들었다 지움) |
@@ -779,6 +781,8 @@
 - 모듈은 APP_READY 전에 바로 시작 (첫 채팅 그리기 전에 최적화가 걸리게). 설정 화면은 APP_READY 때.
 
 ## 4. 겪은 문제와 교훈
+
+- (0.1.118) tests/conv4.cjs가 '스와이프 1 패널' 다음 누르기에서 #loader(시작 화면 덮개, #preloader.mst-pre-held)가 눌림을 가로채 멈춤. 0.1.116에서도 똑같아서 이번 변경 탓 아님 — 시험 환경 쪽 문제로 보이며 아직 원인 모름.
 
 - (0.1.117) 플러그인 라우트에서 res.set('Cache-Control', …)을 하면 앞서 markPlain이 단 no-transform이 지워져 다시 gzip 됨 → 덧붙여야 함. 시험 보고의 '압축해서 4KB'로 알아챔.
 - (0.1.117) 실리태번 EventEmitter.emit은 처리기 목록을 맨 처음에 slice 하므로, 그 순간만 목록을 바꿔 끼우고 바로 되돌리면 처리기 하나하나 시간을 잴 수 있고 removeListener도 안 깨짐.

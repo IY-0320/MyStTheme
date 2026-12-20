@@ -2,7 +2,7 @@
 // (ms since the page started loading) and a bigger resource timing buffer so the report can see every
 // file SillyTavern fetched while starting. Nothing else runs; nothing is changed on the page.
 
-export const bootMarks = { mstStart: 0, appReady: 0, firstChat: 0, firstWhere: '', bufferFull: false, scripts: [], longTasks: [], modules: [] };
+export const bootMarks = { mstStart: 0, appReady: 0, firstChat: 0, firstWhere: '', bufferFull: false, scripts: [], longTasks: [] };
 
 export function startBootMarks() {
     bootMarks.mstStart = performance.now();

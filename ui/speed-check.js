@@ -267,7 +267,8 @@ export async function bootTimeReport() {
     }
 
     // MST's own modules start one after another next to SillyTavern's extensions
-    const mods = bootMarks.modules.filter((m) => m.start <= (bootMarks.appReady || until) + 5000);
+    const { moduleTimes } = await import('../core/loader.js');
+    const mods = moduleTimes.filter((m) => m.start <= (bootMarks.appReady || until) + 5000);
     if (mods.length) {
         const first = Math.min(...mods.map((m) => m.start)), last = Math.max(...mods.map((m) => m.end));
         let cpu = 0;

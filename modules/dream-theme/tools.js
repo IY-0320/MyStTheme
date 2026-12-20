@@ -8,7 +8,7 @@
 // Item keys stay the same between visits so a chosen shortcut can be found again:
 //   st:<≡ menu id>, wand:<wand menu key>, drawer:<top bar holder id>
 
-import { readMenu, press as pressWand } from '../wand-drawer/menu.js';
+import { readMenu, press as pressWand } from './wand-menu.js';
 
 // ≡ menu items: [id, label, group]
 export const ST_OPTIONS = [

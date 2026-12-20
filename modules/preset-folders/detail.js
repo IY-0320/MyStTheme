@@ -46,7 +46,7 @@ export function open(ctx, { name = null } = {}) {
     const win = document.createElement('div');
     win.className = 'mst-pfw';
     win.setAttribute('role', 'dialog');
-    win.setAttribute('aria-label', '프리셋 폴더');
+    win.setAttribute('aria-label', '프리셋 정리함');
     document.body.appendChild(win);
     w = {
         ctx, win, scope: ALL, openName: null, editFolder: false, selecting: false, checked: new Set(), query: '',
@@ -238,7 +238,7 @@ function topHtml() {
     const d = M.D();
     return `<div class="mst-pfw-top" data-frame="move">
         <span class="mst-pfw-handle" data-frame="height"></span>
-        <strong class="mst-pfw-title">프리셋 폴더</strong>
+        <strong class="mst-pfw-title">프리셋 정리함</strong>
         <div class="mst-pfw-views" role="group" aria-label="보기">
             <button type="button" class="mst-pfw-view" data-view="mine" aria-pressed="${d.view === 'mine'}">내 폴더</button>
             <button type="button" class="mst-pfw-view" data-view="name" aria-pressed="${d.view === 'name'}">이름별</button>
@@ -267,7 +267,7 @@ function headHtml(data) {
     }
     if (w.scope === DUP) {
         return `<div class="mst-pfw-head"><div class="mst-pfw-hline"><i class="fa-solid fa-clone"></i><b>같은 내용</b><small class="mst-pfw-count">${w.dups.length}묶음</small></div>
-            <div class="mst-pfw-memo">묶음마다 첫 것만 남기고 나머지를 골라 뒀어요.</div></div>`;
+            <div class="mst-pfw-memo">묶음에서 하나씩만 두고 나머지를 선택해 뒀어요.</div></div>`;
     }
     if (w.scope === ALL || w.scope === M.FAV || w.scope === M.LOOSE) {
         const label = w.scope === ALL ? '전체' : w.scope === M.FAV ? '즐겨찾기' : '폴더 밖';
@@ -351,7 +351,7 @@ function listHtml(data, cur) {
     let items = scopeItems(data);
     if (w.query.trim()) items = items.filter(M.matcher(w.query));
     if (!items.length) {
-        const why = w.query.trim() ? '맞는 프리셋이 없어요' : w.scope === M.FAV ? '별을 누르면 여기에 모여요' : '비어 있어요. 프리셋 줄을 끌어 넣을 수 있어요';
+        const why = w.query.trim() ? '맞는 프리셋이 없어요' : w.scope === M.FAV ? '별표한 프리셋이 여기 모여요' : '비어 있어요. 프리셋 줄을 끌어 넣을 수 있어요';
         return `<div class="mst-pfw-empty">${why}</div>`;
     }
     const where = (n) => data.folders.find((f) => f.items.includes(n))?.label ?? '';
@@ -381,9 +381,9 @@ function barHtml() {
     }
     const rename = w.renaming ? `<div class="mst-pfw-rename">
         <div class="mst-pfw-rules">
-            <label><input type="checkbox" data-r="emoji"> 그림 글자 빼기</label>
-            <label><input type="checkbox" data-r="underscore"> 밑줄을 빈칸으로</label>
-            <label><input type="checkbox" data-r="copy"> 끝의 (1) 떼기</label>
+            <label><input type="checkbox" data-r="emoji"> 이모지 지우기</label>
+            <label><input type="checkbox" data-r="underscore"> 밑줄(_)을 띄어쓰기로</label>
+            <label><input type="checkbox" data-r="copy"> 끝에 붙은 (1) 없애기</label>
             <span class="mst-pfw-find"><input class="text_pole mst-pfw-inp" data-r="find" placeholder="찾을 글자"><i class="fa-solid fa-arrow-right"></i><input class="text_pole mst-pfw-inp" data-r="replace" placeholder="바꿀 글자"></span>
         </div>
         <div class="mst-pfw-preview"></div>
@@ -394,7 +394,7 @@ function barHtml() {
         <b>${n}개 고름</b><button type="button" class="mst-pfw-btn" data-act="all">${n ? '모두 풀기' : '모두 고르기'}</button><span class="mst-pfw-grow"></span>
         <button type="button" class="mst-pfw-btn" data-act="moveto"><i class="fa-solid fa-folder"></i><span>폴더로</span></button>
         <button type="button" class="mst-pfw-btn" data-act="favall"><i class="fa-solid fa-star"></i><span>즐겨찾기</span></button>
-        <button type="button" class="mst-pfw-btn" data-act="rename" aria-pressed="${w.renaming}"><i class="fa-solid fa-i-cursor"></i><span>이름 정리</span></button>
+        <button type="button" class="mst-pfw-btn" data-act="rename" aria-pressed="${w.renaming}"><i class="fa-solid fa-i-cursor"></i><span>이름 다듬기</span></button>
         <button type="button" class="mst-pfw-btn mst-pfw-danger" data-act="trash"><i class="fa-solid fa-trash-can"></i><span>휴지통</span></button>
     </div>`;
 }
@@ -651,7 +651,7 @@ async function action(act, el) {
 function tools() {
     const list = [
         { label: '같은 내용 찾기', icon: 'clone', run: findDuplicates },
-        { label: '지난 버전 한 번에 고르기', icon: 'clock-rotate-left', run: pickOlder },
+        { label: '옛 버전 한꺼번에 선택', icon: 'clock-rotate-left', run: pickOlder },
         { label: '휴지통', icon: 'trash-can-arrow-up', run: showTrash },
     ];
     if (M.D().view === 'mine') {

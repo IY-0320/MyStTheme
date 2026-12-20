@@ -122,7 +122,7 @@ function openPop(id, chip) {
     const pop = document.createElement('div');
     pop.className = 'mst-wi-pop';
     pop.innerHTML = [...byBook].map(([w, items]) => `<div class="mst-wi-book">${esc(w || '(이름 없음)')}</div>`
-        + items.map((it) => `<div class="mst-wi-item interactable" tabindex="0" data-w="${esc(w)}" data-u="${esc(it.u)}" title="월드인포 창에서 열기"><span class="mst-wi-dot ${it.c ? 'is-const' : 'is-key'}"></span><span>${esc(it.t)}</span></div>`).join('')).join('')
+        + items.map((it) => `<div class="mst-wi-item interactable" tabindex="0" data-w="${esc(w)}" data-u="${esc(it.u)}" title="월드인포 편집기에서 보기"><span class="mst-wi-dot ${it.c ? 'is-const' : 'is-key'}"></span><span>${esc(it.t)}</span></div>`).join('')).join('')
         + '<small class="mst-wi-legend"><span class="mst-wi-dot is-const"></span>항상 들어감 <span class="mst-wi-dot is-key"></span>키워드로 들어감</small>';
     pop.addEventListener('click', (e) => {
         const item = e.target.closest('.mst-wi-item');

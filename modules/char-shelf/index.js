@@ -974,7 +974,7 @@ function onButton(e) {
 }
 
 // windows SillyTavern opens from the editor sit outside ours
-const OURS_TOO = 'dialog, .popup, #toast-container, #shadow_popup, .mst-wd, .mst-wd-dock, #character_popup, .ui-autocomplete, .select2-container, .select2-dropdown, #export_format_popup, .list-group, .ctx-menu, #dialogue_popup';
+const OURS_TOO = 'dialog, .popup, #toast-container, #shadow_popup, #character_popup, .ui-autocomplete, .select2-container, .select2-dropdown, #export_format_popup, .list-group, .ctx-menu, #dialogue_popup';
 
 function onOutside(e) {
     if (!isOpen()) return;

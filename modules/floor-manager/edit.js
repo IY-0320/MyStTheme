@@ -75,7 +75,7 @@ function overallHtml(d, ed) {
             ${phrasePicker(d, ed, 'overall')}
             <textarea class="text_pole" rows="3" data-field="overall" placeholder="예: 대사를 조금 더 짧게">${esc(ed.overall)}</textarea>
             <label class="mst-fm-row"><span><b>앞 대화 몇 턴 같이 보내기</b></span><input type="number" class="text_pole mst-fm-num" min="0" max="20" data-field="rounds" value="${ed.rounds}"></label>
-            <label class="mst-fm-row mst-fm-tog"><span><b>월드인포 같이 보내기</b></span><input type="checkbox" data-field="wi" ${ed.wi ? 'checked' : ''}></label>
+            <label class="mst-fm-row mst-fm-tog"><span><b>월드인포도 함께 넣기</b></span><input type="checkbox" data-field="wi" ${ed.wi ? 'checked' : ''}></label>
             <label class="mst-fm-row mst-fm-tog"><span><b>캐릭터 설명 같이 보내기</b></span><input type="checkbox" data-field="char" ${ed.char ? 'checked' : ''}></label>
             <label class="mst-fm-row mst-fm-tog"><span><b>유저 설명 같이 보내기</b></span><input type="checkbox" data-field="user" ${ed.user ? 'checked' : ''}></label>
         </div>

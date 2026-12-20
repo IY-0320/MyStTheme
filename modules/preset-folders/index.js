@@ -153,7 +153,7 @@ function render(box) {
                 </div>
                 <span class="mst-pf-grow"></span>
                 <button type="button" class="mst-pf-tool fa-solid fa-angles-up" data-act="collapse" title="모두 접기"></button>
-                <button type="button" class="mst-pf-tool fa-solid fa-table-columns" data-act="two" aria-pressed="${d.two}" title="두 단으로 보기"></button>
+                <button type="button" class="mst-pf-tool fa-solid fa-table-columns" data-act="two" aria-pressed="${d.two}" title="두 칸으로 나눠 보기"></button>
                 <button type="button" class="mst-pf-tool fa-solid fa-folder-tree" data-act="detail" title="자세히 보기 (폴더 정리)"></button>
             </div>`}
             <label class="mst-pf-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="프리셋 찾기" aria-label="프리셋 찾기" autocomplete="off"></label>
@@ -331,7 +331,7 @@ function syncDetailButton() {
     const btn = document.createElement('div');
     btn.id = DETAIL_BTN_ID;
     btn.className = 'menu_button fa-solid fa-folder-tree interactable';
-    btn.title = '프리셋 폴더 자세히 보기';
+    btn.title = '프리셋 정리함 자세히 보기';
     btn.tabIndex = 0;
     btn.setAttribute('role', 'button');
     btn.addEventListener('click', () => void openDetail());

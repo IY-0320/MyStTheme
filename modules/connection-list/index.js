@@ -99,7 +99,7 @@ function pick(id) {
 async function renameProfile(id) {
     const p = cm().profiles.find((x) => x.id === id);
     if (!p) return;
-    const name = await askText('프로필 이름 바꾸기', p.name);
+    const name = await askText('프로필 새 이름 짓기', p.name);
     if (!name || name === p.name) return;
     if (cm().profiles.some((x) => x.id !== id && x.name === name)) {
         toastr.warning('같은 이름의 프로필이 이미 있어요.');

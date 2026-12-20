@@ -78,7 +78,7 @@ async function run(browser) {
         o.button = true;
         return was;
     });
-    const mods = { 'dream-theme': true, 'connection-list': true, 'wand-drawer': true, 'para-regen': true, 'preset-stamp': true, 'wi-replace': true, 'wi-fired': true, 'edit-helper': true };
+    const mods = { 'dream-theme': true, 'connection-list': true, 'para-regen': true, 'preset-stamp': true, 'wi-replace': true, 'wi-fired': true, 'edit-helper': true };
     const st = await setModules(page, mods);
     check('modules on', st.every((x) => x === 'on'), st.join(','));
     await page.waitForTimeout(600);

@@ -1,7 +1,8 @@
 // Module loader. Decides which modules should run on this device, imports only
 // those, and starts / stops them when settings change.
 
-import { bootMarks } from './boot-mark.js';
+/** Start times of MST's modules, for the start-time report. */
+export const moduleTimes = [];
 import { MODULES, getModuleMeta } from './registry.js';
 import { getModuleRecord } from './settings.js';
 import { createContext } from './context.js';
@@ -107,7 +108,7 @@ async function start(meta) {
         ctx = createContext(meta, { baseUrl: env.baseUrl, device: env.device });
         await mod.enable(ctx);
         setState(meta.id, { status: 'on', mod, ctx, link });
-        bootMarks.modules.push({ id: meta.id, start: t0, loaded: t1, end: performance.now() });
+        moduleTimes.push({ id: meta.id, start: t0, loaded: t1, end: performance.now() });
         log.info(`${meta.id} on`);
     } catch (error) {
         log.error(`${meta.id} failed to start`, error);

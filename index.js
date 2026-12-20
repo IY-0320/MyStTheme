@@ -6,7 +6,6 @@ import { checkSafeMode, markBootStable } from './core/safe-mode.js';
 import { loadSettings, getSettings } from './core/settings.js';
 import { detectDevice, resolveKind, applyDeviceClasses, watchWidthClasses } from './core/device.js';
 import { initLoader, syncModules, releaseLaterModules } from './core/loader.js';
-import { startBootMarks } from './core/boot-mark.js';
 
 const BASE_URL = new URL('./', import.meta.url).href;
 const log = createLogger('core');
@@ -23,12 +22,17 @@ export function applyDeviceOverride() {
 
 async function main() {
     captureGlobalErrors(BASE_URL);
-    try { startBootMarks(); } catch { /* only for the start-time report */ }
-    // names and times of "chat changed" handlers, for the chat open report (added from here on)
-    import('./core/chat-mark.js').then(async (m) => {
-        const { wrap } = await import('./core/patch.js');
-        m.startHandlerTiming((obj, name, impl, label) => wrap('core', obj, name, impl, label));
-    }).catch((e) => log.warn('Chat handler timing failed', e));
+    // speed measuring (도구 탭 '속도 측정'): when off, none of the measuring code is loaded
+    let measure = true;
+    try { measure = SillyTavern.getContext().extensionSettings?.MyStTheme?.measure !== false; } catch { /* on */ }
+    if (measure) {
+        import('./core/boot-mark.js').then((m) => m.startBootMarks()).catch(() => {});
+        // names and times of "chat changed" handlers, for the chat open report (added from here on)
+        import('./core/chat-mark.js').then(async (m) => {
+            const { wrap } = await import('./core/patch.js');
+            m.startHandlerTiming((obj, name, impl, label) => wrap('core', obj, name, impl, label));
+        }).catch((e) => log.warn('Chat handler timing failed', e));
+    }
     const safe = checkSafeMode();
     loadSettings();
 
@@ -64,9 +68,9 @@ async function main() {
         if (!safe.active) markBootStable();
         if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
         // chat open marks for "채팅 열기 시간 보기" (after the start, so its listeners come first)
-        import('./core/chat-mark.js').then((m) => m.startChatMarks()).catch((e) => log.warn('Chat marks failed', e));
+        if (measure) import('./core/chat-mark.js').then((m) => m.startChatMarks()).catch((e) => log.warn('Chat marks failed', e));
         // the start time of this load, for the "last 5 starts" line of the boot report
-        import('./core/boot-mark.js').then(({ bootMarks }) => {
+        if (measure) import('./core/boot-mark.js').then(({ bootMarks }) => {
             if (!bootMarks.appReady) return;
             let hist = [];
             try { hist = JSON.parse(localStorage.getItem('mst-boot-history') || '[]'); } catch { /* start over */ }

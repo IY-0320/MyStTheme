@@ -136,7 +136,7 @@ async function run(cs) {
         return { text: p.textContent, inside: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1, tags: p.querySelectorAll('.mst-stamp-tag').length, first: p.querySelector('.mst-stamp-toggles li .mst-stamp-tag') !== null };
     });
     check('panel opens on screen', !!panel?.inside);
-    check('panel shows time taken and tokens', !!panel && panel.text.includes('걸린 시간') && panel.text.includes('4.2초') && panel.text.includes('321'), panel?.text.slice(0, 120));
+    check('panel shows time taken and tokens', !!panel && panel.text.includes('든 시간') && panel.text.includes('4.2초') && panel.text.includes('321'), panel?.text.slice(0, 120));
     check('changed toggle listed first with its tag', !!panel && panel.tags === 1 && panel.first);
     await page.locator('.mst-stamp-panel .mst-stamp-close').click();
     check('panel closes', (await page.locator('.mst-stamp-panel').count()) === 0);
@@ -178,7 +178,7 @@ async function run(cs) {
     // the new "checks" option in the settings panel
     const opt = await page.evaluate(async (BASE) => {
         const boxes = document.querySelectorAll('#mst-settings input[data-type="checks"][data-module="preset-stamp"]');
-        const preset = [...boxes].find((b) => b.closest('.mst-opt-checks').textContent.includes('알림에 보일 것') && b.dataset.value === 'preset');
+        const preset = [...boxes].find((b) => b.closest('.mst-opt-checks').textContent.includes('알림에 넣을 정보') && b.dataset.value === 'preset');
         preset.click();
         await new Promise((r) => setTimeout(r, 100));
         const after = SillyTavern.getContext().extensionSettings.MyStTheme.modules['preset-stamp'].options.toast;

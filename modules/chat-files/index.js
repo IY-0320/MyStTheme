@@ -23,8 +23,8 @@ const DELETES = new Set(['/api/chats/delete', '/api/chats/group/delete']);
 // "lost" mode: only a save that drops this much is kept
 const LOST_FROM = 10;
 const LOST_TO = 0.5;
-const SORTS = { recent: '최근 대화순', oldest: '오래된 대화순', count: '메시지 많은 순', name: '이름순' };
-const WHY = { delete: '지움', shrink: '덮어쓰기 전', lost: '덮어쓰기 전' };
+const SORTS = { recent: '최근 대화순', oldest: '오래된 대화순', count: '메시지 개수순', name: '이름순' };
+const WHY = { delete: '지움', shrink: '덮이기 전', lost: '덮이기 전' };
 
 /** @type {null | any} */
 let s = null;
