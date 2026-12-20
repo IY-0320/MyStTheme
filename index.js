@@ -58,6 +58,8 @@ async function main() {
         await releaseLaterModules();
         if (!safe.active) markBootStable();
         if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
+        // chat open marks for "채팅 열기 시간 보기" (after the start, so its listeners come first)
+        import('./core/chat-mark.js').then((m) => m.startChatMarks()).catch((e) => log.warn('Chat marks failed', e));
         // the start time of this load, for the "last 5 starts" line of the boot report
         import('./core/boot-mark.js').then(({ bootMarks }) => {
             if (!bootMarks.appReady) return;

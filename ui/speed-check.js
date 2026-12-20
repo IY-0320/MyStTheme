@@ -379,3 +379,48 @@ export async function tinyAccountPicture(on) {
         ? `계정 사진을 작은 사진으로 정했어요 (${mb(enc.encode(now).length)} → 1KB 아래). 다음에 켤 때부터 빨라져요. 페르소나·캐릭터 사진은 그대로예요.`
         : '계정 사진을 원래대로 되돌렸어요 (다시 지금 페르소나 사진을 써요).';
 }
+
+// --- chat open times (core/chat-mark.js notes them; user 2026-12-20 "채팅 열고 닫는 게 느려")
+
+/** Where the time went in the last chat opens. */
+export async function chatOpenReport() {
+    const { chatMarks: m } = await import('../core/chat-mark.js');
+    if (!m.gets.length) return '아직 채팅을 연 기록이 없어요. 채팅을 한 번 열고 다시 눌러 주세요. (MST가 켜진 뒤에 연 채팅만 적혀요.)';
+    const after = (list, t) => list.find((x) => x > t);
+    const out = ['채팅 열기 시간 (최근 것부터, 이번에 페이지를 연 뒤로)', ''];
+    const gets = [...m.gets].reverse().slice(0, 5);
+    const nowT = performance.now();
+    gets.forEach((g, i) => {
+        const tap = [...m.presses].reverse().find((t) => t <= g.start && t >= g.start - 8000);
+        const from = tap ?? g.start;
+        const save = m.saves.filter((x) => x.start >= from - 50 && x.start <= g.start).sort((a, b) => b.size - a.size)[0];
+        const firstMes = after(m.firstMes, g.end);
+        const changed = after(m.changed, g.end);
+        const loaded = changed !== undefined ? after(m.loaded, changed) : undefined;
+        const painted = loaded !== undefined ? after(m.painted, loaded) : undefined;
+        const endT = painted ?? loaded ?? changed ?? g.end;
+        let busy = 0;
+        for (const [st, d] of m.longTasks) busy += Math.max(0, Math.min(endT, st + d) - Math.max(from, st));
+        const ago = Math.round((nowT - g.start) / 1000);
+        out.push(`${i + 1}. ${ago < 90 ? `${ago}초 전` : `${Math.round(ago / 60)}분 전`}: 모두 ${sec(endT - from)}${tap === undefined ? ' (누른 때를 못 찾아서 요청부터 셈)' : ''}`);
+        if (tap !== undefined) out.push(`   누른 뒤 요청 보내기까지 (앞 채팅 저장·화면 비우기): ${sec(g.start - tap)}${save ? ` — 그중 앞 채팅 저장 ${sec(save.end - save.start)} (${mb(save.size)})` : ''}`);
+        out.push(`   서버가 채팅 파일 준비: ${sec(g.wait - g.start)}`);
+        out.push(`   받기: ${sec(g.end - g.wait)} (${mb(g.size)}${g.sent && g.sent < g.size * 0.9 ? `, 압축해서 ${mb(g.sent)}` : ''})`);
+        if (firstMes !== undefined) {
+            out.push(`   폰이 받은 글을 읽고 준비: ${sec(firstMes - g.end)}`);
+            if (changed !== undefined) out.push(`   메시지 그리기: ${sec(changed - firstMes)}`);
+        } else if (changed !== undefined) out.push(`   읽고 메시지 그리기: ${sec(changed - g.end)}`);
+        if (loaded !== undefined) out.push(`   확장들이 '채팅 바뀜'을 처리: ${sec(loaded - changed)}`);
+        if (painted !== undefined) out.push(`   화면에 나오기: ${sec(painted - loaded)}`);
+        if (m.longTasks.length) out.push(`   그동안 폰이 바쁨: ${sec(busy)}`);
+        out.push('');
+    });
+    const c = SillyTavern.getContext();
+    out.push(`지금 채팅: 메시지 ${c.chat?.length ?? 0}개, 화면에 그려진 것 ${document.querySelectorAll('#chat > .mes').length}개`);
+    if (m.saves.length) {
+        out.push('', '최근 채팅 저장 (답이 올 때·채팅을 닫을 때마다):');
+        for (const x of [...m.saves].reverse().slice(0, 5)) out.push(`  ${sec(x.end - x.start)} (${mb(x.size)}, 서버 답까지 ${sec(x.wait - x.start)})`);
+    }
+    out.push('', '아무것도 바꾸지 않았어요.');
+    return out.join('\n');
+}
