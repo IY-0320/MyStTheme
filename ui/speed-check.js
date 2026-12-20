@@ -22,6 +22,9 @@ export function chatSizeReport() {
     let total = head;
     let mes = 0, dup = 0, unused = 0, unusedCount = 0, withSwipes = 0, reasoning = 0, swipeInfo = 0, rest = 0;
     const extraByKey = new Map();
+    const restByKey = new Map(); // other top-level fields of a message
+    const infoByKey = new Map(); // inside swipe_info: its fields, and its extra's fields as "extra.x"
+    const bump = (map, k, b) => map.set(k, (map.get(k) || 0) + b);
 
     for (const m of chat) {
         const all = bytes(m) + 1;
@@ -43,6 +46,13 @@ export function chatSizeReport() {
         if (Array.isArray(m.swipe_info)) {
             const b = bytes(m.swipe_info);
             swipeInfo += b; known += b;
+            for (const info of m.swipe_info) {
+                if (!info || typeof info !== 'object') continue;
+                for (const [k, v] of Object.entries(info)) {
+                    if (k === 'extra' && v && typeof v === 'object') for (const [x, w] of Object.entries(v)) bump(infoByKey, `extra.${x}`, bytes(w));
+                    else bump(infoByKey, k, bytes(v));
+                }
+            }
         }
         if (m.extra && typeof m.extra === 'object') {
             for (const [k, v] of Object.entries(m.extra)) {
@@ -53,6 +63,10 @@ export function chatSizeReport() {
             }
         }
         rest += Math.max(0, all - known);
+        for (const [k, v] of Object.entries(m)) {
+            if (k === 'mes' || k === 'swipes' || k === 'swipe_info' || k === 'extra') continue;
+            bump(restByKey, k, bytes(v));
+        }
     }
     const extras = [...extraByKey].sort((a, b) => b[1] - a[1]);
     const extraSum = extras.reduce((a, [, b]) => a + b, 0);
@@ -73,6 +87,14 @@ export function chatSizeReport() {
         out.push('', '그 밖의 메시지 정보 중 큰 것:');
         for (const [k, b] of extras.slice(0, 6)) out.push(`  ${k}: ${mb(b)}`);
     }
+    const top = (title, map, n = 6) => {
+        const list = [...map].sort((a, b) => b[1] - a[1]).slice(0, n).filter(([, b]) => b >= 1024);
+        if (list.length) out.push('', title, ...list.map(([k, b]) => `  ${k}: ${mb(b)}`));
+    };
+    top('스와이프마다 따로 저장된 정보 중 큰 것:', infoByKey);
+    top('메시지의 다른 칸 중 큰 것:', restByKey);
+    const meta = c.chatMetadata && typeof c.chatMetadata === 'object' ? new Map(Object.entries(c.chatMetadata).map(([k, v]) => [k, bytes(v)])) : new Map();
+    top(`채팅 정보(chat_metadata, ${mb(head)}) 중 큰 것:`, meta);
     out.push('', '열 때 이 파일을 통째로 읽고, 답이 오거나 고칠 때마다 통째로 다시 저장해요. 지금은 보기만 하고 아무것도 바꾸지 않았어요.');
     return out.join('\n');
 }
@@ -160,5 +182,39 @@ export async function bootTimeReport() {
     }
     if (bootMarks.bufferFull) out.push('', '(받은 파일이 너무 많아 일부는 못 셌어요)');
     out.push('', '새로고침한 직후에 눌러야 정확해요. 아무것도 바꾸지 않았어요.');
+    return out.join('\n');
+}
+
+/**
+ * What SillyTavern's settings answer (sent whole at every start) is made of. Fetches it once (as big as it
+ * is: it can take a few seconds) and reads it; nothing is saved.
+ */
+export async function settingsSizeReport() {
+    const c = SillyTavern.getContext();
+    const res = await fetch('/api/settings/get', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({}) });
+    if (!res.ok) return `설정을 못 받았어요 (${res.status}).`;
+    const text = await res.text();
+    const all = enc.encode(text).length;
+    const data = JSON.parse(text);
+    const out = [`실리태번이 켤 때 받는 설정: 약 ${mb(all)}`, ''];
+    const parts = Object.entries(data).map(([k, v]) => [k, bytes(v)]).sort((a, b) => b[1] - a[1]);
+    out.push('나눠 보면:');
+    const label = { settings: '기본 설정 파일(settings.json, 저장할 때 통째로 다시 보냄)', openai_settings: '채팅 완성 프리셋들', textgenerationwebui_presets: '텍스트 완성 프리셋들', koboldai_settings: 'Kobold 프리셋들', novelai_settings: 'NovelAI 프리셋들', themes: 'UI 테마들', quickReplyPresets: '빠른 답장(QR) 세트들', instruct: '지시 템플릿들', context: '컨텍스트 템플릿들', sysprompt: '시스템 프롬프트들', reasoning: '추론 템플릿들', world_names: '월드인포 이름', movingUIPresets: '움직이는 UI 프리셋' };
+    for (const [k, b] of parts.slice(0, 10)) if (b >= 1024) out.push(`- ${label[k] || k}: ${mb(b)}`);
+
+    // the presets: the biggest ones by name
+    const names = data.openai_setting_names || [];
+    const presets = (data.openai_settings || []).map((p, i) => [names[i] ?? `#${i}`, enc.encode(String(p)).length]).sort((a, b) => b[1] - a[1]);
+    if (presets.length) out.push('', `채팅 완성 프리셋 ${presets.length}개 중 큰 것:`, ...presets.slice(0, 5).map(([n, b]) => `  ${n}: ${mb(b)}`));
+
+    let st = null;
+    try { st = typeof data.settings === 'string' ? JSON.parse(data.settings) : data.settings; } catch { /* leave it */ }
+    if (st && typeof st === 'object') {
+        const inner = Object.entries(st).map(([k, v]) => [k, bytes(v)]).sort((a, b) => b[1] - a[1]);
+        out.push('', '기본 설정 파일 안에서 큰 칸:', ...inner.slice(0, 6).filter(([, b]) => b >= 1024).map(([k, b]) => `  ${k}: ${mb(b)}`));
+        const ext = st.extension_settings && typeof st.extension_settings === 'object' ? Object.entries(st.extension_settings).map(([k, v]) => [k, bytes(v)]).sort((a, b) => b[1] - a[1]) : [];
+        if (ext.length) out.push('', `확장이 저장한 정보(extension_settings, ${ext.length}칸) 중 큰 것:`, ...ext.slice(0, 15).filter(([, b]) => b >= 1024).map(([k, b]) => `  ${k}: ${mb(b)}`));
+    }
+    out.push('', '보기만 하고 아무것도 바꾸지 않았어요.');
     return out.join('\n');
 }
