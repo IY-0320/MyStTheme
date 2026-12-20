@@ -15,6 +15,11 @@
 //    message update. With its auto mode set to "none" and no translation on the
 //    message there is nothing for it to do, yet for some messages it still
 //    redraws and saves the whole chat. Its listener is skipped then.
+// 4. (settingsParts) SillyTavern's Quick Reply extension (at every start) and its world info list fetch
+//    the whole /api/settings/get (all presets, themes, settings.json) only to read the quick reply sets
+//    or the world info names. Those two calls are told apart by who called fetch (the call stack) and
+//    sent to the MST server plugin's /settings-part, which answers with just that part. Any other
+//    caller, no plugin, or any error: the normal request, unchanged.
 
 const SAVE_PATHS = new Set(['/api/chats/save', '/api/chats/group/save']);
 const MIN_GZIP_BYTES = 32 * 1024;
@@ -47,9 +52,44 @@ async function gzip(text) {
     return new Response(stream).blob();
 }
 
+const SETTINGS_PART_OF = [
+    ['/scripts/extensions/quick-reply/', 'quickReplyPresets'],
+    ['/scripts/world-info.js', 'world_names'],
+];
+
+/** Which one part of the settings answer this caller reads, or null. */
+function settingsPartFor(input, init) {
+    if (typeof input !== 'string' && !(input instanceof URL)) return null;
+    if ((init?.method ?? 'GET').toUpperCase() !== 'POST') return null;
+    let url;
+    try { url = new URL(String(input), location.href); } catch { return null; }
+    if (url.origin !== location.origin || url.pathname !== '/api/settings/get') return null;
+    // other extensions may wrap fetch too: look further back than the usual 10 frames
+    const limit = Error.stackTraceLimit;
+    Error.stackTraceLimit = 40;
+    const stack = new Error().stack || '';
+    Error.stackTraceLimit = limit;
+    for (const [where, part] of SETTINGS_PART_OF) if (stack.includes(where)) return part;
+    return null;
+}
+
 function makeFetch(original) {
     return async function (input, init) {
         if (!s) return original.call(this, input, init);
+
+        // 4. one part of the settings instead of all of it
+        const part = s.ctx.options.settingsParts && !s.partBroken ? settingsPartFor(input, init) : null;
+        if (part) {
+            try {
+                const r = await original.call(this, '/api/plugins/mst/settings-part', { method: 'POST', headers: init.headers, body: JSON.stringify({ part }) });
+                if (r.ok) {
+                    s.ctx.log.info(`settings: sent only ${part}`);
+                    return r;
+                }
+                if (r.status === 404) s.partBroken = true; // no plugin, or an old one: stop asking
+            } catch { /* fall through to the normal request */ }
+            return original.call(this, input, init);
+        }
 
         // 1. shared GETs
         let key = null;
@@ -139,7 +179,7 @@ function guardTranslate(tries = 0) {
 }
 
 export async function enable(ctx) {
-    s = { ctx, inflight: new Map(), gzipBroken: false, saved: 0, translateGuarded: false };
+    s = { ctx, inflight: new Map(), gzipBroken: false, partBroken: false, saved: 0, translateGuarded: false };
     ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
     guardTranslate();
 }

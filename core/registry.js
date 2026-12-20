@@ -193,7 +193,7 @@ export const MODULES = [
     {
         id: 'request-diet',
         name: '요청 줄이기',
-        desc: '같은 파일을 동시에 여러 번 받으면 한 번만 받아요. 밖에서(인터넷으로) 접속할 때는 채팅 저장을 압축해서 보내요. 기본 번역 확장의 헛저장을 막아요.',
+        desc: '같은 파일을 동시에 여러 번 받으면 한 번만 받아요. 밖에서(인터넷으로) 접속할 때는 채팅 저장을 압축해서 보내요. 기본 번역 확장의 헛저장을 막아요. QR·월드인포 목록만 필요할 때 설정 전체를 다시 받지 않아요.',
         replaces: ['Performance Optimizer: 🌐 네트워크 최적화', '바이바이 보물상자: 聊天保存请求 Gzip 压缩 (채팅 저장 Gzip 압축), 翻译更新事件保存优化 (번역 헛저장 막기)'],
         category: 'speed',
         css: false,
@@ -204,6 +204,7 @@ export const MODULES = [
             { key: 'gzipSave', type: 'bool', label: '밖에서 접속할 때 채팅 저장 압축', default: true },
             { key: 'gzipLocal', type: 'bool', label: '집 안(같은 와이파이)에서도 압축', default: false },
             { key: 'translateIdle', type: 'bool', label: '실리태번 기본 번역이 할 일 없을 때 헛저장 막기', default: true },
+            { key: 'settingsParts', type: 'bool', label: 'QR·월드인포 목록을 읽을 때 설정 전체 대신 그 부분만 받기 (MST 서버 플러그인 필요)', default: true },
         ],
     },
     {

@@ -13,6 +13,11 @@
 // completion preset and UI theme at each start). Moves chosen preset / theme files into
 // <user data>/mst-stash/<kind>/, where SillyTavern does not read them, and back. Files are only
 // moved, never deleted or changed; a name must be one of the files listed in that folder.
+//
+// Step 3: one part of the settings answer. SillyTavern's Quick Reply extension and its world info list
+// fetch the whole /api/settings/get (every preset, theme and settings.json: 12MB for the user) only
+// to read the quick reply sets or the world info names. /settings-part sends just that part, built the
+// same way SillyTavern builds it; the extension's 요청 줄이기 module sends those two requests here.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,10 +26,10 @@ import { fileURLToPath } from 'node:url';
 export const info = {
     id: 'mst',
     name: 'MyStTheme',
-    description: 'MyStTheme helper: dream pool start screen, preset and theme stash.',
+    description: 'MyStTheme helper: dream pool start screen, preset and theme stash, lighter settings reads.',
 };
 
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -170,6 +175,29 @@ function stashMove(req, kind, name, to) {
     return '';
 }
 
+/** Parsed .json files of a folder, sorted by file name (as SillyTavern's settings answer has them). */
+function readParsed(dir) {
+    const out = [];
+    let files = [];
+    try { files = fs.readdirSync(dir).filter((x) => path.parse(x).ext === '.json').sort(); } catch { return out; }
+    for (const f of files) {
+        try { out.push(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))); } catch { /* skip, as SillyTavern does */ }
+    }
+    return out;
+}
+
+function settingsPart(req, part) {
+    const dirs = req.user?.directories;
+    if (!dirs) return null;
+    if (part === 'quickReplyPresets' && dirs.quickreplies) return { quickReplyPresets: readParsed(dirs.quickreplies) };
+    if (part === 'world_names' && dirs.worlds) {
+        let files = [];
+        try { files = fs.readdirSync(dirs.worlds).filter((f) => path.extname(f).toLowerCase() === '.json').sort((a, b) => a.localeCompare(b)); } catch { /* none */ }
+        return { world_names: files.map((f) => path.parse(f).name) };
+    }
+    return null;
+}
+
 export async function init(router) {
     let state = readState();
     const splashCss = fs.readFileSync(path.join(HERE, 'splash.css'), 'utf8');
@@ -207,6 +235,14 @@ export async function init(router) {
         if (error) return res.status(400).json({ error });
         console.log(`${TAG} ${to === 'stash' ? 'stashed' : 'restored'} ${kind}: ${name}`);
         res.json(stashList(req));
+    });
+
+    router.post('/settings-part', async (req, res) => {
+        const body = await readJson(req);
+        const out = settingsPart(req, body?.part);
+        if (!out) return res.status(400).json({ error: 'unknown part' });
+        res.set('Cache-Control', 'no-store');
+        res.json(out);
     });
 
     console.log(`${TAG} plugin ${VERSION} ready (start screen ${state.splash ? 'on' : 'off'})`);
