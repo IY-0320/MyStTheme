@@ -247,6 +247,14 @@ function panelHtml({ device, safe, version }) {
                     </div>
                 </details>
 
+                <details class="mst-tools" data-role="stash-box">
+                    <summary>프리셋·테마 보관함</summary>
+                    <div class="mst-tools-body">
+                        <div class="mst-hint">안 쓰는 채팅 완성 프리셋과 UI 테마를 보관함에 넣으면 실리태번이 켤 때 읽지 않아서 시작이 빨라져요. 지우는 게 아니라 옮기기만 해서 언제든 꺼낼 수 있어요. 바꾼 뒤 새로고침하면 실리태번 목록에 반영돼요. MST 서버 플러그인이 필요해요.</div>
+                        <div class="mst-stash" data-role="stash"></div>
+                    </div>
+                </details>
+
                 <div class="mst-version">MyStTheme ${esc(version)}</div>
                 </div>
         </div>
@@ -431,7 +439,19 @@ export async function mountPanel(env) {
         }
     });
 
+    // 보관함: fill the lists when opened
+    $('[data-role="stash-box"]')?.addEventListener('toggle', async (e) => {
+        if (!e.currentTarget.open) return;
+        const { showStash } = await import('./stash.js');
+        showStash($('[data-role="stash"]'));
+    });
     root.addEventListener('click', async (event) => {
+        const stashBtn = event.target.closest?.('[data-stash-kind]');
+        if (stashBtn) {
+            const { stashClick } = await import('./stash.js');
+            stashClick($('[data-role="stash"]'), stashBtn);
+            return;
+        }
         const target = /** @type {HTMLElement} */ (event.target);
 
         const tab = target.closest('.mst-tab');

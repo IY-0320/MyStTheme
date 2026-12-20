@@ -439,3 +439,13 @@ html.mst-ios #mst-settings .mst-log {
     gap: 2px 12px;
     padding-left: 6px;
 }
+
+/* 프리셋·테마 보관함 */
+#mst-settings .mst-stash-kind { margin: 8px 0 14px; }
+#mst-settings .mst-stash-kind > b { display: block; margin-bottom: 2px; }
+#mst-settings .mst-stash-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(127, 127, 127, .15); }
+#mst-settings .mst-stash-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#mst-settings .mst-stash-row small { opacity: .7; white-space: nowrap; }
+#mst-settings .mst-stash-row .menu_button { flex: none; margin: 0; padding: 3px 10px; white-space: nowrap; }
+#mst-settings .mst-stash-use { font-style: italic; }
+#mst-settings .mst-stash-sub { margin: 10px 0 2px; font-weight: 600; opacity: .8; }

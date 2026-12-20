@@ -8,6 +8,11 @@
 // The extension tells this plugin whether the dream theme (and its loading
 // screens) is on; when it is off, splash.css is empty.
 // Nothing in SillyTavern's own request handling is changed.
+//
+// Step 2: the stash (user 2026-12-20: start-up was slow because SillyTavern sends every chat
+// completion preset and UI theme at each start). Moves chosen preset / theme files into
+// <user data>/mst-stash/<kind>/, where SillyTavern does not read them, and back. Files are only
+// moved, never deleted or changed; a name must be one of the files listed in that folder.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,10 +21,10 @@ import { fileURLToPath } from 'node:url';
 export const info = {
     id: 'mst',
     name: 'MyStTheme',
-    description: 'MyStTheme helper: dream pool start screen (more to come).',
+    description: 'MyStTheme helper: dream pool start screen, preset and theme stash.',
 };
 
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -118,6 +123,53 @@ function readJson(req) {
     });
 }
 
+const STASH_KINDS = { presets: 'openAI_Settings', themes: 'themes' };
+
+function stashDirs(req, kind) {
+    const dirs = req.user?.directories;
+    const key = STASH_KINDS[kind];
+    if (!dirs || !key || !dirs[key]) return null;
+    return { active: dirs[key], stash: path.join(dirs.root, 'mst-stash', kind) };
+}
+
+/** The .json files of a folder: name (without .json) and size. */
+function listJson(dir) {
+    try {
+        return fs.readdirSync(dir).filter((f) => path.extname(f) === '.json').map((f) => {
+            let size = 0;
+            try { size = fs.statSync(path.join(dir, f)).size; } catch { /* gone */ }
+            return { name: f.slice(0, -5), size };
+        }).sort((a, b) => b.size - a.size);
+    } catch {
+        return [];
+    }
+}
+
+function stashList(req) {
+    const out = {};
+    for (const kind of Object.keys(STASH_KINDS)) {
+        const d = stashDirs(req, kind);
+        if (d) out[kind] = { active: listJson(d.active), stashed: listJson(d.stash) };
+    }
+    return out;
+}
+
+/** Move one file between the folder SillyTavern reads and the stash. */
+function stashMove(req, kind, name, to) {
+    const d = stashDirs(req, kind);
+    if (!d) return 'unknown kind';
+    const from = to === 'stash' ? d.active : d.stash;
+    const into = to === 'stash' ? d.stash : d.active;
+    // only a file that is really there, by its exact listed name (no paths)
+    const file = listJson(from).find((x) => x.name === name);
+    if (!file || name.includes('/') || name.includes('\\')) return 'not found';
+    const target = path.join(into, `${name}.json`);
+    if (fs.existsSync(target)) return 'exists';
+    fs.mkdirSync(into, { recursive: true });
+    fs.renameSync(path.join(from, `${name}.json`), target);
+    return '';
+}
+
 export async function init(router) {
     let state = readState();
     const splashCss = fs.readFileSync(path.join(HERE, 'splash.css'), 'utf8');
@@ -139,6 +191,22 @@ export async function init(router) {
         state = { ...state, splash: body?.on !== false };
         writeState(state);
         res.json({ splash: state.splash });
+    });
+
+    router.get('/stash', (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        res.json(stashList(req));
+    });
+
+    router.post('/stash', async (req, res) => {
+        const body = await readJson(req);
+        const { kind, name, to } = body || {};
+        if (typeof name !== 'string' || (to !== 'stash' && to !== 'active')) return res.status(400).json({ error: 'bad request' });
+        let error = '';
+        try { error = stashMove(req, kind, name, to); } catch (e) { error = e.message; }
+        if (error) return res.status(400).json({ error });
+        console.log(`${TAG} ${to === 'stash' ? 'stashed' : 'restored'} ${kind}: ${name}`);
+        res.json(stashList(req));
     });
 
     console.log(`${TAG} plugin ${VERSION} ready (start screen ${state.splash ? 'on' : 'off'})`);
