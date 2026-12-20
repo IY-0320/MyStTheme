@@ -57,3 +57,8 @@
 .mst-sb-edit label { display: flex; flex-direction: column; gap: 2px; }
 .mst-sb-edit textarea, .mst-sb-edit select { width: 100%; box-sizing: border-box; }
 .mst-sb-set [data-act="add"] { align-self: flex-start; width: auto; white-space: nowrap; }
+.mst-sb-people { display: flex; flex-direction: column; gap: 6px; }
+.mst-sb-person { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; align-items: center; }
+.mst-sb-person .text_pole { margin: 0; min-width: 0; }
+.mst-sb-person .menu_button { margin: 0; padding: 4px 8px; }
+.mst-sb-set [data-act="addp"] { align-self: flex-start; width: auto; white-space: nowrap; }

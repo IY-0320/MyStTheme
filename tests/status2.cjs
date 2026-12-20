@@ -81,7 +81,8 @@ const shown = (page) => page.evaluate(() => {
     const txt = (root) => root?.querySelector('.sb-root')?.textContent?.replace(/\s+/g, ' ') || '';
     const card = txt(document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`)?.shadowRoot);
     const float = txt(document.querySelector('.mst-sb-float .mst-sb-card')?.shadowRoot);
-    return { id, card, float, status: m.extra?.mst_status || null, display: !!m.extra?.display_text, original: !!m.extra?.interpres_codeblocks_original };
+    const flat = (x) => (x ? { ...x, values: x.persons?.[0]?.values, tr: x.tr ? { ...x.tr, values: x.tr.persons?.[0]?.values } : x.tr } : null);
+    return { id, card, float, status: flat(m.extra?.mst_status), display: !!m.extra?.display_text, original: !!m.extra?.interpres_codeblocks_original };
 });
 
 const lastTask = (port) => fetch(`http://127.0.0.1:${port}/v1/last`).then((r) => r.json()).catch(() => null);

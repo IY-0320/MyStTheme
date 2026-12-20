@@ -51,8 +51,38 @@ function swipeInfo(m) {
 }
 
 function statusOf(m) {
-    const v = m?.extra?.[KEY];
-    return v && typeof v === 'object' && v.values ? v : null;
+    return R.norm(m?.extra?.[KEY]);
+}
+
+// ------------------------------------------------------------ whose status (per chat)
+//
+// The people are kept in this chat's metadata (chat_metadata.mst_status_people), so each chat room has
+// its own list; a chat without one uses {{char}}. Entries may hold macros ({{char}}, {{user}}), resolved
+// when a status is made.
+
+const PEOPLE_KEY = 'mst_status_people';
+
+function peopleRaw() {
+    const list = st().chatMetadata?.[PEOPLE_KEY];
+    return Array.isArray(list) && list.some((x) => String(x || '').trim()) ? list.map((x) => String(x || '').trim()).filter(Boolean) : ['{{char}}'];
+}
+
+function people() {
+    const c = st();
+    const sub = (t) => (typeof c.substituteParams === 'function' ? c.substituteParams(t) : t.replace(/\{\{char\}\}/gi, c.name2 || ''));
+    const out = [];
+    for (const raw of peopleRaw()) {
+        const name = sub(raw).trim();
+        if (name && !out.some((x) => x.toLowerCase() === name.toLowerCase())) out.push(name);
+    }
+    return out.length ? out : [c.name2 || '캐릭터'];
+}
+
+/** Which person's tab a reply shows (card and floating window share it). */
+const selKey = (id) => `${st().getCurrentChatId?.() || ''}:${id}`;
+function selOf(id, status) {
+    const i = s.sel.get(selKey(id)) ?? 0;
+    return status?.persons ? Math.max(0, Math.min(i, status.persons.length - 1)) : 0;
 }
 
 function writeStatus(m, value) {
@@ -94,15 +124,17 @@ async function make(id) {
         const d = D();
         const ip = R.interpres();
         const lang = ip?.enabled ? ip.storyName : '';
-        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra, lang });
+        const who = people();
+        const prev = R.previousStatus(c.chat, id);
+        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra, lang, people: who });
         const answer = await R.send({ profileId: d.profile, messages, maxTokens: Number(o.maxTokens) || 600, usePreset: !!o.usePreset, signal: ctrl.signal });
         if (!s || ctrl.signal.aborted) return;
         const now = st();
         const m2 = now.chat?.[id];
         if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key) { s.jobs.delete(id); return; }
-        const got = R.parse(answer, list, d.weather);
+        const got = R.parse(answer, list, d.weather, who, (name, i) => R.prevFor(prev, name, i));
         if (!got) throw new Error('답에서 항목을 못 찾았어요');
-        writeStatus(m2, { values: got.values, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: ip?.enabled ? ip.storyLang : '' });
+        writeStatus(m2, { persons: got.persons, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: ip?.enabled ? ip.storyLang : '' });
         s.jobs.delete(id);
         saveChatSoon();
         if (autoTranslate(m2)) queueMicrotask(() => translate(id));
@@ -166,7 +198,7 @@ function autoTranslate(m) {
 }
 
 function showTr(m, status) {
-    if (!status?.tr?.values) return false;
+    if (!status?.tr?.persons) return false;
     if (status.show === 'src') return false;
     if (status.show === 'tr') return true;
     return !replyOriginal(m);
@@ -195,9 +227,10 @@ async function translate(id) {
         const now = st();
         const m2 = now.chat?.[id];
         if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key || statusOf(m2)?.at !== cur.at) { s.jobs.delete(id); return; }
-        const got = R.parse(answer, items(), !!cur.weather);
+        const names = cur.persons.map((p) => p.name);
+        const got = R.parse(answer, items(), !!cur.weather, names, (_, i) => cur.persons[i]?.values);
         if (!got) throw new Error('번역 답에서 항목을 못 찾았어요');
-        const next = { ...statusOf(m2), tr: { lang: ip?.viewLang || 'ko', values: got.values, weather: got.weather, at: Date.now() } };
+        const next = { ...statusOf(m2), tr: { lang: ip?.viewLang || 'ko', persons: got.persons, weather: got.weather, at: Date.now() } };
         if (next.show === 'src') delete next.show;
         writeStatus(m2, next);
         s.jobs.delete(id);
@@ -219,7 +252,7 @@ function toggleTr(id) {
     const m = st().chat?.[id];
     const cur = statusOf(m);
     if (!cur) return;
-    if (!cur.tr?.values) { translate(id); return; }
+    if (!cur.tr?.persons) { translate(id); return; }
     const next = { ...cur, show: showTr(m, cur) ? 'src' : 'tr' };
     writeStatus(m, next);
     saveChatSoon();
@@ -260,6 +293,7 @@ function viewFor(id) {
         state: live?.state || 'done',
         error: live?.error,
         status,
+        sel: selOf(id, status),
         items: items(),
         weatherOn: d.weather,
         folded: !!d.folded[String(c.getCurrentChatId?.() || '') + ':' + id],
@@ -434,6 +468,11 @@ function cardAction(e) {
     const what = btn.dataset.sb;
     if (what === 'again') make(id);
     else if (what === 'tr') toggleTr(id);
+    else if (what === 'person') {
+        s.sel.set(selKey(id), Number(btn.dataset.i) || 0);
+        paintId(id);
+        paintFloat();
+    }
     else if (what === 'edit') editStatus(id);
     else if (what === 'fold' && host.classList.contains('mst-sb-slot')) {
         const k = `${st().getCurrentChatId?.() || ''}:${id}`;
@@ -450,18 +489,20 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', 
 
 const WEATHER_PICK = [['', '(없음)'], ['sun', '맑음'], ['cloud', '흐림'], ['rain', '비'], ['snow', '눈'], ['storm', '천둥'], ['fog', '안개'], ['night', '밤']];
 
-/** Edit the values shown on the card (the translation when that is what is shown). */
+/** Edit the values shown on the card: the chosen person, the translation when that is what is shown. */
 async function editStatus(id) {
     const c = st();
     const m = c.chat?.[id];
     const cur = statusOf(m);
     if (!cur) return;
     const onTr = showTr(m, cur);
-    const vals = onTr ? cur.tr.values : cur.values;
+    const pi = selOf(id, cur);
+    const vals = (onTr ? cur.tr.persons[pi] : cur.persons[pi])?.values || {};
+    const who = cur.persons[pi]?.name;
     const list = items();
     const box = document.createElement('div');
     box.className = 'mst-sb-edit';
-    box.innerHTML = `<h3>상태창 고치기${onTr ? ' (번역)' : ''}</h3>${list.map((it, i) => `<label><span>${esc(it.label)}</span><textarea rows="${it.kind === 'thought' ? 3 : 1}" data-i="${i}">${esc(vals?.[it.label] || '')}</textarea></label>`).join('')}
+    box.innerHTML = `<h3>상태창 고치기${who ? ` · ${esc(who)}` : ''}${onTr ? ' (번역)' : ''}</h3>${list.map((it, i) => `<label><span>${esc(it.label)}</span><textarea rows="${it.kind === 'thought' ? 3 : 1}" data-i="${i}">${esc(vals[it.label] || '')}</textarea></label>`).join('')}
         ${D().weather ? `<label><span>날씨</span><select data-w>${WEATHER_PICK.map(([k, w]) => `<option value="${k}"${k === (cur.weatherKey || '') ? ' selected' : ''}>${w}</option>`).join('')}</select></label>` : ''}`;
     const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: false });
     if (!ok || !s) return;
@@ -476,8 +517,9 @@ async function editStatus(id) {
         next.weatherKey = wk;
         next.weather = WEATHER_PICK.find(([k]) => k === wk)?.[1] || '';
     }
-    if (onTr) next.tr = { ...now.tr, values };
-    else next.values = values;
+    const put = (persons) => persons.map((p, k) => (k === pi ? { ...p, values } : p));
+    if (onTr) next.tr = { ...now.tr, persons: put(now.tr.persons) };
+    else next.persons = put(now.persons);
     writeStatus(m2, next);
     saveChatSoon();
     paintId(id);
@@ -492,6 +534,9 @@ async function openSettings() {
     const profs = R.profiles();
     const box = document.createElement('div');
     box.className = 'mst-sb-set';
+    const chatOpen = c.getCurrentChatId?.() || '';
+    const personRow = (name) => `<div class="mst-sb-person"><input type="text" class="text_pole" value="${esc(name)}" placeholder="이름 또는 {{char}}">
+        <button type="button" class="menu_button" data-act="upp" title="위로">↑</button><button type="button" class="menu_button" data-act="delp" title="빼기">✕</button></div>`;
     const itemRow = (it) => `<div class="mst-sb-item"><input type="text" class="text_pole" data-k="label" value="${esc(it.label)}" placeholder="항목 이름">
         <input type="text" class="text_pole" data-k="desc" value="${esc(it.desc)}" placeholder="AI에게 주는 설명">
         <select class="text_pole" data-k="kind"><option value="row"${it.kind !== 'thought' ? ' selected' : ''}>한 줄 칸</option><option value="thought"${it.kind === 'thought' ? ' selected' : ''}>속마음 칸</option></select>
@@ -500,6 +545,9 @@ async function openSettings() {
         <label class="mst-sb-l">연결 프로필 (상태창만 이걸로 보내요)
             <select class="text_pole" data-f="profile"><option value="">지금 연결 (프로필 안 씀)</option>${profs.map((p) => `<option value="${esc(p.id)}"${p.id === d.profile ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
         ${profs.length ? '' : '<div class="mst-sb-note">연결 프로필이 없어요. 실리태번 연결 설정의 연결 프로필에서 상태창용 프로필을 만들어 주세요.</div>'}
+        ${chatOpen ? `<div class="mst-sb-l">누구 상태 (이 채팅방만, 여러 명이면 이름 탭이 생겨요. {{char}}는 캐릭터 카드 이름)</div>
+        <div class="mst-sb-people">${peopleRaw().map(personRow).join('')}</div>
+        <button type="button" class="menu_button" data-act="addp">+ 사람 넣기</button>` : '<div class="mst-sb-note">채팅을 열면 그 채팅방에서 누구 상태를 적을지 정할 수 있어요.</div>'}
         <div class="mst-sb-l">항목 (위에서부터 순서대로, '속마음 칸'은 아래 분홍 칸에 나와요)</div>
         <div class="mst-sb-items">${d.items.map(itemRow).join('')}</div>
         <button type="button" class="menu_button" data-act="add">+ 항목 넣기</button>
@@ -518,6 +566,9 @@ async function openSettings() {
         if (!b) return;
         const wrap = box.querySelector('.mst-sb-items');
         if (b.dataset.act === 'add') wrap.insertAdjacentHTML('beforeend', itemRow({ label: '', desc: '', kind: 'row' }));
+        else if (b.dataset.act === 'addp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow(''));
+        else if (b.dataset.act === 'delp') b.closest('.mst-sb-person').remove();
+        else if (b.dataset.act === 'upp') { const row = b.closest('.mst-sb-person'); if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); }
         else if (b.dataset.act === 'del') b.closest('.mst-sb-item').remove();
         else if (b.dataset.act === 'up') { const row = b.closest('.mst-sb-item'); if (row.previousElementSibling) wrap.insertBefore(row, row.previousElementSibling); }
     });
@@ -526,6 +577,15 @@ async function openSettings() {
     if (!ok || !s) return;
     const dd = D();
     dd.profile = box.querySelector('[data-f="profile"]').value;
+    if (chatOpen && st().getCurrentChatId?.() === chatOpen) {
+        const list = [...box.querySelectorAll('.mst-sb-person input')].map((x) => x.value.trim()).filter(Boolean);
+        const meta = st().chatMetadata;
+        if (meta) {
+            if (!list.length || (list.length === 1 && list[0].toLowerCase() === '{{char}}')) delete meta[PEOPLE_KEY];
+            else meta[PEOPLE_KEY] = list;
+            st().saveMetadata?.();
+        }
+    }
     const list = [...box.querySelectorAll('.mst-sb-item')].map((row) => ({
         label: row.querySelector('[data-k="label"]').value.trim().replace(/[:：{}]/g, ''),
         desc: row.querySelector('[data-k="desc"]').value.trim(),
@@ -564,7 +624,7 @@ function addWand() {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', balloon: '', still: false };
+    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', balloon: '', still: false };
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {

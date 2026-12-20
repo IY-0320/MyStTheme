@@ -36,44 +36,89 @@ function plain(text, max = 2500) {
     return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
+/**
+ * A stored status in its current shape: { persons: [{ name, values }], weather, weatherKey, at, lang,
+ * show, tr: { persons, weather, lang, at } }. Statuses from before several people (one `values`) are
+ * read as one person with no name.
+ */
+export function norm(v) {
+    if (!v || typeof v !== 'object') return null;
+    const one = (x) => (Array.isArray(x?.persons) && x.persons.length ? x.persons : x?.values ? [{ name: '', values: x.values }] : null);
+    const persons = one(v);
+    if (!persons) return null;
+    const out = { ...v, persons };
+    delete out.values;
+    if (v.tr) {
+        const tp = one(v.tr);
+        if (tp) { out.tr = { ...v.tr, persons: tp }; delete out.tr.values; } else delete out.tr;
+    }
+    return out;
+}
+
 /** Find the status stored on the message before `id` (for carrying values on). */
 export function previousStatus(chat, id) {
     for (let i = id - 1; i >= 0; i--) {
-        const st0 = chat[i]?.extra?.mst_status;
-        if (st0?.values) return st0;
+        const st0 = norm(chat[i]?.extra?.mst_status);
+        if (st0) return st0;
     }
     return null;
 }
 
-export function buildMessages({ id, items, weather, history, charDesc, extra, lang }) {
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+/** The previous values of one person: by name, or the only person of an old unnamed status. */
+export function prevFor(prev, name, index) {
+    if (!prev) return null;
+    return prev.persons.find((p) => sameName(p.name, name))?.values || (prev.persons.length === 1 && !prev.persons[0].name && index === 0 ? prev.persons[0].values : null);
+}
+
+const blocks = (persons, items, weather) => {
+    const out = [];
+    if (weather) out.push(`${WEATHER_LABEL}: ${weather}`);
+    for (const p of persons) {
+        out.push(`[${p.name}]`);
+        for (const it of items) out.push(`${it.label}: ${String(p.values?.[it.label] ?? '').replace(/\n/g, ' ')}`);
+    }
+    return out.join('\n');
+};
+
+/** people: resolved names (at least one). */
+export function buildMessages({ id, items, weather, history, charDesc, extra, lang, people }) {
     const c = st();
     const chat = c.chat || [];
     const sub = (t) => (typeof c.substituteParams === 'function' ? c.substituteParams(String(t ?? '')) : String(t ?? ''));
     const char = c.name2 || '캐릭터';
-    const lines = items.map((it) => `${it.label}: (${sub(it.desc || '') || '한 줄'})`);
-    if (weather) lines.splice(1, 0, `${WEATHER_LABEL}: (${WEATHER_WORDS} 중 하나)`);
+    const many = people.length > 1;
+    // in an item's description {{char}} means the person being filled in
+    const desc = (it) => sub(String(it.desc || '').replace(/\{\{char\}\}/gi, many ? '이 사람' : people[0])) || '한 줄';
+    const form = [];
+    if (weather) form.push(`${WEATHER_LABEL}: (${WEATHER_WORDS} 중 하나, 장면 전체에 한 번)`);
+    for (const name of people) {
+        form.push(`[${name}]`);
+        for (const it of items) form.push(`${it.label}: (${desc(it)})`);
+    }
     const sys = [
-        `너는 롤플레이의 상태창을 채우는 도우미야. 아래 이야기를 읽고 ${char}의 "지금" 상태를 적어.`,
-        '아래 형식의 줄만 그대로 써. 한 항목에 한 줄, 대표 내용 하나만 짧게. 다른 말, 꾸밈, 따옴표, 마크다운은 쓰지 마.',
+        `너는 롤플레이의 상태창을 채우는 도우미야. 아래 이야기를 읽고 ${people.join(', ')}의 "지금" 상태를 적어.`,
+        `상태를 적을 사람: ${people.join(', ')}`,
+        '아래 형식의 줄만 그대로 써. [이름] 줄 다음에 그 사람의 항목을 써. 한 항목에 한 줄, 대표 내용 하나만 짧게. 다른 말, 꾸밈, 따옴표, 마크다운은 쓰지 마.',
         '괄호 안은 그 칸에 쓸 내용 설명이야. 설명은 쓰지 말고 값만 써.',
-        '이야기에 안 나온 칸은 전 상태창 값을 그대로 이어 써.',
-        lang ? `값은 ${lang}로 써. 항목 이름(콜론 앞)은 바꾸지 마.` : '값은 이야기와 같은 언어로 써. 항목 이름(콜론 앞)은 바꾸지 마.',
+        '이야기에 안 나온 칸은 전 상태창 값을 그대로 이어 써. 이번 이야기에 안 나온 사람도 전 상태를 이어 쓰거나 짐작해서 채워.',
+        lang ? `값은 ${lang}로 써. 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.` : '값은 이야기와 같은 언어로 써. 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.',
         '',
-        ...lines,
+        ...form,
         extra ? `\n추가 지시: ${sub(extra)}` : '',
     ].filter((x) => x !== '').join('\n');
 
     const parts = [];
     if (charDesc) {
         const ch = c.characters?.[c.characterId];
-        const desc = plain(sub(ch?.description || ''), 3000);
-        if (desc) parts.push(`[${char} 설정]\n${desc}`);
+        const d = plain(sub(ch?.description || ''), 3000);
+        if (d) parts.push(`[${char} 설정]\n${d}`);
     }
     const prev = previousStatus(chat, id);
     if (prev) {
-        const pl = Object.entries(prev.values).map(([k, v]) => `${k}: ${v}`);
-        if (prev.weather) pl.push(`${WEATHER_LABEL}: ${prev.weather}`);
-        parts.push(`[전 상태창]\n${pl.join('\n')}`);
+        const named = people.map((name, i) => ({ name, values: prevFor(prev, name, i) })).filter((p) => p.values);
+        if (named.length) parts.push(`[전 상태창]\n${blocks(named, items, prev.weather)}`);
     }
     const from = Math.max(0, id - Math.max(1, history) + 1);
     const talk = [];
@@ -115,20 +160,16 @@ export function weatherKey(text) {
     return '';
 }
 
-/** Read "항목: 값" lines. Returns { values, weather } or null when too little came back. */
-export function parse(text, items, weather) {
+/** One person's "항목: 값" lines. Returns the values, or null when less than half came back. */
+function readValues(lines, items) {
     const out = {};
-    let w = '';
-    const answer = String(text ?? '').replace(/<(think|thinking)[\s\S]*?<\/\1>/gi, '');
     const labels = items.map((it) => it.label);
     let last = null;
-    for (const raw of answer.split('\n')) {
-        const line = raw.replace(/^\s*(?:[-*•▶►✓✔]|\d+[.)])\s*/, '').replace(/\*\*/g, '');
+    for (const line of lines) {
         const m = line.match(/^\s*([^:：]{1,20})\s*[:：]\s*(.*)$/);
         if (m) {
             const key = m[1].trim();
             const label = labels.find((l) => l === key) || labels.find((l) => key.includes(l) || l.includes(key));
-            if (weather && !label && key.includes(WEATHER_LABEL)) { w = clean(m[2]); last = null; continue; }
             if (label && !(label in out)) { out[label] = clean(m[2]); last = label; continue; }
             last = null;
         } else if (last && line.trim() && items.find((it) => it.label === last)?.kind === 'thought') {
@@ -138,7 +179,50 @@ export function parse(text, items, weather) {
     const filled = labels.filter((l) => out[l]);
     if (filled.length < Math.ceil(labels.length / 2)) return null;
     for (const l of labels) if (!(l in out)) out[l] = '';
-    return { values: out, weather: w };
+    return out;
+}
+
+/**
+ * Read the answer: an optional weather line, then "[이름]" blocks of "항목: 값" lines. Without blocks
+ * and with one person, all lines belong to that person. A person the answer left out keeps `fallback`
+ * (their previous values) or gets empty values. Returns { persons, weather } or null.
+ */
+export function parse(text, items, weather, people, fallback = () => null) {
+    const answer = String(text ?? '').replace(/<(think|thinking)[\s\S]*?<\/\1>/gi, '');
+    const lines = answer.split('\n').map((raw) => raw.replace(/^\s*(?:[-*•▶►✓✔]|\d+[.)])\s*/, '').replace(/\*\*/g, '').replace(/^#+\s*/, ''));
+    let w = '';
+    const groups = [];
+    let cur = { name: null, lines: [] };
+    for (const line of lines) {
+        const head = line.match(/^\s*[[【［(]\s*([^\]】］)]{1,40}?)\s*[\]】］)]\s*:?\s*$/);
+        if (head) { groups.push(cur); cur = { name: head[1].trim(), lines: [] }; continue; }
+        const wm = weather && line.match(/^\s*([^:：]{1,20})\s*[:：]\s*(.*)$/);
+        if (wm && wm[1].includes(WEATHER_LABEL) && !items.some((it) => it.label === wm[1].trim())) { w = clean(wm[2]); continue; }
+        cur.lines.push(line);
+    }
+    groups.push(cur);
+    const named = groups.filter((g) => g.name !== null);
+    const found = new Map();
+    if (!named.length) {
+        if (people.length === 1) {
+            const v = readValues(groups[0].lines, items);
+            if (v) found.set(0, v);
+        }
+    } else {
+        const free = [];
+        for (const g of named) {
+            const v = readValues(g.lines, items);
+            if (!v) continue;
+            let i = people.findIndex((p, k) => !found.has(k) && sameName(p, g.name));
+            if (i < 0) i = people.findIndex((p, k) => !found.has(k) && (g.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(g.name.toLowerCase())));
+            if (i < 0) free.push(v); else found.set(i, v);
+        }
+        for (const v of free) { const i = people.findIndex((_, k) => !found.has(k)); if (i >= 0) found.set(i, v); }
+    }
+    if (!found.size) return null;
+    const empty = () => Object.fromEntries(items.map((it) => [it.label, '']));
+    const persons = people.map((name, i) => ({ name, values: found.get(i) || fallback(name, i) || empty() }));
+    return { persons, weather: w };
 }
 
 // ------------------------------------------------------------ translation (Interpres settings)
@@ -178,12 +262,11 @@ function glossary() {
 }
 
 export function buildTranslateMessages({ items, status, from, to }) {
-    const lines = items.map((it) => `${it.label}: ${String(status.values?.[it.label] ?? '').replace(/\n/g, ' ')}`);
-    if (status.weather) lines.push(`${WEATHER_LABEL}: ${status.weather}`);
+    const lines = blocks(status.persons, items, status.weather).split('\n');
     const terms = glossary();
     const sys = [
         `You translate a small status panel of a roleplay from ${from || 'its language'} into ${to}.`,
-        'Keep every line as "label: value". Do not change the labels (the part before the colon); translate only the values.',
+        'Keep every line as "label: value" and keep the "[name]" lines exactly. Do not change the labels (the part before the colon); translate only the values.',
         'Keep the meaning and tone, keep it short, add nothing. Output only the lines.',
         terms.length ? `Use this glossary:\n${terms.map((g) => `${g.src} = ${g.dst}`).join('\n')}` : '',
     ].filter(Boolean).join('\n');

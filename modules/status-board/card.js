@@ -34,11 +34,24 @@ export function addFont(url, jaUrl) {
     document.head.appendChild(el);
 }
 
-/** The status as shown: its translation when that is the view, else the original. */
+/**
+ * The status as shown: the chosen person's values, from the translation when that is the view.
+ * Returns { ...status, values, person } or null.
+ */
 function shown(view) {
     const st0 = view.status;
-    if (!st0) return null;
-    return view.showTr && st0.tr?.values ? { ...st0, values: st0.tr.values } : st0;
+    if (!st0?.persons?.length) return null;
+    const i = Math.max(0, Math.min(view.sel || 0, st0.persons.length - 1));
+    const src = view.showTr && st0.tr?.persons?.[i] ? st0.tr.persons[i] : st0.persons[i];
+    return { ...st0, values: src.values || {}, person: st0.persons[i].name || '' };
+}
+
+/** Name tabs when the status has several people. */
+function tabs(view, cls) {
+    const persons = view.status?.persons || [];
+    if (persons.length < 2) return '';
+    const i = Math.max(0, Math.min(view.sel || 0, persons.length - 1));
+    return `<div class="${cls}" role="tablist">${persons.map((p, k) => `<button type="button" role="tab" data-sb="person" data-i="${k}" aria-selected="${k === i}"${k === i ? ' class="on"' : ''}>${esc(p.name || '?')}</button>`).join('')}</div>`;
 }
 
 /** Translate / original button: shown when a translation exists or can be made. */
@@ -76,6 +89,7 @@ function g1(view) {
         <div class="scr">
             <span class="sticker" aria-hidden="true"></span>
             <button type="button" class="title" data-sb="fold" aria-expanded="${folded ? 'false' : 'true'}">${title}</button>
+            ${tabs(view, 'tabs')}
             <div class="rows">${rowHtml}</div>
             ${mind ? `<div class="line"></div>${mind}` : ''}
             <div class="bar" aria-hidden="true"><span>SYNC</span><span class="track"><span class="fill" style="display:block"></span></span><span>${state === 'busy' || state === 'translating' ? '..%' : '100%'}</span></div>
@@ -92,16 +106,17 @@ function custom(view) {
     html = html.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (all, key) => {
         if (key === '날씨') return weatherIcon(status?.weatherKey);
         if (key === '날씨말') return esc(status?.weather || '');
+        if (key === '이름') return esc(status?.person || '');
         if (items.some((it) => it.label === key)) return esc(state === 'busy' && !status ? '…' : values[key] || '');
         return '';
     });
     const purify = globalThis.DOMPurify;
     html = purify ? purify.sanitize(html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['srcdoc'] }) : esc(html);
     const tools = state === 'busy' || state === 'translating' ? `<div class="sb-tools">${state === 'busy' ? '불러오는 중…' : '번역하는 중…'}</div>` : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}${trButton(view)}<button type="button" data-sb="again">↻ 다시</button>${status ? '<button type="button" data-sb="edit">✎ 고치기</button>' : ''}</div>`;
-    return `${html}${tools}`;
+    return `${tabs(view, 'sb-tabs')}${html}${tools}`;
 }
 
-const CUSTOM_BASE = ':host{all:initial;display:block}.sb-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;font:11px/1.4 sans-serif;color:#777}.sb-tools button{font:inherit;padding:2px 8px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}';
+const CUSTOM_BASE = ':host{all:initial;display:block}.sb-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;font:12px/1.4 sans-serif}.sb-tabs button{font:inherit;padding:2px 10px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}.sb-tabs button.on{background:#333;color:#fff}.sb-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;font:11px/1.4 sans-serif;color:#777}.sb-tools button{font:inherit;padding:2px 8px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}';
 
 /** Draw into host. view = { state: 'done'|'busy'|'translating'|'error', status, showTr, canTr, items, weatherOn, folded, error, template, cssText, balloon } */
 export function draw(host, view) {

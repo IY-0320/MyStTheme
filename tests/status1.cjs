@@ -69,7 +69,8 @@ const lastStatus = (page) => page.evaluate(() => {
     const c = SillyTavern.getContext();
     const m = c.chat[c.chat.length - 1];
     const info = m.swipe_info?.[m.swipe_id ?? 0];
-    return { id: c.chat.length - 1, swipe: m.swipe_id ?? 0, swipes: m.swipes?.length ?? 1, status: m.extra?.mst_status || null, infoStatus: info?.extra?.mst_status || null };
+    const flat = (x) => (x ? { ...x, values: x.persons?.[0]?.values } : null); // first person's values
+    return { id: c.chat.length - 1, swipe: m.swipe_id ?? 0, swipes: m.swipes?.length ?? 1, status: flat(m.extra?.mst_status), infoStatus: flat(info?.extra?.mst_status), raw: m.extra?.mst_status || null };
 });
 
 const card = (page, id) => page.evaluate((id) => {
@@ -163,7 +164,7 @@ async function runCase(browser, { name, context }) {
     await page.evaluate(() => SillyTavern.getContext().swipe?.right?.() ?? document.querySelector('#chat > .mes.last_mes .swipe_right')?.click());
     await page.waitForTimeout(500);
     await page.waitForFunction(() => document.querySelector('#mes_stop') && getComputedStyle(document.querySelector('#mes_stop')).display === 'none', null, { timeout: 30000, polling: 100 }).catch(() => {});
-    await page.waitForFunction((f) => { const c = SillyTavern.getContext(); const m = c.chat[c.chat.length - 1]; return m.swipe_id > 0 && m.extra?.mst_status && m.extra.mst_status.values['날짜'] !== f; }, first, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction((f) => { const c = SillyTavern.getContext(); const m = c.chat[c.chat.length - 1]; return m.swipe_id > 0 && m.extra?.mst_status && m.extra.mst_status.persons?.[0]?.values['날짜'] !== f; }, first, { timeout: 15000 }).catch(() => {});
     const s2 = await lastStatus(page);
     check('new swipe got its own status', s2.swipe > 0 && s2.status && s2.status.values['날짜'] !== first, `${s2.swipe}/${s2.swipes} ${s2.status?.values?.['날짜']}`);
     await page.evaluate(() => document.querySelector('#chat > .mes.last_mes .swipe_left')?.click());
@@ -228,6 +229,47 @@ async function runCase(browser, { name, context }) {
     const items = await page.evaluate(() => SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.items.map((x) => x.label));
     check('settings saved a new item', items.length === 6 && items[5] === '소지품', items.join(','));
     await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; d.items = d.items.slice(0, 5); });
+
+    // 7b. several people (this chat only): settings → +사람, then a remake has name tabs
+    await page.evaluate(async (BASE) => { const m = await import(`${BASE}/modules/status-board/index.js`); m._test.openSettings(); }, BASE);
+    await page.waitForSelector('.mst-sb-set .mst-sb-person', { timeout: 5000 }).catch(() => {});
+    const firstPerson = await page.evaluate(() => document.querySelector('.mst-sb-person input')?.value);
+    check('people default is {{char}}', firstPerson === '{{char}}', firstPerson);
+    await page.evaluate(() => { document.querySelector('.mst-sb-set [data-act="addp"]').click(); const rows = document.querySelectorAll('.mst-sb-person input'); rows[rows.length - 1].value = 'Ren'; });
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-people.png`) });
+    await page.click('.popup .popup-button-ok').catch(() => {});
+    await page.waitForTimeout(400);
+    const meta = await page.evaluate(() => SillyTavern.getContext().chatMetadata.mst_status_people);
+    check('people saved in this chat', JSON.stringify(meta) === JSON.stringify(['{{char}}', 'Ren']), JSON.stringify(meta));
+    const b7 = (await lastStatus(page)).raw.at;
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="again"]').click(), s3.id);
+    await page.waitForFunction((b) => { const c = SillyTavern.getContext(); return (c.chat[c.chat.length - 1].extra?.mst_status?.at || 0) > b; }, b7, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const s7 = await lastStatus(page);
+    const ask = await lastTask(SB_PORT);
+    check('request names both people', /상태를 적을 사람: Seraphina, Ren/.test(JSON.stringify(ask?.messages || '')), '');
+    check('status has two people', s7.raw?.persons?.length === 2 && s7.raw.persons[1].name === 'Ren' && /Ren의 방/.test(s7.raw.persons[1].values['장소']), JSON.stringify(s7.raw?.persons?.map((p) => p.name)));
+    const tabInfo = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel)?.shadowRoot; return { tabs: r?.querySelectorAll('.tabs button').length || 0, on: r?.querySelector('.tabs button.on')?.textContent || '', text: r?.querySelector('.rows')?.textContent || '' }; }, sel);
+    const cardSel = `#chat > .mes[mesid="${s3.id}"] .mst-sb-slot`;
+    let t1 = await tabInfo(cardSel);
+    check('card has name tabs', t1.tabs === 2 && /Seraphina/.test(t1.on) && /낡은 역/.test(t1.text), JSON.stringify(t1));
+    await page.evaluate(() => document.querySelector('.mst-sb-float .mst-sb-card').shadowRoot.querySelectorAll('.tabs button')[1].click());
+    await page.waitForTimeout(300);
+    t1 = await tabInfo(cardSel);
+    const t2 = await tabInfo('.mst-sb-float .mst-sb-card');
+    check('tab in window switches both', /Ren/.test(t1.on) && /Ren의 방/.test(t1.text) && /Ren/.test(t2.on) && /Ren의 방/.test(t2.text), `${t1.on} / ${t2.on}`);
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-tabs.png`) });
+    // an old one-person status (before several people) still shows
+    const oldShown = await page.evaluate(async () => {
+        const c = SillyTavern.getContext();
+        const id = c.chat.findIndex((m, i) => i < c.chat.length - 1 && !m.is_user && !m.is_system);
+        c.chat[id].extra = { ...(c.chat[id].extra || {}), mst_status: { values: { 날짜: 'OLD DATE', 장소: 'OLD PLACE', 옷차림: '-', 몸상태: '-', 속마음: '-' }, weather: '', at: 1 } };
+        c.eventSource.emit(c.eventTypes.MESSAGE_UPDATED, id);
+        await new Promise((r) => setTimeout(r, 300));
+        return document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`)?.shadowRoot?.textContent.includes('OLD PLACE');
+    });
+    check('old one-person status still shows', !!oldShown, '');
+    await page.evaluate(() => { delete SillyTavern.getContext().chatMetadata.mst_status_people; });
 
     // 8. off → nothing left
     await setModules(page, {});
