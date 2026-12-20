@@ -290,6 +290,25 @@ export async function bootTimeReport() {
  * What SillyTavern's settings answer (sent whole at every start) is made of. Fetches it once (as big as it
  * is: it can take a few seconds) and reads it; nothing is saved.
  */
+/** A short name for one item of a list: its name, title or id when it has one. */
+function itemName(v, i) {
+    if (v && typeof v === 'object') for (const f of ['name', 'title', 'label', 'id', 'key']) if (typeof v[f] === 'string' && v[f]) return `#${i + 1} ${v[f].length > 40 ? `${v[f].slice(0, 40)}…` : v[f]}`;
+    return `#${i + 1}`;
+}
+
+/** The biggest parts of a value, going down into the biggest ones (3 levels at most). */
+function insideOf(v, pad, depth, out) {
+    if (!v || typeof v !== 'object') return;
+    const list = Array.isArray(v);
+    const parts = (list ? v.map((x, i) => [itemName(x, i), x]) : Object.entries(v)).map(([n, x]) => [n, x, bytes(x)]).sort((a, b) => b[2] - a[2]);
+    if (list && depth === 0) out.push(`${pad}(목록 ${v.length}개)`);
+    for (const [n, x, b] of parts.slice(0, 5)) {
+        if (b < 10 * 1024) break;
+        out.push(`${pad}${n}: ${mb(b)}${x && typeof x === 'object' && !Array.isArray(x) ? '' : Array.isArray(x) ? ` (${x.length}개)` : ''}`);
+        if (depth < 2 && b >= 100 * 1024) insideOf(x, `${pad}  `, depth + 1, out);
+    }
+}
+
 export async function settingsSizeReport() {
     const c = SillyTavern.getContext();
     const res = await fetch('/api/settings/get', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({}) });
@@ -315,7 +334,40 @@ export async function settingsSizeReport() {
         out.push('', '기본 설정 파일 안에서 큰 칸:', ...inner.slice(0, 6).filter(([, b]) => b >= 1024).map(([k, b]) => `  ${k}: ${mb(b)}`));
         const ext = st.extension_settings && typeof st.extension_settings === 'object' ? Object.entries(st.extension_settings).map(([k, v]) => [k, bytes(v)]).sort((a, b) => b[1] - a[1]) : [];
         if (ext.length) out.push('', `확장이 저장한 정보(extension_settings, ${ext.length}칸) 중 큰 것:`, ...ext.slice(0, 15).filter(([, b]) => b >= 1024).map(([k, b]) => `  ${k}: ${mb(b)}`));
+        // what the biggest blocks are made of (user 2026-12-20: tavern_helper 2.5MB, scenebookSettingsHistory 1.2MB)
+        for (const [k, b] of ext.slice(0, 3)) {
+            if (b < 200 * 1024) continue;
+            out.push('', `${k} (${mb(b)}) 안쪽:`);
+            insideOf(st.extension_settings[k], '  ', 0, out);
+        }
     }
     out.push('', '보기만 하고 아무것도 바꾸지 않았어요.');
     return out.join('\n');
+}
+
+// --- account picture (user 2026-12-20). Without its own account picture SillyTavern's /api/users/me
+// reads the whole settings.json and sends the persona picture as text on every start (1.6~2.4MB here).
+// A tiny account picture of its own skips both. Persona and character pictures stay as they are.
+const TINY_AVATAR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA3ElEQVR42u2Z0RWDMAhFkzdFR+kEHboTdJRuob89PdqAQXlQ+I5wbyCeo2mtwje6ZbLX871I1t0ft04jIIU+S6Z7gVuJdG/wWREwwR+pASb4I7XABq+tCUZ4TW2wwksZwAwvYQE7/IgJLXggwu7/YsvVAebd32PMdwbCCkQYny3WGqESKIESKIESyCFg+bvv7PhkrRGiEogwRt+M+UaIuQtbbDkPMWMX9pigfYAJfjhCDBIjBswm8IQXH2IPCWlNWCe8El79Gr1CQlvj/65ZrUXcLrpnZCJ9e1SMYgXtCmxSvhvVHwAAAABJRU5ErkJggg==';
+
+/** Set (on) or clear (off) the tiny account picture. Returns a message for the person. */
+export async function tinyAccountPicture(on) {
+    const c = SillyTavern.getContext();
+    const me = await fetch('/api/users/me', { headers: c.getRequestHeaders() });
+    if (!me.ok) return `계정 정보를 못 받았어요 (${me.status}).`;
+    const user = await me.json();
+    if (!user?.handle) return '계정 이름을 못 찾았어요.';
+    const now = String(user.avatar || '');
+    const isTiny = now === TINY_AVATAR;
+    if (on && isTiny) return '이미 작은 계정 사진이에요. 바꿀 게 없어요.';
+    if (!on && !isTiny) return `지금 계정 사진은 MST가 정한 작은 사진이 아니라서 그대로 뒀어요 (지금 크기 ${mb(enc.encode(now).length)}).`;
+    const res = await fetch('/api/users/change-avatar', {
+        method: 'POST',
+        headers: c.getRequestHeaders(),
+        body: JSON.stringify({ handle: user.handle, avatar: on ? TINY_AVATAR : '' }),
+    });
+    if (!res.ok) return `바꾸지 못했어요 (${res.status}).`;
+    return on
+        ? `계정 사진을 작은 사진으로 정했어요 (${mb(enc.encode(now).length)} → 1KB 아래). 다음에 켤 때부터 빨라져요. 페르소나·캐릭터 사진은 그대로예요.`
+        : '계정 사진을 원래대로 되돌렸어요 (다시 지금 페르소나 사진을 써요).';
 }
