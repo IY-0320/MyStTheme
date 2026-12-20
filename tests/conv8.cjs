@@ -183,7 +183,7 @@ async function run(cs) {
     await page.waitForSelector('#mst-cf-trash .mst-cf-titem', { timeout: 3000 });
     check('list hidden in archive view', await page.$eval('#select_chat_div', (e) => getComputedStyle(e).display === 'none'));
     const items = await page.$$eval('#mst-cf-trash .mst-cf-titem', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ')));
-    check('archive lists entries with days left', items.some((t) => t.includes(NAMES[0]) && /7일/.test(t)) && items.some((t) => t.includes('덮이기 전')), items.length);
+    check('archive lists entries with days left', items.some((t) => t.includes(NAMES[0]) && /7일/.test(t)) && items.some((t) => t.includes('덮어쓰기 전')), items.length);
     await page.screenshot({ path: `${process.env.SHOT_DIR || '.'}/cf-${cs.name}-trash.png` });
     const idOf = (file) => A(page, (A, f) => A.list().find((t) => t.file === f)?.id, file);
     const id0 = await idOf(NAMES[0]);

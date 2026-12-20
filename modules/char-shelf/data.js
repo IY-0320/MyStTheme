@@ -227,7 +227,7 @@ export function shelf() {
     const fl = folders().map((t) => ({ tag: t, members: membersOf(t.id, all) })).filter((x) => x.members.length);
     const rows = [];
     if (recent.length) rows.push({ id: 'recent', title: '최근에 이야기한', items: recent });
-    if (most.length) rows.push({ id: 'most', title: '자주 이야기한', items: most });
+    if (most.length) rows.push({ id: 'most', title: '대화가 많은', items: most });
     if (quiet.length) rows.push({ id: 'quiet', title: '한동안 안 본', items: quiet });
     const fresh = sortList(all.filter((e) => !e.last), 'new').slice(0, SHELF_ROW);
     if (fresh.length) rows.push({ id: 'fresh', title: '아직 이야기 안 한', items: fresh });

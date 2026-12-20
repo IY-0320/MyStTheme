@@ -270,7 +270,7 @@ export function manageHtml(rows, { foldersOn, open, types, colors }) {
         </div>` : '';
         return `<div class="mst-cs-mrow${open === r.tag.id ? ' mst-cs-open' : ''}" data-tagrow="${esc(r.tag.id)}"${color ? ` style="--cs-tag:${esc(color)}"` : ''}>
             <div class="mst-cs-mline">
-                <span class="mst-cs-grip" data-grip title="끌어다 순서 정하기"><i class="fa-solid fa-grip-vertical"></i></span>
+                <span class="mst-cs-grip" data-grip title="끌어서 순서 바꾸기"><i class="fa-solid fa-grip-vertical"></i></span>
                 ${face}
                 <span class="mst-cs-text" data-act="texpand"><span class="mst-cs-name">${color ? '<i class="fa-solid fa-circle mst-cs-dot"></i>' : ''}${esc(r.tag.name)}</span><small class="mst-cs-sub">${r.count ? `${r.count}명` : '비어 있음'}</small></span>
                 <span class="mst-cs-typechip">${type.label}</span>
@@ -280,8 +280,8 @@ export function manageHtml(rows, { foldersOn, open, types, colors }) {
     }).join('');
     return `<div class="mst-cs-manage">
         <div class="mst-cs-mhead"><h3>폴더 관리</h3><button type="button" class="mst-cs-btn mst-cs-primary" data-act="newfolder"><i class="fa-solid fa-folder-plus"></i>새 폴더</button></div>
-        <div class="mst-cs-mcap"><small>태그 ${rows.length}</small><small>끌어다 순서 정하기</small></div>
+        <div class="mst-cs-mcap"><small>태그 ${rows.length}</small><small>끌어서 순서 바꾸기</small></div>
         <div class="mst-cs-mlist">${list || '<div class="mst-cs-empty"><small>태그가 아직 없어요</small></div>'}</div>
-        <label class="mst-cs-switchrow"><span><b>태그로 폴더 만들기</b><small>끄면 폴더 없이 모든 캐릭터가 목록에 나와요</small></span><input type="checkbox" class="mst-cs-switch" data-field="bogus"${foldersOn ? ' checked' : ''}></label>
+        <label class="mst-cs-switchrow"><span><b>태그를 폴더로 쓰기</b><small>끄면 폴더 없이 모든 캐릭터가 목록에 나와요</small></span><input type="checkbox" class="mst-cs-switch" data-field="bogus"${foldersOn ? ' checked' : ''}></label>
     </div>`;
 }

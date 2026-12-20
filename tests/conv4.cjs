@@ -157,7 +157,7 @@ async function phaseReal(browser, phone) {
 
     const p1 = await openPanel(page, a, phone);
     check('"…" → stamp button → panel on screen', !!p1?.inside, JSON.stringify(p1 && { inside: p1.inside }));
-    check('panel: endpoint, time taken, tokens', !!p1 && p1.text.includes('127.0.0.1:5006') && p1.text.includes('든 시간') && p1.text.includes('토큰 개수'), p1?.text.slice(0, 160));
+    check('panel: endpoint, time taken, tokens', !!p1 && p1.text.includes('127.0.0.1:5006') && p1.text.includes('걸린 시간') && p1.text.includes('토큰 수'), p1?.text.slice(0, 160));
     await closePanel(page);
 
     const flipped = await flipToggle(page);
