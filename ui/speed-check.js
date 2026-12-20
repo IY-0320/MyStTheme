@@ -175,6 +175,7 @@ export async function bootTimeReport() {
     const startOf = new Map();
     for (const e of res) if (!startOf.has(e.name)) startOf.set(e.name, e.startTime);
     const firsts = new Map();
+    const dirOf = new Map(); // name → its folder path
     const noted = new Map(bootMarks.scripts.map((x) => [x.src, x.t]));
     for (const el of document.querySelectorAll('script[id$="-js"][src*="/scripts/extensions/"]')) {
         // noted by MST when added (extensions after MST); before MST, the file timing if there is one
@@ -186,6 +187,7 @@ export async function bootTimeReport() {
         const m = p.match(/^\/scripts\/extensions\/(?:third-party\/)?([^/]+)\//);
         if (!m) continue;
         firsts.set(p.includes('/third-party/') ? decodeURIComponent(m[1]) : `기본: ${decodeURIComponent(m[1])}`, t);
+        dirOf.set(p.includes('/third-party/') ? decodeURIComponent(m[1]) : `기본: ${decodeURIComponent(m[1])}`, p.slice(0, p.indexOf(m[1]) + m[1].length + 1));
     }
     const order = [...firsts].sort((a, b) => a[1] - b[1]);
     if (order.length > 1) {
@@ -193,8 +195,26 @@ export async function bootTimeReport() {
         const cost = order.map(([name, t], i) => [name, (i + 1 < order.length ? order[i + 1][1] : lastEnd) - t]);
         const total = cost.reduce((a, [, ms]) => a + ms, 0);
         out.push('', `확장별로 켜는 데 걸린 시간 (실리태번이 하나씩 차례로 켜요, 모두 ${sec(total)}):`);
+        const at = new Map(order);
+        // for the slow ones: how much of that time went to waiting for its files, and to the phone being busy
+        const detail = (name, ms) => {
+            const t = at.get(name), end = t + ms, dir = dirOf.get(name);
+            let net = 0;
+            for (const e of res) {
+                if (e.startTime < t - 1 || e.startTime > end) continue;
+                let p = '';
+                try { p = new URL(e.name, location.href).pathname; } catch { continue; }
+                if (dir && p.startsWith(dir)) net = Math.max(net, Math.min(end, e.responseEnd) - t);
+            }
+            let cpu = 0;
+            for (const [st, d] of bootMarks.longTasks) cpu += Math.max(0, Math.min(end, st + d) - Math.max(t, st));
+            if (ms < 800) return '';
+            const parts = [`파일 기다림 ${sec(net)}`];
+            if (bootMarks.longTasks.length) parts.push(`폰이 바쁨 ${sec(cpu)}`);
+            return ` (${parts.join(', ')})`;
+        };
         cost.sort((a, b) => b[1] - a[1]).slice(0, 15)
-            .forEach(([name, ms]) => out.push(`  ${name}: ${sec(ms)}`));
+            .forEach(([name, ms]) => out.push(`  ${name}: ${sec(ms)}${detail(name, ms)}`));
         out.push('  (켜진 뒤에 따로 하는 일은 빠져 있어요. 끈 확장은 안 나오고, MST보다 먼저 켜진 기본 확장 몇 개는 못 잴 수 있어요.)');
     }
 
