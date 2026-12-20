@@ -24,6 +24,11 @@ export function applyDeviceOverride() {
 async function main() {
     captureGlobalErrors(BASE_URL);
     try { startBootMarks(); } catch { /* only for the start-time report */ }
+    // names and times of "chat changed" handlers, for the chat open report (added from here on)
+    import('./core/chat-mark.js').then(async (m) => {
+        const { wrap } = await import('./core/patch.js');
+        m.startHandlerTiming((obj, name, impl, label) => wrap('core', obj, name, impl, label));
+    }).catch((e) => log.warn('Chat handler timing failed', e));
     const safe = checkSafeMode();
     loadSettings();
 

@@ -28,8 +28,23 @@
 // 6. (localPlain) Tells the MST server plugin (0.1.7+) whether answers to this phone itself may skip
 //    gzip (the server and the browser are the same phone: packing 12MB of settings or a whole chat
 //    only to unpack it again). The plugin does the work; other devices always get gzip.
+// 7. (fastChat) Opening a chat: SillyTavern's /api/chats/get parses the whole chat file on the server
+//    and turns it back into text to send (seconds for a 17MB chat on a phone). The MST server plugin
+//    (0.1.8+) sends the same lines as they are. The answer is used only if it parses, every entry is
+//    an object and the count matches the plugin's line count; otherwise (and with no plugin) the normal
+//    request is sent. Read only: saving is untouched.
 
 const SAVE_PATHS = new Set(['/api/chats/save', '/api/chats/group/save']);
+const CHAT_GETS = { '/api/chats/get': '/api/plugins/mst/chat-get', '/api/chats/group/get': '/api/plugins/mst/group-chat-get' };
+
+/** Plugin route for a chat read request, or null. */
+function fastChatRoute(input, init) {
+    if (typeof input !== 'string' || init?.method !== 'POST' || typeof init.body !== 'string') return null;
+    let url;
+    try { url = new URL(input, location.href); } catch { return null; }
+    if (url.origin !== location.origin || url.search) return null;
+    return CHAT_GETS[url.pathname] || null;
+}
 const MIN_GZIP_BYTES = 32 * 1024;
 const VERSION_KEY = 'mst-version-answer';
 
@@ -108,6 +123,28 @@ function makeFetch(original) {
                 }
                 if (r.status === 404) s.partBroken = true; // no plugin, or an old one: stop asking
             } catch { /* fall through to the normal request */ }
+            return original.call(this, input, init);
+        }
+
+        // 7. the chat file as it is
+        const route = s.ctx.options.fastChat !== false && !s.chatBroken ? fastChatRoute(input, init) : null;
+        if (route) {
+            try {
+                const r = await original.call(this, route, { method: 'POST', headers: init.headers, body: init.body, signal: init.signal });
+                const lines = Number(r.headers.get('X-MST-Lines'));
+                if (r.ok && lines > 0) {
+                    const text = await r.text();
+                    const data = JSON.parse(text);
+                    if (Array.isArray(data) && data.length === lines && data.every((x) => x && typeof x === 'object')) {
+                        const out = new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+                        out.json = async () => data; // already read once
+                        return out;
+                    }
+                    s.ctx.log.warn('fast chat read: answer did not match, asking SillyTavern');
+                } else if (r.status === 404) s.chatBroken = true; // no plugin, or an old one
+            } catch (e) {
+                if (e?.name === 'AbortError') throw e;
+            }
             return original.call(this, input, init);
         }
 
@@ -226,7 +263,7 @@ async function syncPlainLocal() {
 }
 
 export async function enable(ctx) {
-    s = { ctx, inflight: new Map(), gzipBroken: false, partBroken: false, saved: 0, translateGuarded: false };
+    s = { ctx, inflight: new Map(), gzipBroken: false, partBroken: false, chatBroken: false, saved: 0, translateGuarded: false };
     ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
     guardTranslate();
     setTimeout(() => syncPlainLocal().catch(() => {}), 3000); // not in the way of the start

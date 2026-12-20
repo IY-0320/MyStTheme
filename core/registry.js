@@ -207,6 +207,7 @@ export const MODULES = [
             { key: 'settingsParts', type: 'bool', label: 'QR·월드인포 목록을 읽을 때 설정 전체 대신 그 부분만 받기 (MST 서버 플러그인 필요)', default: true },
             { key: 'localPlain', type: 'bool', label: '같은 폰 안에서는 서버가 답을 압축하지 않게 (설정·채팅 열기가 빨라짐, MST 서버 플러그인 0.1.7 필요)', default: true },
             { key: 'versionMemo', type: 'bool', label: '실리태번 버전 확인을 기억해 둔 답으로 바로 주기 (확장이 0.8초씩 기다리지 않게)', default: true },
+            { key: 'fastChat', type: 'bool', label: '채팅을 열 때 서버가 채팅 파일을 다시 풀지 않고 그대로 보내기 (MST 서버 플러그인 0.1.8 필요)', default: true },
         ],
     },
     {

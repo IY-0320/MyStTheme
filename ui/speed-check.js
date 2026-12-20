@@ -384,7 +384,7 @@ export async function tinyAccountPicture(on) {
 
 /** Where the time went in the last chat opens. */
 export async function chatOpenReport() {
-    const { chatMarks: m } = await import('../core/chat-mark.js');
+    const { chatMarks: m, handlerRuns } = await import('../core/chat-mark.js');
     if (!m.gets.length) return '아직 채팅을 연 기록이 없어요. 채팅을 한 번 열고 다시 눌러 주세요. (MST가 켜진 뒤에 연 채팅만 적혀요.)';
     const after = (list, t) => list.find((x) => x > t);
     const out = ['채팅 열기 시간 (최근 것부터, 이번에 페이지를 연 뒤로)', ''];
@@ -410,7 +410,17 @@ export async function chatOpenReport() {
             out.push(`   폰이 받은 글을 읽고 준비: ${sec(firstMes - g.end)}`);
             if (changed !== undefined) out.push(`   메시지 그리기: ${sec(changed - firstMes)}`);
         } else if (changed !== undefined) out.push(`   읽고 메시지 그리기: ${sec(changed - g.end)}`);
-        if (loaded !== undefined) out.push(`   확장들이 '채팅 바뀜'을 처리: ${sec(loaded - changed)}`);
+        if (loaded !== undefined) {
+            out.push(`   확장들이 '채팅 바뀜'을 처리: ${sec(loaded - changed)}`);
+            const run = [...handlerRuns].reverse().find((r) => r.at <= changed + 5 && r.at >= changed - 2000);
+            if (run && run.list.length) {
+                const sum = new Map();
+                for (const [name, ms] of run.list) sum.set(name, (sum.get(name) || 0) + ms);
+                const top = [...sum].sort((a, b) => b[1] - a[1]).filter(([, ms]) => ms >= 20).slice(0, 8);
+                for (const [name, ms] of top) out.push(`      ${name}: ${sec(ms)}`);
+                if (!top.length) out.push('      (하나하나는 모두 0.02초 안쪽)');
+            }
+        }
         if (painted !== undefined) out.push(`   화면에 나오기: ${sec(painted - loaded)}`);
         if (m.longTasks.length) out.push(`   그동안 폰이 바쁨: ${sec(busy)}`);
         out.push('');
