@@ -168,9 +168,39 @@ export async function bootTimeReport() {
     if (wait(steps.get('chat'))) out.push(wait(steps.get('chat')));
     out.push(`- 사진: ${span(steps.get('pics'))}`);
 
+    // SillyTavern switches extensions on one after another: it adds each one's <script id="<name>-js">,
+    // waits for it to run, then goes on to the next. So the time from one extension's script to the
+    // next one's is about what it kept the start waiting. (Other files of an extension can be fetched
+    // earlier, e.g. SillyTavern itself imports parts of some built-in ones, so only that script counts.)
+    const startOf = new Map();
+    for (const e of res) if (!startOf.has(e.name)) startOf.set(e.name, e.startTime);
+    const firsts = new Map();
+    const noted = new Map(bootMarks.scripts.map((x) => [x.src, x.t]));
+    for (const el of document.querySelectorAll('script[id$="-js"][src*="/scripts/extensions/"]')) {
+        // noted by MST when added (extensions after MST); before MST, the file timing if there is one
+        const own = el.src.includes('/third-party/MyStTheme/') ? bootMarks.mstStart || undefined : undefined;
+        const t = noted.get(el.src) ?? own ?? startOf.get(el.src);
+        if (t === undefined || t > (bootMarks.appReady || until)) continue;
+        let p;
+        try { p = new URL(el.src).pathname; } catch { continue; }
+        const m = p.match(/^\/scripts\/extensions\/(?:third-party\/)?([^/]+)\//);
+        if (!m) continue;
+        firsts.set(p.includes('/third-party/') ? decodeURIComponent(m[1]) : `기본: ${decodeURIComponent(m[1])}`, t);
+    }
+    const order = [...firsts].sort((a, b) => a[1] - b[1]);
+    if (order.length > 1) {
+        const lastEnd = bootMarks.appReady || until;
+        const cost = order.map(([name, t], i) => [name, (i + 1 < order.length ? order[i + 1][1] : lastEnd) - t]);
+        const total = cost.reduce((a, [, ms]) => a + ms, 0);
+        out.push('', `확장별로 켜는 데 걸린 시간 (실리태번이 하나씩 차례로 켜요, 모두 ${sec(total)}):`);
+        cost.sort((a, b) => b[1] - a[1]).slice(0, 15)
+            .forEach(([name, ms]) => out.push(`  ${name}: ${sec(ms)}`));
+        out.push('  (켜진 뒤에 따로 하는 일은 빠져 있어요. 끈 확장은 안 나오고, MST보다 먼저 켜진 기본 확장 몇 개는 못 잴 수 있어요.)');
+    }
+
     const ext = steps.get('ext');
     if (ext?.items.size) {
-        out.push('', '오래 걸린 확장 (첫 파일을 받기 시작해서 마지막 파일까지):');
+        out.push('', '확장별 파일 받은 폭 (첫 파일~마지막 파일, 나중에 불러오는 파일까지):');
         [...ext.items].sort((a, b) => (b[1].end - b[1].start) - (a[1].end - a[1].start)).slice(0, 8)
             .forEach(([name, it]) => out.push(`  ${name}: ${sec(it.end - it.start)} (${mb(it.size)})`));
     }
