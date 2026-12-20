@@ -230,6 +230,21 @@ function panelHtml({ device, safe, version }) {
                     </div>
                 </details>
 
+                <details class="mst-tools">
+                    <summary>느린 곳 찾기</summary>
+                    <div class="mst-tools-body">
+                        <div class="mst-hint">채팅 크기 보기: 지금 열린 채팅 파일이 무엇으로 채워져 있는지(답 글·추론·스와이프 등) 크기를 보여 줘요.</div>
+                        <div class="mst-hint">시작 시간 보기: 이번에 실리태번을 켤 때 단계마다(확장·캐릭터 목록·설정·채팅) 얼마나 걸렸는지 보여 줘요. 새로고침한 직후에 눌러 주세요.</div>
+                        <div class="mst-hint">둘 다 보기만 하고 아무것도 바꾸지 않아요.</div>
+                        <div class="mst-buttons">
+                            <button type="button" class="menu_button" data-action="chat-size">채팅 크기 보기</button>
+                            <button type="button" class="menu_button" data-action="boot-time">시작 시간 보기</button>
+                            <button type="button" class="menu_button" data-action="speed-copy" hidden>결과 복사</button>
+                        </div>
+                        <textarea class="text_pole mst-log" data-role="speed" readonly rows="12" hidden></textarea>
+                    </div>
+                </details>
+
                 <div class="mst-version">MyStTheme ${esc(version)}</div>
                 </div>
         </div>
@@ -526,6 +541,20 @@ export async function mountPanel(env) {
             }
             case 'css-copy': {
                 const ok = await copyText(String($('[data-role="css-count"]').value || ''));
+                toast(ok ? 'success' : 'warning', ok ? '결과를 복사했어요.' : '복사하지 못했어요. 칸을 길게 눌러 직접 복사해 주세요.');
+                break;
+            }
+            case 'chat-size':
+            case 'boot-time': {
+                const m = await import('./speed-check.js');
+                const box = $('[data-role="speed"]');
+                box.value = action === 'chat-size' ? m.chatSizeReport() : await m.bootTimeReport();
+                box.hidden = false;
+                $('[data-action="speed-copy"]').hidden = false;
+                break;
+            }
+            case 'speed-copy': {
+                const ok = await copyText(String($('[data-role="speed"]').value || ''));
                 toast(ok ? 'success' : 'warning', ok ? '결과를 복사했어요.' : '복사하지 못했어요. 칸을 길게 눌러 직접 복사해 주세요.');
                 break;
             }

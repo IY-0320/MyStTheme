@@ -6,6 +6,7 @@ import { checkSafeMode, markBootStable } from './core/safe-mode.js';
 import { loadSettings, getSettings } from './core/settings.js';
 import { detectDevice, resolveKind, applyDeviceClasses, watchWidthClasses } from './core/device.js';
 import { initLoader, syncModules } from './core/loader.js';
+import { startBootMarks } from './core/boot-mark.js';
 
 const BASE_URL = new URL('./', import.meta.url).href;
 const log = createLogger('core');
@@ -22,6 +23,7 @@ export function applyDeviceOverride() {
 
 async function main() {
     captureGlobalErrors(BASE_URL);
+    try { startBootMarks(); } catch { /* only for the start-time report */ }
     const safe = checkSafeMode();
     loadSettings();
 
