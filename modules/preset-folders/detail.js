@@ -46,7 +46,7 @@ export function open(ctx, { name = null } = {}) {
     const win = document.createElement('div');
     win.className = 'mst-pfw';
     win.setAttribute('role', 'dialog');
-    win.setAttribute('aria-label', '프리셋 정리함');
+    win.setAttribute('aria-label', '프리셋 폴더');
     document.body.appendChild(win);
     w = {
         ctx, win, scope: ALL, openName: null, editFolder: false, selecting: false, checked: new Set(), query: '',
@@ -238,7 +238,7 @@ function topHtml() {
     const d = M.D();
     return `<div class="mst-pfw-top" data-frame="move">
         <span class="mst-pfw-handle" data-frame="height"></span>
-        <strong class="mst-pfw-title">프리셋 정리함</strong>
+        <strong class="mst-pfw-title">프리셋 폴더</strong>
         <div class="mst-pfw-views" role="group" aria-label="보기">
             <button type="button" class="mst-pfw-view" data-view="mine" aria-pressed="${d.view === 'mine'}">내 폴더</button>
             <button type="button" class="mst-pfw-view" data-view="name" aria-pressed="${d.view === 'name'}">이름별</button>

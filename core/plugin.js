@@ -7,7 +7,7 @@ import { getModuleRecord } from './settings.js';
 
 const BASE = '/api/plugins/mst';
 // The plugin version this extension version ships with (server-plugin/mst/index.mjs VERSION).
-const PLUGIN_LATEST = '0.1.8';
+const PLUGIN_LATEST = '0.1.7';
 let info;       // undefined: not asked yet, null: no plugin, object: { version, splash }
 let timer = 0;
 

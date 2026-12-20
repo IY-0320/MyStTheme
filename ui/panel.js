@@ -236,14 +236,11 @@ function panelHtml({ device, safe, version }) {
                         <div class="mst-hint">채팅 크기 보기: 지금 열린 채팅 파일이 무엇으로 채워져 있는지(답 글·추론·스와이프 등) 크기를 보여 줘요.</div>
                         <div class="mst-hint">시작 시간 보기: 이번에 실리태번을 켤 때 단계마다(확장·캐릭터 목록·설정·채팅) 얼마나 걸렸는지 보여 줘요. 새로고침한 직후에 눌러 주세요.</div>
                         <div class="mst-hint">설정 크기 보기: 실리태번이 켤 때마다 받는 설정이 무엇으로 채워져 있는지 보여 줘요. 설정을 한 번 더 받아서 몇 초 걸릴 수 있어요.</div>
-                        <div class="mst-hint">채팅 열기 시간 보기: 이번에 페이지를 연 뒤로 채팅을 열 때마다 단계별로(앞 채팅 저장·서버·받기·읽기·그리기·확장들) 얼마나 걸렸는지 최근 5번을 보여 줘요. 큰 채팅을 몇 번 열고 닫은 뒤 눌러 주세요.</div>
-                        <div class="mst-hint">모두 보기만 하고 아무것도 바꾸지 않아요.</div>
-                        <label class="checkbox_label"><input type="checkbox" data-role="measure"> 속도 측정 (시작 시간·채팅 열기 시간을 재요. 끄면 재는 코드를 아예 불러오지 않아요. 바꾼 뒤 새로고침해야 적용돼요)</label>
+                        <div class="mst-hint">셋 다 보기만 하고 아무것도 바꾸지 않아요.</div>
                         <div class="mst-buttons">
                             <button type="button" class="menu_button" data-action="chat-size">채팅 크기 보기</button>
                             <button type="button" class="menu_button" data-action="boot-time">시작 시간 보기</button>
                             <button type="button" class="menu_button" data-action="settings-size">설정 크기 보기</button>
-                            <button type="button" class="menu_button" data-action="chat-open">채팅 열기 시간 보기</button>
                             <button type="button" class="menu_button" data-action="speed-copy" hidden>결과 복사</button>
                         </div>
                         <textarea class="text_pole mst-log" data-role="speed" readonly rows="12" hidden></textarea>
@@ -422,12 +419,6 @@ export async function mountPanel(env) {
             refreshModule(el.dataset.module);
             return;
         }
-        if (el.dataset.role === 'measure') {
-            getSettings().measure = el.checked;
-            saveSettings();
-            globalThis.toastr?.info(el.checked ? '새로고침하면 속도 측정이 켜져요.' : '새로고침하면 속도 측정이 꺼져요.', 'MyStTheme');
-            return;
-        }
         if (el.dataset.role === 'device') {
             getSettings().device = el.value;
             saveSettings();
@@ -524,7 +515,6 @@ export async function mountPanel(env) {
         $('.mst-modules').innerHTML = categoriesHtml();
         runSearch();
         $('[data-role="device"]').value = getSettings().device;
-        $('[data-role="measure"]').checked = getSettings().measure !== false;
         env.applyDeviceOverride().then(refreshAll);
         refreshAll();
         toast('success', '설정을 가져왔어요.');
@@ -578,18 +568,13 @@ export async function mountPanel(env) {
             }
             case 'chat-size':
             case 'boot-time':
-            case 'settings-size':
-            case 'chat-open': {
+            case 'settings-size': {
                 const m = await import('./speed-check.js');
                 const box = $('[data-role="speed"]');
                 box.hidden = false;
                 box.value = '재는 중…';
-                if ((action === 'boot-time' || action === 'chat-open') && getSettings().measure === false) {
-                    box.value = '속도 측정이 꺼져 있어요. 아래 \'속도 측정\'을 켜고 새로고침한 뒤에 볼 수 있어요.';
-                    break;
-                }
                 try {
-                    box.value = action === 'chat-size' ? m.chatSizeReport() : action === 'boot-time' ? await m.bootTimeReport() : action === 'chat-open' ? await m.chatOpenReport() : await m.settingsSizeReport();
+                    box.value = action === 'chat-size' ? m.chatSizeReport() : action === 'boot-time' ? await m.bootTimeReport() : await m.settingsSizeReport();
                 } catch (err) {
                     box.value = `재지 못했어요: ${err?.message ?? err}`;
                 }

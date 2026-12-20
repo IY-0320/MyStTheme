@@ -5,7 +5,8 @@
 // is there and, when our icon is pressed, click the original row.
 
 const ROW = '.list-group-item, .extensionsMenuExtensionButton, button, a, [role="button"]';
-// The order a row's key is read in.
+// The order a row's key is read in. breeze used the same order, so its saved
+// order, folders and names line up with the same rows.
 const KEY_ATTRS = ['id', 'data-extension-name', 'data-name', 'data-module', 'data-i18n', 'title', 'aria-label'];
 const SWITCH = /^fa-toggle-(on|off)$/;
 const PLAIN = /^fa-(solid|regular|brands|fw)$/;

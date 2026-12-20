@@ -80,9 +80,7 @@ function normalize(raw) {
     // Future schema migrations go here, keyed on s.schema.
     s.schema = SCHEMA;
     if (!DEVICE_CHOICES.includes(s.device)) s.device = 'auto';
-    if (typeof s.measure !== 'boolean') s.measure = true; // speed measuring (도구 탭 '속도 측정')
     if (!isObject(s.modules)) s.modules = {};
-    delete s.modules['wand-drawer']; // removed in 0.1.118 (the user did not use it)
     for (const meta of MODULES) {
         s.modules[meta.id] = normalizeRecord(meta, s.modules[meta.id]);
     }

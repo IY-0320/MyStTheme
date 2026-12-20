@@ -18,18 +18,11 @@
 // fetch the whole /api/settings/get (every preset, theme and settings.json: 12MB for the user) only
 // to read the quick reply sets or the world info names. /settings-part sends just that part, built the
 // same way SillyTavern builds it; the extension's 요청 줄이기 module sends those two requests here.
-//
-// Step 4: a faster chat read (user 2026-12-20: opening a 17MB chat was slow). SillyTavern's
-// /api/chats/get parses every line of the chat file and then turns it all back into text to send.
-// /chat-get and /group-chat-get find the same file the same way and send the lines as they are,
-// joined into one list. Read only: nothing is written. Anything unusual (no such file, odd names)
-// answers 409 and the extension then asks SillyTavern itself.
 
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const info = {
@@ -38,7 +31,7 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen, preset and theme stash, lighter settings reads.',
 };
 
-const VERSION = '0.1.8';
+const VERSION = '0.1.7';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -207,52 +200,6 @@ function settingsPart(req, part) {
     return null;
 }
 
-// --- the chat file as it is (step 4)
-let sanitize = null;
-try {
-    const req = createRequire(path.join(process.cwd(), 'package.json'));
-    const mod = req('sanitize-filename');
-    sanitize = typeof mod === 'function' ? mod : mod?.default;
-} catch { /* no fast chat read then */ }
-
-const plainName = (x) => typeof x === 'string' && x.length > 0 && x.length < 1000
-    && !/[\x00/\\]/.test(x) && x !== '.' && x !== '..';
-
-function under(parent, child) {
-    const rel = path.relative(parent, child);
-    return !!rel && !rel.startsWith('..') && !path.isAbsolute(rel);
-}
-
-/** Path of the chat file the same way SillyTavern finds it, or null when it is anything unusual. */
-function chatFile(req, body, group) {
-    const dirs = req.user?.directories;
-    if (!sanitize || !dirs || !body) return null;
-    if (group) {
-        if (!plainName(body.id) || !dirs.groupChats) return null;
-        const file = path.join(dirs.groupChats, sanitize(`${body.id}.jsonl`));
-        return under(dirs.groupChats, file) ? file : null;
-    }
-    if (!plainName(body.avatar_url) || !plainName(body.file_name) || !dirs.chats) return null;
-    const dir = path.join(dirs.chats, body.avatar_url.replace('.png', ''));
-    if (!under(dirs.chats, dir)) return null;
-    const file = path.join(dir, sanitize(`${body.file_name}.jsonl`));
-    return under(dir, file) ? file : null;
-}
-
-async function sendChat(req, res, group) {
-    const body = await readJson(req);
-    const file = chatFile(req, body, group);
-    if (!file) return res.status(409).json({ fallback: true });
-    let text;
-    try { text = await fs.promises.readFile(file, 'utf8'); } catch { return res.status(409).json({ fallback: true }); }
-    const lines = text.split('\n').filter((l) => l.trim());
-    if (!lines.length) return res.status(409).json({ fallback: true });
-    res.set('Cache-Control', [res.get('Cache-Control'), 'no-store'].filter(Boolean).join(', ')); // keep markPlain's no-transform
-    res.set('X-MST-Lines', String(lines.length));
-    res.type('application/json');
-    res.send(`[${lines.join(',')}]`);
-}
-
 // --- answers to this phone itself are sent without gzip (user 2026-12-20: "10초 미만").
 // SillyTavern gzips every answer (compression()), also the 12MB settings at every start and the whole
 // chat file at every chat open, and here the server and the browser are the same phone: it packs and
@@ -350,10 +297,7 @@ export async function init(router) {
         res.json(out);
     });
 
-    router.post('/chat-get', (req, res) => sendChat(req, res, false).catch(() => res.status(409).end()));
-    router.post('/group-chat-get', (req, res) => sendChat(req, res, true).catch(() => res.status(409).end()));
-
-    console.log(`${TAG} plugin ${VERSION} ready (start screen ${state.splash ? 'on' : 'off'}, no gzip to this phone ${plainLocal ? 'on' : 'off'}, fast chat read ${sanitize ? 'on' : 'off'})`);
+    console.log(`${TAG} plugin ${VERSION} ready (start screen ${state.splash ? 'on' : 'off'}, no gzip to this phone ${plainLocal ? 'on' : 'off'})`);
 }
 
 export async function exit() {}
