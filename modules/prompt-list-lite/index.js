@@ -45,12 +45,14 @@ let s = null;
 const list = () => document.getElementById(LIST_ID);
 const pmNow = () => s?.openai?.promptManager ?? null;
 
+/** Is the prompt list on screen now? Checked on the list itself, not on the drawer's open class:
+ *  some layouts (e.g. side panel extensions) show the panel without SillyTavern's openDrawer class,
+ *  and then the list waited forever and its token counts never came (user 2026-12-20). */
 function panelOpen() {
-    const el = list();
-    if (!el) return false;
-    const drawer = el.closest('.drawer-content');
-    if (!drawer) return true; // not in a drawer: assume visible, draw as usual
-    return drawer.classList.contains('openDrawer') || drawer.classList.contains('pinnedOpen');
+    const el = list() || document.getElementById('completion_prompt_manager');
+    if (!el || !el.isConnected) return false;
+    if (typeof el.checkVisibility === 'function') return el.checkVisibility({ visibilityProperty: true });
+    return el.getClientRects().length > 0;
 }
 
 // --- lazy render
@@ -282,9 +284,15 @@ export async function enable(ctx) {
     if (ev.OAI_PRESET_CHANGED_BEFORE) ctx.on(ev.OAI_PRESET_CHANGED_BEFORE, () => { if (s) s.presetChanging = true; });
     if (ev.OAI_PRESET_CHANGED_AFTER) ctx.on(ev.OAI_PRESET_CHANGED_AFTER, () => { setTimeout(() => { if (s) s.presetChanging = false; }, 0); });
 
-    // Draw the deferred list when its panel opens.
+    // Draw the deferred list when it comes on screen, wherever its panel is shown.
     const panel = document.getElementById('left-nav-panel');
     if (panel) ctx.observe(panel, () => { if (panelOpen()) flushRender(); }, { attributes: true, attributeFilter: ['class'] });
+    const box = document.getElementById('completion_prompt_manager');
+    if (box && typeof IntersectionObserver === 'function') {
+        const seen = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) flushRender(); });
+        seen.observe(box);
+        ctx.cleanup(() => seen.disconnect());
+    }
 
     ctx.listen(document, 'mousedown', onPressForDrag, true);
     ctx.listen(document, 'touchstart', onPressForDrag, { capture: true, passive: true });
