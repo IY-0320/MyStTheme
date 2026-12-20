@@ -24,7 +24,8 @@ async function vaultRegistration() {
 /** Why the vault cannot run here, or '' when it can. */
 export async function vaultProblem() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) {
-        return '이 주소에서는 파일 보관소를 쓸 수 없어요. 실리태번을 http://127.0.0.1:8000 이나 http://localhost:8000 으로 열면 돼요.';
+        const port = location.port ? `:${location.port}` : '';
+        return `이 주소에서는 파일 보관소를 쓸 수 없어요. 실리태번을 http://127.0.0.1${port} 이나 http://localhost${port} 로 열면 돼요 (포트 번호는 지금 그대로).`;
     }
     const info = await pluginInfo();
     if (!info) return 'MST 서버 플러그인이 없어요. 도구 탭의 설치 명령으로 설치해 주세요.';
