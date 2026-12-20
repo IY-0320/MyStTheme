@@ -301,7 +301,6 @@ function viewFor(id) {
         canTr: !!R.interpres() || !!status?.tr,
         template: d.template,
         cssText: s.css,
-        balloon: s.balloon,
     };
 }
 
@@ -624,7 +623,7 @@ function addWand() {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', balloon: '', still: false };
+    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', still: false };
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {
@@ -632,7 +631,6 @@ export async function enable(ctx) {
     }
     if (!s) return;
     addFont(ctx.url('galmuri11.woff2'), ctx.url('galmuri11-ja.woff2'));
-    s.balloon = new URL('../dream-theme/img/st-balloon-pink-round.webp', ctx.url('x')).href;
     s.still = document.documentElement.classList.contains('mst-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStarted);

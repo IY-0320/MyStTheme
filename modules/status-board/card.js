@@ -17,6 +17,14 @@ const PX = {
     fog: 'M2 4h12v2H2zM4 7h10v2H4zM2 10h12v2H2zM5 13h8v1H5z',
     night: 'M6 2h4v1H8v1H7v2H6v4h1v2h1v1h2v1H6v-1H4v-1H3V9H2V6h1V4h1V3h2z',
 };
+// 16x16 pixel icons for the button row (same pixel look as the weather icons)
+const TOOL = {
+    globe: 'M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5zM7 2h2v12H7zM2 7h12v2H2zM3 4h10v1H3zM3 11h10v1H3z',
+    again: 'M5 2h5v2H5zM3 4h2v2H3zM2 6h2v4H2zM3 10h2v2H3zM5 12h6v2H5zM11 10h2v2h-2zM12 8h2v2h-2zM10 1h2v1h1v1h1v1h1v1h-3v2h-2z',
+    edit: 'M11 1h2v1h1v1h1v2h-1v1h-1V5h-1V4h-1V3h-1V2h1zM9 4h2v1h1v2h-1v1h-1v1H9v1H8v1H7v1H6v1H5v-1H4v-2h1V9h1V8h1V7h1V6h1zM2 12h2v1h1v1H2zM1 14h2v1H1z',
+};
+const toolIcon = (key) => `<svg class="ti" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${TOOL[key]}"/></svg>`;
+
 export const weatherIcon = (key) => (PX[key]
     ? `<span class="w" role="img" aria-label="${esc(key)}"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${PX[key]}"/></svg></span>`
     : '');
@@ -58,9 +66,12 @@ function tabs(view, cls) {
 function trButton(view) {
     if (!view.status || !view.canTr) return '';
     return view.showTr && view.status.tr
-        ? '<button type="button" data-sb="tr" aria-label="원문 보기">🌐 원문</button>'
-        : '<button type="button" data-sb="tr" aria-label="번역 보기">🌐 번역</button>';
+        ? `<button type="button" data-sb="tr" aria-label="원문 보기">${toolIcon('globe')}<span>원문</span></button>`
+        : `<button type="button" data-sb="tr" aria-label="번역 보기">${toolIcon('globe')}<span>번역</span></button>`;
 }
+
+const againBtn = `<button type="button" data-sb="again" aria-label="다시 만들기">${toolIcon('again')}<span>다시</span></button>`;
+const editBtn = `<button type="button" data-sb="edit" aria-label="고치기">${toolIcon('edit')}<span>고치기</span></button>`;
 
 function g1(view) {
     const { state, items, weatherOn, folded, error } = view;
@@ -82,12 +93,11 @@ function g1(view) {
         return `<span class="chk">✓</span><span class="lab">${esc(it.label)}</span><span class="val"><span>${v}</span>${icon}</span>`;
     }).join('');
     const mind = thoughts.map((it) => `<div class="mind"><div class="lab2">${esc(it.label)}</div><div class="txt">${wait ? '…' : esc(values[it.label] || '-')}<span class="cursor"></span></div></div>`).join('');
-    const tools = state === 'busy' || state === 'translating' ? '' : `<div class="tools">${trButton(view)}<button type="button" data-sb="again" aria-label="다시 만들기">↻ 다시</button>${status ? '<button type="button" data-sb="edit" aria-label="고치기">✎ 고치기</button>' : ''}</div>`;
+    const tools = state === 'busy' || state === 'translating' ? '' : `<div class="tools">${trButton(view)}${againBtn}${status ? editBtn : ''}</div>`;
     return `<div class="bag${folded ? ' folded' : ''}${state === 'busy' || state === 'translating' ? ' busy' : ''}${wait ? ' wait' : ''}">
         <span class="seal-b"></span>
         <span class="tear" aria-hidden="true">뜯는 곳 - - - -</span>
         <div class="scr">
-            <span class="sticker" aria-hidden="true"></span>
             <button type="button" class="title" data-sb="fold" aria-expanded="${folded ? 'false' : 'true'}">${title}</button>
             ${tabs(view, 'tabs')}
             <div class="rows">${rowHtml}</div>
@@ -112,13 +122,13 @@ function custom(view) {
     });
     const purify = globalThis.DOMPurify;
     html = purify ? purify.sanitize(html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['srcdoc'] }) : esc(html);
-    const tools = state === 'busy' || state === 'translating' ? `<div class="sb-tools">${state === 'busy' ? '불러오는 중…' : '번역하는 중…'}</div>` : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}${trButton(view)}<button type="button" data-sb="again">↻ 다시</button>${status ? '<button type="button" data-sb="edit">✎ 고치기</button>' : ''}</div>`;
+    const tools = state === 'busy' || state === 'translating' ? `<div class="sb-tools">${state === 'busy' ? '불러오는 중…' : '번역하는 중…'}</div>` : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}${trButton(view)}${againBtn}${status ? editBtn : ''}</div>`;
     return `${tabs(view, 'sb-tabs')}${html}${tools}`;
 }
 
-const CUSTOM_BASE = ':host{all:initial;display:block}.sb-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;font:12px/1.4 sans-serif}.sb-tabs button{font:inherit;padding:2px 10px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}.sb-tabs button.on{background:#333;color:#fff}.sb-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;font:11px/1.4 sans-serif;color:#777}.sb-tools button{font:inherit;padding:2px 8px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}';
+const CUSTOM_BASE = ':host{all:initial;display:block}.sb-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;font:12px/1.4 sans-serif}.sb-tabs button{font:inherit;padding:2px 10px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}.sb-tabs button.on{background:#333;color:#fff}.sb-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;font:11px/1.4 sans-serif;color:#777}.sb-tools button{font:inherit;padding:2px 8px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.sb-tools .ti{width:12px;height:12px}';
 
-/** Draw into host. view = { state: 'done'|'busy'|'translating'|'error', status, showTr, canTr, items, weatherOn, folded, error, template, cssText, balloon } */
+/** Draw into host. view = { state: 'done'|'busy'|'translating'|'error', status, showTr, canTr, items, weatherOn, folded, error, template, cssText } */
 export function draw(host, view) {
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     const useCustom = view.template?.mode === 'custom' && String(view.template.html || '').trim();
@@ -137,7 +147,6 @@ export function draw(host, view) {
         box.className = 'sb-root';
         root.appendChild(box);
     }
-    if (view.balloon) host.style.setProperty('--sb-balloon', `url("${view.balloon}")`);
     if (box.mstHtml !== body) {
         box.innerHTML = body;
         box.mstHtml = body;

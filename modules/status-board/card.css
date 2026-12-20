@@ -89,18 +89,6 @@
     text-shadow: 0 0 4px rgba(150, 240, 200, .28);
 }
 
-.sticker {
-    position: absolute;
-    top: -14px;
-    right: -12px;
-    width: 46px;
-    height: 46px;
-    background: var(--sb-balloon) center / contain no-repeat;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));
-    z-index: 4;
-    pointer-events: none;
-}
-
 .title {
     display: block;
     width: 100%;
@@ -161,17 +149,34 @@
 
 .tools { position: relative; display: flex; justify-content: flex-end; gap: 4px; margin: 8px -2px -22px 0; z-index: 4; }
 .tools button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     min-width: 30px;
-    height: 24px;
-    padding: 0 8px;
-    border: 1px solid rgba(80, 82, 92, .35);
-    border-radius: 12px;
-    background: rgba(255,255,255,.55);
-    color: #4b4d58;
-    font: 11px/1 "MST Galmuri", ui-monospace, monospace;
+    height: 28px;
+    padding: 0 9px 0 8px;
+    border: 1px solid #8d919c;
+    border-radius: 3px;
+    /* a small foil button: same brushed silver as the bag, slightly raised */
+    background:
+        linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 45%),
+        linear-gradient(100deg, #f4f5f8 0%, #c9ccd4 28%, #eef0f4 52%, #b7bbc5 78%, #e9ebf0 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.95),
+        inset 0 -1px 0 rgba(90,94,106,.35),
+        0 1px 0 rgba(255,255,255,.7),
+        0 2px 3px rgba(40,42,52,.25);
+    color: #3c3f4a;
+    text-shadow: 0 1px 0 rgba(255,255,255,.85);
+    font: 12px/1 "MST Galmuri", ui-monospace, monospace;
     cursor: pointer;
 }
-.tools button:active { background: rgba(255,255,255,.85); }
+.tools .ti { width: 14px; height: 14px; flex: none; filter: drop-shadow(0 1px 0 rgba(255,255,255,.8)); }
+.tools button:active {
+    background: linear-gradient(100deg, #c3c7cf 0%, #dfe1e6 50%, #babec8 100%);
+    box-shadow: inset 0 1px 3px rgba(40,42,52,.45), 0 1px 0 rgba(255,255,255,.7);
+    transform: translateY(1px);
+}
 
 .folded .rows, .folded .line, .folded .mind, .folded .bar { display: none; }
 .folded .title { margin: 0; }
