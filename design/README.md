@@ -87,6 +87,10 @@
 
 AS-Chat, AS-ChatClosed, AS-Lobby, AS-Presets, AS-QuickReply, AS-Shortcuts, AS-Tools (화면 구조), PL-Loading (꿈속 수영장 로딩), TN-Loading (꿈속 동네 로딩).
 
+## 상태창 (2026-12-20)
+
+사용자가 고른 시안: 듀엣 G1 '은박 봉지 + 터미널 화면 (붙인 화면)'. 칸 5개(날짜+날씨 아이콘, 장소, 옷차림, 몸상태, 속마음), 칸마다 대표 내용 1개, 호감도 없음, '꿈 연결' 막대는 꾸미기(만드는 중엔 차오름, 끝나면 100%). 직접 만든 틀 규칙은 design/status-board.md.
+
 ## 견본 기록 (알림·말풍선, 2026-12-18)
 
 | 차수 | 한 것 | 사용자 반응 |

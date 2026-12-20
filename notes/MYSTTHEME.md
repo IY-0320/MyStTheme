@@ -39,6 +39,7 @@
 - 0.1.62: 세로창 탭 **유령 터치** 고침 (사용자 승인): 손을 뗄 때(pointerup) 세로창을 열면 0.7초 안의 다음 click 하나를 document 캡처 단계에서 막음(탭 자체 click은 통과). 0.1.57부터 그 click이 새로 열린 세로창의 '캐릭터' 바로가기를 눌러 캐릭터 서랍이 같이 열렸음. 열림 판단은 side.open이 아니라 html의 mst-side-open으로. theme17에 터치 확인 추가.
 - 0.1.63: **MST 서버 플러그인 1단계 = 첫 로딩 화면** (사용자 "플러그인 계획대로 진행해!"). `server-plugin/mst/`(index.mjs·splash.css) + `server-plugin/install.sh`(터묵스 한 줄 설치 `curl -fsSL https://raw.githubusercontent.com/iy-0320/MyStTheme/main/server-plugin/install.sh | bash`, 지우기는 `| bash -s -- remove`. 실리태번 폴더 찾기(~/SillyTavern 등, ST_DIR로 지정), plugins/mst에 파일 받기, config.yaml 백업 뒤 enableServerPlugins: true. **저장소가 공개 + main에 있어야** 받아짐). 플러그인은 실리태번 요청 순서를 건드리지 않고, 시작할 때 `data/_css/user.css` 맨 위에 `@import url("/api/plugins/mst/splash.css")` 두 줄만 넣음(user.css는 실리태번 첫 화면 `<head>`에서 바로 불림). splash.css = 실리태번 시작 덮개 `#preloader`를 꿈속 수영장(구름·아치·물·카오모지·"물 아래로 내려가는 중")으로, 위에 뜨는 "초기화 중…" 창은 투명·로고 숨김·글 = "물결이 잦아들면 들어갈게"·톱니(fa-spin)는 돌지 않는 가는 막대로·나갈 때 흐림 없앰. `core/plugin.js`: 확장이 드림 테마·로딩 화면 옵션을 보고 `/api/plugins/mst/splash`로 켜고 끔(테마가 켜져 있는데 이 기기에서 안 도는 경우 = PC는 건드리지 않음). 플러그인이 없으면 아무 일도 안 함. loading.js의 늦은 시작 수영장(0.7초 번쩍)은 뺌, 동네 로딩은 그대로. `tests/plugin1.cjs`(S22U·CPU 4배 느리게): 첫 순간부터 수영장, 초기화 창 글·로고·회전·흐림, 확장 수영장 안 나옴, 테마 끄면 원래 화면. theme15 시작 검사 바꿈.
 - 0.1.64: 사용자 폰에서 플러그인 설치·수영장 첫 화면 확인됨("수영장 화면 잘 나와!"). 사용자 요청 "카오모지도 접속할 때마다 다르게" → `modules/dream-theme/kaomoji.js`(24개, < > & " \ 없음) + 플러그인 index.mjs에 같은 목록, splash.css의 `__MST_KAOMOJI__`를 보낼 때마다 무작위로 바꿈(no-store). 동네 로딩도 열 때마다 다른 것(바로 전 것은 피함). 플러그인 0.1.1 — `core/plugin.js`가 깔린 플러그인이 옛 판이면 하루 한 번 "설치 명령을 한 번 더" 알림(파일 복사 설치라 저절로 안 바뀜). 플러그인 2단계 시작: **새 모듈 `paint-first` "메시지 먼저 그리기"**(속도, 모든 기기, 기본 켜짐, breeze srv:paint_first 대신 — 서버 없이 `ctx.wrap(eventSource,'emit')`): 신호 6개(CHAT_ID_CHANGED·MESSAGE_SWIPED·USER/CHARACTER_MESSAGE_RENDERED·MESSAGE_UPDATED·MORE_MESSAGES_LOADED)만 첫 처리기 전에 한 프레임 기다리고, 처리기들이 8ms 넘게 돌면 한 박자 쉼. 순서·하나씩 기다리기·오류 처리·autoFire는 원래 emit과 같게 다시 씀. 숨은 탭은 안 기다림. `tests/paint1.cjs`. 실리태번 채팅 열기는 메시지마다 신호를 안 보내서(printMessages) 긴 채팅 열기가 느려지지 않음.
+- 0.1.121: **상태창 모듈(status-board, 편의, 기본 꺼짐)** 새로 만듦. AI 답이 끝나면(GENERATION_ENDED, 그 생성의 답인지 gen_started로 확인) 상태창 전용 연결 프로필로 따로 요청(ConnectionManagerRequestService.sendRequest, 프로필을 안 고르면 generateRaw) → "항목: 값" 줄을 읽어 message.extra.mst_status와 swipe_info[스와이프].extra에 같이 저장(스와이프마다 따로). 롤플레이 프롬프트에는 아무것도 안 넣음. 그림은 shadow root 안에(card.js/card.css, 기본 모양 G1 은박 봉지 + 터미널 화면, 픽셀 글꼴 Galmuri11 한글 2350자로 줄여 45KB). 답 글 위/아래는 설정에서, 떠 있는 창(폰은 처음에 접힌 채)에 최신 것. 카드 버튼: 제목 누르면 접기, ↻ 다시, ✎ 고치기. ⚙ 설정 창: 연결 프로필, 항목(이름·설명·한 줄/속마음 칸·순서), 날씨 아이콘, 추가 지시, 내 HTML·CSS 틀(design/status-board.md). 새 답이 시작되면 만들던 상태창 요청은 취소. 시험: tests/status1.cjs(가짜 AI 둘: 5006 롤플레이, 5007 상태창 프로필) 폰·PC 통과, smoke 통과. 코드는 0.1.120(롤백) 위에 올림.
 - 0.1.120: **시험용 롤백** (사용자 요청: 0.1.119가 10~17초, 0.1.115 때 8.8초). 코드 전체를 0.1.115(c8acad8) 그대로 되돌리고 버전만 0.1.120. 노트는 그대로 둠. 돌아올 때는 c9ceb44(0.1.119) 코드를 다시 올리면 됨. 비교해 보니 사용자 쪽 확장 파일이 482 → 511개, 실리태번 기본 파일 286 → 318개로 늘어 있었음(LALib·prompt-panel·AlternateDescriptions·Interpres 등이 새로 보임).
   - 0.1.120 결과(사용자 폰): 8.9초(0.1.119는 10~17초). 그때 비교: 실리태번 기본 파일 318→286개, 확장 파일 511→450개, MST 파일 711KB→130KB, 사진 2.3~5.9MB→2KB, /api/users/me 294KB 5초→196KB 1.3초. 사용자: 페르소나는 그대로였음. 시험 환경(PC, S22U 흉내)에서는 두 판의 시작 파일 목록이 거의 같아(355 vs 356, 차이는 core/chat-mark.js) 재현 안 됨 — 원인 모름.
   - **열린 일 (사용자: 나중에, 지금은 0.1.120 그대로 씀)**: 0.1.121 = 0.1.120(0.1.115 코드)에 시작 때 일하지 않는 것만 다시 넣기 — 기능 이름 바꾼 것(0.1.119의 registry name 11개 + fastList 라벨 '최근 채팅 목록 바로 보이기', 프리셋 정리함 창 제목·버튼 설명, 캐릭터 서재 설명), 요술봉 서랍 없애기(menu.js → dream-theme/wand-menu.js), 채팅 파일 빨리 받기(request-diet fastChat + plugin.js PLUGIN_LATEST 0.1.8; 플러그인 0.1.8은 이미 사용자 폰에 깔림). 시간 재는 코드(core/chat-mark.js 채팅 열기·확장별 '채팅 바뀜')는 빼고 재 보기. 코드는 c9ceb44(0.1.119)에 있음.
@@ -440,6 +441,7 @@
 디자인은 다시 하므로, **모양(예쁜지)은 디자인 다시 할 때 보고, 지금은 잘 보이는지·잘 눌리는지·버벅이지 않는지만** 보면 됨.
 
 **① 먼저 볼 것 (최근 고친 것)**
+- 0.1.121: MST 설정 편의 탭에서 '상태창'을 켜고 → 요술봉 메뉴 '상태창' 또는 떠 있는 창 ⚙에서 상태창용 연결 프로필 고르기 → 답 하나 받기 → 답 아래에 상태창이 생기는지, 스와이프하면 따로 생기는지, 떠 있는 창이 화면을 너무 가리지 않는지.
 - 0.1.118: 도구 탭 '속도 측정'을 껐다 켜고 새로고침 → 꺼져 있을 때 '시작 시간 보기'가 안내만 나오는지, 다시 켜면 재는지. 요술봉 메뉴가 원래대로 잘 열리는지.
 - 0.1.117: 터묵스에서 플러그인 설치 명령 다시 → 실리태번 껐다 켜기(터묵스에 'plugin 0.1.8 ready (… fast chat read on)') → 큰 채팅 두세 번 열고 닫기 → '채팅 열기 시간 보기' 결과 보내 주기(서버 준비 시간이 줄었는지, 어느 확장이 오래 걸리는지 이름이 나옴).
 - 0.1.116: 큰 채팅(16.85MB)을 두세 번 열고 닫은 뒤 '채팅 열기 시간 보기' 결과 보내 주기.
@@ -786,6 +788,8 @@
 - 모듈은 APP_READY 전에 바로 시작 (첫 채팅 그리기 전에 최적화가 걸리게). 설정 화면은 APP_READY 때.
 
 ## 4. 겪은 문제와 교훈
+
+- (0.1.121) 모듈 cleanup은 disable()보다 늦게 돌 수 있어서 cleanup 안에서 모듈 상태(s)에 기대면 안 됨(떠 있는 창이 꺼도 남았음) → 화면 요소는 선택자로 찾아 지움. 옵션만 바꾸는 시험은 loader.notifyOptionChange로 알려야 onOptionChange가 불림(syncModules는 이미 켜진 모듈을 다시 부르지 않음).
 
 - (0.1.118) tests/conv4.cjs가 '스와이프 1 패널' 다음 누르기에서 #loader(시작 화면 덮개, #preloader.mst-pre-held)가 눌림을 가로채 멈춤. 0.1.116에서도 똑같아서 이번 변경 탓 아님 — 시험 환경 쪽 문제로 보이며 아직 원인 모름.
 

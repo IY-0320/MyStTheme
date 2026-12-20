@@ -5,6 +5,7 @@ const PORT = Number(process.env.PORT || 5005);
 const para = (i) => `Paragraph ${i}. The rain kept falling on the old station roof while the lamps flickered one by one. `.repeat(3);
 let lastTask = null;
 let rounds = 0;
+let statusRounds = 0;
 const REPLY = Array.from({ length: 14 }, (_, i) => para(i + 1)).join('\n\n');
 http.createServer((req, res) => {
     let body = '';
@@ -19,6 +20,20 @@ http.createServer((req, res) => {
         if (req.url.endsWith('/last')) {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             return res.end(JSON.stringify(lastTask));
+        }
+        // status board task (MST status-board): fill the asked lines; STATUS_FAIL=1 answers nonsense
+        const sysText = String((json.messages || []).find((m) => m.role === 'system')?.content || '');
+        if (/상태창을 채우는 도우미/.test(sysText)) {
+            lastTask = json;
+            statusRounds++;
+            const out = process.env.STATUS_FAIL === '1' && statusRounds % 2 === 1
+                ? 'I cannot do that.'
+                : `날짜: 12.19 토요일 · 오후 3:2${statusRounds % 10}\n날씨: 비\n장소: 낡은 역 대합실, 비 피하는 중\n옷차림: 젖은 회색 코트\n몸상태: 조금 추움\n속마음: 비가 그치면 같이 걸을 수 있을까.\n괜히 설렌다. (${statusRounds})`;
+            const wait = Number(process.env.STATUS_MS || 600);
+            return setTimeout(() => {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }] }));
+            }, wait);
         }
         // paragraph rewrite task (MST para-regen): answer the asked paragraphs in tags
         const lastUser = [...(json.messages || [])].reverse().find((m) => m.role === 'user');

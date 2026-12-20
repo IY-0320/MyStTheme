@@ -1,0 +1,504 @@
+// Status board (상태창).
+//
+// After an AI reply ends, a separate request (a connection profile chosen for the status board,
+// never the roleplay prompt) fills a few items: by default 날짜 (with a weather icon), 장소, 옷차림,
+// 몸상태, 속마음. The result is stored on that reply's current swipe
+// (message.extra.mst_status, copied to swipe_info[swipe].extra), so swiping shows each swipe's own
+// status and old replies keep theirs. It is drawn as a card above or below the reply text, and a
+// floating window shows the newest one. The card is drawn in a shadow root (card.js), in the built-in
+// G1 look or the user's own HTML + CSS template.
+//
+// Settings that are not simple switches (profile, items, extra instruction, template) live in the
+// module's data and are edited in a dialog opened from the floating window or the wand menu.
+
+import * as R from './request.js';
+import { draw, addFont } from './card.js';
+
+const KEY = 'mst_status';
+const WAND_ID = 'mst_sb_wand';
+
+const DEFAULT_ITEMS = [
+    { label: '날짜', desc: '이야기 속 날짜·요일·시각 (예: 12.19 토요일 · 오후 3:20)', kind: 'row' },
+    { label: '장소', desc: '지금 있는 곳과 하는 일, 한 줄', kind: 'row' },
+    { label: '옷차림', desc: '지금 입은 옷, 한 줄', kind: 'row' },
+    { label: '몸상태', desc: '몸의 상태, 한 줄', kind: 'row' },
+    { label: '속마음', desc: '{{char}}가 지금 속으로 하는 생각, 한두 문장', kind: 'thought' },
+];
+
+/** @type {any} */
+let s = null;
+const st = () => SillyTavern.getContext();
+
+function D() {
+    const d = s.ctx.data();
+    if (!Array.isArray(d.items) || !d.items.length) d.items = structuredClone(DEFAULT_ITEMS);
+    if (typeof d.profile !== 'string') d.profile = '';
+    if (typeof d.extra !== 'string') d.extra = '';
+    if (typeof d.weather !== 'boolean') d.weather = true;
+    if (!d.template || typeof d.template !== 'object') d.template = { mode: 'g1', html: '', css: '' };
+    if (!d.float || typeof d.float !== 'object') d.float = { open: true, x: -1, y: 90, folded: document.documentElement.classList.contains('mst-device-phone') }; // a phone starts with the window folded to its title bar
+    if (!d.folded || typeof d.folded !== 'object') d.folded = {};
+    return d;
+}
+
+const items = () => D().items.filter((it) => it && String(it.label || '').trim()).map((it) => ({ label: String(it.label).trim(), desc: String(it.desc || ''), kind: it.kind === 'thought' ? 'thought' : 'row' }));
+const mesById = (id) => document.querySelector(`#chat > .mes[mesid="${id}"]`);
+const isAi = (m) => m && !m.is_user && !m.is_system;
+
+function swipeInfo(m) {
+    const info = Array.isArray(m?.swipe_info) ? m.swipe_info[m.swipe_id ?? 0] : null;
+    return info && typeof info === 'object' ? info : null;
+}
+
+function statusOf(m) {
+    const v = m?.extra?.[KEY];
+    return v && typeof v === 'object' && v.values ? v : null;
+}
+
+function writeStatus(m, value) {
+    m.extra = m.extra || {};
+    if (value) m.extra[KEY] = value; else delete m.extra[KEY];
+    const info = swipeInfo(m);
+    if (info) {
+        info.extra = info.extra || {};
+        if (value) info.extra[KEY] = structuredClone(value); else delete info.extra[KEY];
+    }
+}
+
+function saveChatSoon() {
+    clearTimeout(s.saveTimer);
+    s.saveTimer = setTimeout(() => { try { st().saveChat?.(); } catch { /* next save carries it */ } }, 600);
+}
+
+// ------------------------------------------------------------ making a status
+
+/** Job key: the reply and its swipe, so a swipe made meanwhile does not get another's status. */
+const jobKey = (id, m) => `${id}:${m?.swipe_id ?? 0}`;
+
+async function make(id) {
+    const c = st();
+    const m = c.chat?.[id];
+    if (!s || !isAi(m)) return;
+    const list = items();
+    if (!list.length) return;
+    s.ctrl?.abort();
+    const ctrl = new AbortController();
+    s.ctrl = ctrl;
+    const chatId = c.getCurrentChatId?.();
+    const key = jobKey(id, m);
+    s.jobs.set(id, { state: 'busy', key });
+    paintId(id);
+    paintFloat();
+    try {
+        const o = s.ctx.options;
+        const d = D();
+        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra });
+        const answer = await R.send({ profileId: d.profile, messages, maxTokens: Number(o.maxTokens) || 600, usePreset: !!o.usePreset, signal: ctrl.signal });
+        if (!s || ctrl.signal.aborted) return;
+        const now = st();
+        const m2 = now.chat?.[id];
+        if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key) { s.jobs.delete(id); return; }
+        const got = R.parse(answer, list, d.weather);
+        if (!got) throw new Error('답에서 항목을 못 찾았어요');
+        writeStatus(m2, { values: got.values, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now() });
+        s.jobs.delete(id);
+        saveChatSoon();
+    } catch (err) {
+        if (!s) return;
+        if (ctrl.signal.aborted || err?.name === 'AbortError') {
+            s.jobs.delete(id);
+        } else {
+            s.ctx.log.warn('status failed', err);
+            s.jobs.set(id, { state: 'error', key, error: String(err?.message || err).slice(0, 80) });
+        }
+    } finally {
+        if (s?.ctrl === ctrl) s.ctrl = null;
+        if (s) { paintId(id); paintFloat(); }
+    }
+}
+
+function onStarted(type, _opts, dryRun) {
+    if (!s || dryRun || type === 'quiet' || type === 'impersonate') return;
+    s.ctrl?.abort(); // a new reply: the status being made is not wanted any more
+    s.pending = { at: Date.now(), chat: st().getCurrentChatId?.() };
+}
+
+function onEnded() {
+    if (!s?.pending) return;
+    const pending = s.pending;
+    s.pending = null;
+    if (!s.ctx.options.auto) return;
+    setTimeout(() => {
+        if (!s) return;
+        const c = st();
+        if (c.getCurrentChatId?.() !== pending.chat) return;
+        const id = (c.chat?.length ?? 0) - 1;
+        const m = c.chat?.[id];
+        if (!isAi(m)) return;
+        const started = m.gen_started ? new Date(m.gen_started).getTime() : 0;
+        if (started && started < pending.at - 3000) return; // not this generation's reply
+        make(id);
+    }, 400);
+}
+
+function onStopped() {
+    if (s) s.pending = null;
+}
+
+// ------------------------------------------------------------ drawing
+
+function viewFor(id) {
+    const c = st();
+    const m = c.chat?.[id];
+    const job = s.jobs.get(id);
+    const live = job && job.key === jobKey(id, m) ? job : null;
+    const status = statusOf(m);
+    const d = D();
+    return {
+        state: live?.state || 'done',
+        error: live?.error,
+        status,
+        items: items(),
+        weatherOn: d.weather,
+        folded: !!d.folded[String(c.getCurrentChatId?.() || '') + ':' + id],
+        template: d.template,
+        cssText: s.css,
+        balloon: s.balloon,
+    };
+}
+
+function slotFor(mes, make = true) {
+    let slot = mes.querySelector(':scope .mst-sb-slot');
+    const text = mes.querySelector('.mes_text');
+    if (!text) return null;
+    if (!slot && !make) return null;
+    if (!slot) {
+        slot = document.createElement('div');
+        slot.className = 'mst-sb-slot';
+    }
+    const above = s.ctx.options.place === 'above';
+    const want = above ? text : text.nextSibling;
+    if (above ? slot.nextSibling !== text : slot.previousSibling !== text) text.parentNode.insertBefore(slot, want);
+    return slot;
+}
+
+function paint(mes) {
+    if (!s || !mes?.isConnected) return;
+    const id = Number(mes.getAttribute('mesid'));
+    const m = st().chat?.[id];
+    const view = isAi(m) ? viewFor(id) : null;
+    const show = view && (view.status || view.state !== 'done');
+    if (!show) { mes.querySelector('.mst-sb-slot')?.remove(); return; }
+    const slot = slotFor(mes);
+    if (!slot) return;
+    slot.classList.toggle('still', !!s.still);
+    draw(slot, view);
+}
+
+function paintId(id) {
+    const mes = mesById(id);
+    if (mes) paint(mes);
+}
+
+function queuePaint(mes) {
+    if (!s || !mes) return;
+    s.queue.add(mes);
+    if (s.raf) return;
+    s.raf = requestAnimationFrame(() => {
+        if (!s) return;
+        s.raf = 0;
+        const list = [...s.queue];
+        s.queue.clear();
+        list.forEach(paint);
+    });
+}
+
+function repaintAll() {
+    if (!s) return;
+    document.querySelectorAll('#chat > .mes').forEach(queuePaint);
+    paintFloat();
+}
+
+/** Newest AI reply that has a status or one being made. */
+function newestId() {
+    const chat = st().chat || [];
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (!isAi(chat[i])) continue;
+        const job = s.jobs.get(i);
+        if (statusOf(chat[i]) || (job && job.key === jobKey(i, chat[i]))) return i;
+    }
+    return -1;
+}
+
+// ------------------------------------------------------------ floating window
+
+function clampFloat(el) {
+    const d = D().float;
+    const w = el.offsetWidth || 320;
+    const h = el.offsetHeight || 60;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let x = d.x < 0 ? vw - w - 10 : d.x;
+    x = Math.max(4, Math.min(x, vw - w - 4));
+    const y = Math.max(4, Math.min(d.y, vh - Math.min(h, 120) - 4));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+}
+
+function paintFloat() {
+    if (!s) return;
+    const d = D();
+    const want = s.ctx.options.float && d.float.open && !!st().getCurrentChatId?.();
+    if (!want) { s.float?.remove(); s.float = null; return; }
+    if (!s.float) {
+        const el = document.createElement('div');
+        el.className = 'mst-sb-float';
+        el.innerHTML = `<div class="mst-sb-head"><span class="mst-sb-name"><i class="fa-solid fa-id-card-clip"></i> 상태창</span>
+            <button type="button" data-f="set" title="상태창 설정" aria-label="상태창 설정"><i class="fa-solid fa-gear"></i></button>
+            <button type="button" data-f="fold" title="접기" aria-label="접기"><i class="fa-solid fa-minus"></i></button>
+            <button type="button" data-f="close" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="mst-sb-body"><div class="mst-sb-card"></div><div class="mst-sb-empty">아직 상태창이 없어요. AI 답이 오면 만들어져요.</div></div>`;
+        el.querySelector('.mst-sb-head').addEventListener('pointerdown', dragStart);
+        el.addEventListener('click', onFloatClick);
+        document.body.appendChild(el);
+        s.float = el;
+    }
+    const el = s.float;
+    el.classList.toggle('folded', !!d.float.folded);
+    const id = newestId();
+    const card = el.querySelector('.mst-sb-card');
+    el.querySelector('.mst-sb-empty').hidden = id >= 0;
+    card.hidden = id < 0;
+    if (id >= 0) {
+        card.dataset.id = String(id);
+        card.classList.toggle('still', !!s.still);
+        draw(card, { ...viewFor(id), folded: false });
+    }
+    requestAnimationFrame(() => s?.float && clampFloat(s.float));
+}
+
+function dragStart(e) {
+    if (e.target.closest('button')) return;
+    const el = s.float;
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - r.left;
+    const dy = e.clientY - r.top;
+    const move = (ev) => {
+        const d = D().float;
+        d.x = Math.round(ev.clientX - dx);
+        d.y = Math.round(ev.clientY - dy);
+        clampFloat(el);
+    };
+    const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        const box = el.getBoundingClientRect();
+        D().float.x = Math.round(box.left);
+        D().float.y = Math.round(box.top);
+        s.ctx.saveData();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    e.preventDefault();
+}
+
+function onFloatClick(e) {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    const d = D();
+    if (b.dataset.f === 'close') { d.float.open = false; s.ctx.saveData(); paintFloat(); }
+    else if (b.dataset.f === 'fold') { d.float.folded = !d.float.folded; s.ctx.saveData(); paintFloat(); }
+    else if (b.dataset.f === 'set') openSettings();
+}
+
+// ------------------------------------------------------------ card buttons
+
+function cardAction(e) {
+    if (!s) return;
+    const path = e.composedPath();
+    const btn = path.find((n) => n instanceof HTMLElement && n.dataset?.sb);
+    if (!btn) return;
+    const host = path.find((n) => n instanceof HTMLElement && (n.classList?.contains('mst-sb-slot') || n.classList?.contains('mst-sb-card')));
+    if (!host) return;
+    const id = host.classList.contains('mst-sb-card') ? Number(host.dataset.id) : Number(host.closest('.mes')?.getAttribute('mesid'));
+    if (!Number.isInteger(id)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const what = btn.dataset.sb;
+    if (what === 'again') make(id);
+    else if (what === 'edit') editStatus(id);
+    else if (what === 'fold' && host.classList.contains('mst-sb-slot')) {
+        const k = `${st().getCurrentChatId?.() || ''}:${id}`;
+        const f = D().folded;
+        if (f[k]) delete f[k]; else f[k] = 1;
+        const keys = Object.keys(f);
+        if (keys.length > 300) for (const old of keys.slice(0, keys.length - 300)) delete f[old];
+        s.ctx.saveData();
+        paintId(id);
+    }
+}
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+async function editStatus(id) {
+    const c = st();
+    const m = c.chat?.[id];
+    const cur = statusOf(m);
+    if (!cur) return;
+    const list = items();
+    const box = document.createElement('div');
+    box.className = 'mst-sb-edit';
+    box.innerHTML = `<h3>상태창 고치기</h3>${list.map((it, i) => `<label><span>${esc(it.label)}</span><textarea rows="${it.kind === 'thought' ? 3 : 1}" data-i="${i}">${esc(cur.values?.[it.label] || '')}</textarea></label>`).join('')}
+        ${D().weather ? `<label><span>날씨</span><select data-w>${['', '맑음', '흐림', '비', '눈', '천둥', '안개', '밤'].map((w) => `<option value="${w}"${w === (cur.weather || '') ? ' selected' : ''}>${w || '(없음)'}</option>`).join('')}</select></label>` : ''}`;
+    const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: false });
+    if (!ok || !s) return;
+    const m2 = st().chat?.[id];
+    if (m2 !== m) return;
+    const values = { ...cur.values };
+    box.querySelectorAll('textarea[data-i]').forEach((t) => { values[list[Number(t.dataset.i)].label] = t.value.trim(); });
+    const w = box.querySelector('select[data-w]')?.value ?? cur.weather;
+    writeStatus(m2, { ...cur, values, weather: w, weatherKey: R.weatherKey(w), edited: true });
+    saveChatSoon();
+    paintId(id);
+    paintFloat();
+}
+
+// ------------------------------------------------------------ settings dialog
+
+async function openSettings() {
+    const c = st();
+    const d = D();
+    const profs = R.profiles();
+    const box = document.createElement('div');
+    box.className = 'mst-sb-set';
+    const itemRow = (it) => `<div class="mst-sb-item"><input type="text" class="text_pole" data-k="label" value="${esc(it.label)}" placeholder="항목 이름">
+        <input type="text" class="text_pole" data-k="desc" value="${esc(it.desc)}" placeholder="AI에게 주는 설명">
+        <select class="text_pole" data-k="kind"><option value="row"${it.kind !== 'thought' ? ' selected' : ''}>한 줄 칸</option><option value="thought"${it.kind === 'thought' ? ' selected' : ''}>속마음 칸</option></select>
+        <button type="button" class="menu_button" data-act="up" title="위로">↑</button><button type="button" class="menu_button" data-act="del" title="빼기">✕</button></div>`;
+    box.innerHTML = `<h3>상태창 설정</h3>
+        <label class="mst-sb-l">연결 프로필 (상태창만 이걸로 보내요)
+            <select class="text_pole" data-f="profile"><option value="">지금 연결 (프로필 안 씀)</option>${profs.map((p) => `<option value="${esc(p.id)}"${p.id === d.profile ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+        ${profs.length ? '' : '<div class="mst-sb-note">연결 프로필이 없어요. 실리태번 연결 설정의 연결 프로필에서 상태창용 프로필을 만들어 주세요.</div>'}
+        <div class="mst-sb-l">항목 (위에서부터 순서대로, '속마음 칸'은 아래 분홍 칸에 나와요)</div>
+        <div class="mst-sb-items">${d.items.map(itemRow).join('')}</div>
+        <button type="button" class="menu_button" data-act="add">+ 항목 넣기</button>
+        <label class="checkbox_label"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}> 첫 칸 끝에 날씨 아이콘</label>
+        <label class="mst-sb-l">AI에게 더 할 말 (적지 않아도 돼요)
+            <textarea class="text_pole" rows="2" data-f="extra">${esc(d.extra)}</textarea></label>
+        <label class="mst-sb-l">모양
+            <select class="text_pole" data-f="mode"><option value="g1"${d.template.mode !== 'custom' ? ' selected' : ''}>기본 (은박 봉지 + 터미널 화면)</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select></label>
+        <div class="mst-sb-custom"${d.template.mode === 'custom' ? '' : ' hidden'}>
+            <div class="mst-sb-note">틀 안에 {{항목 이름}}을 쓰면 그 값이 들어가요. {{날씨}}는 날씨 아이콘, {{날씨말}}은 날씨 낱말. 스크립트는 실행되지 않아요.</div>
+            <textarea class="text_pole" rows="6" data-f="html" placeholder="HTML">${esc(d.template.html)}</textarea>
+            <textarea class="text_pole" rows="6" data-f="css" placeholder="CSS">${esc(d.template.css)}</textarea>
+        </div>`;
+    box.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        const wrap = box.querySelector('.mst-sb-items');
+        if (b.dataset.act === 'add') wrap.insertAdjacentHTML('beforeend', itemRow({ label: '', desc: '', kind: 'row' }));
+        else if (b.dataset.act === 'del') b.closest('.mst-sb-item').remove();
+        else if (b.dataset.act === 'up') { const row = b.closest('.mst-sb-item'); if (row.previousElementSibling) wrap.insertBefore(row, row.previousElementSibling); }
+    });
+    box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; });
+    const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: true, large: false, allowVerticalScrolling: true });
+    if (!ok || !s) return;
+    const dd = D();
+    dd.profile = box.querySelector('[data-f="profile"]').value;
+    const list = [...box.querySelectorAll('.mst-sb-item')].map((row) => ({
+        label: row.querySelector('[data-k="label"]').value.trim().replace(/[:：{}]/g, ''),
+        desc: row.querySelector('[data-k="desc"]').value.trim(),
+        kind: row.querySelector('[data-k="kind"]').value === 'thought' ? 'thought' : 'row',
+    })).filter((it) => it.label);
+    dd.items = list.length ? list : structuredClone(DEFAULT_ITEMS);
+    dd.weather = box.querySelector('[data-f="weather"]').checked;
+    dd.extra = box.querySelector('[data-f="extra"]').value;
+    dd.template = { mode: box.querySelector('[data-f="mode"]').value === 'custom' ? 'custom' : 'g1', html: box.querySelector('[data-f="html"]').value, css: box.querySelector('[data-f="css"]').value };
+    s.ctx.saveData();
+    repaintAll();
+}
+
+// ------------------------------------------------------------ wand menu
+
+function addWand() {
+    const menu = document.getElementById('extensionsMenu');
+    if (!menu || document.getElementById(WAND_ID)) return;
+    const row = document.createElement('div');
+    row.id = WAND_ID;
+    row.className = 'list-group-item flex-container flexGap5 interactable';
+    row.tabIndex = 0;
+    row.innerHTML = '<div class="fa-solid fa-id-card-clip extensionsMenuExtensionButton"></div><span>상태창</span>';
+    row.addEventListener('click', () => {
+        if (!s) return;
+        const d = D();
+        if (!s.ctx.options.float) { openSettings(); return; }
+        d.float.open = true;
+        d.float.folded = false;
+        s.ctx.saveData();
+        paintFloat();
+    });
+    menu.appendChild(row);
+}
+
+// ------------------------------------------------------------ module
+
+export async function enable(ctx) {
+    s = { ctx, jobs: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', balloon: '', still: false };
+    try {
+        s.css = await (await fetch(ctx.url('card.css'))).text();
+    } catch (err) {
+        ctx.log.warn('card style not loaded', err);
+    }
+    if (!s) return;
+    addFont(ctx.url('galmuri11.woff2'));
+    s.balloon = new URL('../dream-theme/img/st-balloon-pink-round.webp', ctx.url('x')).href;
+    s.still = document.documentElement.classList.contains('mst-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = ctx.st().eventTypes;
+    ctx.on(t.GENERATION_STARTED, onStarted);
+    ctx.on(t.GENERATION_ENDED, onEnded);
+    ctx.on(t.GENERATION_STOPPED, onStopped);
+    ctx.on(t.CHARACTER_MESSAGE_RENDERED, (id) => queuePaint(mesById(id)));
+    for (const ev of [t.MESSAGE_SWIPED, t.MESSAGE_DELETED, t.MESSAGE_UPDATED, t.MESSAGE_EDITED, t.MORE_MESSAGES_LOADED]) {
+        if (ev) ctx.on(ev, () => repaintAll());
+    }
+    ctx.on(t.CHAT_CHANGED, () => {
+        if (!s) return;
+        s.ctrl?.abort();
+        s.jobs.clear();
+        s.pending = null;
+        setTimeout(repaintAll, 0);
+    });
+    const chat = document.getElementById('chat');
+    if (chat) {
+        ctx.observe(chat, (records) => {
+            for (const r of records) for (const n of r.addedNodes) if (n instanceof HTMLElement && n.classList.contains('mes')) queuePaint(n);
+        }, { childList: true });
+        ctx.listen(chat, 'click', cardAction, true);
+    }
+    ctx.listen(document.body, 'click', (e) => { if (s?.float && e.composedPath().includes(s.float)) cardAction(e); }, true);
+    ctx.listen(window, 'resize', () => s?.float && clampFloat(s.float));
+    addWand();
+    ctx.cleanup(() => {
+        s?.ctrl?.abort();
+        clearTimeout(s?.saveTimer);
+        if (s?.raf) cancelAnimationFrame(s.raf);
+        document.querySelectorAll('.mst-sb-slot, .mst-sb-float').forEach((el) => el.remove());
+        document.getElementById(WAND_ID)?.remove();
+    });
+    repaintAll();
+}
+
+export async function disable() {
+    s = null;
+}
+
+export function onOptionChange() {
+    if (!s) return;
+    document.querySelectorAll('.mst-sb-slot').forEach((el) => el.remove());
+    repaintAll();
+}
+
+/** For tests. */
+export const _test = { make: (id) => make(id), state: () => s, openSettings: () => openSettings() };

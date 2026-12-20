@@ -1,0 +1,167 @@
+/* Status board card, "G1": a foil bag sealed with crimped edges and an old terminal screen stuck
+   on it like a label. Lives inside the card's shadow root, so nothing here reaches SillyTavern's
+   page and the page's styles do not reach in. */
+
+:host { all: initial; display: block; }
+* { box-sizing: border-box; }
+
+.bag {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    margin: 6px auto 4px;
+    padding: 30px 14px 30px;
+    font-family: "MST Galmuri", "Galmuri11", ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #e6f2ec;
+    background:
+        radial-gradient(rgba(255,255,255,.55) .6px, transparent .8px) 0 0 / 5px 5px,
+        radial-gradient(rgba(90,92,104,.18) .6px, transparent .9px) 2px 3px / 7px 7px,
+        linear-gradient(118deg, #b9bbc4 0%, #f3f3f6 14%, #9fa2ab 30%, #e9eaee 46%, #aeb1ba 62%, #f5f5f8 78%, #b7bac2 100%);
+    border-radius: 3px;
+    overflow: hidden;
+    filter: drop-shadow(0 3px 6px rgba(60, 58, 80, .18));
+}
+
+/* crimped seal: fine ridges with a saw-tooth outer edge */
+.bag::before,
+.bag > .seal-b {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 16px;
+    background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 1.5px, rgba(120,122,132,.55) 1.5px 3px),
+        linear-gradient(#e4e5ea, #b8bac2);
+    pointer-events: none;
+}
+.bag::before {
+    top: 0;
+    -webkit-mask: linear-gradient(#000 0 0) 0 4px / 100% 100% no-repeat, conic-gradient(from 135deg at 50% 0, #0000 0 90deg, #000 90deg 270deg, #0000 270deg) 0 0 / 5px 4px repeat-x;
+    mask: linear-gradient(#000 0 0) 0 4px / 100% 100% no-repeat, conic-gradient(from 135deg at 50% 0, #0000 0 90deg, #000 90deg 270deg, #0000 270deg) 0 0 / 5px 4px repeat-x;
+}
+.bag > .seal-b {
+    bottom: 0;
+    -webkit-mask: linear-gradient(#000 0 0) 0 -4px / 100% 100% no-repeat, conic-gradient(from -45deg at 50% 100%, #0000 0 90deg, #000 90deg 270deg, #0000 270deg) 0 100% / 5px 4px repeat-x;
+    mask: linear-gradient(#000 0 0) 0 -4px / 100% 100% no-repeat, conic-gradient(from -45deg at 50% 100%, #0000 0 90deg, #000 90deg 270deg, #0000 270deg) 0 100% / 5px 4px repeat-x;
+}
+
+/* light passing over the foil */
+.bag::after {
+    content: "";
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 70px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.55) 45%, rgba(255,255,255,.15) 60%, transparent);
+    transform: translateX(-120px) skewX(-18deg);
+    animation: mst-sb-shine 7s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 3;
+}
+@keyframes mst-sb-shine {
+    0%, 62% { transform: translateX(-120px) skewX(-18deg); }
+    100% { transform: translateX(480px) skewX(-18deg); }
+}
+
+.tear {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    font-size: 10px;
+    line-height: 1;
+    color: #8a8c96;
+    letter-spacing: .5px;
+}
+
+.scr {
+    position: relative;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+        radial-gradient(120% 90% at 50% 40%, #2a383d 0%, #1d282c 60%, #151d20 100%);
+    box-shadow:
+        0 0 0 3px #f1f2f5,
+        0 0 0 4px #8f929b,
+        inset 0 0 18px rgba(0,0,0,.55);
+    text-shadow: 0 0 4px rgba(150, 240, 200, .28);
+}
+
+.sticker {
+    position: absolute;
+    top: -14px;
+    right: -12px;
+    width: 46px;
+    height: 46px;
+    background: var(--sb-balloon) center / contain no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));
+    z-index: 4;
+    pointer-events: none;
+}
+
+.title {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #8fb3a6;
+    text-align: left;
+    cursor: pointer;
+    text-shadow: inherit;
+}
+.title .ok { color: #d6efe5; }
+.dots::after { content: ""; animation: mst-sb-dots 1.2s steps(4) infinite; }
+@keyframes mst-sb-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+.rows { display: grid; grid-template-columns: 16px 58px 1fr; column-gap: 6px; row-gap: 6px; align-items: start; }
+.chk { color: #7fd6b0; }
+.lab { color: #a7cfc1; }
+.val { color: #eef6f2; word-break: keep-all; overflow-wrap: anywhere; display: flex; gap: 6px; align-items: flex-start; justify-content: space-between; }
+.val .w { flex: none; width: 20px; height: 20px; margin-top: -2px; color: #ffd47a; filter: drop-shadow(0 0 3px rgba(255, 212, 122, .55)); }
+.val .w svg { width: 100%; height: 100%; display: block; }
+.wait .val { color: #6f8a82; }
+
+.line { height: 1px; margin: 10px 0 9px; background: rgba(255,255,255,.16); }
+
+.mind .lab2 { color: #f2a7c1; }
+.mind .lab2::before { content: "▶ "; font-size: 9px; vertical-align: 1px; }
+.mind .txt { margin: 3px 0 0 16px; color: #ffcadb; text-shadow: 0 0 4px rgba(255, 170, 200, .3); word-break: keep-all; overflow-wrap: anywhere; }
+.cursor { display: inline-block; width: 7px; height: 12px; margin-left: 2px; vertical-align: -1px; background: #ffcadb; animation: mst-sb-blink 1s steps(1) infinite; }
+@keyframes mst-sb-blink { 50% { opacity: 0; } }
+
+.bar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 12px; color: #6f978a; font-size: 11px; }
+.track { height: 9px; border: 1px solid #7fa697; padding: 1px; }
+.fill { height: 100%; width: var(--sb-fill, 100%); background: linear-gradient(90deg, #8fe2c0, #c6f4e1); box-shadow: 0 0 6px rgba(143, 226, 192, .45); }
+.busy .fill { animation: mst-sb-load 2.4s ease-in-out infinite; }
+@keyframes mst-sb-load { 0% { width: 6%; } 70% { width: 88%; } 100% { width: 94%; } }
+
+.err { color: #ffb4a8; }
+
+.tools { position: relative; display: flex; justify-content: flex-end; gap: 4px; margin: 8px -2px -22px 0; z-index: 4; }
+.tools button {
+    min-width: 30px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid rgba(80, 82, 92, .35);
+    border-radius: 12px;
+    background: rgba(255,255,255,.55);
+    color: #4b4d58;
+    font: 11px/1 "MST Galmuri", ui-monospace, monospace;
+    cursor: pointer;
+}
+.tools button:active { background: rgba(255,255,255,.85); }
+
+.folded .rows, .folded .line, .folded .mind, .folded .bar { display: none; }
+.folded .title { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .bag::after, .dots::after, .cursor, .busy .fill { animation: none; }
+    .bag::after { display: none; }
+}
+:host(.still) .bag::after, :host(.still) .busy .fill { animation: none; }
+:host(.still) .bag::after { display: none; }
