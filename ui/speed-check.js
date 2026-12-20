@@ -211,7 +211,21 @@ export async function bootTimeReport() {
             if (ms < 800) return '';
             const parts = [`파일 기다림 ${sec(net)}`];
             if (bootMarks.longTasks.length) parts.push(`폰이 바쁨 ${sec(cpu)}`);
-            return ` (${parts.join(', ')})`;
+            // other slow requests that were under way in that time (not this extension's files)
+            const others = [];
+            for (const e of res) {
+                const from = Math.max(t, e.startTime), to = Math.min(end, e.responseEnd || e.startTime);
+                if (to - from < 300) continue;
+                let p = '';
+                try { p = decodeURIComponent(new URL(e.name, location.href).pathname); } catch { continue; }
+                if (dir && p.startsWith(dir)) continue;
+                others.push([p.replace(/^\/scripts\/extensions\/(third-party\/)?/, '확장 '), to - from]);
+            }
+            others.sort((a, b) => b[1] - a[1]);
+            const tail = others.slice(0, 3).map(([p, d]) => `\n      그사이 오래 걸린 요청: ${p.length > 70 ? `${p.slice(0, 70)}…` : p} ${sec(d)}`).join('');
+            const idx = order.findIndex(([n]) => n === name);
+            const next = idx >= 0 && idx + 1 < order.length ? `\n      다음 차례: ${order[idx + 1][0]}` : '';
+            return ` (${parts.join(', ')})${tail}${next}`;
         };
         cost.sort((a, b) => b[1] - a[1]).slice(0, 15)
             .forEach(([name, ms]) => out.push(`  ${name}: ${sec(ms)}${detail(name, ms)}`));
