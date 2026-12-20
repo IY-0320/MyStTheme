@@ -117,7 +117,6 @@ function stepOf(url) {
 
 export async function bootTimeReport() {
     const { bootMarks } = await import('../core/boot-mark.js');
-    const { getModuleState } = await import('../core/loader.js');
     const nav = performance.getEntriesByType('navigation')[0];
     const res = performance.getEntriesByType('resource');
     // only what was fetched while starting (up to the first screen, or 60 s if that never came)
@@ -158,16 +157,13 @@ export async function bootTimeReport() {
     if (bootMarks.mstStart) out.push(`- MST가 켜진 때: ${sec(bootMarks.mstStart)}`);
     out.push(`- 실리태번 준비 끝: ${bootMarks.appReady ? sec(bootMarks.appReady) : '(못 잼)'}`);
     out.push(`- 첫 화면${bootMarks.firstWhere ? `(${bootMarks.firstWhere})` : ''} 다 그림: ${bootMarks.firstChat ? sec(bootMarks.firstChat) : '(못 잼)'}`);
-    // the file vault (file-vault module): files handed out by the service worker this start
-    if ('serviceWorker' in navigator) {
-        const upto = bootMarks.appReady || until;
-        const viaWorker = res.filter((e) => e.workerStart > 0 && e.startTime <= upto);
-        if (navigator.serviceWorker.controller) {
-            const quick = viaWorker.filter((e) => e.responseEnd - e.startTime < 30).length;
-            out.push(`- 파일 보관소: 이번에 씀 (보관소를 거친 파일 ${viaWorker.length}개, 그중 바로 나온 것 ${quick}개)`);
-        } else if (getModuleState('file-vault')?.status === 'on') {
-            out.push('- 파일 보관소: 켜져 있지만 이번 시작엔 안 씀 (다음 새로고침부터 써요)');
-        }
+    // the last starts on this device (index.js keeps them): one start swings by 2 seconds or more
+    let hist = [];
+    try { hist = JSON.parse(localStorage.getItem('mst-boot-history') || '[]'); } catch { /* none */ }
+    if (hist.length >= 2) {
+        const last = hist.slice(-5).map((h) => h.ready);
+        const mid = [...last].sort((a, b) => a - b)[Math.floor(last.length / 2)];
+        out.push(`- 최근 ${last.length}번 준비 끝: ${last.map((ms) => (ms / 1000).toFixed(1)).join(' / ')}초 (가운데 값 ${sec(mid)})`);
     }
     out.push('', '단계별로 파일을 받은 때:');
     out.push(`- 실리태번 기본 파일: ${span(steps.get('core'))}`);

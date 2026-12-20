@@ -20,7 +20,8 @@
 // same way SillyTavern builds it; the extension's 요청 줄이기 module sends those two requests here.
 
 import fs from 'node:fs';
-import crypto from 'node:crypto';
+import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +31,7 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen, preset and theme stash, lighter settings reads.',
 };
 
-const VERSION = '0.1.6';
+const VERSION = '0.1.7';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -83,9 +84,9 @@ function inlinePictures(css) {
 function readState() {
     try {
         const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-        return { splash: s?.splash !== false };
+        return { splash: s?.splash !== false, plainLocal: s?.plainLocal !== false };
     } catch {
-        return { splash: true };
+        return { splash: true, plainLocal: true };
     }
 }
 
@@ -199,56 +200,49 @@ function settingsPart(req, part) {
     return null;
 }
 
-// --- file vault (sw.js): a mark that changes whenever SillyTavern or an extension is updated
-const ROOT = path.resolve(HERE, '..', '..');
+// --- answers to this phone itself are sent without gzip (user 2026-12-20: "10초 미만").
+// SillyTavern gzips every answer (compression()), also the 12MB settings at every start and the whole
+// chat file at every chat open, and here the server and the browser are the same phone: it packs and
+// the browser unpacks, for nothing. compression() skips an answer marked "Cache-Control: no-transform",
+// so API answers to a request from this machine (127.0.0.1 / ::1) get that mark before SillyTavern
+// handles them. Other devices (home network, internet) still get gzip. Files that set their own
+// Cache-Control (static files, pictures) are left as they are.
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+let plainLocal = true; // from state.json, switched by MST (request-diet option localPlain)
+let patched = false;
 
-/** A few cheap marks of one folder: its git state, or its manifest and folder times without git. */
-function folderMarks(dir) {
-    const out = [];
-    for (const f of ['.git/HEAD', '.git/index', '.git/FETCH_HEAD', '.git/ORIG_HEAD', 'manifest.json', 'package.json', 'public/script.js', 'public/index.html']) {
-        try {
-            const st = fs.statSync(path.join(dir, f));
-            out.push(`${f}:${st.size}:${Math.round(st.mtimeMs)}`);
-        } catch { /* not there */ }
+function markPlain(req, res) {
+    try {
+        if (!plainLocal || !LOOPBACK.has(req.socket?.remoteAddress)) return;
+        if (!String(req.url || '').startsWith('/api/')) return;
+        if (req.headers['x-forwarded-for']) return; // through a proxy: not this phone
+        res.setHeader('Cache-Control', 'no-transform');
+    } catch { /* leave the answer as it is */ }
+}
+
+function patchServers() {
+    if (patched) return;
+    patched = true;
+    for (const proto of [http.Server.prototype, https.Server.prototype]) {
+        const emit = proto.emit;
+        proto.emit = function (event, req, res, ...rest) {
+            if (event === 'request' && res) markPlain(req, res);
+            return emit.call(this, event, req, res, ...rest);
+        };
     }
-    try {
-        const head = fs.readFileSync(path.join(dir, '.git', 'HEAD'), 'utf8').trim();
-        out.push(head);
-        const ref = head.startsWith('ref: ') ? head.slice(5) : '';
-        if (ref) out.push(fs.readFileSync(path.join(dir, '.git', ref), 'utf8').trim());
-    } catch { /* no git or packed ref */ }
-    try { out.push(`dir:${Math.round(fs.statSync(dir).mtimeMs)}`); } catch { /* gone */ }
-    return out.join('|');
-}
-
-function extensionMarks(base) {
-    let names = [];
-    try {
-        // linked folders count too (statSync follows the link)
-        names = fs.readdirSync(base).filter((n) => { try { return fs.statSync(path.join(base, n)).isDirectory(); } catch { return false; } }).sort();
-    } catch { return ''; }
-    return names.map((n) => `${n}=${folderMarks(path.join(base, n))}`).join('\n');
-}
-
-function fingerprint(req) {
-    const parts = [
-        `mst-plugin:${VERSION}`,
-        `st:${folderMarks(ROOT)}`,
-        `global:${extensionMarks(path.join(ROOT, 'public', 'scripts', 'extensions', 'third-party'))}`,
-        `user:${extensionMarks(req.user?.directories?.extensions || '')}`,
-    ];
-    return crypto.createHash('sha1').update(parts.join('\n')).digest('hex');
 }
 
 export async function init(router) {
     let state = readState();
+    plainLocal = state.plainLocal !== false;
+    patchServers();
     const splashCss = fs.readFileSync(path.join(HERE, 'splash.css'), 'utf8');
     ensureImport();
     inlinePictures(splashCss); // read the pictures now, so the first start after a restart is not slow
 
     router.get('/ping', (_req, res) => {
         res.set('Cache-Control', 'no-store');
-        res.json({ version: VERSION, splash: state.splash });
+        res.json({ version: VERSION, splash: state.splash, plainLocal });
     });
 
     router.get('/splash.css', (_req, res) => {
@@ -279,16 +273,20 @@ export async function init(router) {
         res.json(stashList(req));
     });
 
-    // the file vault: the worker itself (allowed to look after the whole site) and the update mark
+    // 0.1.6 had a file vault (service worker). A device that still has it gets this worker on its next
+    // update check: it empties what it kept and removes itself.
     router.get('/sw.js', (_req, res) => {
         res.set('Cache-Control', 'no-cache');
         res.set('Service-Worker-Allowed', '/');
         res.type('application/javascript').send(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8'));
     });
 
-    router.get('/fingerprint', (req, res) => {
-        res.set('Cache-Control', 'no-store');
-        res.json({ fingerprint: fingerprint(req) });
+    router.post('/plain-local', async (req, res) => {
+        const body = await readJson(req);
+        plainLocal = body?.on !== false;
+        state = { ...state, plainLocal };
+        writeState(state);
+        res.json({ plainLocal });
     });
 
     router.post('/settings-part', async (req, res) => {
@@ -299,7 +297,7 @@ export async function init(router) {
         res.json(out);
     });
 
-    console.log(`${TAG} plugin ${VERSION} ready (start screen ${state.splash ? 'on' : 'off'})`);
+    console.log(`${TAG} plugin ${VERSION} ready (start screen ${state.splash ? 'on' : 'off'}, no gzip to this phone ${plainLocal ? 'on' : 'off'})`);
 }
 
 export async function exit() {}

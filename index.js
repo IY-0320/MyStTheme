@@ -58,6 +58,22 @@ async function main() {
         await releaseLaterModules();
         if (!safe.active) markBootStable();
         if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
+        // the start time of this load, for the "last 5 starts" line of the boot report
+        import('./core/boot-mark.js').then(({ bootMarks }) => {
+            if (!bootMarks.appReady) return;
+            let hist = [];
+            try { hist = JSON.parse(localStorage.getItem('mst-boot-history') || '[]'); } catch { /* start over */ }
+            hist.push({ at: Date.now(), ready: Math.round(bootMarks.appReady) });
+            localStorage.setItem('mst-boot-history', JSON.stringify(hist.slice(-10)));
+        }).catch(() => {});
+        // 0.1.112's file vault (taken out in 0.1.114): remove it from this device if it is still there
+        if (!localStorage.getItem('mst-vault-cleaned') && 'serviceWorker' in navigator) {
+            localStorage.setItem('mst-vault-cleaned', '1');
+            navigator.serviceWorker.getRegistrations().then(async (regs) => {
+                for (const r of regs) if ([r.active, r.waiting, r.installing].some((w) => w?.scriptURL.includes('/api/plugins/mst/sw.js'))) await r.unregister();
+                for (const name of await caches.keys()) if (name.startsWith('mst-files') || name.startsWith('mst-meta')) await caches.delete(name);
+            }).catch(() => {});
+        }
         // 0.1.111 had a "tiny account picture" button, taken out in 0.1.112: put the picture back once
         if (!localStorage.getItem('mst-avatar-restored')) {
             localStorage.setItem('mst-avatar-restored', '1');

@@ -20,9 +20,18 @@
 //    or the world info names. Those two calls are told apart by who called fetch (the call stack) and
 //    sent to the MST server plugin's /settings-part, which answers with just that part. Any other
 //    caller, no plugin, or any error: the normal request, unchanged.
+// 5. (versionMemo) SillyTavern's /version answer runs six git commands on the server (0.8s on the
+//    user's phone) and JS-Slash-Runner waits for it while the extensions start one by one. The last
+//    answer is kept in localStorage and handed out at once; the real answer is fetched behind it (once
+//    per page load) and kept for next time. Right after a SillyTavern update the version shows the old
+//    number for one load.
+// 6. (localPlain) Tells the MST server plugin (0.1.7+) whether answers to this phone itself may skip
+//    gzip (the server and the browser are the same phone: packing 12MB of settings or a whole chat
+//    only to unpack it again). The plugin does the work; other devices always get gzip.
 
 const SAVE_PATHS = new Set(['/api/chats/save', '/api/chats/group/save']);
 const MIN_GZIP_BYTES = 32 * 1024;
+const VERSION_KEY = 'mst-version-answer';
 
 /** @type {null | { ctx: any, inflight: Map<string, Promise<Response>>, gzipBroken: boolean, saved: number, translateGuarded: boolean }} */
 let s = null;
@@ -58,6 +67,17 @@ const SETTINGS_PART_OF = [
 ];
 
 /** Which one part of the settings answer this caller reads, or null. */
+/** A plain GET of /version (SillyTavern's own address, no query, no body). */
+function isVersionGet(input, init) {
+    if (init?.body || (init?.method && init.method.toUpperCase() !== 'GET')) return false;
+    const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input?.url;
+    if (!raw) return false;
+    if (input instanceof Request && input.method !== 'GET') return false;
+    let url;
+    try { url = new URL(raw, location.href); } catch { return false; }
+    return url.origin === location.origin && url.pathname === '/version' && !url.search;
+}
+
 function settingsPartFor(input, init) {
     if (typeof input !== 'string' && !(input instanceof URL)) return null;
     if ((init?.method ?? 'GET').toUpperCase() !== 'POST') return null;
@@ -89,6 +109,20 @@ function makeFetch(original) {
                 if (r.status === 404) s.partBroken = true; // no plugin, or an old one: stop asking
             } catch { /* fall through to the normal request */ }
             return original.call(this, input, init);
+        }
+
+        // 5. the remembered version answer
+        if (s.ctx.options.versionMemo !== false && isVersionGet(input, init)) {
+            const fresh = s.versionFresh || (s.versionFresh = original.call(this, '/version').then(async (r) => {
+                if (r.ok) {
+                    const text = await r.clone().text();
+                    try { JSON.parse(text); localStorage.setItem(VERSION_KEY, text); } catch { /* not kept */ }
+                }
+                return r;
+            }));
+            const kept = localStorage.getItem(VERSION_KEY);
+            if (kept) return new Response(kept, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+            return (await fresh).clone();
         }
 
         // 1. shared GETs
@@ -178,10 +212,24 @@ function guardTranslate(tries = 0) {
     }, 'Translate: MESSAGE_UPDATED');
 }
 
+/** Bring the plugin's "no gzip to this phone" in line with the option (plugin 0.1.7+ only). */
+async function syncPlainLocal() {
+    if (!s) return;
+    const want = s.ctx.options.localPlain !== false;
+    const { pluginInfo } = await import('../../core/plugin.js');
+    const info = await pluginInfo();
+    if (!info || typeof info.plainLocal !== 'boolean' || info.plainLocal === want) return;
+    try {
+        const r = await fetch('/api/plugins/mst/plain-local', { method: 'POST', headers: s.ctx.st().getRequestHeaders(), body: JSON.stringify({ on: want }) });
+        if (r.ok) { info.plainLocal = want; s.ctx.log.info(`plugin: no gzip to this phone ${want ? 'on' : 'off'}`); }
+    } catch { /* plugin gone */ }
+}
+
 export async function enable(ctx) {
     s = { ctx, inflight: new Map(), gzipBroken: false, partBroken: false, saved: 0, translateGuarded: false };
     ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
     guardTranslate();
+    setTimeout(() => syncPlainLocal().catch(() => {}), 3000); // not in the way of the start
 }
 
 export async function disable() {
@@ -189,5 +237,6 @@ export async function disable() {
 }
 
 export function onOptionChange() {
-    // Options are read on every request.
+    // Options are read on every request; the plugin's switch is told here.
+    syncPlainLocal().catch(() => {});
 }

@@ -193,7 +193,7 @@ export const MODULES = [
     {
         id: 'request-diet',
         name: '요청 줄이기',
-        desc: '같은 파일을 동시에 여러 번 받으면 한 번만 받아요. 밖에서(인터넷으로) 접속할 때는 채팅 저장을 압축해서 보내요. 기본 번역 확장의 헛저장을 막아요. QR·월드인포 목록만 필요할 때 설정 전체를 다시 받지 않아요.',
+        desc: '같은 파일을 동시에 여러 번 받으면 한 번만 받아요. 밖에서(인터넷으로) 접속할 때는 채팅 저장을 압축해서 보내요. 기본 번역 확장의 헛저장을 막아요. QR·월드인포 목록만 필요할 때 설정 전체를 다시 받지 않아요. 실리태번 버전 확인은 기억해 둔 답으로 바로 줘요.',
         replaces: ['Performance Optimizer: 🌐 네트워크 최적화', '바이바이 보물상자: 聊天保存请求 Gzip 压缩 (채팅 저장 Gzip 압축), 翻译更新事件保存优化 (번역 헛저장 막기)'],
         category: 'speed',
         css: false,
@@ -205,17 +205,9 @@ export const MODULES = [
             { key: 'gzipLocal', type: 'bool', label: '집 안(같은 와이파이)에서도 압축', default: false },
             { key: 'translateIdle', type: 'bool', label: '실리태번 기본 번역이 할 일 없을 때 헛저장 막기', default: true },
             { key: 'settingsParts', type: 'bool', label: 'QR·월드인포 목록을 읽을 때 설정 전체 대신 그 부분만 받기 (MST 서버 플러그인 필요)', default: true },
+            { key: 'localPlain', type: 'bool', label: '같은 폰 안에서는 서버가 답을 압축하지 않게 (설정·채팅 열기가 빨라짐, MST 서버 플러그인 0.1.7 필요)', default: true },
+            { key: 'versionMemo', type: 'bool', label: '실리태번 버전 확인을 기억해 둔 답으로 바로 주기 (확장이 0.8초씩 기다리지 않게)', default: true },
         ],
-    },
-    {
-        id: 'file-vault',
-        name: '파일 보관소',
-        desc: '실리태번과 확장의 프로그램 파일(스크립트·스타일·글꼴·화면 그림)을 브라우저에 보관해 두고, 켤 때마다 서버에 하나하나 묻지 않고 바로 꺼내 써요. 설정·채팅·캐릭터·배경은 늘 서버에서 새로 받아요. 실리태번이나 확장을 업데이트하면 알아채고 보관소를 비워요. 끄면 보관한 파일을 다 지워요. MST 서버 플러그인과 127.0.0.1·localhost 주소가 필요해요. 켠 다음 번 시작부터 빨라져요.',
-        category: 'speed',
-        css: false,
-        enabled: false,
-        devices: ALL_DEVICES,
-        options: [],
     },
     {
         id: 'chat-files-lite',
