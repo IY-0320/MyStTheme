@@ -77,6 +77,20 @@ function loadCss(meta) {
     });
 }
 
+// Module files asked for together (user 2026-12-20: each module's start was almost all waiting for
+// its file, one file after another while the server was busy with SillyTavern's own files).
+// The modules still switch on one by one in their usual order.
+const fetched = new Map();
+function fetchModule(meta) {
+    let p = fetched.get(meta.id);
+    if (!p) {
+        p = import(new URL(`modules/${meta.id}/index.js`, env.baseUrl).href);
+        p.catch(() => fetched.delete(meta.id)); // start() reports the error; a later try fetches again
+        fetched.set(meta.id, p);
+    }
+    return p;
+}
+
 async function start(meta) {
     setState(meta.id, { status: 'loading', error: undefined });
     const t0 = performance.now();
@@ -84,15 +98,16 @@ async function start(meta) {
     let link = null;
     try {
         const [mod, cssLink] = await Promise.all([
-            import(new URL(`modules/${meta.id}/index.js`, env.baseUrl).href),
+            fetchModule(meta),
             loadCss(meta),
         ]);
         link = cssLink;
+        const t1 = performance.now();
         if (typeof mod.enable !== 'function') throw new Error('index.js has no enable()');
         ctx = createContext(meta, { baseUrl: env.baseUrl, device: env.device });
         await mod.enable(ctx);
         setState(meta.id, { status: 'on', mod, ctx, link });
-        bootMarks.modules.push({ id: meta.id, start: t0, end: performance.now() });
+        bootMarks.modules.push({ id: meta.id, start: t0, loaded: t1, end: performance.now() });
         log.info(`${meta.id} on`);
     } catch (error) {
         log.error(`${meta.id} failed to start`, error);
@@ -121,6 +136,10 @@ async function stop(meta) {
 }
 
 async function runSync() {
+    for (const meta of MODULES) {
+        const status = states.get(meta.id).status;
+        if (shouldRun(meta.id) && !(holdLater && startsLater(meta)) && (status === 'off' || status === 'error' || (status === 'loading' && !states.get(meta.id).mod))) fetchModule(meta);
+    }
     for (const meta of MODULES) {
         const state = states.get(meta.id);
         const want = shouldRun(meta.id);

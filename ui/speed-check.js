@@ -266,7 +266,7 @@ export async function bootTimeReport() {
         for (const [st, d] of bootMarks.longTasks) cpu += Math.max(0, Math.min(last, st + d) - Math.max(first, st));
         out.push('', `MST 기능 켜기: ${sec(first)} ~ ${sec(last)} (${mods.length}개${bootMarks.longTasks.length ? `, 그동안 폰이 바쁨 ${sec(cpu)}` : ''}). 오래 걸린 것:`);
         [...mods].sort((a, b) => (b.end - b.start) - (a.end - a.start)).slice(0, 6)
-            .forEach((m) => out.push(`  ${m.id}: ${sec(m.end - m.start)}`));
+            .forEach((m) => out.push(`  ${m.id}: ${sec(m.end - m.start)}${m.loaded ? ` (파일 기다림 ${sec(m.loaded - m.start)}, 켜는 일 ${sec(m.end - m.loaded)})` : ''}`));
     }
 
     const ext = steps.get('ext');
