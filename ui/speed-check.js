@@ -191,7 +191,18 @@ export async function bootTimeReport() {
     }
     const order = [...firsts].sort((a, b) => a[1] - b[1]);
     if (order.length > 1) {
-        const lastEnd = bootMarks.appReady || until;
+        const readyAt = bootMarks.appReady || until;
+        // the last extension has no next one to end its turn: end it when its own files are in,
+        // and count what SillyTavern does after that as its own line (it used to land on the last one)
+        const [lastName, lastT] = order[order.length - 1];
+        const lastDir = dirOf.get(lastName);
+        let lastEnd = lastT;
+        for (const e of res) {
+            if (e.startTime < lastT - 1 || e.startTime > readyAt) continue;
+            let p = '';
+            try { p = new URL(e.name, location.href).pathname; } catch { continue; }
+            if (lastDir && p.startsWith(lastDir)) lastEnd = Math.max(lastEnd, Math.min(readyAt, e.responseEnd));
+        }
         const cost = order.map(([name, t], i) => [name, (i + 1 < order.length ? order[i + 1][1] : lastEnd) - t]);
         const total = cost.reduce((a, [, ms]) => a + ms, 0);
         out.push('', `확장별로 켜는 데 걸린 시간 (실리태번이 하나씩 차례로 켜요, 모두 ${sec(total)}):`);
@@ -229,6 +240,21 @@ export async function bootTimeReport() {
         };
         cost.sort((a, b) => b[1] - a[1]).slice(0, 15)
             .forEach(([name, ms]) => out.push(`  ${name}: ${sec(ms)}${detail(name, ms)}`));
+        // SillyTavern's own finishing work after the last extension is on
+        const wrap = readyAt - lastEnd;
+        if (wrap > 0) {
+            const slow = [];
+            for (const e of res) {
+                const from = Math.max(lastEnd, e.startTime), to = Math.min(readyAt, e.responseEnd || e.startTime);
+                if (to - from < 200) continue;
+                let p = '';
+                try { p = decodeURIComponent(new URL(e.name, location.href).pathname); } catch { continue; }
+                slow.push([p.replace(/^\/scripts\/extensions\/(third-party\/)?/, '확장 '), to - from]);
+            }
+            slow.sort((a, b) => b[1] - a[1]);
+            out.push(`  확장 다 켠 뒤 실리태번 마무리: ${sec(wrap)} (확장 탓 아니에요)`);
+            for (const [p, d] of slow.slice(0, 4)) out.push(`      그사이 오래 걸린 요청: ${p.length > 70 ? `${p.slice(0, 70)}…` : p} ${sec(d)}`);
+        }
         out.push('  (켜진 뒤에 따로 하는 일은 빠져 있어요. 끈 확장은 안 나오고, MST보다 먼저 켜진 기본 확장 몇 개는 못 잴 수 있어요.)');
     }
 
