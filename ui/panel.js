@@ -244,11 +244,6 @@ function panelHtml({ device, safe, version }) {
                             <button type="button" class="menu_button" data-action="speed-copy" hidden>결과 복사</button>
                         </div>
                         <textarea class="text_pole mst-log" data-role="speed" readonly rows="12" hidden></textarea>
-                        <div class="mst-hint">계정 사진 작게 정하기: 실리태번은 켤 때마다 계정 사진을 받는데, 따로 정해 두지 않으면 서버가 설정 파일 전체를 읽고 지금 페르소나 사진을 통째로 보내요. 아주 작은 계정 사진을 정해 두면 그 일이 없어져요. 계정 사진은 계정 관리 창에만 나오고, 페르소나·캐릭터 사진 화질은 그대로예요. 원래대로 버튼으로 언제든 되돌려요.</div>
-                        <div class="mst-buttons">
-                            <button type="button" class="menu_button" data-action="avatar-tiny">계정 사진 작게 정하기</button>
-                            <button type="button" class="menu_button" data-action="avatar-back">원래대로</button>
-                        </div>
                     </div>
                 </details>
 
@@ -585,19 +580,6 @@ export async function mountPanel(env) {
                 }
                 box.hidden = false;
                 $('[data-action="speed-copy"]').hidden = false;
-                break;
-            }
-            case 'avatar-tiny':
-            case 'avatar-back': {
-                const m = await import('./speed-check.js');
-                const box = $('[data-role="speed"]');
-                box.hidden = false;
-                box.value = '바꾸는 중…';
-                try {
-                    box.value = await m.tinyAccountPicture(action === 'avatar-tiny');
-                } catch (err) {
-                    box.value = `바꾸지 못했어요: ${err?.message ?? err}`;
-                }
                 break;
             }
             case 'speed-copy': {

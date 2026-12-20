@@ -20,6 +20,7 @@
 // same way SillyTavern builds it; the extension's 요청 줄이기 module sends those two requests here.
 
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,7 +30,7 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen, preset and theme stash, lighter settings reads.',
 };
 
-const VERSION = '0.1.5';
+const VERSION = '0.1.6';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -198,6 +199,47 @@ function settingsPart(req, part) {
     return null;
 }
 
+// --- file vault (sw.js): a mark that changes whenever SillyTavern or an extension is updated
+const ROOT = path.resolve(HERE, '..', '..');
+
+/** A few cheap marks of one folder: its git state, or its manifest and folder times without git. */
+function folderMarks(dir) {
+    const out = [];
+    for (const f of ['.git/HEAD', '.git/index', '.git/FETCH_HEAD', '.git/ORIG_HEAD', 'manifest.json', 'package.json', 'public/script.js', 'public/index.html']) {
+        try {
+            const st = fs.statSync(path.join(dir, f));
+            out.push(`${f}:${st.size}:${Math.round(st.mtimeMs)}`);
+        } catch { /* not there */ }
+    }
+    try {
+        const head = fs.readFileSync(path.join(dir, '.git', 'HEAD'), 'utf8').trim();
+        out.push(head);
+        const ref = head.startsWith('ref: ') ? head.slice(5) : '';
+        if (ref) out.push(fs.readFileSync(path.join(dir, '.git', ref), 'utf8').trim());
+    } catch { /* no git or packed ref */ }
+    try { out.push(`dir:${Math.round(fs.statSync(dir).mtimeMs)}`); } catch { /* gone */ }
+    return out.join('|');
+}
+
+function extensionMarks(base) {
+    let names = [];
+    try {
+        // linked folders count too (statSync follows the link)
+        names = fs.readdirSync(base).filter((n) => { try { return fs.statSync(path.join(base, n)).isDirectory(); } catch { return false; } }).sort();
+    } catch { return ''; }
+    return names.map((n) => `${n}=${folderMarks(path.join(base, n))}`).join('\n');
+}
+
+function fingerprint(req) {
+    const parts = [
+        `mst-plugin:${VERSION}`,
+        `st:${folderMarks(ROOT)}`,
+        `global:${extensionMarks(path.join(ROOT, 'public', 'scripts', 'extensions', 'third-party'))}`,
+        `user:${extensionMarks(req.user?.directories?.extensions || '')}`,
+    ];
+    return crypto.createHash('sha1').update(parts.join('\n')).digest('hex');
+}
+
 export async function init(router) {
     let state = readState();
     const splashCss = fs.readFileSync(path.join(HERE, 'splash.css'), 'utf8');
@@ -235,6 +277,18 @@ export async function init(router) {
         if (error) return res.status(400).json({ error });
         console.log(`${TAG} ${to === 'stash' ? 'stashed' : 'restored'} ${kind}: ${name}`);
         res.json(stashList(req));
+    });
+
+    // the file vault: the worker itself (allowed to look after the whole site) and the update mark
+    router.get('/sw.js', (_req, res) => {
+        res.set('Cache-Control', 'no-cache');
+        res.set('Service-Worker-Allowed', '/');
+        res.type('application/javascript').send(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8'));
+    });
+
+    router.get('/fingerprint', (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        res.json({ fingerprint: fingerprint(req) });
     });
 
     router.post('/settings-part', async (req, res) => {

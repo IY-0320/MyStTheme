@@ -8,7 +8,7 @@ set -euo pipefail
 REPO="iy-0320/MyStTheme"
 BRANCH="${MST_BRANCH:-main}"
 RAW="${MST_SRC:-https://raw.githubusercontent.com/$REPO/$BRANCH/server-plugin/mst}"
-FILES="index.mjs splash.css"
+FILES="index.mjs splash.css sw.js"
 
 say() { printf '%s\n' "$*"; }
 fail() { say "!! $*"; exit 1; }

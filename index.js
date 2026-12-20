@@ -58,6 +58,11 @@ async function main() {
         await releaseLaterModules();
         if (!safe.active) markBootStable();
         if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
+        // 0.1.111 had a "tiny account picture" button, taken out in 0.1.112: put the picture back once
+        if (!localStorage.getItem('mst-avatar-restored')) {
+            localStorage.setItem('mst-avatar-restored', '1');
+            import('./ui/speed-check.js').then((m) => m.tinyAccountPicture(false)).then((msg) => log.info(`account picture: ${msg}`)).catch(() => {});
+        }
     });
 }
 

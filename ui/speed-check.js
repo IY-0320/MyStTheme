@@ -345,7 +345,7 @@ export async function settingsSizeReport() {
     return out.join('\n');
 }
 
-// --- account picture (user 2026-12-20). Without its own account picture SillyTavern's /api/users/me
+// --- account picture (user 2026-12-20; the buttons were taken out again, only the way back is used). Without its own account picture SillyTavern's /api/users/me
 // reads the whole settings.json and sends the persona picture as text on every start (1.6~2.4MB here).
 // A tiny account picture of its own skips both. Persona and character pictures stay as they are.
 const TINY_AVATAR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA3ElEQVR42u2Z0RWDMAhFkzdFR+kEHboTdJRuob89PdqAQXlQ+I5wbyCeo2mtwje6ZbLX871I1t0ft04jIIU+S6Z7gVuJdG/wWREwwR+pASb4I7XABq+tCUZ4TW2wwksZwAwvYQE7/IgJLXggwu7/YsvVAebd32PMdwbCCkQYny3WGqESKIESKIESyCFg+bvv7PhkrRGiEogwRt+M+UaIuQtbbDkPMWMX9pigfYAJfjhCDBIjBswm8IQXH2IPCWlNWCe8El79Gr1CQlvj/65ZrUXcLrpnZCJ9e1SMYgXtCmxSvhvVHwAAAABJRU5ErkJggg==';
