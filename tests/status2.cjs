@@ -1,0 +1,189 @@
+// Status board + Interpres translator: the status is written in Interpres's story language, translated
+// to its view language through Interpres's connection profile, and the card and the floating window
+// follow the reply's translation / original view (Interpres globe button); the 🌐 card button overrides.
+// Interpres is turned on for this test (page reload) and turned off again at the end.
+// Usage: ST_URL=http://127.0.0.1:8000/ node tests/status2.cjs
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const path = require('path');
+
+const ST_URL = process.env.ST_URL || 'http://127.0.0.1:8000/';
+const BASE = '/scripts/extensions/third-party/MyStTheme';
+const RP_PORT = 5006;
+const SB_PORT = 5007;
+const IP_EXT = 'third-party/ST-Interpres-Codeblocks';
+const CASES = [
+    { name: 'phone', context: require('./device.cjs').S22U },
+    { name: 'desktop', context: { viewport: { width: 1300, height: 850 } } },
+];
+
+let failed = 0;
+const check = (label, ok, extra = '') => {
+    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${label}${extra ? ` (${extra})` : ''}`);
+    if (!ok) failed++;
+};
+
+const ready = (page) => page.waitForFunction(() => window.SillyTavern?.getContext?.()?.extensionSettings?.MyStTheme, null, { timeout: 60000 });
+
+async function setInterpres(page, on) {
+    await page.evaluate(async ({ on, IP_EXT }) => {
+        const c = SillyTavern.getContext();
+        const e = c.extensionSettings;
+        e.disabledExtensions = (e.disabledExtensions || []).filter((x) => x !== IP_EXT);
+        if (!on) e.disabledExtensions.push(IP_EXT);
+        if (on) {
+            e.__mstIpBackup = e.__mstIpBackup || structuredClone(e.interpres_codeblocks || {});
+            Object.assign(e.interpres_codeblocks ||= {}, { enabled: true, autoIn: true, viewLang: 'ko', storyLang: 'en', apiMode: 'profile', profileId: 'mst-sb-test', skipIfNative: false });
+        } else if (e.__mstIpBackup) {
+            e.interpres_codeblocks = e.__mstIpBackup;
+            delete e.__mstIpBackup;
+        }
+        await c.saveSettings?.();
+    }, { on, IP_EXT });
+    await page.waitForTimeout(800);
+}
+
+async function connect(page) {
+    await page.evaluate(() => $('#main_api').val('openai').trigger('change'));
+    await page.waitForTimeout(400);
+    await page.evaluate(() => $('#chat_completion_source').val('custom').trigger('change'));
+    await page.waitForTimeout(400);
+    await page.evaluate((port) => {
+        $('#custom_api_url_text').val(`http://127.0.0.1:${port}/v1`).trigger('input');
+        $('#custom_model_id').val('fake-model').trigger('input');
+        $('#stream_toggle').prop('checked', true).trigger('change');
+        $('#api_button_openai').trigger('click');
+    }, RP_PORT);
+    await page.waitForFunction(() => SillyTavern.getContext().onlineStatus === 'Valid', null, { timeout: 20000 });
+}
+
+async function openChat(page) {
+    await page.evaluate(async () => {
+        const c = SillyTavern.getContext();
+        const ch = c.characters.find((x) => x.avatar === 'default_Seraphina.png');
+        const chat = [{ user_name: 'User', character_name: ch.name, chat_metadata: {} }];
+        for (let i = 0; i < 4; i++) {
+            const user = i % 2 === 1;
+            chat.push({ name: user ? 'User' : ch.name, is_user: user, send_date: Date.now(), mes: `[${i}] ` + 'Earlier text. '.repeat(user ? 2 : 10) });
+        }
+        await fetch('/api/chats/save', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ ch_name: ch.name, file_name: 'mst-statustest2', chat, avatar_url: ch.avatar, force: true }) });
+        await c.selectCharacterById(c.characters.indexOf(ch));
+        await c.openCharacterChat('mst-statustest2');
+    });
+    await page.waitForTimeout(1200);
+}
+
+/** What the card on the reply and the floating window show. */
+const shown = (page) => page.evaluate(() => {
+    const c = SillyTavern.getContext();
+    const id = c.chat.length - 1;
+    const m = c.chat[id];
+    const txt = (root) => root?.querySelector('.sb-root')?.textContent?.replace(/\s+/g, ' ') || '';
+    const card = txt(document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`)?.shadowRoot);
+    const float = txt(document.querySelector('.mst-sb-float .mst-sb-card')?.shadowRoot);
+    return { id, card, float, status: m.extra?.mst_status || null, display: !!m.extra?.display_text, original: !!m.extra?.interpres_codeblocks_original };
+});
+
+const lastTask = (port) => fetch(`http://127.0.0.1:${port}/v1/last`).then((r) => r.json()).catch(() => null);
+
+async function runCase(browser, { name, context }) {
+    console.log(`\n[${name}]`);
+    const ctx = await browser.newContext(context);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(ST_URL, { waitUntil: 'domcontentloaded' });
+    await ready(page);
+    await page.waitForTimeout(1500);
+    await page.evaluate(({ port }) => {
+        const c = SillyTavern.getContext();
+        const cm = c.extensionSettings.connectionManager;
+        cm.profiles = (cm.profiles || []).filter((p) => p.id !== 'mst-sb-test');
+        cm.profiles.push({ id: 'mst-sb-test', name: '상태창 시험', mode: 'cc', api: 'custom', model: 'fake-model', 'api-url': `http://127.0.0.1:${port}/v1` });
+        const mods = c.extensionSettings.MyStTheme.modules;
+        for (const rec of Object.values(mods)) rec.enabled = false;
+        mods['status-board'].enabled = true;
+        Object.assign(mods['status-board'].options, { auto: true, place: 'below', float: true });
+        mods['status-board'].data = { profile: 'mst-sb-test', float: { open: true, x: -1, y: 90, folded: false } };
+    }, { port: SB_PORT });
+    await setInterpres(page, true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await ready(page);
+    await page.waitForTimeout(2500);
+    check('Interpres is on', await page.evaluate(() => !!document.querySelector('#icb_view_lang, [id^="icb_"]')), '');
+    await connect(page);
+    await openChat(page);
+
+    await page.fill('#send_textarea', 'Hello there.');
+    await page.click('#send_but');
+    await page.waitForFunction(() => { const c = SillyTavern.getContext(); return !!c.chat[c.chat.length - 1]?.extra?.mst_status?.tr; }, null, { timeout: 40000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    let v = await shown(page);
+    const make = await lastTask(SB_PORT);
+    check('status asked in the story language', /English로/.test(JSON.stringify(make?.messages || '')) || !!v.status?.tr, '');
+    check('status translated automatically', !!v.status?.tr && /\[번역\]/.test(v.status.tr.values['장소'] || ''), JSON.stringify(v.status?.tr?.values || {}).slice(0, 80));
+    check('card shows the translation', /\[번역\] 낡은 역/.test(v.card), v.card.slice(0, 80));
+    check('floating window shows the same', /\[번역\] 낡은 역/.test(v.float), v.float.slice(0, 80));
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status2-${name}-tr.png`) });
+
+    // Interpres globe → original: both follow
+    await page.waitForFunction(() => { const c = SillyTavern.getContext(); return !!c.chat[c.chat.length - 1]?.extra?.display_text; }, null, { timeout: 20000 }).catch(() => {});
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .icb_msg_btn`)?.click(), v.id);
+    await page.waitForTimeout(800);
+    v = await shown(page);
+    check('globe → reply shows original', v.original && !v.display, `${v.original} ${v.display}`);
+    check('card follows to original', /낡은 역/.test(v.card) && !/\[번역\]/.test(v.card), v.card.slice(0, 60));
+    check('floating window follows to original', /낡은 역/.test(v.float) && !/\[번역\]/.test(v.float), v.float.slice(0, 60));
+
+    // 🌐 in the floating window → translation in both, reply stays original
+    await page.evaluate(() => document.querySelector('.mst-sb-float .mst-sb-card').shadowRoot.querySelector('[data-sb="tr"]').click());
+    await page.waitForTimeout(400);
+    v = await shown(page);
+    check('🌐 in window shows translation in both', /\[번역\]/.test(v.float) && /\[번역\]/.test(v.card) && v.original, `${v.status?.show}`);
+
+    // globe again → reply translated again, the override is dropped, both show translation
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .icb_msg_btn`)?.click(), v.id);
+    await page.waitForFunction(() => { const c = SillyTavern.getContext(); return !!c.chat[c.chat.length - 1]?.extra?.display_text; }, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    v = await shown(page);
+    check('globe again → override dropped, translation shown', !v.status?.show && /\[번역\]/.test(v.card) && /\[번역\]/.test(v.float), `${v.status?.show} ${v.display}`);
+
+    // 🌐 on the card → original in both
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="tr"]').click(), v.id);
+    await page.waitForTimeout(400);
+    v = await shown(page);
+    check('🌐 on card → original in both', !/\[번역\]/.test(v.card) && !/\[번역\]/.test(v.float) && v.status?.show === 'src', `${v.status?.show}`);
+
+    // edit while showing the translation edits the translation
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="tr"]').click(), v.id);
+    await page.waitForTimeout(300);
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="edit"]').click(), v.id);
+    await page.waitForSelector('.mst-sb-edit textarea', { timeout: 5000 }).catch(() => {});
+    await page.evaluate(() => { document.querySelectorAll('.mst-sb-edit textarea')[1].value = '고친 번역 장소'; });
+    await page.click('.popup .popup-button-ok').catch(() => {});
+    await page.waitForTimeout(500);
+    v = await shown(page);
+    check('edit on translation keeps the original', v.status?.tr?.values['장소'] === '고친 번역 장소' && /낡은 역/.test(v.status?.values['장소'] || ''), v.status?.tr?.values?.['장소']);
+    check('weather kept after edit', v.status?.weatherKey === 'rain', v.status?.weatherKey);
+    check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+
+    await setInterpres(page, false);
+    await page.evaluate(() => { $('#main_api').val('textgenerationwebui').trigger('change'); const c = SillyTavern.getContext(); c.extensionSettings.MyStTheme.modules['status-board'].enabled = false; c.saveSettingsDebounced(); });
+    await page.waitForTimeout(1200);
+    await ctx.close();
+}
+
+(async () => {
+    const fake = path.join(__dirname, 'fake-ai.cjs');
+    const ais = [RP_PORT, SB_PORT].map((p) => spawn('node', [fake], { env: { ...process.env, PORT: String(p), STEP_MS: '4' }, stdio: 'ignore' }));
+    await new Promise((r) => setTimeout(r, 600));
+    const browser = await chromium.launch();
+    try {
+        for (const c of CASES) await runCase(browser, c);
+    } finally {
+        await browser.close();
+        ais.forEach((a) => a.kill());
+    }
+    console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
+    process.exit(failed ? 1 : 0);
+})();

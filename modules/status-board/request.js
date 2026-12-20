@@ -9,13 +9,13 @@
 const st = () => SillyTavern.getContext();
 
 export const WEATHER = {
-    sun: ['맑음', '해', '화창', 'sunny', 'clear', 'sun'],
-    cloud: ['흐림', '구름', '흐린', 'cloudy', 'cloud'],
-    rain: ['비', '소나기', '장마', 'rain', 'rainy'],
-    snow: ['눈', '눈보라', 'snow', 'snowy'],
-    storm: ['천둥', '번개', '폭풍', 'storm', 'thunder'],
-    fog: ['안개', 'fog', 'mist'],
-    night: ['밤', '달', 'night', 'moon'],
+    sun: ['맑음', '해', '화창', 'sunny', 'clear', 'sun', '晴'],
+    cloud: ['흐림', '구름', '흐린', 'cloudy', 'cloud', '曇'],
+    rain: ['비', '소나기', '장마', 'rain', 'rainy', '雨'],
+    snow: ['눈', '눈보라', 'snow', 'snowy', '雪'],
+    storm: ['천둥', '번개', '폭풍', 'storm', 'thunder', '雷', '嵐'],
+    fog: ['안개', 'fog', 'mist', '霧'],
+    night: ['밤', '달', 'night', 'moon', '夜'],
 };
 const WEATHER_WORDS = '맑음 / 흐림 / 비 / 눈 / 천둥 / 안개 / 밤';
 export const WEATHER_LABEL = '날씨';
@@ -45,7 +45,7 @@ export function previousStatus(chat, id) {
     return null;
 }
 
-export function buildMessages({ id, items, weather, history, charDesc, extra }) {
+export function buildMessages({ id, items, weather, history, charDesc, extra, lang }) {
     const c = st();
     const chat = c.chat || [];
     const sub = (t) => (typeof c.substituteParams === 'function' ? c.substituteParams(String(t ?? '')) : String(t ?? ''));
@@ -57,6 +57,7 @@ export function buildMessages({ id, items, weather, history, charDesc, extra }) 
         '아래 형식의 줄만 그대로 써. 한 항목에 한 줄, 대표 내용 하나만 짧게. 다른 말, 꾸밈, 따옴표, 마크다운은 쓰지 마.',
         '괄호 안은 그 칸에 쓸 내용 설명이야. 설명은 쓰지 말고 값만 써.',
         '이야기에 안 나온 칸은 전 상태창 값을 그대로 이어 써.',
+        lang ? `값은 ${lang}로 써. 항목 이름(콜론 앞)은 바꾸지 마.` : '값은 이야기와 같은 언어로 써. 항목 이름(콜론 앞)은 바꾸지 마.',
         '',
         ...lines,
         extra ? `\n추가 지시: ${sub(extra)}` : '',
@@ -138,4 +139,56 @@ export function parse(text, items, weather) {
     if (filled.length < Math.ceil(labels.length / 2)) return null;
     for (const l of labels) if (!(l in out)) out[l] = '';
     return { values: out, weather: w };
+}
+
+// ------------------------------------------------------------ translation (Interpres settings)
+
+export const LANG_NAMES = { ko: 'Korean', en: 'English', ja: 'Japanese', zh: 'Chinese', es: 'Spanish', fr: 'French', de: 'German', ru: 'Russian', pt: 'Portuguese', it: 'Italian', vi: 'Vietnamese', th: 'Thai', id: 'Indonesian' };
+const langName = (code) => LANG_NAMES[code] || String(code || '');
+const INTERPRES_KEY = 'interpres_codeblocks';
+
+/**
+ * Read the Interpres translator's settings (read only). Returns null when it is not installed or turned
+ * off in SillyTavern's extension list.
+ */
+export function interpres() {
+    const c = st();
+    const s = c.extensionSettings?.[INTERPRES_KEY];
+    if (!s || typeof s !== 'object') return null;
+    const off = c.extensionSettings?.disabledExtensions || [];
+    if (off.some((x) => /Interpres/i.test(String(x)))) return null;
+    return {
+        enabled: s.enabled !== false,
+        autoIn: s.autoIn !== false,
+        viewLang: String(s.viewLang || 'ko'),
+        storyLang: String(s.storyLang || 'en'),
+        profileId: s.apiMode === 'profile' && s.profileId ? String(s.profileId) : '',
+        viewName: langName(s.viewLang || 'ko'),
+        storyName: langName(s.storyLang || 'en'),
+    };
+}
+
+/** This chat's Interpres glossary (names and terms), only when its store belongs to this chat. */
+function glossary() {
+    const c = st();
+    const store = c.chatMetadata?.[INTERPRES_KEY];
+    const id = c.getCurrentChatId?.();
+    if (!store || !id || String(store.chatId) !== String(id) || !Array.isArray(store.glossary)) return [];
+    return store.glossary.filter((g) => g?.src && g?.dst).slice(0, 80);
+}
+
+export function buildTranslateMessages({ items, status, from, to }) {
+    const lines = items.map((it) => `${it.label}: ${String(status.values?.[it.label] ?? '').replace(/\n/g, ' ')}`);
+    if (status.weather) lines.push(`${WEATHER_LABEL}: ${status.weather}`);
+    const terms = glossary();
+    const sys = [
+        `You translate a small status panel of a roleplay from ${from || 'its language'} into ${to}.`,
+        'Keep every line as "label: value". Do not change the labels (the part before the colon); translate only the values.',
+        'Keep the meaning and tone, keep it short, add nothing. Output only the lines.',
+        terms.length ? `Use this glossary:\n${terms.map((g) => `${g.src} = ${g.dst}`).join('\n')}` : '',
+    ].filter(Boolean).join('\n');
+    return [
+        { role: 'system', content: sys },
+        { role: 'user', content: lines.join('\n') },
+    ];
 }

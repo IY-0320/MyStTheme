@@ -56,3 +56,4 @@
 }
 .mst-sb-edit label { display: flex; flex-direction: column; gap: 2px; }
 .mst-sb-edit textarea, .mst-sb-edit select { width: 100%; box-sizing: border-box; }
+.mst-sb-set [data-act="add"] { align-self: flex-start; width: auto; white-space: nowrap; }

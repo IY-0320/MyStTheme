@@ -140,7 +140,7 @@ async function runCase(browser, { name, context }) {
     await page.waitForTimeout(300);
     let c1 = await card(page, s1.id);
     check('card drawn below the text', c1.has && c1.below, JSON.stringify(c1).slice(0, 120));
-    check('card shows values and icon', /낡은 역/.test(c1.html) && /꿈 연결/.test(c1.html) && c1.icon, c1.html.slice(0, 100));
+    check('card shows values and icon', /낡은 역/.test(c1.html) && /SYNC/.test(c1.html) && c1.icon, c1.html.slice(0, 100));
     check('card fits the bubble', c1.width > 150 && c1.height > 120, `${Math.round(c1.width)}x${Math.round(c1.height)}`);
     await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-card.png`) });
 

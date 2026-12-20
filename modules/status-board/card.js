@@ -23,34 +23,54 @@ export const weatherIcon = (key) => (PX[key]
 
 let fontAdded = false;
 /** The pixel font is declared on the page once (a font face inside a shadow root is not used). */
-export function addFont(url) {
+export function addFont(url, jaUrl) {
     if (fontAdded) return;
     fontAdded = true;
     const el = document.createElement('style');
     el.dataset.mstModule = 'status-board';
-    el.textContent = `@font-face{font-family:"MST Galmuri";src:url("${url}") format("woff2");font-display:swap;}`;
+    // Japanese glyphs are a second file the browser fetches only when such characters are shown
+    el.textContent = `@font-face{font-family:"MST Galmuri";src:url("${url}") format("woff2");font-display:swap;}`
+        + (jaUrl ? `@font-face{font-family:"MST Galmuri";src:url("${jaUrl}") format("woff2");font-display:swap;unicode-range:U+3040-30FF,U+31F0-31FF,U+4E00-9FFF,U+FF00-FFEF;}` : '');
     document.head.appendChild(el);
 }
 
+/** The status as shown: its translation when that is the view, else the original. */
+function shown(view) {
+    const st0 = view.status;
+    if (!st0) return null;
+    return view.showTr && st0.tr?.values ? { ...st0, values: st0.tr.values } : st0;
+}
+
+/** Translate / original button: shown when a translation exists or can be made. */
+function trButton(view) {
+    if (!view.status || !view.canTr) return '';
+    return view.showTr && view.status.tr
+        ? '<button type="button" data-sb="tr" aria-label="원문 보기">🌐 원문</button>'
+        : '<button type="button" data-sb="tr" aria-label="번역 보기">🌐 번역</button>';
+}
+
 function g1(view) {
-    const { state, status, items, weatherOn, folded, error } = view;
+    const { state, items, weatherOn, folded, error } = view;
+    const status = shown(view);
     const rows = items.filter((it) => it.kind !== 'thought');
     const thoughts = items.filter((it) => it.kind === 'thought');
     const values = status?.values || {};
     const wait = state === 'busy' && !status;
     const title = state === 'busy'
-        ? '<span>C:\\꿈&gt; 상태 불러오는 중<span class="dots"></span></span>'
-        : state === 'error'
-            ? `<span class="err">C:\\꿈&gt; 연결 끊김 — ${esc(error || '다시 해 주세요')}</span>`
-            : '<span>C:\\꿈&gt; <span class="ok">상태 확인 완료</span></span>';
+        ? '<span>C:\\STATUS&gt; LOADING<span class="dots"></span></span>'
+        : state === 'translating'
+            ? '<span>C:\\STATUS&gt; TRANSLATING<span class="dots"></span></span>'
+            : state === 'error'
+                ? `<span class="err">C:\\STATUS&gt; ERROR — ${esc(error || '다시 해 주세요')}</span>`
+                : '<span>C:\\STATUS&gt; <span class="ok">LOAD OK</span></span>';
     const rowHtml = rows.map((it, i) => {
         const v = wait ? '…' : esc(values[it.label] || '-');
         const icon = i === 0 && weatherOn && status?.weatherKey ? weatherIcon(status.weatherKey) : '';
         return `<span class="chk">✓</span><span class="lab">${esc(it.label)}</span><span class="val"><span>${v}</span>${icon}</span>`;
     }).join('');
     const mind = thoughts.map((it) => `<div class="mind"><div class="lab2">${esc(it.label)}</div><div class="txt">${wait ? '…' : esc(values[it.label] || '-')}<span class="cursor"></span></div></div>`).join('');
-    const tools = state === 'busy' ? '' : `<div class="tools"><button type="button" data-sb="again" aria-label="다시 만들기">↻ 다시</button>${status ? '<button type="button" data-sb="edit" aria-label="고치기">✎ 고치기</button>' : ''}</div>`;
-    return `<div class="bag${folded ? ' folded' : ''}${state === 'busy' ? ' busy' : ''}${wait ? ' wait' : ''}">
+    const tools = state === 'busy' || state === 'translating' ? '' : `<div class="tools">${trButton(view)}<button type="button" data-sb="again" aria-label="다시 만들기">↻ 다시</button>${status ? '<button type="button" data-sb="edit" aria-label="고치기">✎ 고치기</button>' : ''}</div>`;
+    return `<div class="bag${folded ? ' folded' : ''}${state === 'busy' || state === 'translating' ? ' busy' : ''}${wait ? ' wait' : ''}">
         <span class="seal-b"></span>
         <span class="tear" aria-hidden="true">뜯는 곳 - - - -</span>
         <div class="scr">
@@ -58,14 +78,15 @@ function g1(view) {
             <button type="button" class="title" data-sb="fold" aria-expanded="${folded ? 'false' : 'true'}">${title}</button>
             <div class="rows">${rowHtml}</div>
             ${mind ? `<div class="line"></div>${mind}` : ''}
-            <div class="bar" aria-hidden="true"><span>꿈 연결</span><span class="track"><span class="fill" style="display:block"></span></span><span>${state === 'busy' ? '..%' : '100%'}</span></div>
+            <div class="bar" aria-hidden="true"><span>SYNC</span><span class="track"><span class="fill" style="display:block"></span></span><span>${state === 'busy' || state === 'translating' ? '..%' : '100%'}</span></div>
         </div>
         ${tools}
     </div>`;
 }
 
 function custom(view) {
-    const { template, status, items, state, error } = view;
+    const { template, items, state, error } = view;
+    const status = shown(view);
     const values = status?.values || {};
     let html = String(template.html || '');
     html = html.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (all, key) => {
@@ -76,13 +97,13 @@ function custom(view) {
     });
     const purify = globalThis.DOMPurify;
     html = purify ? purify.sanitize(html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['srcdoc'] }) : esc(html);
-    const tools = state === 'busy' ? '<div class="sb-tools">불러오는 중…</div>' : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}<button type="button" data-sb="again">↻ 다시</button>${status ? '<button type="button" data-sb="edit">✎ 고치기</button>' : ''}</div>`;
+    const tools = state === 'busy' || state === 'translating' ? `<div class="sb-tools">${state === 'busy' ? '불러오는 중…' : '번역하는 중…'}</div>` : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}${trButton(view)}<button type="button" data-sb="again">↻ 다시</button>${status ? '<button type="button" data-sb="edit">✎ 고치기</button>' : ''}</div>`;
     return `${html}${tools}`;
 }
 
 const CUSTOM_BASE = ':host{all:initial;display:block}.sb-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;font:11px/1.4 sans-serif;color:#777}.sb-tools button{font:inherit;padding:2px 8px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}';
 
-/** Draw into host. view = { state: 'done'|'busy'|'error', status, items, weatherOn, folded, error, template, cssText, balloon } */
+/** Draw into host. view = { state: 'done'|'busy'|'translating'|'error', status, showTr, canTr, items, weatherOn, folded, error, template, cssText, balloon } */
 export function draw(host, view) {
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     const useCustom = view.template?.mode === 'custom' && String(view.template.html || '').trim();

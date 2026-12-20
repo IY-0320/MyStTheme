@@ -23,6 +23,15 @@ http.createServer((req, res) => {
         }
         // status board task (MST status-board): fill the asked lines; STATUS_FAIL=1 answers nonsense
         const sysText = String((json.messages || []).find((m) => m.role === 'system')?.content || '');
+        if (/translate a small status panel/.test(sysText)) {
+            lastTask = json;
+            const user = String([...(json.messages || [])].reverse().find((m) => m.role === 'user')?.content || '');
+            const out = user.split('\n').map((l) => l.replace(/^([^:]+):\s*(.*)$/, (a, k, v) => `${k}: [번역] ${v}`)).join('\n');
+            return setTimeout(() => {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: out }, finish_reason: 'stop' }] }));
+            }, Number(process.env.STATUS_MS || 600));
+        }
         if (/상태창을 채우는 도우미/.test(sysText)) {
             lastTask = json;
             statusRounds++;

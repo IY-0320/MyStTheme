@@ -92,7 +92,9 @@ async function make(id) {
     try {
         const o = s.ctx.options;
         const d = D();
-        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra });
+        const ip = R.interpres();
+        const lang = ip?.enabled ? ip.storyName : '';
+        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra, lang });
         const answer = await R.send({ profileId: d.profile, messages, maxTokens: Number(o.maxTokens) || 600, usePreset: !!o.usePreset, signal: ctrl.signal });
         if (!s || ctrl.signal.aborted) return;
         const now = st();
@@ -100,9 +102,10 @@ async function make(id) {
         if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key) { s.jobs.delete(id); return; }
         const got = R.parse(answer, list, d.weather);
         if (!got) throw new Error('답에서 항목을 못 찾았어요');
-        writeStatus(m2, { values: got.values, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now() });
+        writeStatus(m2, { values: got.values, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: ip?.enabled ? ip.storyLang : '' });
         s.jobs.delete(id);
         saveChatSoon();
+        if (autoTranslate(m2)) queueMicrotask(() => translate(id));
     } catch (err) {
         if (!s) return;
         if (ctrl.signal.aborted || err?.name === 'AbortError') {
@@ -145,6 +148,105 @@ function onStopped() {
     if (s) s.pending = null;
 }
 
+
+// ------------------------------------------------------------ translation
+//
+// Interpres translates the reply text only; the status is not part of it. So the status is
+// translated here with Interpres's settings: its languages (모델어 → 감상어), its connection profile
+// when it uses one (else the status board's), and this chat's Interpres glossary. The translation is
+// stored next to the original (mst_status.tr). Which one is shown follows the reply: when the reply
+// is shown in the original (Interpres's globe button), the status is too. The 🌐 button on a card
+// overrides that for that reply (mst_status.show), until the reply's own view changes again.
+
+const replyOriginal = (m) => !!m?.extra?.interpres_codeblocks_original;
+
+function autoTranslate(m) {
+    const ip = R.interpres();
+    return !!(ip?.enabled && ip.autoIn && ip.viewLang !== ip.storyLang && !replyOriginal(m));
+}
+
+function showTr(m, status) {
+    if (!status?.tr?.values) return false;
+    if (status.show === 'src') return false;
+    if (status.show === 'tr') return true;
+    return !replyOriginal(m);
+}
+
+async function translate(id) {
+    const c = st();
+    const m = c.chat?.[id];
+    const cur = statusOf(m);
+    const ip = R.interpres();
+    if (!s || !cur) return;
+    const key = jobKey(id, m);
+    const chatId = c.getCurrentChatId?.();
+    const ctrl = new AbortController();
+    s.trCtrl.get(id)?.abort();
+    s.trCtrl.set(id, ctrl);
+    s.jobs.set(id, { state: 'translating', key });
+    paintId(id);
+    paintFloat();
+    try {
+        const to = ip?.viewName || R.LANG_NAMES.ko;
+        const from = ip?.storyName || '';
+        const messages = R.buildTranslateMessages({ items: items(), status: cur, from, to });
+        const answer = await R.send({ profileId: ip?.profileId || D().profile, messages, maxTokens: Number(s.ctx.options.maxTokens) || 600, usePreset: false, signal: ctrl.signal });
+        if (!s || ctrl.signal.aborted) return;
+        const now = st();
+        const m2 = now.chat?.[id];
+        if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key || statusOf(m2)?.at !== cur.at) { s.jobs.delete(id); return; }
+        const got = R.parse(answer, items(), !!cur.weather);
+        if (!got) throw new Error('번역 답에서 항목을 못 찾았어요');
+        const next = { ...statusOf(m2), tr: { lang: ip?.viewLang || 'ko', values: got.values, weather: got.weather, at: Date.now() } };
+        if (next.show === 'src') delete next.show;
+        writeStatus(m2, next);
+        s.jobs.delete(id);
+        saveChatSoon();
+    } catch (err) {
+        if (!s) return;
+        if (ctrl.signal.aborted || err?.name === 'AbortError') s.jobs.delete(id);
+        else {
+            s.ctx.log.warn('status translation failed', err);
+            s.jobs.set(id, { state: 'error', key, error: `번역 실패: ${String(err?.message || err).slice(0, 60)}` });
+        }
+    } finally {
+        if (s?.trCtrl.get(id) === ctrl) s.trCtrl.delete(id);
+        if (s) { paintId(id); paintFloat(); }
+    }
+}
+
+function toggleTr(id) {
+    const m = st().chat?.[id];
+    const cur = statusOf(m);
+    if (!cur) return;
+    if (!cur.tr?.values) { translate(id); return; }
+    const next = { ...cur, show: showTr(m, cur) ? 'src' : 'tr' };
+    writeStatus(m, next);
+    saveChatSoon();
+    paintId(id);
+    paintFloat();
+}
+
+/** The reply's own view (translation / original) changed: drop the card's override and repaint. */
+function replyViewChanged(mes) {
+    const id = Number(mes.getAttribute('mesid'));
+    const m = st().chat?.[id];
+    if (!isAi(m)) return;
+    const k = `${jobKey(id, m)}|${replyOriginal(m) ? 'o' : 't'}`;
+    const last = s.views.get(id);
+    s.views.set(id, k);
+    if (last === undefined || last === k) return;
+    const cur = statusOf(m);
+    if (cur?.show) {
+        const next = { ...cur };
+        delete next.show;
+        writeStatus(m, next);
+        saveChatSoon();
+    }
+    queuePaint(mes);
+    paintFloat();
+}
+
 // ------------------------------------------------------------ drawing
 
 function viewFor(id) {
@@ -161,6 +263,8 @@ function viewFor(id) {
         items: items(),
         weatherOn: d.weather,
         folded: !!d.folded[String(c.getCurrentChatId?.() || '') + ':' + id],
+        showTr: showTr(m, status),
+        canTr: !!R.interpres() || !!status?.tr,
         template: d.template,
         cssText: s.css,
         balloon: s.balloon,
@@ -186,6 +290,7 @@ function paint(mes) {
     if (!s || !mes?.isConnected) return;
     const id = Number(mes.getAttribute('mesid'));
     const m = st().chat?.[id];
+    if (isAi(m) && !s.views.has(id)) s.views.set(id, `${jobKey(id, m)}|${replyOriginal(m) ? 'o' : 't'}`);
     const view = isAi(m) ? viewFor(id) : null;
     const show = view && (view.status || view.state !== 'done');
     if (!show) { mes.querySelector('.mst-sb-slot')?.remove(); return; }
@@ -328,6 +433,7 @@ function cardAction(e) {
     e.preventDefault();
     const what = btn.dataset.sb;
     if (what === 'again') make(id);
+    else if (what === 'tr') toggleTr(id);
     else if (what === 'edit') editStatus(id);
     else if (what === 'fold' && host.classList.contains('mst-sb-slot')) {
         const k = `${st().getCurrentChatId?.() || ''}:${id}`;
@@ -342,24 +448,37 @@ function cardAction(e) {
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+const WEATHER_PICK = [['', '(없음)'], ['sun', '맑음'], ['cloud', '흐림'], ['rain', '비'], ['snow', '눈'], ['storm', '천둥'], ['fog', '안개'], ['night', '밤']];
+
+/** Edit the values shown on the card (the translation when that is what is shown). */
 async function editStatus(id) {
     const c = st();
     const m = c.chat?.[id];
     const cur = statusOf(m);
     if (!cur) return;
+    const onTr = showTr(m, cur);
+    const vals = onTr ? cur.tr.values : cur.values;
     const list = items();
     const box = document.createElement('div');
     box.className = 'mst-sb-edit';
-    box.innerHTML = `<h3>상태창 고치기</h3>${list.map((it, i) => `<label><span>${esc(it.label)}</span><textarea rows="${it.kind === 'thought' ? 3 : 1}" data-i="${i}">${esc(cur.values?.[it.label] || '')}</textarea></label>`).join('')}
-        ${D().weather ? `<label><span>날씨</span><select data-w>${['', '맑음', '흐림', '비', '눈', '천둥', '안개', '밤'].map((w) => `<option value="${w}"${w === (cur.weather || '') ? ' selected' : ''}>${w || '(없음)'}</option>`).join('')}</select></label>` : ''}`;
+    box.innerHTML = `<h3>상태창 고치기${onTr ? ' (번역)' : ''}</h3>${list.map((it, i) => `<label><span>${esc(it.label)}</span><textarea rows="${it.kind === 'thought' ? 3 : 1}" data-i="${i}">${esc(vals?.[it.label] || '')}</textarea></label>`).join('')}
+        ${D().weather ? `<label><span>날씨</span><select data-w>${WEATHER_PICK.map(([k, w]) => `<option value="${k}"${k === (cur.weatherKey || '') ? ' selected' : ''}>${w}</option>`).join('')}</select></label>` : ''}`;
     const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: false });
     if (!ok || !s) return;
     const m2 = st().chat?.[id];
     if (m2 !== m) return;
-    const values = { ...cur.values };
+    const now = statusOf(m2) || cur;
+    const values = { ...vals };
     box.querySelectorAll('textarea[data-i]').forEach((t) => { values[list[Number(t.dataset.i)].label] = t.value.trim(); });
-    const w = box.querySelector('select[data-w]')?.value ?? cur.weather;
-    writeStatus(m2, { ...cur, values, weather: w, weatherKey: R.weatherKey(w), edited: true });
+    const next = { ...now, edited: true };
+    const wk = box.querySelector('select[data-w]')?.value;
+    if (wk !== undefined && wk !== (now.weatherKey || '')) {
+        next.weatherKey = wk;
+        next.weather = WEATHER_PICK.find(([k]) => k === wk)?.[1] || '';
+    }
+    if (onTr) next.tr = { ...now.tr, values };
+    else next.values = values;
+    writeStatus(m2, next);
     saveChatSoon();
     paintId(id);
     paintFloat();
@@ -445,14 +564,14 @@ function addWand() {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    s = { ctx, jobs: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', balloon: '', still: false };
+    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', balloon: '', still: false };
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {
         ctx.log.warn('card style not loaded', err);
     }
     if (!s) return;
-    addFont(ctx.url('galmuri11.woff2'));
+    addFont(ctx.url('galmuri11.woff2'), ctx.url('galmuri11-ja.woff2'));
     s.balloon = new URL('../dream-theme/img/st-balloon-pink-round.webp', ctx.url('x')).href;
     s.still = document.documentElement.classList.contains('mst-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = ctx.st().eventTypes;
@@ -466,6 +585,9 @@ export async function enable(ctx) {
     ctx.on(t.CHAT_CHANGED, () => {
         if (!s) return;
         s.ctrl?.abort();
+        s.trCtrl.forEach((x) => x.abort());
+        s.trCtrl.clear();
+        s.views.clear();
         s.jobs.clear();
         s.pending = null;
         setTimeout(repaintAll, 0);
@@ -473,8 +595,17 @@ export async function enable(ctx) {
     const chat = document.getElementById('chat');
     if (chat) {
         ctx.observe(chat, (records) => {
-            for (const r of records) for (const n of r.addedNodes) if (n instanceof HTMLElement && n.classList.contains('mes')) queuePaint(n);
-        }, { childList: true });
+            const seen = new Set();
+            for (const r of records) {
+                if (r.target === chat) {
+                    for (const n of r.addedNodes) if (n instanceof HTMLElement && n.classList.contains('mes')) queuePaint(n);
+                } else if (r.target instanceof HTMLElement && r.target.classList.contains('mes_text')) {
+                    // the reply text was redrawn (Interpres translation / original, an edit, streaming)
+                    const mes = r.target.closest('.mes');
+                    if (mes && !seen.has(mes)) { seen.add(mes); replyViewChanged(mes); }
+                }
+            }
+        }, { childList: true, subtree: true });
         ctx.listen(chat, 'click', cardAction, true);
     }
     ctx.listen(document.body, 'click', (e) => { if (s?.float && e.composedPath().includes(s.float)) cardAction(e); }, true);
@@ -482,6 +613,7 @@ export async function enable(ctx) {
     addWand();
     ctx.cleanup(() => {
         s?.ctrl?.abort();
+        s?.trCtrl.forEach((x) => x.abort());
         clearTimeout(s?.saveTimer);
         if (s?.raf) cancelAnimationFrame(s.raf);
         document.querySelectorAll('.mst-sb-slot, .mst-sb-float').forEach((el) => el.remove());
