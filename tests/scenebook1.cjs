@@ -82,6 +82,8 @@ const info = (page) => page.evaluate(() => {
             const mods = c.extensionSettings.MyStTheme.modules;
             for (const rec of Object.values(mods)) rec.enabled = false;
             Object.assign(mods['status-board'], { enabled: true, data: { profile: 'mst-sb-test' } });
+            mods['edit-helper'].enabled = true;
+            Object.assign(mods['edit-helper'].options, { bottomButtons: true });
             Object.assign(mods['status-board'].options, { auto: true, float: false, memoria: true });
             await (await import(`${BASE}/core/loader.js`)).syncModules();
             $('#main_api').val('openai').trigger('change');
@@ -147,6 +149,21 @@ const info = (page) => page.evaluate(() => {
         await page.waitForTimeout(1000);
         x = await info(page);
         check('missing line written when the chat opens', x.mark && x.fig && x.current, '');
+        // the edit box of a reply with a picture still gets its confirm / cancel buttons
+        await page.evaluate(() => document.querySelector('#chat > .mes:last-child .mes_edit').click());
+        await page.waitForTimeout(2500);
+        const ed = await page.evaluate(() => {
+            const el = document.querySelector('#chat > .mes:last-child');
+            const bar = el.querySelector('.mst-eh-buttons');
+            bar?.scrollIntoView({ block: 'center' });
+            return { fig: !!el.querySelector('.ap2-figure'), bar: !!bar, next: bar?.previousElementSibling?.classList.contains('edit_textarea'), h: bar?.getBoundingClientRect().height || 0 };
+        });
+        check('edit buttons shown above the picture', ed.fig && ed.bar && ed.next && ed.h > 20, JSON.stringify(ed));
+        await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', 'scenebook1-edit.png') });
+        await page.evaluate(() => document.querySelector('#chat > .mes:last-child .mst-eh-done')?.click());
+        await page.waitForTimeout(1500);
+        x = await info(page);
+        check('confirmed from the bottom button, picture kept', x.fig && x.current && !(await page.evaluate(() => !!document.querySelector('.edit_textarea'))), '');
         check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
         await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', 'scenebook1.png') });
     } finally {

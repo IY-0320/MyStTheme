@@ -92,7 +92,10 @@ function onTextClick(event) {
 function foreignBar(box) {
     for (const el of box.parentElement?.children ?? []) {
         if (el.classList.contains('etk-edit-bottom')) continue; // breeze's: hidden by our css
-        if (el !== box && !el.classList.contains('mst-eh-buttons')) return true;
+        if (el === box || el.classList.contains('mst-eh-buttons')) continue;
+        // pictures (SceneBook) and other cards also sit next to the box: only a confirm + cancel pair is a bar
+        if (el.matches('figure, img, video') || el.querySelector('img, video, canvas')) continue;
+        if (el.querySelector('.fa-check') && el.querySelector('.fa-xmark, .fa-times')) return true;
     }
     return false;
 }

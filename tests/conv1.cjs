@@ -78,6 +78,23 @@ async function run(cs) {
     // --- bottom buttons
     const bar = page.locator('#chat .mst-eh-buttons');
     check('confirm / cancel under the edit box', (await bar.count()) === 1);
+    // a picture next to the edit box must not push the bar away; another extension's own bar must
+    const beside = async (html) => {
+        await page.evaluate((h) => {
+            document.querySelector('#chat .mst-eh-buttons .mst-eh-cancel').click();
+            const t = document.querySelector('#chat > .mes[mesid="14"] .mes_text');
+            new MutationObserver((_, o) => { if (!t.querySelector('.edit_textarea')) return; o.disconnect(); t.insertAdjacentHTML('beforeend', h); }).observe(t, { childList: true });
+            setTimeout(() => document.querySelector('#chat > .mes[mesid="14"] .mes_edit').click(), 300);
+        }, html);
+        await page.waitForTimeout(1800);
+        return bar.count();
+    };
+    check('bar stays next to a picture', (await beside('<figure class="t-x"><img alt=""><button><i class="fa-solid fa-check"></i></button><button><i class="fa-solid fa-xmark"></i></button></figure>')) === 1);
+    check('bar steps aside for another bar', (await beside('<div class="t-x"><i class="fa-solid fa-check"></i><i class="fa-solid fa-xmark"></i></div>')) === 0);
+    await page.evaluate(() => { document.querySelectorAll('.t-x').forEach((x) => x.remove()); document.querySelector('#chat > .mes[mesid="14"] .mes_edit_cancel').click(); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('#chat > .mes[mesid="14"] .mes_edit').click());
+    await page.waitForTimeout(800);
     await bar.locator('.mst-eh-cancel').click();
     await page.waitForTimeout(500);
     check('bottom cancel closes the editor', !(await editorOpen(page)));
