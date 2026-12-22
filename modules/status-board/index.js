@@ -12,6 +12,7 @@
 // module's data and are edited in a dialog opened from the floating window or the wand menu.
 
 import * as R from './request.js';
+import * as SB from './scenebook.js';
 import { draw, addFont } from './card.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
@@ -293,12 +294,23 @@ function replyViewChanged(mes) {
 // weather lines at its end (request.js markText). Changing the reply text would make Interpres drop
 // or redo its translation, so: wait while Interpres is translating that reply, then, when its stamp
 // said the translation belonged to the old text, move the stamp to the new text (the lines are a
-// comment Interpres never translates). The current swipe's text is changed with it.
+// comment Interpres never translates). The current swipe's text is changed with it. SceneBook is waited
+// for in the same way, and its pictures move along (scenebook.js).
+
+const QUIET_CHECKS = 4; // seconds SceneBook must stay quiet
+const CATCH_UP = 12; // newest messages looked at for a missing line
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function interpresBusy(id) {
     return !!document.querySelector(`#chat > .mes[mesid="${id}"] .icb_msg_btn.fa-hourglass-half`);
+}
+
+/** Something else is at work on this reply's text: leave it alone for now. */
+function textInUse(id) {
+    if (document.body.dataset.generating) return true;
+    if (document.querySelector(`#chat > .mes[mesid="${id}"] .edit_textarea`)) return true;
+    return SB.busy(id);
 }
 
 async function markLater(id) {
@@ -309,11 +321,14 @@ async function markLater(id) {
     const key = jobKey(id, m);
     const token = {};
     s.marks.set(id, token);
+    const alive = () => {
+        if (!s || s.marks.get(id) !== token) return false;
+        const now = st();
+        return now.getCurrentChatId?.() === chatId && now.chat?.[id] === m && jobKey(id, m) === key;
+    };
     const started = Date.now();
     for (;;) {
-        if (!s || s.marks.get(id) !== token) return;
-        const now = st();
-        if (now.getCurrentChatId?.() !== chatId || now.chat?.[id] !== m || jobKey(id, m) !== key) return;
+        if (!alive()) return;
         const ip = R.interpres();
         if (!ip?.enabled || replyOriginal(m)) break;
         if (!interpresBusy(id)) {
@@ -323,8 +338,31 @@ async function markLater(id) {
         } else if (Date.now() - started > 10 * 60000) return; // a stuck translation: leave the reply alone
         await sleep(1500);
     }
-    if (s.marks.get(id) === token) s.marks.delete(id);
+    // SceneBook goes quiet for a moment between analysing and drawing, so it has to stay quiet for a while.
+    for (let quiet = 0; ;) {
+        if (!alive()) return;
+        if (textInUse(id) || interpresBusy(id)) quiet = 0;
+        else if (++quiet > (SB.present() ? QUIET_CHECKS : 0)) break;
+        await sleep(1000);
+    }
+    s.marks.delete(id);
     writeMark(id, m);
+}
+
+/**
+ * Recent replies whose line was never written (the chat was closed while waiting, or the option was off
+ * when the status was made): write it now, so Memoria finds the date when it records them.
+ */
+function markMissing() {
+    if (!s?.ctx.options.memoria) return;
+    const chat = st().chat || [];
+    for (let id = Math.max(0, chat.length - CATCH_UP); id < chat.length; id++) {
+        const m = chat[id];
+        if (!isAi(m) || s.marks.has(id) || s.jobs.has(id)) continue;
+        const status = statusOf(m);
+        const mark = status ? R.markText(status, items()) : '';
+        if (mark && R.withMark(m.mes, mark) !== String(m.mes || '') && R.stripMark(m.mes) === String(m.mes || '')) markLater(id);
+    }
 }
 
 function writeMark(id, m) {
@@ -335,6 +373,7 @@ function writeMark(id, m) {
     if (next === old) return;
     const stamped = m.extra?.interpres_codeblocks_src !== undefined && m.extra.interpres_codeblocks_src === R.strHash(old);
     m.mes = next;
+    SB.carry(m, old, next);
     if (Array.isArray(m.swipes) && typeof m.swipes[m.swipe_id ?? 0] === 'string') m.swipes[m.swipe_id ?? 0] = next;
     if (stamped) m.extra.interpres_codeblocks_src = R.strHash(next);
     s.save(m);
@@ -725,6 +764,7 @@ export async function enable(ctx) {
         s.jobs.clear();
         s.pending = null;
         setTimeout(repaintAll, 0);
+        markMissing();
     });
     const chat = document.getElementById('chat');
     if (chat) {
@@ -751,6 +791,7 @@ export async function enable(ctx) {
         document.getElementById(WAND_ID)?.remove();
     });
     repaintAll();
+    markMissing();
 }
 
 export async function disable() {
@@ -764,6 +805,7 @@ export function onOptionChange() {
     if (!s) return;
     document.querySelectorAll('.mst-sb-slot').forEach((el) => el.remove());
     repaintAll();
+    markMissing();
 }
 
 /** For tests. */

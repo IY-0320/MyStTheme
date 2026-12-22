@@ -120,7 +120,9 @@ async function runCase(browser, { name, context }) {
         const d = c.extensionSettings.MyStTheme.modules['status-board'];
         d.data = { profile: 'mst-sb-test' };
     }, SB_PORT);
-    const st0 = await setModules(page, { 'status-board': true }, { 'status-board': { auto: true, place: 'below', float: true, memoria: true } });
+    let st0 = await setModules(page, { 'status-board': true }, { 'status-board': { auto: true, place: 'below', float: true, memoria: true } });
+    // modules start a little after SillyTavern does; a reply sent before that gets no status
+    await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css && (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', '/scripts/extensions/third-party/MyStTheme', { timeout: 20000, polling: 200 }).catch(() => {});
     check('module on', st0[0] === 'enabled' || st0[0] === 'on', st0.join());
     await openChat(page);
 
@@ -143,7 +145,7 @@ async function runCase(browser, { name, context }) {
         const m = c.chat[id];
         return { mes: m.mes, swipe: m.swipes?.[m.swipe_id ?? 0], screen: document.querySelector(`#chat > .mes[mesid="${id}"] .mes_text`)?.textContent || '' };
     });
-    check('memoria line at the end of the reply', /<mst-status><!-- >\n날짜: [^\n]+\n장소: [^\n]+\n날씨: 비\n--><\/mst-status>$/.test(mk.mes), mk.mes.slice(-120).replace(/\n/g, '⏎'));
+    check('memoria line at the end of the reply', /<div class="mst-status" hidden><!-- >\n날짜: [^\n]+\n장소: [^\n]+\n날씨: 비\n--><\/div>$/.test(mk.mes), mk.mes.slice(-120).replace(/\n/g, '⏎'));
     check('memoria line in the swipe too', mk.swipe === mk.mes, '');
     check('memoria line not on screen', !/mst-status|날씨: 비/.test(mk.screen), '');
     if (process.env.MEMORIA_ENGINE) {
@@ -154,8 +156,8 @@ async function runCase(browser, { name, context }) {
     // reload the chat so the line is rendered from the text: still not on screen
     await page.evaluate(async () => { const c = SillyTavern.getContext(); await c.saveChat(); await c.reloadCurrentChat(); });
     await page.waitForTimeout(1200);
-    const screen2 = await page.evaluate(() => { const c = SillyTavern.getContext(); return document.querySelector(`#chat > .mes[mesid="${c.chat.length - 1}"] .mes_text`)?.innerHTML || ''; });
-    check('memoria line hidden after reload', !/mst-status|날씨: 비/.test(screen2), screen2.slice(-80));
+    const screen2 = await page.evaluate(() => { const c = SillyTavern.getContext(); return document.querySelector(`#chat > .mes[mesid="${c.chat.length - 1}"] .mes_text`)?.textContent || 'no text'; });
+    check('memoria line hidden after reload', !/날짜: |날씨: 비/.test(screen2), screen2.slice(-80));
     // the next roleplay prompt does not carry it
     await send(page, 'And then?');
     const rp = JSON.stringify((await lastAny(RP_PORT))?.messages || '');
@@ -237,7 +239,7 @@ async function runCase(browser, { name, context }) {
     // 5b. the user's own edits to the reply text survive 🔄 and ✎ (only the hidden line is replaced)
     const userEdit = async () => page.evaluate((id) => {
         const m = SillyTavern.getContext().chat[id];
-        return { mes: m.mes, swipe: m.swipes?.[m.swipe_id ?? 0], marks: (m.mes.match(/<mst-status>/g) || []).length };
+        return { mes: m.mes, swipe: m.swipes?.[m.swipe_id ?? 0], marks: (m.mes.match(/mst-status/g) || []).length };
     }, s3.id);
     await page.evaluate((id) => {
         const m = SillyTavern.getContext().chat[id];

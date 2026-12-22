@@ -38,7 +38,13 @@ async function setInterpres(page, on) {
             e.interpres_codeblocks = e.__mstIpBackup;
             delete e.__mstIpBackup;
         }
-        await c.saveSettings?.();
+        // SillyTavern 1.20.1 puts a save off while a custom connection is being made: save until it is on the server
+        for (let i = 0; i < 20; i++) {
+            await (await import('/script.js')).saveSettings();
+            const r = await fetch('/api/settings/get', { method: 'POST', headers: c.getRequestHeaders(), body: '{}' }).then((x) => x.json());
+            if (JSON.parse(r.settings).extension_settings.disabledExtensions?.includes(IP_EXT) === !on) break;
+            await new Promise((x) => setTimeout(x, 500));
+        }
     }, { on, IP_EXT });
     await page.waitForTimeout(800);
 }
@@ -111,6 +117,8 @@ async function runCase(browser, { name, context }) {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await ready(page);
     await page.waitForTimeout(2500);
+    // modules start a little after SillyTavern does; a reply sent before that gets no status
+    await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css && (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', '/scripts/extensions/third-party/MyStTheme', { timeout: 20000, polling: 200 }).catch(() => {});
     check('Interpres is on', await page.evaluate(() => !!document.querySelector('#icb_view_lang, [id^="icb_"]')), '');
     await connect(page);
     await openChat(page);

@@ -6,7 +6,7 @@
 실리태번(SillyTavern) 확장 하나에 **테마(화면 구조를 크게 바꾸는 CSS)** 와 **지금 쓰는 최적화·구조 변경 확장들의 기능**을 모듈로 나눠 담는 프로젝트.
 - PC / 폰 / 태블릿(아이패드 사파리 포함) 모두 지원.
 - 모듈마다 설정에서 켜고 끄고, 기기별로도 켜고 끔. **꺼진 모듈은 JS도 CSS도 불러오지 않음.**
-- 사용자 실리태번: **1.19.1 staging**. 롤플레이는 한국어·영어·일본어 위주(중국어 모름).
+- 사용자 실리태번: **1.20.1 staging(b48ed9a)**, Node v24.22.3 (2026-12-22 업데이트. 기본 이미지 생성에 NAI V5를 넣으려고 stable-diffusion/index.js·src/endpoints/novelai.js를 직접 고쳐 둠 → 업데이트는 `git stash` → `git pull && npm install` → `git stash pop`). Memoria는 기록 지연 5·묶어 기록 4. 롤플레이는 한국어·영어·일본어 위주(중국어 모름).
 
 ### 사용자 규칙 (꼭 지킬 것)
 - **답은 항상 한국어로** — 작업 끝 보고, 계획 설명, 질문까지 전부. 영어로 답했다가 "한글로 해 그냥 규칙에 써놔"(2026-12-17)를 포함해 여러 번 지적받음.
@@ -39,6 +39,7 @@
 - 0.1.62: 세로창 탭 **유령 터치** 고침 (사용자 승인): 손을 뗄 때(pointerup) 세로창을 열면 0.7초 안의 다음 click 하나를 document 캡처 단계에서 막음(탭 자체 click은 통과). 0.1.57부터 그 click이 새로 열린 세로창의 '캐릭터' 바로가기를 눌러 캐릭터 서랍이 같이 열렸음. 열림 판단은 side.open이 아니라 html의 mst-side-open으로. theme17에 터치 확인 추가.
 - 0.1.63: **MST 서버 플러그인 1단계 = 첫 로딩 화면** (사용자 "플러그인 계획대로 진행해!"). `server-plugin/mst/`(index.mjs·splash.css) + `server-plugin/install.sh`(터묵스 한 줄 설치 `curl -fsSL https://raw.githubusercontent.com/iy-0320/MyStTheme/main/server-plugin/install.sh | bash`, 지우기는 `| bash -s -- remove`. 실리태번 폴더 찾기(~/SillyTavern 등, ST_DIR로 지정), plugins/mst에 파일 받기, config.yaml 백업 뒤 enableServerPlugins: true. **저장소가 공개 + main에 있어야** 받아짐). 플러그인은 실리태번 요청 순서를 건드리지 않고, 시작할 때 `data/_css/user.css` 맨 위에 `@import url("/api/plugins/mst/splash.css")` 두 줄만 넣음(user.css는 실리태번 첫 화면 `<head>`에서 바로 불림). splash.css = 실리태번 시작 덮개 `#preloader`를 꿈속 수영장(구름·아치·물·카오모지·"물 아래로 내려가는 중")으로, 위에 뜨는 "초기화 중…" 창은 투명·로고 숨김·글 = "물결이 잦아들면 들어갈게"·톱니(fa-spin)는 돌지 않는 가는 막대로·나갈 때 흐림 없앰. `core/plugin.js`: 확장이 드림 테마·로딩 화면 옵션을 보고 `/api/plugins/mst/splash`로 켜고 끔(테마가 켜져 있는데 이 기기에서 안 도는 경우 = PC는 건드리지 않음). 플러그인이 없으면 아무 일도 안 함. loading.js의 늦은 시작 수영장(0.7초 번쩍)은 뺌, 동네 로딩은 그대로. `tests/plugin1.cjs`(S22U·CPU 4배 느리게): 첫 순간부터 수영장, 초기화 창 글·로고·회전·흐림, 확장 수영장 안 나옴, 테마 끄면 원래 화면. theme15 시작 검사 바꿈.
 - 0.1.64: 사용자 폰에서 플러그인 설치·수영장 첫 화면 확인됨("수영장 화면 잘 나와!"). 사용자 요청 "카오모지도 접속할 때마다 다르게" → `modules/dream-theme/kaomoji.js`(24개, < > & " \ 없음) + 플러그인 index.mjs에 같은 목록, splash.css의 `__MST_KAOMOJI__`를 보낼 때마다 무작위로 바꿈(no-store). 동네 로딩도 열 때마다 다른 것(바로 전 것은 피함). 플러그인 0.1.1 — `core/plugin.js`가 깔린 플러그인이 옛 판이면 하루 한 번 "설치 명령을 한 번 더" 알림(파일 복사 설치라 저절로 안 바뀜). 플러그인 2단계 시작: **새 모듈 `paint-first` "메시지 먼저 그리기"**(속도, 모든 기기, 기본 켜짐, breeze srv:paint_first 대신 — 서버 없이 `ctx.wrap(eventSource,'emit')`): 신호 6개(CHAT_ID_CHANGED·MESSAGE_SWIPED·USER/CHARACTER_MESSAGE_RENDERED·MESSAGE_UPDATED·MORE_MESSAGES_LOADED)만 첫 처리기 전에 한 프레임 기다리고, 처리기들이 8ms 넘게 돌면 한 박자 쉼. 순서·하나씩 기다리기·오류 처리·autoFire는 원래 emit과 같게 다시 씀. 숨은 탭은 안 기다림. `tests/paint1.cjs`. 실리태번 채팅 열기는 메시지마다 신호를 안 보내서(printMessages) 긴 채팅 열기가 느려지지 않음.
+- 0.1.129: **상태창 Memoria 숨은 줄이 SceneBook 그림을 막던 것 고침**(사용자 폰: "자동 처리 실패 · 분석 중 답변이 변경되었습니다"). SceneBook은 답 글자가 한 자라도 바뀌면 분석·생성을 버리고, 그림도 글 전체로 만든 열쇠에 저장함 → ① `modules/status-board/scenebook.js`: 분석·생성 중(#ap2-status 글자, .ap2-pending)이거나 SceneBook 창이 열려 있으면 기다리고, 4초 넘게 조용해야 줄을 씀. ② 줄을 쓰거나 바꿀 때(새 상태창·🔄·✎) 그 답의 그림 기록(extra.autopic2.views, swipe_info 쪽도)을 새 글 열쇠로 옮김. ③ 줄 모양을 `<div class="mst-status" hidden><!-- >…--></div>`로(태그 덩어리는 SceneBook이 문단으로 셈). 예전 `<mst-status>` 줄도 알아보고 상태창을 다시 만들거나 고칠 때 새 모양으로 바뀜. ④ 기다리는 중에 채팅을 닫아 못 쓴 줄은 다음에 열 때 최근 메시지 12개에서 채움. SceneBook 코드는 안 건드림. 시험 `tests/scenebook1.cjs`(진짜 SceneBook을 third-party에 두고 그림 서버만 가짜): 고치기 전 코드는 사용자와 같은 알림이 나며 8개 실패, 고친 뒤 통과.
 - (2026-12-22, 코드 바꿈 없음) **실리태번 업데이트 점검**: 사용자 1.19.1 staging → 1.20.1(591f1eb)과 staging 최신(b48ed9a)을 따로 설치해 MST 0.1.128을 올려 봄. 1.20.1에서 시험 전체, staging에서 smoke·saverace·status1·status2·conv2·theme3 통과, 시작 시간 차이 없음(컨테이너). 업데이트 때문에 고칠 곳은 못 찾음. 예전 버전에서도 똑같이 실패: conv4(꿈 테마를 끈 기본 화면에서 긴 답의 도장 버튼이 아바타에 가려짐), theme20(토스트 작은 누끼 개수 2,3,4). bai1·bai2·conv14는 여러 시험을 겹쳐 돌릴 때만 가끔 실패. Interpres·Memoria·QuickActions·SceneBook·TCP가 import 하는 실리태번 이름은 새 버전에 다 있음(코드 대조만, 실행은 Interpres만). 새 버전은 채팅을 여는 동안의 저장을 실리태번이 스스로 막음(#6330), core/chat-save.js와 같이 있어도 됨. 1.20.1 태그에는 채팅 저장 검사가 파일 정보만 바뀌어도 저장을 거절하는 문제가 있고 staging에서 고침(#6530) → staging 권함. `privateAddressWhitelist`가 auto로 바뀌어 listen: true면 같은 공유기의 다른 기기 주소로 가는 요청이 막힘(127.0.0.1은 됨).
 - 0.1.128: 요술봉 앱 서랍 모듈을 다시 없앰(사용자가 안 씀, 0.1.120 되돌리기 때 되살아났던 것). 요술봉 메뉴를 읽고 누르는 코드는 테마 단축 버튼이 써서 `modules/dream-theme/wand-menu.js`로 옮김(서랍 전용이던 부분은 뺌), 설정에 남은 기록은 켤 때 지움, 테마 windows.css의 서랍 모양·conv9 시험도 지움. 설정 화면 이름 몇 개 고침. 되돌리기 때 빠진 것 중 속도 측정(chat-mark)·fastChat은 느려진 원인일 수 있어 일부러 안 넣음. 시험: theme5·8·11, conv2·7·8, smoke, 서랍을 켜 둔 옛 설정으로 시작.
 - 0.1.127: 전체 점검(사용자 "지금까지 한 작업 괜찮게 됐는지랑 최적화 한번 싹 훑어줘"). ① **채팅 파일이 비워질 수 있던 버그 고침**: 상태창(0.6초)·들어간 월드인포·프리셋 스탬프(0.8초)의 늦은 저장이, 다른 채팅을 여는 도중(실리태번이 chat을 비우고 파일을 기다리는 동안)에 나가면 여는 채팅 파일이 빈 목록으로 덮임(시험 채팅 22줄 → 1줄로 재현, 무결성 검사는 메타도 비어 있어 못 막음). → 새 `core/chat-save.js`: `createChatSaver(ms)`는 그 메시지가 지금 열린 채팅에 있을 때만 저장, `guardChatSaves()`는 불러오는 중인 채팅의 빈 저장을 막음(다른 확장이 낸 저장도, 채팅을 일부러 비운 저장은 통과). 층 관리기도 saveChatFor 사용. **모듈에서 늦게 저장할 땐 꼭 이걸 쓸 것.** 막혀서 못 적은 기록(그 0.6~0.8초 안에 채팅을 옮긴 답의 상태창 등)은 파일에 안 남음. ② 상태창: 🔄 두 번 누르면 새 작업의 '만드는 중'이 지워지던 것, 모듈을 꺼도 요청이 안 멈추던 것(정리 때 s가 이미 null), 같은 번호의 다른 메시지에 적힐 수 있던 것 고침. ③ 속도: 채팅 300개, S22U 흉내로 모듈 전부 끔/전부 켬을 재 봄 — 켠 쪽이 채팅 열기·답 흘러나오기에서 더 가볍거나 비슷, 계속 도는 애니메이션 없음. 시험: 새 tests/saverace.cjs, status1·2, conv2·15·16·17, smoke 통과.
@@ -449,6 +450,7 @@
 디자인은 다시 하므로, **모양(예쁜지)은 디자인 다시 할 때 보고, 지금은 잘 보이는지·잘 눌리는지·버벅이지 않는지만** 보면 됨.
 
 **① 먼저 볼 것 (최근 고친 것)**
+- 0.1.129: Memoria 연결 옵션을 다시 켜고, 답 뒤에 SceneBook 그림이 나오는지·그림이 상태창 🔄·✎ 뒤에도 남는지·Memoria에 날짜가 들어가는지(줄은 그림이 끝나고 몇 초 뒤에 붙음).
 - 실리태번 업데이트 뒤: 채팅 열기·답 받기·저장, 상태창 자동, Interpres·Memoria·QuickActions(드래그 수정)·SceneBook·TCP, 플러그인(로딩 화면)이 그대로인지.
 - 0.1.128: 요술봉을 누르면 실리태번 원래 메뉴가 뜨는지, 테마 단축 버튼에 넣은 요술봉 항목이 그대로 눌리는지, 시작 시간이 느려지지 않았는지.
 - 0.1.127: 답을 받고 상태창이 만들어진 직후 바로 다른 채팅으로 옮겨도 두 채팅이 다 멀쩡한지, 🔄를 두 번 눌러도 LOADING이 끝까지 보이는지.
@@ -805,6 +807,8 @@
 
 ## 4. 겪은 문제와 교훈
 
+- 답 글(mes)을 나중에 바꾸는 기능은 같은 답을 지켜보는 다른 확장(SceneBook·Interpres·Memoria)이 일하는 중인지 먼저 보고, 글을 열쇠로 쓰는 기록이 있으면 같이 옮겨야 함.
+- 시험에서 모듈을 켠 직후 바로 메시지를 보내면 안 됨. MST 모듈은 실리태번 시작 뒤 조금 늦게 켜져서(새 서버에서 특히) 상태창이 안 만들어진 것처럼 보임 → `getModuleState(id).status === 'on'`까지 기다리기.
 - 새 실리태번 점검 때 시험이 실패하면 예전 버전에서도 같은 시험을 돌려 비교하기. theme3은 ST_DATA가 `<data>/default-user`까지여야 함. 새 폴더 서버는 첫 실행에 webpack으로 15초 넘게 걸리니 응답이 올 때까지 기다리기.
 
 - (0.1.127) `setTimeout(() => saveChat())`는 위험: 그사이 채팅을 옮기면 비워진 chat이 새로 여는 파일에 저장됨 → core/chat-save.js를 쓸 것. 로더는 disable() 다음에 ctx.cleanup을 돌리므로 cleanup 안의 `s?.…`는 아무 일도 안 함.

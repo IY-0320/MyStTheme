@@ -33,10 +33,13 @@ export function profiles() {
 // With the 'memoria' option the status board leaves such lines at the end of the reply, inside an
 // HTML comment so nothing shows on screen and the Interpres translator keeps it untouched. The comment
 // opens with "<!-- >" so Memoria, which drops anything between "<" and the first ">", still sees the
-// lines. The comment sits in a <mst-status> tag block: tools that pair a translation with its original
-// paragraph by paragraph (QuickActions) leave out tag blocks the translation lacks. The roleplay prompt never carries it: the module takes it out of every outgoing prompt.
+// lines. The comment sits in a hidden <div>: tools that pair a translation with its original paragraph by
+// paragraph (QuickActions) leave out tag blocks the translation lacks, and SceneBook does not count a
+// div as a paragraph, so its pictures keep their places. (0.1.126-0.1.128 used a <mst-status> tag; those
+// lines are still recognised.) The roleplay prompt never carries it: the module takes it out of every
+// outgoing prompt.
 
-export const MARK_RX = /\n*<mst-status><!-- >\n[\s\S]*?\n--><\/mst-status>/g;
+export const MARK_RX = /\n*<(mst-status|div class="mst-status" hidden)><!-- >\n[\s\S]*?\n--><\/(?:mst-status|div)>/g;
 const KIND_RX = [
     ['날짜', /날짜|일자|date|day|日付/i],
     ['시간', /시간|시각|time|clock|時刻/i],
@@ -55,7 +58,7 @@ export function markText(status, items) {
     if (!lines.some((l) => /^(날짜|시간):/.test(l))) return '';
     const w = String(status.weather || '').replace(/\s+/g, ' ').replace(/-->/g, '').trim();
     if (w) lines.push(`날씨: ${w.slice(0, 40)}`);
-    return `<mst-status><!-- >\n${lines.join('\n')}\n--></mst-status>`;
+    return `<div class="mst-status" hidden><!-- >\n${lines.join('\n')}\n--></div>`;
 }
 
 /** The reply text with the hidden lines put at its end (an older one taken out first). */
