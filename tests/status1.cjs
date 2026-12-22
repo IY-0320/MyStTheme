@@ -234,12 +234,39 @@ async function runCase(browser, { name, context }) {
     const s5 = await lastStatus(page);
     check('edit saves to message and swipe', s5.status?.values['장소'] === '고친 장소' && s5.infoStatus?.values['장소'] === '고친 장소', s5.status?.values?.['장소']);
 
+    // 5b. the user's own edits to the reply text survive 🔄 and ✎ (only the hidden line is replaced)
+    const userEdit = async () => page.evaluate((id) => {
+        const m = SillyTavern.getContext().chat[id];
+        return { mes: m.mes, swipe: m.swipes?.[m.swipe_id ?? 0], marks: (m.mes.match(/<mst-status>/g) || []).length };
+    }, s3.id);
+    await page.evaluate((id) => {
+        const m = SillyTavern.getContext().chat[id];
+        m.mes = m.mes.replace(/^[^\n]*/, '사용자가 고친 첫 문단.');
+        if (Array.isArray(m.swipes)) m.swipes[m.swipe_id ?? 0] = m.mes;
+    }, s3.id);
+    await page.waitForFunction((id) => /고친 장소/.test(SillyTavern.getContext().chat[id].mes), s3.id, { timeout: 15000 }).catch(() => {});
+    let ue = await userEdit();
+    check('✎ keeps the user edit, hidden line follows the edit', ue.mes.startsWith('사용자가 고친 첫 문단.') && ue.marks === 1 && /장소: 고친 장소/.test(ue.mes) && ue.swipe === ue.mes, ue.mes.slice(-90).replace(/\n/g, '⏎'));
+    await page.evaluate((id) => {
+        const m = SillyTavern.getContext().chat[id];
+        m.mes = m.mes.replace('사용자가 고친 첫 문단.', '사용자가 두 번 고친 첫 문단.');
+        if (Array.isArray(m.swipes)) m.swipes[m.swipe_id ?? 0] = m.mes;
+    }, s3.id);
+    await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="again"]').click(), s3.id);
+    await page.waitForFunction((id) => !/고친 장소/.test(SillyTavern.getContext().chat[id].mes), s3.id, { timeout: 20000 }).catch(() => {});
+    ue = await userEdit();
+    check('🔄 keeps the user edit, one hidden line', ue.mes.startsWith('사용자가 두 번 고친 첫 문단.') && ue.marks === 1 && /장소: 낡은 역/.test(ue.mes) && ue.swipe === ue.mes, ue.mes.slice(-90).replace(/\n/g, '⏎'));
+    await page.evaluate(async () => { const c = SillyTavern.getContext(); await c.saveChat(); await c.reloadCurrentChat(); });
+    await page.waitForTimeout(1200);
+    ue = await userEdit();
+    check('user edit still there after reload', ue.mes.startsWith('사용자가 두 번 고친 첫 문단.') && ue.marks === 1, '');
+
     // 6. failure → error state with retry, no saved status change
     await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.profile = 'mst-sb-missing'; });
     await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="again"]').click(), s3.id);
     await page.waitForTimeout(800);
     const c6 = await card(page, s3.id);
-    check('failure shows error and keeps old values', c6.error && /고친 장소/.test(c6.html) && /다시/.test(c6.html), c6.html.slice(0, 90));
+    check('failure shows error and keeps old values', c6.error && /낡은 역 대합실/.test(c6.html) && /다시/.test(c6.html), c6.html.slice(0, 90));
     await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.profile = 'mst-sb-test'; });
 
     // 7. settings dialog opens and saves items
