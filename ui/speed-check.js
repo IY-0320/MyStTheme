@@ -117,6 +117,7 @@ function stepOf(url) {
 
 export async function bootTimeReport() {
     const { bootMarks } = await import('../core/boot-mark.js');
+    const { laterRuns } = await import('../core/ext-later.js');
     const nav = performance.getEntriesByType('navigation')[0];
     const res = performance.getEntriesByType('resource');
     // only what was fetched while starting (up to the first screen, or 60 s if that never came)
@@ -264,6 +265,11 @@ export async function bootTimeReport() {
             for (const [p, d] of slow.slice(0, 4)) out.push(`      그사이 오래 걸린 요청: ${p.length > 70 ? `${p.slice(0, 70)}…` : p} ${sec(d)}`);
         }
         out.push('  (켜진 뒤에 따로 하는 일은 빠져 있어요. 끈 확장은 안 나오고, MST보다 먼저 켜진 기본 확장 몇 개는 못 잴 수 있어요.)');
+    }
+
+    if (laterRuns.length) {
+        out.push('', `화면이 뜬 뒤에 켠 확장 (확장 나중에 켜기, 위 시간에 안 들어가요): ${laterRuns.length}개`);
+        for (const r of laterRuns) out.push(`  ${r.name.replace(/^third-party\//, '')}: ${r.failed ? '못 켰어요' : r.end ? `${sec(r.start)}에 켜기 시작, ${sec(r.end - r.start)}` : '켜는 중'}`);
     }
 
     // MST's own modules start one after another next to SillyTavern's extensions

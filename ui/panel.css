@@ -449,3 +449,10 @@ html.mst-ios #mst-settings .mst-log {
 #mst-settings .mst-stash-row .menu_button { flex: none; margin: 0; padding: 3px 10px; white-space: nowrap; }
 #mst-settings .mst-stash-use { font-style: italic; }
 #mst-settings .mst-stash-sub { margin: 10px 0 2px; font-weight: 600; opacity: .8; }
+
+/* 확장 나중에 켜기 */
+#mst-settings .mst-later-row { min-height: 40px; cursor: pointer; }
+#mst-settings .mst-later-row[data-off] { cursor: default; opacity: .55; }
+#mst-settings .mst-later-row input { flex: none; margin: 0; }
+#mst-settings .mst-later-note { display: block; white-space: normal; }
+#mst-settings .mst-later-note[data-good] { font-weight: 600; opacity: 1; }

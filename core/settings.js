@@ -80,6 +80,8 @@ function normalize(raw) {
     // Future schema migrations go here, keyed on s.schema.
     s.schema = SCHEMA;
     if (!DEVICE_CHOICES.includes(s.device)) s.device = 'auto';
+    // extensions switched on after the start (core/ext-later.js)
+    s.later = Array.isArray(s.later) ? s.later.filter((n) => typeof n === 'string') : [];
     if (!isObject(s.modules)) s.modules = {};
     delete s.modules['wand-drawer']; // removed: the user did not use it
     for (const meta of MODULES) {

@@ -7,6 +7,7 @@ import { loadSettings, getSettings } from './core/settings.js';
 import { detectDevice, resolveKind, applyDeviceClasses, watchWidthClasses } from './core/device.js';
 import { initLoader, syncModules, releaseLaterModules } from './core/loader.js';
 import { startBootMarks } from './core/boot-mark.js';
+import { startExtLater } from './core/ext-later.js';
 
 const BASE_URL = new URL('./', import.meta.url).href;
 const log = createLogger('core');
@@ -30,6 +31,8 @@ async function main() {
     device.kind = resolveKind(device, getSettings().device);
     applyDeviceClasses(device, device.kind);
     watchWidthClasses();
+    // before anything here waits: SillyTavern goes on to the next extension right after this script
+    if (!safe.active) try { startExtLater(getSettings().later); } catch (error) { log.error('Putting extensions off failed', error); }
     document.documentElement.classList.toggle('mst-safe-mode', safe.active);
 
     initLoader({ baseUrl: BASE_URL, device, safe: safe.active });
