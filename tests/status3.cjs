@@ -235,6 +235,43 @@ async function runCase(browser, { name, context }) {
     await make();
     await page.evaluate(() => { const c = SillyTavern.getContext(); const p = c.powerUserSettings; delete p.personas['t-kei.png']; delete p.persona_descriptions['t-kei.png']; delete c.chatMetadata.mst_status_people; c.extensionSettings.MyStTheme.modules['status-board'].data.descs = { gojo: { name: 'Gojo', kind: 'text', entries: [], text: 'TYPED about {{user}}' } }; });
 
+    // several own templates: an old single one becomes the first, a new one starts empty, picking brings the text back
+    const boxes = () => page.evaluate(() => { const b = document.querySelector('.mst-sb-set'); const q = (k) => b.querySelector(k); return { html: q('[data-f="html"]').value, css: q('[data-f="css"]').value, names: [...b.querySelectorAll('[data-tpl="pick"] option')].map((x) => x.textContent), now: q('[data-tpl="pick"]').selectedOptions[0].textContent, over: b.scrollWidth - b.clientWidth }; });
+    const pickTpl = (label) => page.selectOption('[data-tpl="pick"]', { label });
+    const named = async (act, text) => { await page.locator(`[data-tpl="${act}"]`).click(); await sleep(400); await page.locator('.popup:visible .popup-input').last().fill(text); await ok(); };
+    await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; delete d.templates; d.template = { mode: 'custom', html: '<b>OLD {{장소}}</b>', css: 'b{color:red}' }; });
+    await settings();
+    const p0 = await boxes();
+    await named('new', '두번째');
+    const p1 = await boxes();
+    await page.fill('[data-f="html"]', '<i>SECOND</i>');
+    await pickTpl('내 틀');
+    const p2 = await boxes();
+    await page.locator('[data-tpl="pick"]').scrollIntoViewIfNeeded();
+    await shot('templates');
+    await named('copy', '복사본');
+    const p3 = await boxes();
+    await named('name', '세번째');
+    await pickTpl('두번째');
+    await ok();
+    await settings();
+    const p4 = await boxes();
+    await pickTpl('세번째');
+    await page.locator('[data-tpl="del"]').click();
+    await sleep(400);
+    await ok();
+    const p5 = await boxes();
+    await page.locator('.popup:visible .popup-button-cancel').last().click(); // cancelled: nothing is lost
+    await sleep(400);
+    await settings();
+    const p6 = await boxes();
+    await page.locator('.popup:visible .popup-button-cancel').last().click();
+    await sleep(400);
+    const drawn = await page.evaluate(() => document.querySelector('#chat > .mes.last_mes .mst-sb-slot')?.shadowRoot.textContent || '');
+    check('templates: old one kept, new one empty, picking switches', p0.names.join() === '내 틀' && /OLD/.test(p0.html) && p1.now === '두번째' && !p1.html && !p1.css && p2.html === p0.html && p2.css === p0.css && p2.over <= 1, JSON.stringify([p0, p1, p2]));
+    check('templates: copy, rename, save, delete, cancel', p3.html === p0.html && p4.now === '두번째' && p4.html === '<i>SECOND</i>' && p4.names.join() === '내 틀,두번째,세번째' && p5.names.join() === '내 틀,두번째' && p6.names.join() === p4.names.join() && /SECOND/.test(drawn), JSON.stringify([p3.now, p4, p5.names, p6.names, drawn.slice(0, 40)]));
+    await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; delete d.templates; d.template = { mode: 'g1', html: '', css: '' }; });
+
     // own template: the example fills both boxes, the preview shows it, a name tag goes in at the cursor
     await settings();
     await page.selectOption('[data-f="mode"]', 'custom');

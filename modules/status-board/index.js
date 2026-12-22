@@ -18,6 +18,7 @@ import * as PD from './people-desc.js';
 import { draw, addFont, exampleTemplate } from './card.js';
 import { wearTheme } from './theme-colors.js';
 import * as CV from './covers.js';
+import * as TP from './templates.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
@@ -774,6 +775,7 @@ async function openSettings() {
                 <p class="mst-sb-note">안 고르면 이름이 같은 캐릭터 카드의 사진을 써요. 카드도 없으면 레코드판만 나와요.</p>
                 <input type="file" accept="image/*" hidden></div>
             <div class="mst-sb-custom"${d.template.mode === 'custom' ? '' : ' hidden'}>
+                ${TP.HTML}
                 <p class="mst-sb-note">HTML에 아래 이름표를 넣으면 그 자리에 값이 나와요. 누르면 커서 자리에 들어가요.</p>
                 <div class="mst-sb-chips">${vars.map((v) => `<button type="button" class="mst-sb-chip" data-var="${esc(v)}">{{${esc(v)}}}</button>`).join('')}</div>
                 <textarea class="text_pole mst-sb-code" rows="7" data-f="html" placeholder="HTML" spellcheck="false">${esc(d.template.html)}</textarea>
@@ -792,9 +794,10 @@ async function openSettings() {
             draw(box.querySelector('.mst-sb-preview'), { state: 'done', status: R.previousStatus(st().chat || [], st().chat?.length || 0) || sample, items: items(), showTr: false, canTr: false, sel: 0, template: { mode: 'custom', html: field('html').value.trim() || '<p style="font:13px sans-serif;color:#888">HTML을 적으면 여기에 보여요.</p>', css: field('css').value }, cssText: s?.css || '' });
         }, 200);
     };
+    const templates = TP.mount({ box, data: d, field, changed: preview });
     field('html').addEventListener('input', preview);
     field('css').addEventListener('input', preview);
-    box.querySelector('.mst-sb-custom .mst-sb-chips').addEventListener('click', (e) => {
+    box.querySelector('.mst-sb-custom .mst-sb-chips:not(.mst-sb-tplbar)').addEventListener('click', (e) => {
         const v = e.target.closest('[data-var]')?.dataset.var;
         if (!v) return;
         const t = field('html');
@@ -914,7 +917,9 @@ async function openSettings() {
     dd.langText = box.querySelector('[data-f="langText"]').value.trim();
     dd.weather = box.querySelector('[data-f="weather"]').checked;
     dd.extra = box.querySelector('[data-f="extra"]').value;
-    dd.template = { mode: box.querySelector('[data-f="mode"]').value, html: box.querySelector('[data-f="html"]').value, css: box.querySelector('[data-f="css"]').value };
+    const tpl = templates();
+    dd.templates = tpl.templates;
+    dd.template = { id: tpl.id, mode: box.querySelector('[data-f="mode"]').value, html: box.querySelector('[data-f="html"]').value, css: box.querySelector('[data-f="css"]').value };
     picked.forEach((url, name) => CV.setCover(dd, name, url));
     s.ctx.saveData();
     repaintAll();
