@@ -9,7 +9,7 @@
     position: relative;
     width: 100%;
     max-width: 360px;
-    margin: 6px auto 4px;
+    margin: var(--sb-m, 6px auto 4px);
     padding: 30px 14px 30px;
     font-family: "MST Galmuri", "Galmuri11", ui-monospace, monospace;
     font-size: 12px;

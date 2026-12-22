@@ -9,14 +9,21 @@
     max-height: calc(100dvh - 24px);
     display: flex;
     flex-direction: column;
-    /* the theme's popup colours, measured by theme-colors.js */
+    gap: 6px;
+    color: var(--sb-ink, #eee);
+    /* no frame: only the bar and the card are there, the rest lets touches through */
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+}
+/* the bar and the empty note wear the theme's popup colours (theme-colors.js) */
+.mst-sb-head, .mst-sb-empty {
     border: 1px solid color-mix(in srgb, var(--sb-ink, #eee) 16%, transparent);
     border-radius: var(--sb-r, 14px);
     background: var(--sb-bg, #222226);
-    color: var(--sb-ink, #eee);
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
-    overflow: hidden;
 }
+.mst-sb-head, .mst-sb-body { pointer-events: auto; }
+/* a tap on the card hides the bar; its room stays, so the card does not jump */
+.mst-sb-float.bare .mst-sb-head { visibility: hidden; pointer-events: none; }
 .mst-sb-head {
     display: flex;
     align-items: center;
@@ -38,11 +45,11 @@
     cursor: pointer;
 }
 .mst-sb-head button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-.mst-sb-body { overflow-y: auto; padding: 0 8px 8px; -webkit-overflow-scrolling: touch; }
+.mst-sb-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .mst-sb-float.folded .mst-sb-body { display: none; }
 .mst-sb-float.folded { width: auto; }
-.mst-sb-empty { font-size: 12px; opacity: 0.75; padding: 6px 4px 4px; }
-.mst-sb-card { display: block; }
+.mst-sb-empty { font-size: 12px; padding: 10px 12px; }
+.mst-sb-card { display: block; --sb-m: 0; }
 
 /* ---- dialogs. Colours are mixed from the theme's own text colour, so they fit any theme. ---- */
 .mst-sb-set, .mst-sb-edit {

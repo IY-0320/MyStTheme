@@ -327,7 +327,7 @@ async function runCase(browser, { name, context }) {
         st.textContent = `:root:root:root{--SmartThemeBlurTintColor:${v[0]} !important;--SmartThemeBodyColor:${v[1]} !important}${c}`;
         await ctx.eventSource.emit(ctx.eventTypes.SETTINGS_UPDATED);
         await new Promise((r) => setTimeout(r, 700));
-        const x = getComputedStyle(document.querySelector('.mst-sb-float'));
+        const x = getComputedStyle(document.querySelector('.mst-sb-head'));
         return `${x.backgroundColor}|${x.color}|${document.querySelectorAll('dialog.popup[open]').length}`;
     }, [vars, css || '']);
     const plain = 'html:not(#x) dialog.popup.popup{background-color:var(--SmartThemeBlurTintColor) !important;color:var(--SmartThemeBodyColor) !important}';
@@ -340,6 +340,15 @@ async function runCase(browser, { name, context }) {
     const w5 = await wear(['rgb(250,250,250)', 'rgb(240,240,240)'], plain);
     check('floating window follows the theme', w1 === 'rgb(252, 252, 252)|rgb(50, 50, 50)|0' && w2 === 'rgb(30, 34, 48)|rgb(220, 224, 240)|0' && w3 === 'rgb(255, 255, 255)|rgb(40, 40, 40)|0' && w4 === 'rgb(253, 238, 243)|rgb(85, 51, 68)|0' && w5 === 'rgb(250, 250, 250)|rgb(43, 43, 51)|0', [w1, w2, w3, w4, w5].join(' / '));
     await page.evaluate(() => document.getElementById('t-wear').remove());
+    // no frame around the card; a tap on the card hides the bar, the next one shows it, the card stays put
+    const bar = () => page.evaluate(() => { const f = document.querySelector('.mst-sb-float'); const c = f.querySelector('.mst-sb-card').getBoundingClientRect(); return { bg: getComputedStyle(f).backgroundColor, vis: getComputedStyle(f.querySelector('.mst-sb-head')).visibility, top: Math.round(c.top), pad: Math.round(f.getBoundingClientRect().width - c.width) }; });
+    const tap = async (q) => { await page.locator(`.mst-sb-float .mst-sb-card ${q}`).first().click(); await page.waitForTimeout(300); return bar(); };
+    const b0 = await bar();
+    const b1 = await tap('.rows .val');
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-bare.png`) });
+    const b2 = await tap('.title');
+    const b3 = await tap('.tabs button');
+    check('tap on the card hides and shows the bar', b0.bg === 'rgba(0, 0, 0, 0)' && b0.pad === 0 && b0.vis === 'visible' && b1.vis === 'hidden' && b2.vis === 'visible' && b3.vis === 'visible' && b1.top === b0.top && b2.top === b0.top, JSON.stringify([b0, b1, b2, b3]));
     // an old one-person status (before several people) still shows
     const oldShown = await page.evaluate(async () => {
         const c = SillyTavern.getContext();

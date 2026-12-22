@@ -42,7 +42,10 @@ async function setInterpres(page, on) {
         for (let i = 0; i < 20; i++) {
             await (await import('/script.js')).saveSettings();
             const r = await fetch('/api/settings/get', { method: 'POST', headers: c.getRequestHeaders(), body: '{}' }).then((x) => x.json());
-            if (JSON.parse(r.settings).extension_settings.disabledExtensions?.includes(IP_EXT) === !on) break;
+            const saved = JSON.parse(r.settings).extension_settings;
+            // both the translator switch and this page's own module switch must be there before the reload
+            const same = !!saved.MyStTheme?.modules?.['status-board']?.enabled === !!e.MyStTheme.modules['status-board'].enabled;
+            if (!!saved.disabledExtensions?.includes(IP_EXT) === !on && same) break;
             await new Promise((x) => setTimeout(x, 500));
         }
     }, { on, IP_EXT });
@@ -119,6 +122,7 @@ async function runCase(browser, { name, context }) {
     await page.waitForTimeout(2500);
     // modules start a little after SillyTavern does; a reply sent before that gets no status
     await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css && (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', '/scripts/extensions/third-party/MyStTheme', { timeout: 20000, polling: 200 }).catch(() => {});
+    check('status board is on', await page.evaluate(async (B) => (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', BASE), '');
     check('Interpres is on', await page.evaluate(() => !!document.querySelector('#icb_view_lang, [id^="icb_"]')), '');
     await connect(page);
     await openChat(page);

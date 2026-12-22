@@ -557,6 +557,7 @@ function paintFloat() {
     const el = s.float;
     el.classList.toggle('folded', !!d.float.folded);
     const id = newestId();
+    el.classList.toggle('bare', !!d.float.bare && !d.float.folded && id >= 0);
     const card = el.querySelector('.mst-sb-card');
     el.querySelector('.mst-sb-empty').hidden = id >= 0;
     card.hidden = id < 0;
@@ -604,10 +605,16 @@ function dragStart(e) {
 
 function onFloatClick(e) {
     const b = e.target.closest('button[data-f]');
-    if (!b) return;
     const d = D();
+    // a tap on the card itself shows or hides the bar above it (its buttons are handled in cardAction)
+    if (!b && e.target.closest('.mst-sb-card') && !String(window.getSelection?.() || '')) {
+        d.float.bare = !d.float.bare;
+        s.ctx.saveData();
+        paintFloat();
+    }
+    if (!b) return;
     if (b.dataset.f === 'close') { d.float.open = false; s.ctx.saveData(); paintFloat(); }
-    else if (b.dataset.f === 'fold') { d.float.folded = !d.float.folded; s.ctx.saveData(); paintFloat(); }
+    else if (b.dataset.f === 'fold') { d.float.folded = !d.float.folded; d.float.bare = false; s.ctx.saveData(); paintFloat(); }
     else if (b.dataset.f === 'set') openSettings();
 }
 
@@ -622,6 +629,8 @@ function cardAction(e) {
     if (!host) return;
     const id = host.classList.contains('mst-sb-card') ? Number(host.dataset.id) : Number(host.closest('.mes')?.getAttribute('mesid'));
     if (!Number.isInteger(id)) return;
+    // the title does not fold anything in the floating window: there it is part of the card to tap
+    if (btn.dataset.sb === 'fold' && !btn.dataset.win && host.classList.contains('mst-sb-card')) return;
     e.stopPropagation();
     e.preventDefault();
     const what = btn.dataset.sb;
@@ -636,6 +645,7 @@ function cardAction(e) {
     else if (what === 'edit') editStatus(id);
     else if (what === 'fold' && btn.dataset.win && host.classList.contains('mst-sb-card')) {
         D().float.folded = true;
+        D().float.bare = false;
         s.ctx.saveData();
         paintFloat();
     }
