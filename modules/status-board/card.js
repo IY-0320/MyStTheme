@@ -1,11 +1,12 @@
 // Status board card: draws one status into a host element's shadow root.
 //
-// Two looks: the built-in "G1" card (card.css), or the user's own HTML + CSS template, where
+// Looks: the built-in "G1" card (card.css), others that are loaded when chosen (view.look = { css, html }:
+// look-music.js), or the user's own HTML + CSS template, where
 // {{항목 이름}} is replaced by that item's value, {{날씨}} by the weather icon and {{날씨말}} by the
 // weather word. Values are always escaped; the template goes through DOMPurify (no scripts, no
 // event attributes), and it is drawn in the shadow root so its CSS stays inside the card.
 
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 // 16x16 pixel icons, drawn with currentColor
 const PX = {
@@ -47,7 +48,7 @@ export function addFont(url, jaUrl) {
  * The status as shown: the chosen person's values, from the translation when that is the view.
  * Returns { ...status, values, person } or null.
  */
-function shown(view) {
+export function shown(view) {
     const st0 = view.status;
     if (!st0?.persons?.length) return null;
     const i = Math.max(0, Math.min(view.sel || 0, st0.persons.length - 1));
@@ -64,20 +65,20 @@ function tabs(view, cls) {
 }
 
 /** Translate again: only while the translation is shown. */
-function retrButton(view) {
+export function retrButton(view) {
     return view.showTr && view.status?.tr ? `<button type="button" data-sb="retr" aria-label="번역 다시 하기">${toolIcon('retr')}<span>재번역</span></button>` : '';
 }
 
 /** Translate / original button: shown when a translation exists or can be made. */
-function trButton(view) {
+export function trButton(view) {
     if (!view.status || !view.canTr) return '';
     return view.showTr && view.status.tr
         ? `<button type="button" data-sb="tr" aria-label="원문 보기">${toolIcon('globe')}<span>원문</span></button>`
         : `<button type="button" data-sb="tr" aria-label="번역 보기">${toolIcon('globe')}<span>번역</span></button>`;
 }
 
-const againBtn = `<button type="button" data-sb="again" aria-label="다시 만들기">${toolIcon('again')}<span>다시</span></button>`;
-const editBtn = `<button type="button" data-sb="edit" aria-label="고치기">${toolIcon('edit')}<span>고치기</span></button>`;
+export const againBtn = `<button type="button" data-sb="again" aria-label="다시 만들기">${toolIcon('again')}<span>다시</span></button>`;
+export const editBtn = `<button type="button" data-sb="edit" aria-label="고치기">${toolIcon('edit')}<span>고치기</span></button>`;
 
 function g1(view) {
     const { state, items, weatherOn, folded, error } = view;
@@ -164,8 +165,8 @@ blockquote {
 export function draw(host, view) {
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     const useCustom = view.template?.mode === 'custom' && String(view.template.html || '').trim();
-    const css = useCustom ? `${CUSTOM_BASE}\n${view.template.css || ''}` : view.cssText;
-    const body = useCustom ? custom(view) : g1(view);
+    const css = useCustom ? `${CUSTOM_BASE}\n${view.template.css || ''}` : view.look?.css || view.cssText;
+    const body = useCustom ? custom(view) : view.look ? view.look.html(view) : g1(view);
     let style = root.querySelector('style');
     if (!style || style.textContent !== css) {
         root.innerHTML = '';

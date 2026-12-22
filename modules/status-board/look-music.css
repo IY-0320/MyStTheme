@@ -1,0 +1,109 @@
+/* Status board, "음악 재생": a light player card with a record, lyrics and a black selection menu. */
+:host { all: initial; display: block; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid #8b8b92; outline-offset: 2px; }
+
+.c {
+    container-type: inline-size;
+    position: relative;
+    max-width: 360px;
+    margin: 6px auto 4px;
+    padding: 16px;
+    border-radius: 24px;
+    border: 1px solid #d6d6db;
+    background: linear-gradient(180deg, #f4f4f6, #e6e6ea);
+    color: #2b2b2f;
+    font: 13px/1.55 system-ui, -apple-system, "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+    overflow: hidden;
+}
+.top { position: relative; display: flex; align-items: center; height: 112px; }
+.cov { position: relative; z-index: 1; flex: none; width: 112px; height: 112px; border-radius: 10px; object-fit: cover; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); }
+.lp { position: absolute; left: 62px; top: 4px; width: 104px; height: 104px; }
+.meta { flex: 1; min-width: 0; margin-left: 66px; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.nocover .lp { left: 0; top: 0; width: 112px; height: 112px; }
+.nocover .meta { margin-left: 126px; }
+.meta small { font-size: 10px; letter-spacing: .02em; white-space: nowrap; color: #7d7d85; }
+.meta b { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.meta span { font-size: 11.5px; line-height: 1.5; color: #5f5f66; word-break: keep-all; overflow-wrap: anywhere; }
+.meta .nb { white-space: nowrap; }
+.w { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }
+.w svg { width: 100%; height: 100%; display: block; }
+
+.pr { position: relative; height: 3px; margin: 16px 2px 0; border-radius: 3px; background: #c9c9cf; }
+.pr i { position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; background: #2b2b2f; }
+.pr i::after { content: ""; position: absolute; right: -1px; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: #2b2b2f; }
+.tm { display: flex; justify-content: space-between; height: 15px; margin: 5px 2px 0; font-size: 10px; line-height: 15px; color: #7d7d85; }
+.err { margin: 7px 2px 4px; font-size: 11.5px; line-height: 1.45; color: #b3261e; overflow-wrap: anywhere; }
+.ct { display: flex; justify-content: center; gap: 14px; margin: -8px 0 4px; }
+.ct button { display: grid; place-items: center; width: 56px; height: 42px; border-radius: 12px; }
+.ct button:active { background: rgba(0, 0, 0, .08); }
+.ct button:disabled { opacity: .28; cursor: default; }
+.ct svg { height: 20px; fill: currentColor; }
+
+.ly { padding: 11px 15px 13px; border-radius: 16px; background: #0c0c0e; color: #fff; }
+.ly + .ly { margin-top: 8px; }
+.ly .h { display: flex; align-items: center; gap: 9px; }
+.ly .h svg { flex: none; height: 13px; fill: currentColor; }
+.ly .h img { flex: 1; min-width: 0; height: 26px; object-fit: contain; object-position: left; }
+.ly .h span { flex: none; font-size: 10.5px; color: #a4a4ac; }
+.ly p { margin: 5px 0 0; font-size: 14.5px; font-weight: 600; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+
+.ls { margin-top: 12px; border: 1px solid #dcdce1; border-radius: 14px; background: rgba(255, 255, 255, .75); }
+.r { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 9px 13px; word-break: keep-all; overflow-wrap: anywhere; }
+.r + .r { border-top: 1px solid #dcdce1; }
+.r b { font-size: 12px; font-weight: 500; line-height: 20px; color: #7d7d85; }
+
+.foot { position: relative; height: 84px; margin: 0 -16px -16px; }
+.cat { position: absolute; left: 0; bottom: -6px; width: 64px; pointer-events: none; }
+.tools { position: absolute; right: 16px; bottom: 21px; display: flex; border-radius: 9px; background: #27272a; color: #fff; font-size: 12px; }
+.tools::after { content: ""; position: absolute; left: -7px; top: 11px; border: 5px solid transparent; border-left: 0; border-right: 8px solid #27272a; }
+.tools button { position: relative; padding: 7px 11px; line-height: 18px; white-space: nowrap; }
+.tools button::after { content: ""; position: absolute; inset: -7px 0; }
+.tools button + button { border-left: 1px solid #77777d; }
+.tools button:active { background: #4a4a50; }
+.tools .ti { display: none; }
+
+/* a card inside a narrow reply (widths here are without the card's padding) */
+@container (max-width: 256px) {
+    .top { height: 92px; }
+    .cov { width: 92px; height: 92px; }
+    .lp { left: 50px; width: 84px; height: 84px; }
+    .meta { margin-left: 50px; }
+    .meta b { font-size: 16px; }
+    .meta small { white-space: normal; }
+    .nocover .lp { width: 92px; height: 92px; }
+    .nocover .meta { margin-left: 104px; }
+    .cat { width: 52px; }
+    .tools { right: 12px; font-size: 11px; }
+    .tools button { padding-inline: 8px; }
+}
+@container (max-width: 205px) {
+    .cat, .tools::after { display: none; }
+    .foot { height: 60px; }
+    .lp { display: none; }
+    .nocover .lp { display: block; }
+    .meta { margin-left: 10px; }
+}
+
+/* folded: one line with the cover, name and ▶ */
+.folded { padding: 10px 12px; }
+.folded .top { height: 48px; margin-right: 50px; }
+.folded .cov, .folded.nocover .lp { width: 48px; height: 48px; }
+.folded .cov { border-radius: 8px; }
+.folded:not(.nocover) .lp { display: none; }
+.folded .meta { margin-left: 12px; gap: 0; }
+.folded.nocover .meta { margin-left: 60px; }
+.folded .meta small { display: none; }
+.folded .meta b { font-size: 14px; -webkit-line-clamp: 1; }
+.folded .ct { position: absolute; right: 8px; top: 13px; margin: 0; }
+.folded .ct button { width: 44px; }
+.folded .ct button:not([data-win]), .folded :is(.pr, .tm, .err, .ly, .ls, .foot) { display: none; }
+
+/* making a status: the record turns and the bar fills */
+.busy .lp { animation: turn 2.4s linear infinite; }
+.busy .pr i { animation: load 2.4s ease-in-out infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes load { 0% { width: 6%; } 70% { width: 88%; } 100% { width: 94%; } }
+:host(.still) .busy :is(.lp, .pr i) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .busy :is(.lp, .pr i) { animation: none; } }

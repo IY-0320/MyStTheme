@@ -16,6 +16,7 @@ import * as SB from './scenebook.js';
 import * as PD from './people-desc.js';
 import { draw, addFont, exampleTemplate } from './card.js';
 import { wearTheme } from './theme-colors.js';
+import * as CV from './covers.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
@@ -410,6 +411,24 @@ function stripPrompt(data) {
 
 // ------------------------------------------------------------ drawing
 
+/** Looks other than G1: their code and style are fetched when chosen. G1 is shown until they are here. */
+const LOOKS = { music: { file: 'look-music', fn: 'music' } };
+
+async function loadLook() {
+    const mode = D().template.mode;
+    const def = LOOKS[mode];
+    if (!def || s.looks[mode]) return;
+    const cur = s;
+    try {
+        const [mod, css] = await Promise.all([import(`./${def.file}.js`), fetch(s.ctx.url(`${def.file}.css`)).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })]);
+        if (s !== cur) return;
+        s.looks[mode] = { css, html: mod[def.fn] };
+        repaintAll();
+    } catch (err) {
+        cur.ctx.log.warn('status look not loaded', mode, err);
+    }
+}
+
 function viewFor(id) {
     const c = st();
     const m = c.chat?.[id];
@@ -417,7 +436,12 @@ function viewFor(id) {
     const live = job && job.key === jobKey(id, m) ? job : null;
     const status = statusOf(m);
     const d = D();
+    const look = s.looks[d.template.mode];
+    const who = status?.persons?.[selOf(id, status)]?.name;
     return {
+        look,
+        img: (f) => s.ctx.url(`img/${f}`),
+        cover: look && who ? CV.coverOf(d, who, () => s && repaintAll()) : '',
         state: live?.state || 'done',
         error: live?.error,
         status,
@@ -610,6 +634,11 @@ function cardAction(e) {
         paintFloat();
     }
     else if (what === 'edit') editStatus(id);
+    else if (what === 'fold' && btn.dataset.win && host.classList.contains('mst-sb-card')) {
+        D().float.folded = true;
+        s.ctx.saveData();
+        paintFloat();
+    }
     else if (what === 'fold' && host.classList.contains('mst-sb-slot')) {
         const k = `${st().getCurrentChatId?.() || ''}:${id}`;
         const f = D().folded;
@@ -701,8 +730,12 @@ async function openSettings() {
             <label class="mst-sb-l"><span>AI에게 더 할 말</span>
                 <textarea class="text_pole" rows="2" data-f="extra" placeholder="적지 않아도 돼요">${esc(d.extra)}</textarea></label>`)}
         ${sec('fa-palette', '모양', '', `
-            <select class="text_pole" data-f="mode" aria-label="모양"><option value="g1"${d.template.mode !== 'custom' ? ' selected' : ''}>기본 (은박 봉지 + 터미널 화면)</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
+            <select class="text_pole" data-f="mode" aria-label="모양"><option value="g1">기본 (은박 봉지 + 터미널 화면)</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
             <label class="checkbox_label mst-sb-check"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}><span>첫 칸 끝에 날씨 아이콘</span></label>
+            <div class="mst-sb-l mst-sb-covers"><span>앨범 표지</span>
+                <div class="mst-sb-list"></div>
+                <p class="mst-sb-note">안 고르면 이름이 같은 캐릭터 카드의 사진을 써요. 카드도 없으면 레코드판만 나와요.</p>
+                <input type="file" accept="image/*" hidden></div>
             <div class="mst-sb-custom"${d.template.mode === 'custom' ? '' : ' hidden'}>
                 <p class="mst-sb-note">HTML에 아래 이름표를 넣으면 그 자리에 값이 나와요. 누르면 커서 자리에 들어가요.</p>
                 <div class="mst-sb-chips">${vars.map((v) => `<button type="button" class="mst-sb-chip" data-var="${esc(v)}">{{${esc(v)}}}</button>`).join('')}</div>
@@ -732,13 +765,38 @@ async function openSettings() {
         preview();
     });
     preview();
+    // album covers of the people listed above (music look); kept on 저장
+    const picked = new Map(); // name -> data url, or '' = taken out
+    const coverBox = box.querySelector('.mst-sb-covers');
+    const coverFile = coverBox.querySelector('input');
+    const coverRows = () => {
+        coverBox.hidden = field('mode').value !== 'music';
+        if (coverBox.hidden) return;
+        const typed = [...box.querySelectorAll('.mst-sb-person input')].map((x) => c.substituteParams(x.value).trim()).filter(Boolean);
+        const names = [...new Set(chatOpen ? (typed.length ? typed : [c.name2]) : [])];
+        coverBox.querySelector('.mst-sb-list').innerHTML = names.map((n) => {
+            const own = picked.has(n) ? picked.get(n) : CV.ownCover(d, n);
+            const src = own || CV.avatarOf(n, coverRows);
+            return `<div class="mst-sb-row mst-sb-cover" data-name="${esc(n)}">${src ? `<img src="${esc(src)}" alt="">` : '<span class="mst-sb-nopic"><i class="fa-solid fa-compact-disc"></i></span>'}<b>${esc(n)}</b>
+                <button type="button" class="mst-sb-chip" data-act="cover">${own ? '바꾸기' : '사진 고르기'}</button>${own ? icon('coveroff', 'fa-xmark', '고른 사진 빼기') : ''}</div>`;
+        }).join('') || '<p class="mst-sb-note">채팅을 열면 사람마다 표지를 고를 수 있어요.</p>';
+    };
+    coverFile.addEventListener('change', async () => {
+        const f = coverFile.files?.[0];
+        const name = coverFile.dataset.name;
+        coverFile.value = '';
+        if (!f || !name) return;
+        try { picked.set(name, await CV.shrink(f)); } catch { toastr.warning('이 사진은 읽을 수 없어요. 다른 사진을 골라 주세요.', '상태창'); }
+        coverRows();
+    });
+    coverRows();
     // the 설명 button of each person says what is chosen for the name in its row now
     const nameIn = (row) => c.substituteParams(row.querySelector('input').value).trim();
     const descLabels = () => box.querySelectorAll('.mst-sb-person').forEach((row) => {
         row.querySelector('[data-act="descp"] span').textContent = PD.label(PD.choiceOf(d, nameIn(row), !!s?.ctx.options.charDesc));
     });
     descLabels();
-    box.addEventListener('input', (e) => { if (e.target.closest('.mst-sb-person')) descLabels(); });
+    box.addEventListener('input', (e) => { if (e.target.closest('.mst-sb-person')) { descLabels(); coverRows(); } });
     box.querySelector('[data-f="lang"]').addEventListener('change', (e) => { box.querySelector('[data-f="langText"]').hidden = e.target.value !== 'custom'; });
     box.addEventListener('click', async (e) => {
         const b = e.target.closest('button[data-act]');
@@ -747,6 +805,11 @@ async function openSettings() {
             const name = nameIn(b.closest('.mst-sb-person'));
             if (!name) { toastr.info('이름을 먼저 적어 주세요.', '상태창'); return; }
             if (s && await PD.openDialog({ data: d, name, charDesc: !!s.ctx.options.charDesc, save: () => s?.ctx.saveData() })) descLabels();
+            return;
+        }
+        if (b.dataset.act === 'cover' || b.dataset.act === 'coveroff') {
+            const name = b.closest('.mst-sb-cover').dataset.name;
+            if (b.dataset.act === 'cover') { coverFile.dataset.name = name; coverFile.click(); } else { picked.set(name, ''); coverRows(); }
             return;
         }
         if (b.dataset.act === 'example') {
@@ -765,8 +828,9 @@ async function openSettings() {
         else if (b.dataset.act === 'upp') { const row = b.closest('.mst-sb-person'); if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); }
         else if (b.dataset.act === 'del') b.closest('.mst-sb-item').remove();
         else if (b.dataset.act === 'up') { const row = b.closest('.mst-sb-item'); if (row.previousElementSibling) wrap.insertBefore(row, row.previousElementSibling); }
+        coverRows();
     });
-    box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; preview(); });
+    box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; preview(); coverRows(); });
     const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: true, large: false, allowVerticalScrolling: true });
     clearTimeout(previewTimer);
     if (!ok || !s) return;
@@ -791,9 +855,11 @@ async function openSettings() {
     dd.langText = box.querySelector('[data-f="langText"]').value.trim();
     dd.weather = box.querySelector('[data-f="weather"]').checked;
     dd.extra = box.querySelector('[data-f="extra"]').value;
-    dd.template = { mode: box.querySelector('[data-f="mode"]').value === 'custom' ? 'custom' : 'g1', html: box.querySelector('[data-f="html"]').value, css: box.querySelector('[data-f="css"]').value };
+    dd.template = { mode: box.querySelector('[data-f="mode"]').value, html: box.querySelector('[data-f="html"]').value, css: box.querySelector('[data-f="css"]').value };
+    picked.forEach((url, name) => CV.setCover(dd, name, url));
     s.ctx.saveData();
     repaintAll();
+    loadLook();
 }
 
 // ------------------------------------------------------------ wand menu
@@ -821,7 +887,7 @@ function addWand() {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), marks: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, save: createChatSaver(600), css: '', still: false };
+    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), marks: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, save: createChatSaver(600), css: '', looks: {}, still: false };
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {
@@ -877,8 +943,10 @@ export async function enable(ctx) {
         if (s?.raf) cancelAnimationFrame(s.raf);
         document.querySelectorAll('.mst-sb-slot, .mst-sb-float').forEach((el) => el.remove());
         document.getElementById(WAND_ID)?.remove();
+        CV.forget();
     });
     repaintAll();
+    loadLook();
     markMissing();
 }
 

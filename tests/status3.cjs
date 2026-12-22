@@ -205,6 +205,41 @@ async function runCase(browser, { name, context }) {
     check('own template is drawn on the reply', /낡은 역/.test(own), own.slice(0, 60));
     await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.template.mode = 'g1'; });
 
+    await page.evaluate(() => { SillyTavern.getContext().chatMetadata.mst_status_people = ['{{char}}', 'Gojo']; });
+    // music look: loaded when chosen, card avatar as cover, own picture for a person without a card, ⏩ changes the person
+    await settings();
+    await page.selectOption('[data-f="mode"]', 'music');
+    await sleep(900);
+    const cv0 = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-cover')].map((r) => `${r.dataset.name}:${!!r.querySelector('img')}`).join());
+    await page.locator('.mst-sb-cover').nth(1).locator('[data-act="cover"]').scrollIntoViewIfNeeded();
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.mst-sb-cover').nth(1).locator('[data-act="cover"]').click()]);
+    await fc.setFiles(path.join(__dirname, '..', 'design', 'refs', '41-pixel-city-dusk.webp'));
+    await sleep(700);
+    await shot('covers');
+    const cv1 = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-cover')].map((r) => !!r.querySelector('img')).join());
+    await ok();
+    await sleep(700);
+    check('covers: avatar found, own picture added', cv0 === 'Seraphina:true,Gojo:false' && cv1 === 'true,true', `${cv0} / ${cv1}`);
+    const look = (sel) => page.evaluate((q) => { const r = document.querySelector(q)?.shadowRoot; const c = r?.querySelector('.c'); return c ? { name: c.querySelector('.meta b').textContent, src: (c.querySelector('.cov')?.src || '').slice(0, 10), over: c.scrollWidth - c.clientWidth, h: c.offsetHeight, w: c.offsetWidth, pics: [...c.querySelectorAll('img')].every((i) => i.naturalWidth > 0), t: c.textContent.replace(/\s+/g, ' ').slice(0, 200) } : null; }, sel);
+    const last = '#chat > .mes.last_mes .mst-sb-slot';
+    const m1 = await look(last);
+    await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'end' }), last);
+    await sleep(300);
+    await shot('music');
+    await page.locator(`${last} .ct button`).nth(2).click();
+    await sleep(300);
+    const m2 = await look(last);
+    await shot('music2');
+    const wide = await page.evaluate((q) => { const h = document.querySelector(q); const c = h.shadowRoot.querySelector('.c'); const out = []; for (const w of [340, 300, 280, 250, 220]) { h.style.width = `${w}px`; const t = c.querySelector('.tools').getBoundingClientRect(); const cat = c.querySelector('.cat').getBoundingClientRect(); const b = c.getBoundingClientRect(); out.push(c.scrollWidth - c.clientWidth <= 1 && t.left >= b.left && (cat.width === 0 || t.left >= cat.right - 8)); } h.style.width = ''; return out; }, last);
+    await page.locator(`${last} .ct [data-win]`).click();
+    await sleep(300);
+    const m3 = await look(last);
+    await shot('music3');
+    await page.locator(`${last} .ct [data-win]`).click();
+    check('music look: covers, next person, fold', m1?.name === 'Seraphina' && m1.src.startsWith('blob:') && m1.pics && m1.over <= 1 && m2.name === 'Gojo' && m2.src.startsWith('data:image') && m3.h < 90, JSON.stringify([m1, m2?.name, m2?.src, m3?.h]).slice(0, 420));
+    check('music look fits narrow cards', wide.every(Boolean), wide.join());
+    await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; d.template.mode = 'g1'; d.covers = {}; });
+
     // the roleplay prompt has none of it
     await send(page, 'And then?');
     const rp = JSON.stringify((await fetch(`http://127.0.0.1:${RP_PORT}/v1/lastany`).then((r) => r.json())).messages);
