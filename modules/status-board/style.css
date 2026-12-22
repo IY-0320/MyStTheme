@@ -143,6 +143,9 @@
 .mst-sb-set.mst-sb-set .mst-sb-person .mst-sb-name-in { flex-basis: 0; }
 .mst-sb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .mst-sb-chips:empty { display: none; }
+.mst-sb-saved .mst-sb-chips { max-height: 150px; overflow-y: auto; }
+.mst-sb-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mst-sb-scope .mst-sb-note:empty { display: none; }
 .mst-sb-add { min-height: 40px; padding: 6px 12px; border: 1px dashed color-mix(in srgb, currentColor 30%, transparent); border-radius: 12px; background: none; font-size: 0.92em; }
 :is(.mst-sb-ic, .mst-sb-chip, .mst-sb-add):active { background: var(--l); }
 

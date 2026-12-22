@@ -96,7 +96,7 @@ async function runCase(browser, { name, context }) {
         await c.saveWorldInfo('mst-sb-book', { entries: { 0: e(0, 'Gojo looks', 'GOJO-LOOKS white hair'), 1: e(1, 'Gojo habits', '@@depth 3\nGOJO-HABITS sweet tooth'), 2: e(2, 'Other', 'OTHER-ENTRY') } }, true);
         await c.updateWorldInfoList();
     }, SB_PORT);
-    await setModules(page, { 'status-board': true, 'dream-theme': name === 'phone' }, { 'status-board': { auto: false, place: 'below', float: false, memoria: false, charDesc: false } });
+    await setModules(page, { 'status-board': true, 'dream-theme': name === 'phone' }, { 'status-board': { auto: false, place: 'below', float: false, memoria: false } });
     await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css, BASE, { timeout: 20000, polling: 200 });
     await openChat(page);
     await send(page, 'Hello there.');
@@ -188,6 +188,52 @@ async function runCase(browser, { name, context }) {
     check('same name in another room finds its text', (await labels())[0] === '직접 씀', (await labels()).join());
     await page.locator('.popup:visible .popup-button-cancel').last().click();
     await sleep(400);
+
+    // places: this chat > this character > everywhere; a persona as the text; saved people are one tap away
+    const openDesc = async (i) => { await page.locator('.mst-sb-person [data-act="descp"]').nth(i).click(); await page.waitForSelector('.mst-sb-desc'); await sleep(300); };
+    const type = async (scope, text) => { await openDesc(0); await page.selectOption('[data-d="scope"]', scope); await page.selectOption('[data-d="kind"]', 'text'); await page.fill('[data-d="text"]', text); await ok(); };
+    await page.evaluate(() => { const p = SillyTavern.getContext().powerUserSettings; p.personas['t-kei.png'] = 'Kei'; p.persona_descriptions['t-kei.png'] = { description: 'KEI-PERSONA for {{char}}', position: 0 }; });
+    await settings();
+    const chip = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-saved [data-act="savedp"]')].map((x) => x.textContent.trim()));
+    await page.locator('.mst-sb-saved [data-act="savedp"]').first().click();
+    const added = await page.evaluate(() => ({ names: [...document.querySelectorAll('.mst-sb-person input')].map((x) => x.value), left: [...document.querySelectorAll('.mst-sb-saved [data-act="savedp"]')].map((x) => x.textContent.trim()) }));
+    check('saved person goes in with one tap', chip.join() === 'Gojo' && added.names[1] === 'Gojo' && !added.left.length, JSON.stringify([chip, added]));
+    await page.locator('.mst-sb-person [data-act="delp"]').nth(0).click();
+    await type('char', 'CHAR-TEXT');
+    await type('chat', 'CHAT-TEXT');
+    await openDesc(0);
+    const sc = await page.evaluate(() => ({ now: document.querySelector('[data-d="scope"]').value, opts: [...document.querySelectorAll('[data-d="scope"] option')].map((x) => x.textContent), text: document.querySelector('[data-d="text"]').value }));
+    await page.selectOption('[data-d="scope"]', 'all');
+    await sleep(500);
+    const sa = await page.evaluate(() => { const b = document.querySelector('.mst-sb-desc'); return { text: b.querySelector('[data-d="text"]').value, note: b.querySelector('.mst-sb-scope span').textContent, over: b.scrollWidth - b.clientWidth }; });
+    await shot('scope');
+    check('each place keeps its own text', sc.now === 'chat' && sc.text === 'CHAT-TEXT' && sc.opts.every((x) => /저장됨/.test(x)) && /TYPED/.test(sa.text) && /이 채팅방만/.test(sa.note) && sa.over <= 1, JSON.stringify([sc, sa]));
+    await page.locator('.popup:visible .popup-button-cancel').last().click();
+    await sleep(400);
+    await ok();
+    t = await make();
+    const u1 = t.user;
+    const forget = async () => { await settings(); await openDesc(0); await page.locator('[data-d="forget"]').click(); await sleep(400); await ok(); await page.locator('.popup:visible .popup-button-cancel').last().click(); await sleep(400); await ok(); };
+    await forget();
+    const u2 = (await make()).user;
+    await forget();
+    const u3 = (await make()).user;
+    check('chat, then character, then everywhere', /\[Gojo 설정\]\nCHAT-TEXT/.test(u1) && /\[Gojo 설정\]\nCHAR-TEXT/.test(u2) && /\[Gojo 설정\]\nTYPED/.test(u3), '');
+    await settings();
+    await openDesc(0);
+    await page.selectOption('[data-d="kind"]', 'persona');
+    await page.selectOption('[data-d="persona"]', 't-kei.png');
+    await shot('persona');
+    await ok();
+    check('row says persona', (await labels())[0] === '페르소나', (await labels()).join());
+    await ok();
+    check('persona text sent', /\[Gojo 설정\]\nKEI-PERSONA for (?!\{\{)\S/.test((await make()).user), '');
+    const moved = await page.evaluate(async (B) => { const m = await import(`${B}/modules/status-board/people-desc.js`); const d = { charDescs: { 'a.png': { x: { name: 'X', kind: 'text', text: 'T' } } } }; m.renamed(d, 'a.png', 'b.png'); return JSON.stringify(d); }, BASE);
+    check('descriptions follow a renamed character', moved === '{"charDescs":{"b.png":{"x":{"name":"X","kind":"text","text":"T"}}}}', moved);
+    // the looks below are checked with two people
+    await page.evaluate(() => { SillyTavern.getContext().chatMetadata.mst_status_people = ['{{char}}', 'Gojo']; });
+    await make();
+    await page.evaluate(() => { const c = SillyTavern.getContext(); const p = c.powerUserSettings; delete p.personas['t-kei.png']; delete p.persona_descriptions['t-kei.png']; delete c.chatMetadata.mst_status_people; c.extensionSettings.MyStTheme.modules['status-board'].data.descs = { gojo: { name: 'Gojo', kind: 'text', entries: [], text: 'TYPED about {{user}}' } }; });
 
     // own template: the example fills both boxes, the preview shows it, a name tag goes in at the cursor
     await settings();

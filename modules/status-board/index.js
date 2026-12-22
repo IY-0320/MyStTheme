@@ -144,7 +144,7 @@ async function make(id) {
         const d = D();
         const lang = statusLang();
         const who = people();
-        const descs = await PD.collect(d, who, !!o.charDesc, s.ctx.log);
+        const descs = await PD.collect(d, who, s.ctx.log);
         if (!s) return;
         if (ctrl.signal.aborted || st().getCurrentChatId?.() !== chatId || st().chat?.[id] !== m) { dropJob(id, job); return; }
         const prev = R.previousStatus(c.chat, id);
@@ -758,7 +758,8 @@ async function openSettings() {
             <p class="mst-sb-note">다음에 만드는 상태창부터 바뀌어요. 따라가기는 Interpres를 쓰면 모델어를 따라요.</p>`)}
         ${chatOpen ? sec('fa-user-group', '누구 상태', '이 채팅방에서만 써요. 여러 명이면 이름 탭이 생겨요. {{char}}는 캐릭터 카드 이름이에요.', `
             <div class="mst-sb-list mst-sb-people">${peopleRaw().map(personRow).join('')}</div>
-            <button type="button" class="mst-sb-add" data-act="addp"><i class="fa-solid fa-plus"></i> 사람 넣기</button>`)
+            <button type="button" class="mst-sb-add" data-act="addp"><i class="fa-solid fa-plus"></i> 사람 넣기</button>
+            <div class="mst-sb-l mst-sb-saved" hidden><span>저장해 둔 사람</span><div class="mst-sb-chips"></div></div>`)
         : sec('fa-user-group', '누구 상태', '채팅을 열면 그 채팅방에서 누구 상태를 적을지 정할 수 있어요.', '')}
         ${sec('fa-list-ul', '항목', '위에서부터 순서대로 나와요. 속마음은 아래 분홍 칸에 들어가요.', `
             <div class="mst-sb-list mst-sb-items">${d.items.map(itemRow).join('')}</div>
@@ -832,10 +833,20 @@ async function openSettings() {
     // the 설명 button of each person says what is chosen for the name in its row now
     const nameIn = (row) => c.substituteParams(row.querySelector('input').value).trim();
     const descLabels = () => box.querySelectorAll('.mst-sb-person').forEach((row) => {
-        row.querySelector('[data-act="descp"] span').textContent = PD.label(PD.choiceOf(d, nameIn(row), !!s?.ctx.options.charDesc));
+        row.querySelector('[data-act="descp"] span').textContent = PD.label(PD.choiceOf(d, nameIn(row)));
     });
-    descLabels();
-    box.addEventListener('input', (e) => { if (e.target.closest('.mst-sb-person')) { descLabels(); coverRows(); } });
+    // people saved before (설명) who are not in the list: one tap puts them in
+    const savedChips = () => {
+        const el = box.querySelector('.mst-sb-saved');
+        if (!el) return;
+        const here = new Set([...box.querySelectorAll('.mst-sb-person')].map((row) => nameIn(row).toLowerCase()));
+        const list = PD.savedPeople(d).filter((x) => !here.has(x.key));
+        el.hidden = !list.length;
+        el.querySelector('.mst-sb-chips').innerHTML = list.map((x) => `<button type="button" class="mst-sb-chip" data-act="savedp" data-name="${esc(x.name)}"><i class="fa-solid fa-plus"></i> ${esc(x.name)}</button>`).join('');
+    };
+    const peopleChanged = () => { descLabels(); savedChips(); };
+    peopleChanged();
+    box.addEventListener('input', (e) => { if (e.target.closest('.mst-sb-person')) { peopleChanged(); coverRows(); } });
     box.querySelector('[data-f="lang"]').addEventListener('change', (e) => { box.querySelector('[data-f="langText"]').hidden = e.target.value !== 'custom'; });
     box.addEventListener('click', async (e) => {
         const b = e.target.closest('button[data-act]');
@@ -843,7 +854,8 @@ async function openSettings() {
         if (b.dataset.act === 'descp') {
             const name = nameIn(b.closest('.mst-sb-person'));
             if (!name) { toastr.info('이름을 먼저 적어 주세요.', '상태창'); return; }
-            if (s && await PD.openDialog({ data: d, name, charDesc: !!s.ctx.options.charDesc, save: () => s?.ctx.saveData() })) descLabels();
+            if (s) await PD.openDialog({ data: d, name, save: (scope) => (scope === 'chat' ? st().saveMetadata?.() : s?.ctx.saveData()) });
+            peopleChanged();
             return;
         }
         if (b.dataset.act === 'covercard') {
@@ -868,11 +880,13 @@ async function openSettings() {
         }
         const wrap = box.querySelector('.mst-sb-items');
         if (b.dataset.act === 'add') wrap.insertAdjacentHTML('beforeend', itemRow({ label: '', desc: '', kind: 'row' }));
-        else if (b.dataset.act === 'addp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow('')), descLabels();
+        else if (b.dataset.act === 'addp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow(''));
+        else if (b.dataset.act === 'savedp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow(b.dataset.name));
         else if (b.dataset.act === 'delp') b.closest('.mst-sb-person').remove();
         else if (b.dataset.act === 'upp') { const row = b.closest('.mst-sb-person'); if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); }
         else if (b.dataset.act === 'del') b.closest('.mst-sb-item').remove();
         else if (b.dataset.act === 'up') { const row = b.closest('.mst-sb-item'); if (row.previousElementSibling) wrap.insertBefore(row, row.previousElementSibling); }
+        peopleChanged();
         coverRows();
     });
     box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; preview(); coverRows(); });
@@ -952,6 +966,7 @@ export async function enable(ctx) {
         if (ev) ctx.on(ev, () => repaintAll());
     }
     if (t.SETTINGS_UPDATED) ctx.on(t.SETTINGS_UPDATED, wearSoon);
+    if (t.CHARACTER_RENAMED) ctx.on(t.CHARACTER_RENAMED, (from, to) => { if (s && PD.renamed(D(), from, to)) s.ctx.saveData(); });
     ctx.on(t.CHAT_CHANGED, () => {
         wearSoon();
         if (!s) return;
