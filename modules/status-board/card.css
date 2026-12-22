@@ -147,45 +147,57 @@
 
 .err { color: #ffb4a8; }
 
-.tools { position: relative; display: flex; justify-content: flex-end; gap: 4px; margin: 8px -2px -22px 0; z-index: 4; }
+/* the button row: one narrow strip pressed into the foil, its keys divided by tear perforations */
+.tools {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    margin: 11px auto -7px;
+    padding: 0 3px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgba(92,95,108,.30), rgba(120,123,136,.12) 45%, rgba(255,255,255,.28));
+    box-shadow:
+        inset 0 1px 2px rgba(48,50,62,.5),
+        inset 0 0 0 .5px rgba(80,83,96,.35),
+        0 1px 0 rgba(255,255,255,.9);
+}
 .tools button {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    min-width: 30px;
-    height: 28px;
-    padding: 0 9px 0 8px;
-    border: 1px solid #8d919c;
-    border-radius: 3px;
-    /* a small foil button: same brushed silver as the bag, slightly raised */
-    background:
-        linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 45%),
-        linear-gradient(100deg, #f4f5f8 0%, #c9ccd4 28%, #eef0f4 52%, #b7bbc5 78%, #e9ebf0 100%);
-    box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.95),
-        inset 0 -1px 0 rgba(90,94,106,.35),
-        0 1px 0 rgba(255,255,255,.7),
-        0 2px 3px rgba(40,42,52,.25);
-    color: #3c3f4a;
-    text-shadow: 0 1px 0 rgba(255,255,255,.85);
-    font: 12px/1 "MST Galmuri", ui-monospace, monospace;
+    gap: 4px;
+    height: 24px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: #41444f;
+    text-shadow: 0 1px 0 rgba(255,255,255,.75);
+    font: 11px/1 "MST Galmuri", ui-monospace, monospace;
     white-space: nowrap;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
-/* four buttons (원문 · 재번역 · 다시 · 고치기) in a card on a phone: tighter, then without icons */
+.tools button + button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    border-left: 1px dashed rgba(62,65,78,.5);
+    box-shadow: 1px 0 0 rgba(255,255,255,.35);
+}
+/* a finger-sized area without making the strip taller */
+.tools button::after { content: ""; position: absolute; inset: -8px 0 -12px; }
+.tools .ti { width: 12px; height: 12px; flex: none; opacity: .85; filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)); }
+.tools button:active { color: #16181f; background: rgba(52,55,68,.16); }
+.tools button:focus-visible { outline: 1px dashed #41444f; outline-offset: -3px; }
 .bag { container-type: inline-size; }
-@container (max-width: 330px) {
-    .tools { gap: 3px; margin-left: -4px; }
-    .tools button { gap: 3px; padding: 0 6px 0 5px; }
-}
 @container (max-width: 262px) {
-    .tools button:nth-last-child(n+4) .ti, .tools button:nth-last-child(n+4) ~ button .ti { display: none; }
-}
-.tools .ti { width: 14px; height: 14px; flex: none; filter: drop-shadow(0 1px 0 rgba(255,255,255,.8)); }
-.tools button:active {
-    background: linear-gradient(100deg, #c3c7cf 0%, #dfe1e6 50%, #babec8 100%);
-    box-shadow: inset 0 1px 3px rgba(40,42,52,.45), 0 1px 0 rgba(255,255,255,.7);
-    transform: translateY(1px);
+    .tools button { padding: 0 6px; }
+    .tools .ti { display: none; }
 }
 
 .folded .rows, .folded .line, .folded .mind, .folded .bar { display: none; }

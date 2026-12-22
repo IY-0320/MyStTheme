@@ -114,7 +114,7 @@ async function runCase(browser, { name, context }) {
         const t = await lastTask(SB_PORT);
         return { sys: t.messages.find((m) => m.role === 'system').content, user: t.messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n') };
     };
-    const labels = () => page.evaluate(() => [...document.querySelectorAll('.mst-sb-person [data-act="descp"]')].map((x) => x.textContent));
+    const labels = () => page.evaluate(() => [...document.querySelectorAll('.mst-sb-person [data-act="descp"]')].map((x) => x.textContent.trim()));
 
     let t = await make();
     check('nothing extra is sent by default', !/설정\]/.test(t.user) && /이야기와 같은 언어/.test(t.sys), '');
@@ -123,7 +123,7 @@ async function runCase(browser, { name, context }) {
     await settings();
     await page.evaluate(() => document.querySelector('.mst-sb-set [data-act="addp"]').click());
     await page.locator('.mst-sb-person input').nth(1).fill('Gojo');
-    check('both rows start with no description', (await labels()).join() === '설명: 없음,설명: 없음', (await labels()).join());
+    check('both rows start with no description', (await labels()).join() === '설명 없음,설명 없음', (await labels()).join());
     await page.locator('.mst-sb-person [data-act="descp"]').nth(1).click();
     await page.waitForSelector('.mst-sb-desc');
     await page.selectOption('[data-d="kind"]', 'wi');
@@ -142,7 +142,7 @@ async function runCase(browser, { name, context }) {
     check('chosen entries and length shown, dialog fits', dlg.chips === 2 && /약 \d+토큰/.test(dlg.size) && dlg.fits && dlg.over <= 1, JSON.stringify(dlg));
     await shot('desc');
     await ok();
-    check('row says what is linked', (await labels())[1] === '설명: 월드인포 2', (await labels()).join());
+    check('row says what is linked', (await labels())[1] === '월드인포 2', (await labels()).join());
 
     // {{char}}: the card
     await page.locator('.mst-sb-person [data-act="descp"]').nth(0).click();
@@ -151,6 +151,11 @@ async function runCase(browser, { name, context }) {
     await ok();
     await page.selectOption('[data-f="lang"]', 'ja');
     await shot('settings');
+    const rows = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-person')].map((r) => { const t = [...r.children].map((x) => { const b = x.getBoundingClientRect(); return b.top + b.height / 2; }); return Math.round(Math.max(...t) - Math.min(...t)); }));
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-person')].some((r) => r.scrollWidth > r.clientWidth + 1 || [...r.querySelectorAll('.mst-sb-chip span')].some((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth)));
+    check('each person stays on one line, nothing cut', rows.every((d) => d <= 4) && !cut, `${rows.join()} ${cut}`);
+    await page.evaluate(() => document.querySelector('.mst-sb-items').scrollIntoView({ block: 'center' }));
+    await shot('settings2');
     await ok();
     t = await make();
     const card = await page.evaluate(() => { const c = SillyTavern.getContext(); return c.substituteParams(c.characters[c.characterId].description).replace(/<[^>]+>/g, '').trim().slice(0, 40); });
@@ -180,9 +185,25 @@ async function runCase(browser, { name, context }) {
     await page.evaluate(() => { delete SillyTavern.getContext().chatMetadata.mst_status_people; });
     await settings();
     await page.locator('.mst-sb-person input').nth(0).fill('gojo');
-    check('same name in another room finds its text', (await labels())[0] === '설명: 직접', (await labels()).join());
+    check('same name in another room finds its text', (await labels())[0] === '직접 씀', (await labels()).join());
     await page.locator('.popup:visible .popup-button-cancel').last().click();
     await sleep(400);
+
+    // own template: the example fills both boxes, the preview shows it, a name tag goes in at the cursor
+    await settings();
+    await page.selectOption('[data-f="mode"]', 'custom');
+    await page.locator('[data-act="example"]').click();
+    await sleep(500);
+    await page.locator('[data-var="장소"]').click();
+    await sleep(500);
+    const tp = await page.evaluate(() => { const b = document.querySelector('.mst-sb-set'); return { html: b.querySelector('[data-f="html"]').value, pv: b.querySelector('.mst-sb-preview').shadowRoot?.textContent || '', over: b.scrollWidth - b.clientWidth }; });
+    check('example, name tag and preview work', /{{속마음}}/.test(tp.html) && (tp.html.match(/{{장소}}/g) || []).length === 2 && /낡은 역/.test(tp.pv) && tp.over <= 1, JSON.stringify(tp).slice(-160));
+    await page.evaluate(() => document.querySelector('.mst-sb-custom').scrollIntoView({ block: 'start' }));
+    await shot('template');
+    await ok();
+    const own = await page.evaluate(() => document.querySelector('#chat > .mes.last_mes .mst-sb-slot').shadowRoot.querySelector('.card')?.textContent || '');
+    check('own template is drawn on the reply', /낡은 역/.test(own), own.slice(0, 60));
+    await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.template.mode = 'g1'; });
 
     // the roleplay prompt has none of it
     await send(page, 'And then?');

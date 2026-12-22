@@ -21,6 +21,7 @@ const PX = {
 const TOOL = {
     globe: 'M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5zM7 2h2v12H7zM2 7h12v2H2zM3 4h10v1H3zM3 11h10v1H3z',
     again: 'M5 2h5v2H5zM3 4h2v2H3zM2 6h2v4H2zM3 10h2v2H3zM5 12h6v2H5zM11 10h2v2h-2zM12 8h2v2h-2zM10 1h2v1h1v1h1v1h1v1h-3v2h-2z',
+    retr: 'M2 4h10v2H2zM9 2h2v2H9zM9 6h2v2H9zM12 4h2v2h-2zM4 11h10v2H4zM5 9h2v2H5zM5 13h2v2H5zM2 11h2v2H2z',
     edit: 'M11 1h2v1h1v1h1v2h-1v1h-1V5h-1V4h-1V3h-1V2h1zM9 4h2v1h1v2h-1v1h-1v1H9v1H8v1H7v1H6v1H5v-1H4v-2h1V9h1V8h1V7h1V6h1zM2 12h2v1h1v1H2zM1 14h2v1H1z',
 };
 const toolIcon = (key) => `<svg class="ti" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${TOOL[key]}"/></svg>`;
@@ -64,7 +65,7 @@ function tabs(view, cls) {
 
 /** Translate again: only while the translation is shown. */
 function retrButton(view) {
-    return view.showTr && view.status?.tr ? `<button type="button" data-sb="retr" aria-label="번역 다시 하기">${toolIcon('again')}<span>재번역</span></button>` : '';
+    return view.showTr && view.status?.tr ? `<button type="button" data-sb="retr" aria-label="번역 다시 하기">${toolIcon('retr')}<span>재번역</span></button>` : '';
 }
 
 /** Translate / original button: shown when a translation exists or can be made. */
@@ -132,6 +133,32 @@ function custom(view) {
 }
 
 const CUSTOM_BASE = ':host{all:initial;display:block}.sb-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;font:12px/1.4 sans-serif}.sb-tabs button{font:inherit;padding:2px 10px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer}.sb-tabs button.on{background:#333;color:#fff}.sb-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;font:11px/1.4 sans-serif;color:#777}.sb-tools button{font:inherit;padding:2px 8px;border-radius:10px;border:1px solid #aaa;background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.sb-tools .ti{width:12px;height:12px}';
+
+/** A small working template to start from, with every item the user has. */
+export function exampleTemplate(items) {
+    const rows = items.filter((it) => it.kind !== 'thought').map((it) => `  <p><b>${esc(it.label)}</b><span>{{${it.label}}}</span></p>`);
+    const minds = items.filter((it) => it.kind === 'thought').map((it) => `  <blockquote>{{${it.label}}}</blockquote>`);
+    return {
+        html: ['<div class="card">', '  <h4>{{이름}} {{날씨}}</h4>', ...rows, ...minds, '</div>'].join('\n'),
+        css: `.card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fffaf3;
+  color: #4a4350;
+  font: 13px/1.6 sans-serif;
+}
+h4 { margin: 0 0 8px; font-size: 15px; }
+h4 svg { width: 16px; height: 16px; vertical-align: -2px; color: #e9a23b; }
+p { display: flex; gap: 10px; margin: 4px 0; }
+p b { flex: 0 0 58px; color: #b08a9c; }
+blockquote {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid #f0b7c8;
+  background: #fdeef3;
+}`,
+    };
+}
 
 /** Draw into host. view = { state: 'done'|'busy'|'translating'|'error', status, showTr, canTr, items, weatherOn, folded, error, template, cssText } */
 export function draw(host, view) {

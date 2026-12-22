@@ -14,7 +14,7 @@
 import * as R from './request.js';
 import * as SB from './scenebook.js';
 import * as PD from './people-desc.js';
-import { draw, addFont } from './card.js';
+import { draw, addFont, exampleTemplate } from './card.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
@@ -663,40 +663,70 @@ async function openSettings() {
     const box = document.createElement('div');
     box.className = 'mst-sb-set';
     const chatOpen = c.getCurrentChatId?.() || '';
-    const personRow = (name) => `<div class="mst-sb-person"><input type="text" class="text_pole" value="${esc(name)}" placeholder="이름 또는 {{char}}">
-        <button type="button" class="menu_button" data-act="descp" title="이 사람 설명"></button>
-        <button type="button" class="menu_button" data-act="upp" title="위로">↑</button><button type="button" class="menu_button" data-act="delp" title="빼기">✕</button></div>`;
-    const itemRow = (it) => `<div class="mst-sb-item"><input type="text" class="text_pole" data-k="label" value="${esc(it.label)}" placeholder="항목 이름">
-        <input type="text" class="text_pole" data-k="desc" value="${esc(it.desc)}" placeholder="AI에게 주는 설명">
-        <select class="text_pole" data-k="kind"><option value="row"${it.kind !== 'thought' ? ' selected' : ''}>한 줄 칸</option><option value="thought"${it.kind === 'thought' ? ' selected' : ''}>속마음 칸</option></select>
-        <button type="button" class="menu_button" data-act="up" title="위로">↑</button><button type="button" class="menu_button" data-act="del" title="빼기">✕</button></div>`;
+    const icon = (act, fa, title) => `<button type="button" class="mst-sb-ic" data-act="${act}" title="${title}" aria-label="${title}"><i class="fa-solid ${fa}"></i></button>`;
+    const personRow = (name) => `<div class="mst-sb-row mst-sb-person"><input type="text" class="mst-sb-name-in" value="${esc(name)}" placeholder="이름 또는 {{char}}">
+        <button type="button" class="mst-sb-chip" data-act="descp" title="이 사람 설명"><i class="fa-solid fa-address-card"></i><span></span></button>
+        ${icon('upp', 'fa-arrow-up', '위로')}${icon('delp', 'fa-xmark', '빼기')}</div>`;
+    const itemRow = (it) => `<div class="mst-sb-row mst-sb-item"><input type="text" class="mst-sb-name-in" data-k="label" value="${esc(it.label)}" placeholder="항목 이름">
+        <select data-k="kind" aria-label="칸 모양"><option value="row"${it.kind !== 'thought' ? ' selected' : ''}>한 줄</option><option value="thought"${it.kind === 'thought' ? ' selected' : ''}>속마음</option></select>
+        ${icon('up', 'fa-arrow-up', '위로')}${icon('del', 'fa-xmark', '빼기')}
+        <textarea rows="1" data-k="desc" placeholder="AI에게 주는 설명">${esc(it.desc)}</textarea></div>`;
+    const sec = (fa, title, hint, body) => `<section class="mst-sb-sec"><h4><i class="fa-solid ${fa}"></i>${title}</h4>${hint ? `<p class="mst-sb-note">${hint}</p>` : ''}${body}</section>`;
+    const vars = [...items().map((it) => it.label), '이름', '날씨', '날씨말'];
     box.innerHTML = `<h3>상태창 설정</h3>
-        <label class="mst-sb-l">연결 프로필 (상태창만 이걸로 보내요)
-            <select class="text_pole" data-f="profile"><option value="">지금 연결 (프로필 안 씀)</option>${profs.map((p) => `<option value="${esc(p.id)}"${p.id === d.profile ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
-        ${profs.length ? '' : '<div class="mst-sb-note">연결 프로필이 없어요. 실리태번 연결 설정의 연결 프로필에서 상태창용 프로필을 만들어 주세요.</div>'}
-        ${chatOpen ? `<div class="mst-sb-l">누구 상태 (이 채팅방만, 여러 명이면 이름 탭이 생겨요. {{char}}는 캐릭터 카드 이름. '설명'에서 그 사람 설명을 같이 보낼 수 있어요)</div>
-        <div class="mst-sb-people">${peopleRaw().map(personRow).join('')}</div>
-        <button type="button" class="menu_button" data-act="addp">+ 사람 넣기</button>` : '<div class="mst-sb-note">채팅을 열면 그 채팅방에서 누구 상태를 적을지 정할 수 있어요.</div>'}
-        <label class="mst-sb-l">상태창 언어 (다음에 만드는 상태창부터)
-            <select class="text_pole" data-f="lang"><option value="">채팅 언어 따라가기 (Interpres를 쓰면 모델어)</option>${R.STATUS_LANGS.map(([code, t]) => `<option value="${code}"${code === d.lang ? ' selected' : ''}>${t}</option>`).join('')}<option value="custom"${d.lang === 'custom' ? ' selected' : ''}>직접 입력</option></select></label>
-        <input type="text" class="text_pole" data-f="langText" value="${esc(d.langText)}" placeholder="언어 이름 (예: Français)"${d.lang === 'custom' ? '' : ' hidden'}>
-        <div class="mst-sb-l">항목 (위에서부터 순서대로, '속마음 칸'은 아래 분홍 칸에 나와요)</div>
-        <div class="mst-sb-items">${d.items.map(itemRow).join('')}</div>
-        <button type="button" class="menu_button" data-act="add">+ 항목 넣기</button>
-        <label class="checkbox_label"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}> 첫 칸 끝에 날씨 아이콘</label>
-        <label class="mst-sb-l">AI에게 더 할 말 (적지 않아도 돼요)
-            <textarea class="text_pole" rows="2" data-f="extra">${esc(d.extra)}</textarea></label>
-        <label class="mst-sb-l">모양
-            <select class="text_pole" data-f="mode"><option value="g1"${d.template.mode !== 'custom' ? ' selected' : ''}>기본 (은박 봉지 + 터미널 화면)</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select></label>
-        <div class="mst-sb-custom"${d.template.mode === 'custom' ? '' : ' hidden'}>
-            <div class="mst-sb-note">틀 안에 {{항목 이름}}을 쓰면 그 값이 들어가요. {{날씨}}는 날씨 아이콘, {{날씨말}}은 날씨 낱말. 스크립트는 실행되지 않아요.</div>
-            <textarea class="text_pole" rows="6" data-f="html" placeholder="HTML">${esc(d.template.html)}</textarea>
-            <textarea class="text_pole" rows="6" data-f="css" placeholder="CSS">${esc(d.template.css)}</textarea>
-        </div>`;
+        ${sec('fa-plug', '요청', '', `
+            <label class="mst-sb-l"><span>연결 프로필</span>
+                <select class="text_pole" data-f="profile"><option value="">지금 연결 (프로필 안 씀)</option>${profs.map((p) => `<option value="${esc(p.id)}"${p.id === d.profile ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+            ${profs.length ? '' : '<p class="mst-sb-note">연결 프로필이 없어요. 실리태번 연결 설정에서 상태창용 프로필을 만들어 주세요.</p>'}
+            <label class="mst-sb-l"><span>언어</span>
+                <select class="text_pole" data-f="lang"><option value="">채팅 언어 따라가기</option>${R.STATUS_LANGS.map(([code, t]) => `<option value="${code}"${code === d.lang ? ' selected' : ''}>${t}</option>`).join('')}<option value="custom"${d.lang === 'custom' ? ' selected' : ''}>직접 입력</option></select></label>
+            <input type="text" class="text_pole" data-f="langText" value="${esc(d.langText)}" placeholder="언어 이름 (예: Français)"${d.lang === 'custom' ? '' : ' hidden'}>
+            <p class="mst-sb-note">다음에 만드는 상태창부터 바뀌어요. 따라가기는 Interpres를 쓰면 모델어를 따라요.</p>`)}
+        ${chatOpen ? sec('fa-user-group', '누구 상태', '이 채팅방에서만 써요. 여러 명이면 이름 탭이 생겨요. {{char}}는 캐릭터 카드 이름이에요.', `
+            <div class="mst-sb-list mst-sb-people">${peopleRaw().map(personRow).join('')}</div>
+            <button type="button" class="mst-sb-add" data-act="addp"><i class="fa-solid fa-plus"></i> 사람 넣기</button>`)
+        : sec('fa-user-group', '누구 상태', '채팅을 열면 그 채팅방에서 누구 상태를 적을지 정할 수 있어요.', '')}
+        ${sec('fa-list-ul', '항목', '위에서부터 순서대로 나와요. 속마음은 아래 분홍 칸에 들어가요.', `
+            <div class="mst-sb-list mst-sb-items">${d.items.map(itemRow).join('')}</div>
+            <button type="button" class="mst-sb-add" data-act="add"><i class="fa-solid fa-plus"></i> 항목 넣기</button>
+            <label class="mst-sb-l"><span>AI에게 더 할 말</span>
+                <textarea class="text_pole" rows="2" data-f="extra" placeholder="적지 않아도 돼요">${esc(d.extra)}</textarea></label>`)}
+        ${sec('fa-palette', '모양', '', `
+            <select class="text_pole" data-f="mode" aria-label="모양"><option value="g1"${d.template.mode !== 'custom' ? ' selected' : ''}>기본 (은박 봉지 + 터미널 화면)</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
+            <label class="checkbox_label mst-sb-check"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}><span>첫 칸 끝에 날씨 아이콘</span></label>
+            <div class="mst-sb-custom"${d.template.mode === 'custom' ? '' : ' hidden'}>
+                <p class="mst-sb-note">HTML에 아래 이름표를 넣으면 그 자리에 값이 나와요. 누르면 커서 자리에 들어가요.</p>
+                <div class="mst-sb-chips">${vars.map((v) => `<button type="button" class="mst-sb-chip" data-var="${esc(v)}">{{${esc(v)}}}</button>`).join('')}</div>
+                <textarea class="text_pole mst-sb-code" rows="7" data-f="html" placeholder="HTML" spellcheck="false">${esc(d.template.html)}</textarea>
+                <textarea class="text_pole mst-sb-code" rows="7" data-f="css" placeholder="CSS" spellcheck="false">${esc(d.template.css)}</textarea>
+                <button type="button" class="mst-sb-add" data-act="example"><i class="fa-solid fa-wand-magic-sparkles"></i> 예시 넣기</button>
+                <div class="mst-sb-l"><span>미리보기</span><div class="mst-sb-preview"></div></div>
+            </div>`)}`;
+    // the user's template drawn with the newest status of this chat, or sample values
+    const field = (k) => box.querySelector(`[data-f="${k}"]`);
+    let previewTimer = 0;
+    const preview = () => {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(() => {
+            if (field('mode').value !== 'custom') return;
+            const sample = { persons: [{ name: st().name2 || '이름', values: Object.fromEntries(items().map((it) => [it.label, it.kind === 'thought' ? '비가 그치면 같이 걸을 수 있을까.' : `${it.label} 내용`])) }], weather: '비', weatherKey: 'rain' };
+            draw(box.querySelector('.mst-sb-preview'), { state: 'done', status: R.previousStatus(st().chat || [], st().chat?.length || 0) || sample, items: items(), showTr: false, canTr: false, sel: 0, template: { mode: 'custom', html: field('html').value.trim() || '<p style="font:13px sans-serif;color:#888">HTML을 적으면 여기에 보여요.</p>', css: field('css').value }, cssText: s?.css || '' });
+        }, 200);
+    };
+    field('html').addEventListener('input', preview);
+    field('css').addEventListener('input', preview);
+    box.querySelector('.mst-sb-custom .mst-sb-chips').addEventListener('click', (e) => {
+        const v = e.target.closest('[data-var]')?.dataset.var;
+        if (!v) return;
+        const t = field('html');
+        t.setRangeText(`{{${v}}}`, t.selectionStart, t.selectionEnd, 'end');
+        preview();
+    });
+    preview();
     // the 설명 button of each person says what is chosen for the name in its row now
     const nameIn = (row) => c.substituteParams(row.querySelector('input').value).trim();
     const descLabels = () => box.querySelectorAll('.mst-sb-person').forEach((row) => {
-        row.querySelector('[data-act="descp"]').textContent = PD.label(PD.choiceOf(d, nameIn(row), !!s?.ctx.options.charDesc));
+        row.querySelector('[data-act="descp"] span').textContent = PD.label(PD.choiceOf(d, nameIn(row), !!s?.ctx.options.charDesc));
     });
     descLabels();
     box.addEventListener('input', (e) => { if (e.target.closest('.mst-sb-person')) descLabels(); });
@@ -710,6 +740,15 @@ async function openSettings() {
             if (s && await PD.openDialog({ data: d, name, charDesc: !!s.ctx.options.charDesc, save: () => s?.ctx.saveData() })) descLabels();
             return;
         }
+        if (b.dataset.act === 'example') {
+            const has = field('html').value.trim() || field('css').value.trim();
+            if (has && !await c.callGenericPopup('지금 적은 HTML과 CSS를 예시로 바꿀까요?', c.POPUP_TYPE.CONFIRM, '', { okButton: '바꾸기', cancelButton: '취소' })) return;
+            const ex = exampleTemplate(items());
+            field('html').value = ex.html;
+            field('css').value = ex.css;
+            preview();
+            return;
+        }
         const wrap = box.querySelector('.mst-sb-items');
         if (b.dataset.act === 'add') wrap.insertAdjacentHTML('beforeend', itemRow({ label: '', desc: '', kind: 'row' }));
         else if (b.dataset.act === 'addp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow('')), descLabels();
@@ -718,8 +757,9 @@ async function openSettings() {
         else if (b.dataset.act === 'del') b.closest('.mst-sb-item').remove();
         else if (b.dataset.act === 'up') { const row = b.closest('.mst-sb-item'); if (row.previousElementSibling) wrap.insertBefore(row, row.previousElementSibling); }
     });
-    box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; });
+    box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; preview(); });
     const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: true, large: false, allowVerticalScrolling: true });
+    clearTimeout(previewTimer);
     if (!ok || !s) return;
     const dd = D();
     dd.profile = box.querySelector('[data-f="profile"]').value;
@@ -734,7 +774,7 @@ async function openSettings() {
     }
     const list = [...box.querySelectorAll('.mst-sb-item')].map((row) => ({
         label: row.querySelector('[data-k="label"]').value.trim().replace(/[:：{}]/g, ''),
-        desc: row.querySelector('[data-k="desc"]').value.trim(),
+        desc: row.querySelector('[data-k="desc"]').value.replace(/\s*\n\s*/g, ' ').trim(),
         kind: row.querySelector('[data-k="kind"]').value === 'thought' ? 'thought' : 'row',
     })).filter((it) => it.label);
     dd.items = list.length ? list : structuredClone(DEFAULT_ITEMS);

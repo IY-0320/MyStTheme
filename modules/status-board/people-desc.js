@@ -26,10 +26,10 @@ export function choiceOf(data, name, charDesc) {
 
 /** Short words for the button next to a name. */
 export function label(choice) {
-    if (choice.kind === 'card') return '설명: 카드';
-    if (choice.kind === 'wi') return `설명: 월드인포 ${choice.entries.length}`;
-    if (choice.kind === 'text') return '설명: 직접';
-    return '설명: 없음';
+    if (choice.kind === 'card') return '카드';
+    if (choice.kind === 'wi') return `월드인포 ${choice.entries.length}`;
+    if (choice.kind === 'text') return '직접 씀';
+    return '설명 없음';
 }
 
 async function cardText(name) {
@@ -129,7 +129,7 @@ export async function openDialog({ data, name, charDesc, save }) {
         }, 250);
     };
     const chips = () => {
-        $('.mst-sb-chips').innerHTML = [...linked].map(([k, e]) => `<button type="button" class="menu_button" data-off="${esc(k)}" title="${esc(e.book)} · 빼기">${esc(e.name || `#${e.uid}`)} ✕</button>`).join('');
+        $('.mst-sb-chips').innerHTML = [...linked].map(([k, e]) => `<button type="button" class="mst-sb-chip" data-off="${esc(k)}" title="${esc(e.book)} · 빼기">${esc(e.name || `#${e.uid}`)} ✕</button>`).join('');
     };
     const list = () => {
         const q = $('[data-d="find"]').value.trim().toLowerCase();
