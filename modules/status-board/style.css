@@ -48,7 +48,20 @@
 .mst-sb-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .mst-sb-float.folded .mst-sb-body { display: none; }
 .mst-sb-float.folded { width: auto; }
-.mst-sb-empty { font-size: 12px; padding: 10px 12px; }
+.mst-sb-empty { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 8px 8px 8px 12px; pointer-events: auto; }
+.mst-sb-empty span { flex: 1; }
+.mst-sb-empty button {
+    flex: none;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.mst-sb-empty[hidden], .mst-sb-empty button[hidden], .mst-sb-float:is(.folded, .bare) .mst-sb-empty { display: none; }
 .mst-sb-card { display: block; --sb-m: 0; }
 
 /* ---- dialogs. Colours are mixed from the theme's own text colour, so they fit any theme. ---- */

@@ -180,15 +180,19 @@ function onStarted(type, _opts, dryRun) {
     if (!s || dryRun || type === 'quiet' || type === 'impersonate') return;
     s.ctrl?.abort(); // a new reply: the status being made is not wanted any more
     s.pending = { at: Date.now(), chat: st().getCurrentChatId?.() };
+    paintFloat();
 }
 
 function onEnded() {
     if (!s?.pending) return;
     const pending = s.pending;
     s.pending = null;
-    if (!s.ctx.options.auto) return;
+    if (!s.ctx.options.auto) { paintFloat(); return; }
+    s.soon = true; // about to be made: no "make now" button for this moment
     setTimeout(() => {
         if (!s) return;
+        s.soon = false;
+        queueMicrotask(paintFloat);
         const c = st();
         if (c.getCurrentChatId?.() !== pending.chat) return;
         const id = (c.chat?.length ?? 0) - 1;
@@ -201,7 +205,9 @@ function onEnded() {
 }
 
 function onStopped() {
-    if (s) s.pending = null;
+    if (!s) return;
+    s.pending = null;
+    paintFloat();
 }
 
 
@@ -478,7 +484,7 @@ function paint(mes) {
     const m = st().chat?.[id];
     if (isAi(m) && !s.views.has(id)) s.views.set(id, `${jobKey(id, m)}|${replyOriginal(m) ? 'o' : 't'}`);
     const view = isAi(m) ? viewFor(id) : null;
-    const show = view && (view.status || view.state !== 'done');
+    const show = view && s.ctx.options.place !== 'hide' && (view.status || view.state !== 'done');
     if (!show) { mes.querySelector('.mst-sb-slot')?.remove(); return; }
     const slot = slotFor(mes);
     if (!slot) return;
@@ -521,6 +527,16 @@ function newestId() {
     return -1;
 }
 
+/** The last AI reply, when it has no status and none is being made (the automatic one is off, or it is
+ *  older than the status board); else -1. */
+function missingId() {
+    if (s.pending || s.soon) return -1;
+    const chat = st().chat || [];
+    const id = chat.findLastIndex(isAi);
+    if (id < 0 || statusOf(chat[id])) return -1;
+    return s.jobs.get(id)?.key === jobKey(id, chat[id]) ? -1 : id;
+}
+
 // ------------------------------------------------------------ floating window
 
 function clampFloat(el) {
@@ -548,7 +564,8 @@ function paintFloat() {
             <button type="button" data-f="set" title="상태창 설정" aria-label="상태창 설정"><i class="fa-solid fa-gear"></i></button>
             <button type="button" data-f="fold" title="접기" aria-label="접기"><i class="fa-solid fa-minus"></i></button>
             <button type="button" data-f="close" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="mst-sb-body"><div class="mst-sb-card"></div><div class="mst-sb-empty">아직 상태창이 없어요. AI 답이 오면 만들어져요.</div></div>`;
+            <div class="mst-sb-body"><div class="mst-sb-card"></div></div>
+            <div class="mst-sb-empty"><span></span><button type="button" data-f="make">지금 만들기</button></div>`;
         el.querySelector('.mst-sb-head').addEventListener('pointerdown', dragStart);
         el.addEventListener('click', onFloatClick);
         document.body.appendChild(el);
@@ -560,7 +577,11 @@ function paintFloat() {
     const id = newestId();
     el.classList.toggle('bare', !!d.float.bare && !d.float.folded && id >= 0);
     const card = el.querySelector('.mst-sb-card');
-    el.querySelector('.mst-sb-empty').hidden = id >= 0;
+    const missing = missingId();
+    const note = el.querySelector('.mst-sb-empty');
+    note.hidden = id >= 0 && missing < 0;
+    note.querySelector('button').hidden = missing < 0;
+    note.querySelector('span').textContent = missing >= 0 ? '이 답에는 아직 상태창이 없어요.' : s.ctx.options.auto ? '아직 상태창이 없어요. AI 답이 오면 만들어져요.' : '아직 상태창이 없어요.';
     card.hidden = id < 0;
     if (id >= 0) {
         card.dataset.id = String(id);
@@ -617,6 +638,7 @@ function onFloatClick(e) {
     if (b.dataset.f === 'close') { d.float.open = false; s.ctx.saveData(); paintFloat(); }
     else if (b.dataset.f === 'fold') { d.float.folded = !d.float.folded; d.float.bare = false; s.ctx.saveData(); paintFloat(); }
     else if (b.dataset.f === 'set') openSettings();
+    else if (b.dataset.f === 'make') { const id = missingId(); if (id >= 0) make(id); else paintFloat(); }
 }
 
 // ------------------------------------------------------------ card buttons
@@ -940,6 +962,7 @@ export async function enable(ctx) {
         s.marks.clear();
         s.jobs.clear();
         s.pending = null;
+        s.soon = false;
         setTimeout(repaintAll, 0);
         markMissing();
     });

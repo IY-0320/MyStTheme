@@ -213,8 +213,14 @@ async function runCase(browser, { name, context }) {
     await page.waitForTimeout(500);
     const c4 = await card(page, s3.id);
     check('place above works', c4.has && !c4.below, '');
+    // hidden in the chat: the floating window still has it
+    await setOpt('place', 'hide');
+    await page.waitForTimeout(500);
+    const hid = await page.evaluate(() => ({ slots: document.querySelectorAll('.mst-sb-slot').length, win: !!document.querySelector('.mst-sb-float .mst-sb-card')?.shadowRoot?.querySelector('.rows') }));
+    check('place hide: only the floating window shows it', hid.slots === 0 && hid.win, JSON.stringify(hid));
     await setOpt('place', 'below');
     await page.waitForTimeout(400);
+    check('back in the chat after hide', (await card(page, s3.id)).has, '');
 
     // 4. card buttons: retry (again) and fold
     const before = (await lastStatus(page)).status.at;
@@ -360,6 +366,23 @@ async function runCase(browser, { name, context }) {
     });
     check('old one-person status still shows', !!oldShown, '');
     await page.evaluate(() => { delete SillyTavern.getContext().chatMetadata.mst_status_people; });
+
+    // automatic off: a new reply gets no status until "make now" is pressed
+    await setOpt('auto', false);
+    const note = () => page.evaluate(() => { const n = document.querySelector('.mst-sb-float .mst-sb-empty'); const b = n?.querySelector('button').getBoundingClientRect(); return { shown: !!n?.offsetWidth, btn: Math.round(b?.width || 0), h: Math.round(b?.height || 0) }; });
+    await page.evaluate(() => { const f = document.querySelector('.mst-sb-float'); if (f.classList.contains('folded')) f.querySelector('[data-f="fold"]').click(); });
+    const n0 = await note();
+    await send(page, 'One more?');
+    await page.waitForTimeout(1500);
+    const m1 = await lastStatus(page);
+    const n1 = await note();
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-make.png`) });
+    await page.locator('.mst-sb-float [data-f="make"]').click();
+    await page.waitForFunction(() => !!SillyTavern.getContext().chat.at(-1).extra?.mst_status, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const m2 = await lastStatus(page);
+    const n2 = await note();
+    check('make now button', !n0.shown && !m1.status && n1.shown && n1.btn > 60 && n1.h >= 32 && !!m2.status && !n2.shown, JSON.stringify([n0, !!m1.status, n1, !!m2.status, n2]));
 
     // 8. off → nothing left
     await setModules(page, {});

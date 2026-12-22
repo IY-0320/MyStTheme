@@ -624,7 +624,7 @@ export const MODULES = [
         devices: ALL_DEVICES,
         options: [
             { key: 'auto', type: 'bool', label: '답이 끝나면 자동으로 만들기', default: true },
-            { key: 'place', type: 'select', label: '답에 붙는 자리', default: 'below', choices: [{ value: 'below', label: '답 글 아래' }, { value: 'above', label: '답 글 위' }] },
+            { key: 'place', type: 'select', label: '답에 붙는 자리', default: 'below', choices: [{ value: 'below', label: '답 글 아래' }, { value: 'above', label: '답 글 위' }, { value: 'hide', label: '본문에 안 보이기' }] },
             { key: 'float', type: 'bool', label: '떠 있는 창에 최신 상태창 보이기', default: true },
             { key: 'history', type: 'number', label: 'AI에게 보여 줄 최근 메시지 수', default: 6, min: 1, max: 30, step: 1 },
             { key: 'charDesc', type: 'bool', label: '캐릭터 카드 설명을 기본으로 같이 보내기 (사람마다 바꾸기는 상태창 설정 → 누구 상태 → 설명)', default: false },
