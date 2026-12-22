@@ -27,6 +27,8 @@
 // Only the AI's own replies are stamped. Quiet (background) generations,
 // impersonation and dry runs are ignored. "Continue" keeps the first stamp.
 
+import { createChatSaver } from '../../core/chat-save.js';
+
 const KEY = 'preset_stamp';
 const TRANSLATION_KEY = 'preset_stamp_translation';
 const TABLE = 'preset_stamp_toggles';
@@ -51,7 +53,7 @@ export const ROWS = [
 
 const EFFORT = { auto: '자동', min: '최소', minimum: '최소', low: '낮음', medium: '보통', high: '높음', max: '최대', maximum: '최대' };
 
-/** @type {null | { ctx: any, pending: any, saveTimer: any, paintQueue: Set<Element>, paintRaf: number, panel: HTMLElement | null, panelId: number | null }} */
+/** @type {null | { ctx: any, pending: any, save: (message: object) => void, paintQueue: Set<Element>, paintRaf: number, panel: HTMLElement | null, panelId: number | null }} */
 let s = null;
 
 const st = () => SillyTavern.getContext();
@@ -155,12 +157,6 @@ function registerToggles(list) {
     return null;
 }
 
-function saveSoon() {
-    if (!s) return;
-    clearTimeout(s.saveTimer);
-    s.saveTimer = setTimeout(() => { try { st().saveChat?.(); } catch { /* next save will carry it */ } }, 800);
-}
-
 function swipeData(message) {
     const info = Array.isArray(message?.swipe_info) ? message.swipe_info[message.swipe_id ?? 0] : null;
     return info && typeof info === 'object' ? info : null;
@@ -201,7 +197,7 @@ function stampReply(id, type) {
     if (t === 'continue' && message.extra?.[KEY]) { s.pending = null; return true; }
     writeStamp(message, s.pending.stamp);
     s.pending = null;
-    saveSoon();
+    s.save(message);
     repaintAll();
     return true;
 }
@@ -250,7 +246,7 @@ function onTranslated(detail) {
         swipe.extra = swipe.extra || {};
         swipe.extra[TRANSLATION_KEY] = { ...record };
     }
-    saveSoon();
+    s.save(message);
 }
 
 // Interpres Custom sends no "translation done" signal. It writes the
@@ -600,7 +596,7 @@ function removeMarks() {
 // ---------------------------------------------------------------- module
 
 export async function enable(ctx) {
-    s = { ctx, pending: null, saveTimer: 0, paintQueue: new Set(), paintRaf: 0, panel: null, panelId: null };
+    s = { ctx, pending: null, save: createChatSaver(800), paintQueue: new Set(), paintRaf: 0, panel: null, panelId: null };
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStart);
     ctx.on(t.MESSAGE_RECEIVED, onReceived);
@@ -628,7 +624,6 @@ export async function enable(ctx) {
         closePanel();
         removeMarks();
         if (s?.paintRaf) cancelAnimationFrame(s.paintRaf);
-        clearTimeout(s?.saveTimer);
     });
     repaintAll();
 }

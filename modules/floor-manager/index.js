@@ -25,6 +25,7 @@ import { shoot } from './shot.js';
 import * as RW from './rewrite.js';
 import * as E from './edit.js';
 import * as RP from './replace.js';
+import { guardChatSaves, saveChatFor } from '../../core/chat-save.js';
 
 /** @type {null | any} */
 let s = null;
@@ -313,7 +314,7 @@ async function writeFloor(n, text) {
     await c.eventSource.emit(c.eventTypes.MESSAGE_EDITED, n);
     c.updateMessageBlock(n, m);
     await c.eventSource.emit(c.eventTypes.MESSAGE_UPDATED, n);
-    await c.saveChat();
+    await saveChatFor(m);
 }
 
 /** Write new text into the edited floor (checks first), keep the old text for one undo. */
@@ -974,6 +975,7 @@ function orbPointer(e) {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
+    guardChatSaves();
     s = {
         ctx, win: null, orb: null, ed: null, undo: null, focusNote: null, orbMoved: false, list: [], cache: new Map(), shooting: null, painted: null,
         ui: { tab: 'list', query: '', shown: L.PAGE, floor: null, phraseEdit: null, phraseQuery: '' },

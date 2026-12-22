@@ -13,6 +13,7 @@
 
 import * as R from './request.js';
 import { draw, addFont } from './card.js';
+import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
 const WAND_ID = 'mst_sb_wand';
@@ -95,15 +96,15 @@ function writeStatus(m, value) {
     }
 }
 
-function saveChatSoon() {
-    clearTimeout(s.saveTimer);
-    s.saveTimer = setTimeout(() => { try { st().saveChat?.(); } catch { /* next save carries it */ } }, 600);
-}
-
 // ------------------------------------------------------------ making a status
 
 /** Job key: the reply and its swipe, so a swipe made meanwhile does not get another's status. */
 const jobKey = (id, m) => `${id}:${m?.swipe_id ?? 0}`;
+
+/** End a job that was given up, unless a newer one for the same reply took its place. */
+function dropJob(id, job) {
+    if (s?.jobs.get(id) === job) s.jobs.delete(id);
+}
 
 async function make(id) {
     const c = st();
@@ -116,7 +117,8 @@ async function make(id) {
     s.ctrl = ctrl;
     const chatId = c.getCurrentChatId?.();
     const key = jobKey(id, m);
-    s.jobs.set(id, { state: 'busy', key });
+    const job = { state: 'busy', key };
+    s.jobs.set(id, job);
     paintId(id);
     paintFloat();
     try {
@@ -128,21 +130,22 @@ async function make(id) {
         const prev = R.previousStatus(c.chat, id);
         const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra, lang, people: who });
         const answer = await R.send({ profileId: d.profile, messages, maxTokens: Number(o.maxTokens) || 600, usePreset: !!o.usePreset, signal: ctrl.signal });
-        if (!s || ctrl.signal.aborted) return;
+        if (!s) return;
+        if (ctrl.signal.aborted) { dropJob(id, job); return; }
         const now = st();
         const m2 = now.chat?.[id];
-        if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key) { s.jobs.delete(id); return; }
+        if (now.getCurrentChatId?.() !== chatId || m2 !== m || jobKey(id, m2) !== key) { dropJob(id, job); return; }
         const got = R.parse(answer, list, d.weather, who, (name, i) => R.prevFor(prev, name, i));
         if (!got) throw new Error('답에서 항목을 못 찾았어요');
         writeStatus(m2, { persons: got.persons, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: ip?.enabled ? ip.storyLang : '' });
         s.jobs.delete(id);
-        saveChatSoon();
+        s.save(m2);
         if (autoTranslate(m2)) queueMicrotask(() => translate(id));
         if (s.ctx.options.memoria) markLater(id);
     } catch (err) {
         if (!s) return;
         if (ctrl.signal.aborted || err?.name === 'AbortError') {
-            s.jobs.delete(id);
+            dropJob(id, job);
         } else {
             s.ctx.log.warn('status failed', err);
             s.jobs.set(id, { state: 'error', key, error: String(err?.message || err).slice(0, 80) });
@@ -216,7 +219,8 @@ async function translate(id) {
     const ctrl = new AbortController();
     s.trCtrl.get(id)?.abort();
     s.trCtrl.set(id, ctrl);
-    s.jobs.set(id, { state: 'translating', key });
+    const job = { state: 'translating', key };
+    s.jobs.set(id, job);
     paintId(id);
     paintFloat();
     try {
@@ -224,10 +228,11 @@ async function translate(id) {
         const from = ip?.storyName || '';
         const messages = R.buildTranslateMessages({ items: items(), status: cur, from, to });
         const answer = await R.send({ profileId: ip?.profileId || D().profile, messages, maxTokens: Number(s.ctx.options.maxTokens) || 600, usePreset: false, signal: ctrl.signal });
-        if (!s || ctrl.signal.aborted) return;
+        if (!s) return;
+        if (ctrl.signal.aborted) { dropJob(id, job); return; }
         const now = st();
         const m2 = now.chat?.[id];
-        if (now.getCurrentChatId?.() !== chatId || !m2 || jobKey(id, m2) !== key || statusOf(m2)?.at !== cur.at) { s.jobs.delete(id); return; }
+        if (now.getCurrentChatId?.() !== chatId || m2 !== m || jobKey(id, m2) !== key || statusOf(m2)?.at !== cur.at) { dropJob(id, job); return; }
         const names = cur.persons.map((p) => p.name);
         const got = R.parse(answer, items(), !!cur.weather, names, (_, i) => cur.persons[i]?.values);
         if (!got) throw new Error('번역 답에서 항목을 못 찾았어요');
@@ -235,10 +240,10 @@ async function translate(id) {
         if (next.show === 'src') delete next.show;
         writeStatus(m2, next);
         s.jobs.delete(id);
-        saveChatSoon();
+        s.save(m2);
     } catch (err) {
         if (!s) return;
-        if (ctrl.signal.aborted || err?.name === 'AbortError') s.jobs.delete(id);
+        if (ctrl.signal.aborted || err?.name === 'AbortError') dropJob(id, job);
         else {
             s.ctx.log.warn('status translation failed', err);
             s.jobs.set(id, { state: 'error', key, error: `번역 실패: ${String(err?.message || err).slice(0, 60)}` });
@@ -256,7 +261,7 @@ function toggleTr(id) {
     if (!cur.tr?.persons) { translate(id); return; }
     const next = { ...cur, show: showTr(m, cur) ? 'src' : 'tr' };
     writeStatus(m, next);
-    saveChatSoon();
+    s.save(m);
     paintId(id);
     paintFloat();
 }
@@ -275,7 +280,7 @@ function replyViewChanged(mes) {
         const next = { ...cur };
         delete next.show;
         writeStatus(m, next);
-        saveChatSoon();
+        s.save(m);
     }
     queuePaint(mes);
     paintFloat();
@@ -332,7 +337,7 @@ function writeMark(id, m) {
     m.mes = next;
     if (Array.isArray(m.swipes) && typeof m.swipes[m.swipe_id ?? 0] === 'string') m.swipes[m.swipe_id ?? 0] = next;
     if (stamped) m.extra.interpres_codeblocks_src = R.strHash(next);
-    saveChatSoon();
+    s.save(m);
 }
 
 /** Keep the hidden lines out of what is sent to the roleplay model. */
@@ -587,7 +592,7 @@ async function editStatus(id) {
     if (onTr) next.tr = { ...now.tr, persons: put(now.tr.persons) };
     else next.persons = put(now.persons);
     writeStatus(m2, next);
-    saveChatSoon();
+    s.save(m2);
     if (!onTr && s.ctx.options.memoria) markLater(id);
     paintId(id);
     paintFloat();
@@ -691,7 +696,7 @@ function addWand() {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), marks: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', still: false };
+    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), marks: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, save: createChatSaver(600), css: '', still: false };
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {
@@ -741,9 +746,6 @@ export async function enable(ctx) {
     ctx.listen(window, 'resize', () => s?.float && clampFloat(s.float));
     addWand();
     ctx.cleanup(() => {
-        s?.ctrl?.abort();
-        s?.trCtrl.forEach((x) => x.abort());
-        clearTimeout(s?.saveTimer);
         if (s?.raf) cancelAnimationFrame(s.raf);
         document.querySelectorAll('.mst-sb-slot, .mst-sb-float').forEach((el) => el.remove());
         document.getElementById(WAND_ID)?.remove();
@@ -752,6 +754,9 @@ export async function enable(ctx) {
 }
 
 export async function disable() {
+    // the loader runs ctx's cleanups after this, when s is already gone
+    s?.ctrl?.abort();
+    s?.trCtrl.forEach((x) => x.abort());
     s = null;
 }
 

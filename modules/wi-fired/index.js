@@ -11,10 +11,12 @@
 // editor. Quiet (background) generations and impersonation are ignored; dry
 // runs never send the event.
 
+import { createChatSaver } from '../../core/chat-save.js';
+
 const KEY = 'mst_wi';
 const OLD_KEY = 'breeze_wi';
 
-/** @type {null | { ctx: any, genType: string, pending: any, saveTimer: any, pop: HTMLElement | null, popFor: number | null, paintRaf: number }} */
+/** @type {null | { ctx: any, genType: string, pending: any, save: (message: object) => void, pop: HTMLElement | null, popFor: number | null, paintRaf: number }} */
 let s = null;
 
 const st = () => SillyTavern.getContext();
@@ -30,11 +32,6 @@ function listOf(message) {
 function swipeData(message) {
     const info = Array.isArray(message?.swipe_info) ? message.swipe_info[message.swipe_id ?? 0] : null;
     return info && typeof info === 'object' ? info : null;
-}
-
-function saveSoon() {
-    clearTimeout(s.saveTimer);
-    s.saveTimer = setTimeout(() => { try { st().saveChat?.(); } catch { /* next save carries it */ } }, 800);
 }
 
 // ---------------------------------------------------------------- events
@@ -70,7 +67,7 @@ function onReceived(id) {
         swipe.extra[KEY] = s.pending.list;
     }
     s.pending = null;
-    saveSoon();
+    s.save(message);
     paint(mesById(id));
 }
 
@@ -192,7 +189,7 @@ function onDocDown(e) {
 // ---------------------------------------------------------------- module
 
 export async function enable(ctx) {
-    s = { ctx, genType: 'normal', pending: null, saveTimer: 0, pop: null, popFor: null, paintRaf: 0 };
+    s = { ctx, genType: 'normal', pending: null, save: createChatSaver(800), pop: null, popFor: null, paintRaf: 0 };
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStart);
     ctx.on(t.WORLD_INFO_ACTIVATED, onActivated);
@@ -213,7 +210,6 @@ export async function enable(ctx) {
         closePop();
         document.querySelectorAll('.mst-wi-chip').forEach((el) => el.remove());
         if (s?.paintRaf) cancelAnimationFrame(s.paintRaf);
-        clearTimeout(s?.saveTimer);
     });
     paintAll();
 }
