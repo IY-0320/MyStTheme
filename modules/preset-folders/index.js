@@ -331,7 +331,7 @@ function syncDetailButton() {
     const btn = document.createElement('div');
     btn.id = DETAIL_BTN_ID;
     btn.className = 'menu_button fa-solid fa-folder-tree interactable';
-    btn.title = '프리셋 폴더 자세히 보기';
+    btn.title = '프리셋 정리함 자세히 보기';
     btn.tabIndex = 0;
     btn.setAttribute('role', 'button');
     btn.addEventListener('click', () => void openDetail());

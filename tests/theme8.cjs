@@ -78,7 +78,7 @@ async function run(browser) {
         o.button = true;
         return was;
     });
-    const mods = { 'dream-theme': true, 'connection-list': true, 'wand-drawer': true, 'para-regen': true, 'preset-stamp': true, 'wi-replace': true, 'wi-fired': true, 'edit-helper': true };
+    const mods = { 'dream-theme': true, 'connection-list': true, 'para-regen': true, 'preset-stamp': true, 'wi-replace': true, 'wi-fired': true, 'edit-helper': true };
     const st = await setModules(page, mods);
     check('modules on', st.every((x) => x === 'on'), st.join(','));
     await page.waitForTimeout(600);
@@ -95,15 +95,6 @@ async function run(browser) {
         await page.keyboard.press('Escape');
         await page.mouse.click(300, 60);
         await page.waitForTimeout(300);
-    }
-    if (want('wd')) {
-        await page.evaluate(() => document.getElementById('extensionsMenuButton')?.click());
-        await page.waitForTimeout(600);
-        await shot(page, 't8-wd');
-        looks.wd = await winLook(page, '.mst-wd');
-        await page.keyboard.press('Escape');
-        await page.mouse.click(300, 60);
-        await page.waitForTimeout(400);
     }
     if (want('pr')) {
         await page.evaluate(() => document.querySelector('#chat .mes.last_mes .mst-pr-btn')?.click());
@@ -178,7 +169,6 @@ async function run(browser) {
     const exp = [
         ['cl', 'connection list pop-up: 20px, theme background', L.cl?.radius === 20 && L.cl.bg === THEME_BG],
         ['cl', 'connection list: current row lilac', L.clRow?.radius === 14],
-        ['wd', 'wand drawer: 26px, theme background', L.wd?.radius === 26 && L.wd.bg === THEME_BG],
         ['pr', 'paragraph regenerate: theme window', L.pr?.radius === 26 && L.pr.bg === THEME_BG],
         ['stamp', 'reply info panel: 20px, theme background', L.stamp?.radius === 20 && L.stamp.bg === THEME_BG],
         ['wi', 'world info list: 20px, theme background', L.wi?.radius === 20 && L.wi.bg === THEME_BG],

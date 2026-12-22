@@ -127,7 +127,7 @@ export const MODULES = [
     },
     {
         id: 'frame-pause',
-        name: '화면 밖 상태창 멈추기',
+        name: '안 보이는 상태창 쉬게 하기',
         desc: '안 보이는 상태창(메시지 안 카드)의 움직임을 멈췄다가 다시 보이면 이어서 움직여요.',
         replaces: ['breeze: 화면 밖 상태창 멈추기'],
         category: 'speed',
@@ -182,7 +182,7 @@ export const MODULES = [
     },
     {
         id: 'chat-guard',
-        name: '채팅 날아감 방지',
+        name: '채팅 지킴이',
         desc: '정규식·페르소나를 바꾼 뒤처럼 채팅을 다시 불러올 때 실패하면, 인사말 하나로 덮어써지지 않게 보던 채팅을 그대로 지켜요.',
         replaces: ['바이바이 보물상자: 缓解酒馆丢失聊天问题 (채팅 날아감 완화)', 'breeze: 채팅 날아감 방지'],
         category: 'speed',
@@ -224,7 +224,7 @@ export const MODULES = [
     },
     {
         id: 'recent-direct',
-        name: '최근 채팅 바로 열기',
+        name: '최근 채팅 한 번에 열기',
         desc: '홈 화면의 최근 채팅을 누르면 그 캐릭터의 다른 채팅을 먼저 그리지 않고 누른 채팅을 바로 열어요. 지난번 최근 채팅 목록을 먼저 보여 주고, 바뀐 게 있으면 한 번 다시 그려요.',
         replaces: ['바이바이 보물상자: 主页进入聊天优化 (홈에서 채팅 들어가기 최적화)', 'breeze: 최근 채팅 목록 먼저 띄우기, 최근 채팅 바로 열기'],
         category: 'speed',
@@ -234,7 +234,7 @@ export const MODULES = [
         internal: true,
         options: [
             { key: 'direct', type: 'bool', label: '누른 채팅 바로 열기', default: true },
-            { key: 'fastList', type: 'bool', label: '최근 채팅 목록 먼저 띄우기', default: true },
+            { key: 'fastList', type: 'bool', label: '최근 채팅 목록 바로 보이기', default: true },
         ],
     },
     {
@@ -268,7 +268,7 @@ export const MODULES = [
     },
     {
         id: 'worldinfo-lite',
-        name: '월드인포 창 가볍게',
+        name: '월드인포 화면 가볍게',
         desc: '항목이 많은 월드인포 편집 창에서 안 보이는 항목은 그리지 않아요. 고치는 항목은 그대로 그려요. 굴릴 때마다 모든 항목의 자동완성 메뉴를 닫던 일을, 지금 쓰는 칸 하나만 닫게 바꿔요.',
         replaces: ['breeze: 보이는 월드인포 항목만 그리기', '바이바이 보물상자: 原版世界书优化 (기본 월드인포 최적화) — 이건 무거운 칸을 늦게 만드는 일도 해서, 꺼 보고 월드인포 창이 느려지면 다시 켜 주세요'],
         category: 'speed',
@@ -282,7 +282,7 @@ export const MODULES = [
     },
     {
         id: 'edit-helper',
-        name: '메시지 고치기 편하게',
+        name: '메시지 수정 도우미',
         desc: '메시지 글을 빠르게 여러 번 눌러 고치기를 열고, 고치는 칸 아래에도 확인·취소 버튼을 둬요. 지운 직후 누른 연필도 먹고, 고치는 중에 보내기를 누르면 고친 글을 먼저 넣어요.',
         replaces: ['바이바이 보물상자: 三击编辑楼层 (세 번 눌러 고치기), 双击编辑楼层 (두 번 눌러 고치기), 编辑楼层下方增加按钮 (고치는 칸 아래 버튼), 删楼后快速编辑 (지운 뒤 바로 고치기)', 'breeze: 세 번 눌러 고치기, 메시지 삭제 직후 바로 수정 가능'],
         category: 'convenience',
@@ -330,7 +330,7 @@ export const MODULES = [
     },
     {
         id: 'preset-stamp',
-        name: '프리셋 스탬프 (답 정보)',
+        name: '답 정보 도장',
         desc: '답마다 어떤 모델·프리셋으로 만들었는지 적어 둬요. AI 이름을 누르면 알림으로, 메시지 버튼(도장)을 누르면 자세히 보여요. 이 기능을 켜기 전에 breeze로 받은 답의 기록도 그대로 보여요.',
         replaces: ['breeze: 프리셋 스탬프'],
         category: 'convenience',
@@ -386,7 +386,7 @@ export const MODULES = [
     },
     {
         id: 'wi-fired',
-        name: '들어간 월드인포',
+        name: '답에 쓰인 월드인포',
         desc: '답 이름 줄에 "월드인포 n"을 띄워요. 누르면 그 답을 만들 때 들어간 항목이 보이고, 항목을 누르면 월드인포 창에서 열어요. breeze로 받은 답의 기록도 보여요.',
         replaces: ['breeze: 들어간 월드인포'],
         category: 'convenience',
@@ -397,7 +397,7 @@ export const MODULES = [
     },
     {
         id: 'connection-list',
-        name: '연결 프로필 목록',
+        name: '연결 프로필 퀵스왑',
         desc: '연결 프로필 칸을 누르면 기본 선택 창 대신 목록이 펼쳐져요. "편집"에서 끌어서 순서를 바꾸고, 구분선을 넣고, 이름 바꾸기·복사·지우기를 해요. 입력창 옆 버튼으로도 열어요. breeze에서 정한 순서는 처음 켤 때 한 번 가져와요.',
         replaces: ['breeze: 연결 프로필 목록'],
         category: 'convenience',
@@ -459,7 +459,7 @@ export const MODULES = [
     },
     {
         id: 'preset-folders',
-        name: '프리셋 폴더',
+        name: '프리셋 정리함',
         desc: '채팅 완성 프리셋 칸을 누르면 폴더로 묶인 목록이 펼쳐져요. 내 폴더·이름별 보기, 즐겨찾기, 찾기(초성도 돼요), 지난 버전 접기가 있어요. 입력창 버튼으로 채팅에서 바로 바꿔요. breeze에서 만든 폴더는 처음 켤 때 한 번 가져와요.',
         replaces: ['breeze: 프리셋 폴더'],
         category: 'convenience',
@@ -537,7 +537,7 @@ export const MODULES = [
     },
     {
         id: 'chat-files',
-        name: '채팅 파일 창 정리',
+        name: '채팅 파일 관리',
         desc: '채팅 파일 창에서 열지 않고 처음·끝 마디를 보고, 여러 개를 한 번에 내보내거나 지울 수 있어요. 지운 채팅과 메시지가 빠지기 전 채팅은 보관함에 남아서 되돌릴 수 있어요.',
         replaces: ['breeze: 채팅 파일 창 정리'],
         category: 'convenience',
@@ -572,19 +572,9 @@ export const MODULES = [
         ],
     },
     {
-        id: 'wand-drawer',
-        name: '요술봉 앱 서랍',
-        desc: '요술봉 버튼을 누르면 메뉴 목록 대신 아이콘이 놓인 창이 떠요. 창을 옮기고 크기를 바꾸고, 아이콘을 옮기고 숨기고 폴더로 묶고 꾸밀 수 있어요 (창 오른쪽 위 조절 버튼).',
-        replaces: ['breeze: 요술봉 앱 서랍'],
-        category: 'convenience',
-        css: true,
-        enabled: false,
-        devices: ALL_DEVICES,
-    },
-    {
         id: 'char-shelf',
-        name: '캐릭터 목록 창',
-        desc: '맨 위 캐릭터 버튼을 누르면 오른쪽 서랍 대신 캐릭터 목록 창이 떠요. 선반·목록·격자 보기, 이름 찾기(초성도 돼요), 정렬, 즐겨찾기·그룹·태그로 거르기, 태그 폴더를 써요. 실리태번 원래 화면은 창 위쪽 카드 버튼으로 열어요.',
+        name: '캐릭터 서재',
+        desc: '맨 위 캐릭터 버튼을 누르면 오른쪽 서랍 대신 캐릭터 서재 창이 떠요. 선반·목록·격자 보기, 이름 찾기(초성도 돼요), 정렬, 즐겨찾기·그룹·태그로 거르기, 태그 폴더를 써요. 실리태번 원래 화면은 창 위쪽 카드 버튼으로 열어요.',
         replaces: ['breeze: 캐릭터 목록 창'],
         category: 'convenience',
         css: true,

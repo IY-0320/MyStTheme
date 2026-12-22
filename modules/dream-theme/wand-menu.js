@@ -5,14 +5,12 @@
 // is there and, when our icon is pressed, click the original row.
 
 const ROW = '.list-group-item, .extensionsMenuExtensionButton, button, a, [role="button"]';
-// The order a row's key is read in. breeze used the same order, so its saved
-// order, folders and names line up with the same rows.
+// The order a row's key is read in.
 const KEY_ATTRS = ['id', 'data-extension-name', 'data-name', 'data-module', 'data-i18n', 'title', 'aria-label'];
 const SWITCH = /^fa-toggle-(on|off)$/;
 const PLAIN = /^fa-(solid|regular|brands|fw)$/;
 
-export const menuEl = () => document.getElementById('extensionsMenu');
-export const buttonEl = () => document.getElementById('extensionsMenuButton');
+const menuEl = () => document.getElementById('extensionsMenu');
 
 /** Hidden by another extension or theme (the menu itself is closed, so it is skipped). */
 function hiddenIn(el, root) {
@@ -80,42 +78,10 @@ export function readMenu() {
     return out;
 }
 
-/** Text to tell whether the rows changed. */
-export const signature = (items) => items.map((i) => `${i.key}\u0001${i.label}\u0001${i.icon.fa || 'pic'}\u0001${i.on ? 1 : 0}`).join('\u0002');
-
-/**
- * Click the original row. at = where our icon is on screen: some extensions
- * open a small menu next to their row (image generation), measured from the
- * row's place; a hidden row has no place, so the menu is shown, see-through,
- * with that row over our icon for a moment.
- */
-export function press(key, at) {
-    const root = menuEl();
+/** Click the original row. */
+export function press(key) {
     const item = readMenu().find((i) => i.key === key);
-    if (!root || !item) return false;
-    const html = document.documentElement;
-    if (at) {
-        // the place goes on the menu itself: a variable changed on <html> restyles the whole page
-        root.style.setProperty('--mst-wd-px', '0px');
-        root.style.setProperty('--mst-wd-py', '0px');
-        html.classList.add('mst-wd-probe');
-        const m = root.getBoundingClientRect();
-        const r = item.el.getBoundingClientRect();
-        root.style.setProperty('--mst-wd-px', `${Math.round(at.left - (r.left - m.left))}px`);
-        root.style.setProperty('--mst-wd-py', `${Math.round(at.top - (r.top - m.top))}px`);
-    }
-    try {
-        item.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-    } finally {
-        // their menus place themselves a beat later
-        if (at) requestAnimationFrame(() => requestAnimationFrame(endProbe));
-    }
+    if (!item) return false;
+    item.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
     return true;
-}
-
-export function endProbe() {
-    const html = document.documentElement;
-    html.classList.remove('mst-wd-probe');
-    menuEl()?.style.removeProperty('--mst-wd-px');
-    menuEl()?.style.removeProperty('--mst-wd-py');
 }

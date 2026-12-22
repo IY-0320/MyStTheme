@@ -81,6 +81,7 @@ function normalize(raw) {
     s.schema = SCHEMA;
     if (!DEVICE_CHOICES.includes(s.device)) s.device = 'auto';
     if (!isObject(s.modules)) s.modules = {};
+    delete s.modules['wand-drawer']; // removed: the user did not use it
     for (const meta of MODULES) {
         s.modules[meta.id] = normalizeRecord(meta, s.modules[meta.id]);
     }

@@ -374,7 +374,7 @@ html.mst-dream #select_chat_popup .select_chat_block[highlight] {
 
 /* =====================================================================
  * Stage 5 part 2: the other MST windows.
- * Connection profile list (connection-list), wand drawer (wand-drawer),
+ * Connection profile list (connection-list),
  * paragraph regenerate (para-regen), reply info panel (preset-stamp),
  * world info that went in (wi-fired), world info find & replace (wi-replace),
  * the Cancel / Confirm bar under the edit box (edit-helper), MST's settings.
@@ -389,13 +389,8 @@ html.mst-dream .mst-pr {
     --pr-dim: var(--mst-w-dim);
 }
 
-html.mst-dream .mst-wd {
-    --wd-accent: var(--mst-w-accent);
-}
-
 /* windows and pop-ups */
-html.mst-dream .mst-pr,
-html.mst-dream .mst-wd {
+html.mst-dream .mst-pr {
     color: var(--mst-w-ink);
     background: var(--mst-w-bg);
     border: 1px solid rgba(255, 255, 255, 0.95);
@@ -439,9 +434,7 @@ html.mst-dream :where(.mst-stamp-row span):not(.mst-x):not(.mst-x),
 html.mst-dream :where(.mst-stamp-empty):not(.mst-x):not(.mst-x),
 html.mst-dream :where(.mst-wi-legend):not(.mst-x):not(.mst-x),
 html.mst-dream :where(.mst-wi-book):not(.mst-x):not(.mst-x),
-html.mst-dream :where(.mst-pr-foot > small):not(.mst-x):not(.mst-x),
-html.mst-dream :where(.mst-wd-note):not(.mst-x):not(.mst-x),
-html.mst-dream :where(.mst-wd-sub):not(.mst-x):not(.mst-x) {
+html.mst-dream :where(.mst-pr-foot > small):not(.mst-x):not(.mst-x) {
     color: var(--mst-w-dim);
 }
 
@@ -449,14 +442,9 @@ html.mst-dream :where(.mst-wd-sub):not(.mst-x):not(.mst-x) {
 html.mst-dream :where(.mst-cl-tool):not(.mst-x):not(.mst-x),
 html.mst-dream :where(.mst-cl-ic):not(.mst-x):not(.mst-x),
 html.mst-dream :where(.mst-pr-icon):not(.mst-x):not(.mst-x),
-html.mst-dream :where(.mst-wd-tool):not(.mst-x):not(.mst-x),
 html.mst-dream :where(.mst-stamp-head .mst-stamp-close):not(.mst-x):not(.mst-x) {
     border-radius: 50%;
     color: var(--mst-w-sub);
-}
-
-html.mst-dream .mst-wd-tool[aria-pressed="true"] {
-    background: var(--mst-w-on);
 }
 
 /* rows */
@@ -487,20 +475,11 @@ html.mst-dream .mst-pr-para {
 
 /* chips and pickers */
 html.mst-dream .mst-pr-pick,
-html.mst-dream .mst-wd-tab,
-html.mst-dream .mst-wd-seg,
-html.mst-dream .mst-wd-mini-btn,
 html.mst-dream .mst-stamp-tag {
     border: 0;
     border-radius: 17px;
     background: var(--mst-w-soft);
     color: var(--mst-w-ink);
-}
-
-html.mst-dream .mst-wd-tab.mst-wd-on,
-html.mst-dream .mst-wd-seg.mst-wd-on {
-    background: var(--mst-w-on);
-    box-shadow: inset 0 0 0 1px #FFFFFF;
 }
 
 html.mst-dream #chat .mst-wi-chip,
@@ -535,34 +514,14 @@ html.mst-dream .mst-cl-danger {
 }
 
 /* inputs */
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(textarea):not(.mst-x):not(mst-x),
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) input[type="text"],
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) input[type="search"],
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(select):not(.mst-x):not(mst-x),
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(.mst-wd-inp):not(.mst-x):not(mst-x),
-html.mst-dream :is(.mst-pr, .mst-wr, .mst-wd) :where(.text_pole):not(.mst-x):not(mst-x) {
+html.mst-dream :is(.mst-pr, .mst-wr) :where(textarea):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-pr, .mst-wr) input[type="text"],
+html.mst-dream :is(.mst-pr, .mst-wr) input[type="search"],
+html.mst-dream :is(.mst-pr, .mst-wr) :where(select):not(.mst-x):not(mst-x),
+html.mst-dream :is(.mst-pr, .mst-wr) :where(.text_pole):not(.mst-x):not(mst-x) {
     border: 1px solid var(--mst-w-line);
     border-radius: 14px;
     background: var(--mst-w-card);
-    color: var(--mst-w-ink);
-}
-
-/* switches in the wand drawer */
-html.mst-dream .mst-wd-sw {
-    background: #E3DBEC;
-}
-
-html.mst-dream .mst-wd-sw.mst-wd-on {
-    background: linear-gradient(160deg, #CDC3CF, #C4C3CE);
-}
-
-/* app icons: keep their own colors, soften the frame */
-html.mst-dream .mst-wd-ic {
-    border-radius: 18px;
-    box-shadow: 0 2px 8px rgba(58, 69, 96, 0.1);
-}
-
-html.mst-dream .mst-wd-label {
     color: var(--mst-w-ink);
 }
 
