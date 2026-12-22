@@ -48,23 +48,6 @@
     mask: linear-gradient(#000 0 0) 0 -4px / 100% 100% no-repeat, conic-gradient(from -45deg at 50% 100%, #0000 0 90deg, #000 90deg 270deg, #0000 270deg) 0 100% / 5px 4px repeat-x;
 }
 
-/* light passing over the foil */
-.bag::after {
-    content: "";
-    position: absolute;
-    inset: -20% auto -20% 0;
-    width: 70px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.55) 45%, rgba(255,255,255,.15) 60%, transparent);
-    transform: translateX(-120px) skewX(-18deg);
-    animation: mst-sb-shine 7s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 3;
-}
-@keyframes mst-sb-shine {
-    0%, 62% { transform: translateX(-120px) skewX(-18deg); }
-    100% { transform: translateX(480px) skewX(-18deg); }
-}
-
 .tear {
     position: absolute;
     top: 18px;
@@ -204,8 +187,6 @@
 .folded .title { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-    .bag::after, .dots::after, .cursor, .busy .fill { animation: none; }
-    .bag::after { display: none; }
+    .dots::after, .cursor, .busy .fill { animation: none; }
 }
-:host(.still) .bag::after, :host(.still) .busy .fill { animation: none; }
-:host(.still) .bag::after { display: none; }
+:host(.still) .busy .fill { animation: none; }
