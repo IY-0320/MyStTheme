@@ -244,6 +244,24 @@ async function runCase(browser, { name, context }) {
     check('music look fits narrow cards', wide.every(Boolean), wide.join());
     await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; d.template.mode = 'g1'; d.covers = {}; });
 
+    // 봇카드: the open bot's card picture for a person whose name is not the card's name; a card's own name goes back to it
+    await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.covers = { gojo: 'data:image/png;base64,iVBORw0KGgo=', seraphina: 'data:image/png;base64,iVBORw0KGgo=' }; });
+    await settings();
+    await page.selectOption('[data-f="mode"]', 'music');
+    await sleep(400);
+    for (const k of [0, 1]) { await page.locator('.mst-sb-cover').nth(k).locator('[data-act="covercard"]').click(); await sleep(400); }
+    await page.locator('.mst-sb-cover').nth(1).scrollIntoViewIfNeeded();
+    await shot('botcard');
+    const bc = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-cover')].map((r) => ({ src: (r.querySelector('img')?.src || '').slice(0, 5), again: !!r.querySelector('[data-act="covercard"]'), over: r.scrollWidth - r.clientWidth })));
+    await ok();
+    await sleep(500);
+    const kept = await page.evaluate(() => SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.covers);
+    await page.locator(`${last} .ct button`).nth(2).click();
+    await sleep(300);
+    const bm = await look(last);
+    check('bot card picture can be used for a cover', bc.length === 2 && bc.every((x) => x.src === 'blob:' && !x.again && x.over <= 0) && kept.gojo === 'card:default_Seraphina.png' && !('seraphina' in kept) && bm.src.startsWith('blob:'), JSON.stringify([bc, kept, bm?.name, bm?.src]).slice(0, 300));
+    await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; d.template.mode = 'g1'; d.covers = {}; });
+
     // Y2K look: asks for a mood word only while it is chosen, shows its picture, tabs change the person, folds
     const task = async () => JSON.stringify((await fetch(`http://127.0.0.1:${SB_PORT}/v1/last`).then((r) => r.json())).messages || []);
     const before = await task();

@@ -790,9 +790,10 @@ async function openSettings() {
         const names = [...new Set(chatOpen ? (typed.length ? typed : [c.name2]) : [])];
         coverBox.querySelector('.mst-sb-list').innerHTML = names.map((n) => {
             const own = picked.has(n) ? picked.get(n) : CV.ownCover(d, n);
-            const src = own || CV.avatarOf(n, coverRows);
+            const src = own ? CV.picture(own, coverRows) : CV.avatarOf(n, coverRows);
+            const card = CV.cardChoice(n);
             return `<div class="mst-sb-row mst-sb-cover" data-name="${esc(n)}">${src ? `<img src="${esc(src)}" alt="">` : '<span class="mst-sb-nopic"><i class="fa-solid fa-compact-disc"></i></span>'}<b>${esc(n)}</b>
-                <button type="button" class="mst-sb-chip" data-act="cover">${own ? '바꾸기' : '사진 고르기'}</button>${own ? icon('coveroff', 'fa-xmark', '고른 사진 빼기') : ''}</div>`;
+                <button type="button" class="mst-sb-chip" data-act="cover">${own ? '바꾸기' : '사진 고르기'}</button>${card !== null && own !== card ? '<button type="button" class="mst-sb-chip" data-act="covercard">봇카드</button>' : ''}${own && card !== '' ? icon('coveroff', 'fa-xmark', '고른 사진 빼기') : ''}</div>`;
         }).join('') || '<p class="mst-sb-note">채팅을 열면 사람마다 표지를 고를 수 있어요.</p>';
     };
     // leaving the picker without a file fires a bubbling 'cancel', which the popup around it takes as its own
@@ -821,6 +822,12 @@ async function openSettings() {
             const name = nameIn(b.closest('.mst-sb-person'));
             if (!name) { toastr.info('이름을 먼저 적어 주세요.', '상태창'); return; }
             if (s && await PD.openDialog({ data: d, name, charDesc: !!s.ctx.options.charDesc, save: () => s?.ctx.saveData() })) descLabels();
+            return;
+        }
+        if (b.dataset.act === 'covercard') {
+            const name = b.closest('.mst-sb-cover').dataset.name;
+            picked.set(name, CV.cardChoice(name) || '');
+            coverRows();
             return;
         }
         if (b.dataset.act === 'cover' || b.dataset.act === 'coveroff') {

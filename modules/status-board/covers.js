@@ -1,7 +1,8 @@
 // Album covers for the music look: one picture per person.
 //
-// A picture chosen in the settings (kept small, by name, in the module's data) comes first; without one
-// the avatar of the character card with that name is used. Nobody's picture = no cover, the record alone.
+// A picture chosen in the settings (kept small, by name, in the module's data) comes first; it can also be
+// a character card's picture ('card:<avatar file>', for a person whose name is not the card's name).
+// Without a choice the avatar of the character card with that name is used. Nobody's picture = no cover, the record alone.
 // An avatar is read once per page and shrunk, so the card never keeps a full-size picture decoded.
 
 const SIZE = 336; // 112px at 3x
@@ -29,15 +30,38 @@ async function square(blob) {
 export const shrink = async (file) => (await square(file)).toDataURL('image/webp', 0.85);
 
 export const ownCover = (data, name) => (Object.hasOwn(store(data), keyOf(name)) ? data.covers[keyOf(name)] : '');
-export const coverOf = (data, name, onReady) => ownCover(data, name) || avatarOf(name, onReady);
+/** The address of a chosen cover ('' while a card's picture is still loading). */
+export const picture = (own, onReady) => (own.startsWith('card:') ? load(own.slice(5), onReady) : own);
+export function coverOf(data, name, onReady) {
+    const own = ownCover(data, name);
+    return own ? picture(own, onReady) : avatarOf(name, onReady);
+}
 
-/** The card picture's address, or '' — then onReady is called once if it arrives later. */
-export function avatarOf(name, onReady) {
+/** The choice that gives this person the bot card's picture: '' = found by name, 'card:…' = the open
+ *  character's card, null = there is no card. */
+export function cardChoice(name) {
+    if (cardOf(name)) return '';
+    const c = SillyTavern.getContext();
+    const avatar = c.characters?.[c.characterId]?.avatar;
+    return avatar && avatar !== 'none' ? `card:${avatar}` : null;
+}
+
+/** The avatar file of the card with this name (the open character first), or ''. */
+function cardOf(name) {
     const c = SillyTavern.getContext();
     const list = c.characters || [];
     const same = (x) => x && keyOf(x.name) === keyOf(name);
     const avatar = (same(list[c.characterId]) ? list[c.characterId] : list.find(same))?.avatar;
-    if (!avatar || avatar === 'none') return '';
+    return !avatar || avatar === 'none' ? '' : avatar;
+}
+
+/** The card picture's address, or '' — then onReady is called once if it arrives later. */
+export function avatarOf(name, onReady) {
+    const avatar = cardOf(name);
+    return avatar ? load(avatar, onReady) : '';
+}
+
+function load(avatar, onReady) {
     if (made.has(avatar)) return made.get(avatar);
     made.set(avatar, '');
     (async () => {
