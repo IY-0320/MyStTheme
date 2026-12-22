@@ -795,6 +795,8 @@ async function openSettings() {
                 <button type="button" class="mst-sb-chip" data-act="cover">${own ? '바꾸기' : '사진 고르기'}</button>${own ? icon('coveroff', 'fa-xmark', '고른 사진 빼기') : ''}</div>`;
         }).join('') || '<p class="mst-sb-note">채팅을 열면 사람마다 표지를 고를 수 있어요.</p>';
     };
+    // leaving the picker without a file fires a bubbling 'cancel', which the popup around it takes as its own
+    coverFile.addEventListener('cancel', (e) => e.stopPropagation());
     coverFile.addEventListener('change', async () => {
         const f = coverFile.files?.[0];
         const name = coverFile.dataset.name;

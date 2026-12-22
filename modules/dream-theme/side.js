@@ -679,6 +679,7 @@ export function startSide(ctx) {
 
         // ＋ 올리기
         const fileIn = pickerEl.querySelector('.mst-side-file');
+        fileIn.addEventListener('cancel', (e) => e.stopPropagation()); // must not close a popup around it
         const upBtn = pickerEl.querySelector('.mst-side-up');
         upBtn.addEventListener('click', () => fileIn.click());
         fileIn.addEventListener('change', async () => {

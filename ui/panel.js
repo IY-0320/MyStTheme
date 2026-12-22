@@ -497,6 +497,7 @@ export async function mountPanel(env) {
         }
     });
 
+    $('[data-role="import-file"]').addEventListener('cancel', (e) => e.stopPropagation()); // must not close a popup around it
     $('[data-role="import-file"]').addEventListener('change', async (event) => {
         const input = /** @type {HTMLInputElement} */ (event.target);
         const file = input.files?.[0];

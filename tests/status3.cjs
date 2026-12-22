@@ -216,6 +216,10 @@ async function runCase(browser, { name, context }) {
     await fc.setFiles(path.join(__dirname, '..', 'design', 'refs', '41-pixel-city-dusk.webp'));
     await sleep(700);
     await shot('covers');
+    // leaving the picker without a file (Android back) sends a bubbling cancel: the settings stay open
+    await page.evaluate(() => document.querySelector('.mst-sb-set input[type="file"]').dispatchEvent(new Event('cancel', { bubbles: true })));
+    await sleep(500);
+    check('settings stay open when no picture is picked', await page.evaluate(() => !!document.querySelector('dialog[open] .mst-sb-set')), '');
     const cv1 = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-cover')].map((r) => !!r.querySelector('img')).join());
     await ok();
     await sleep(700);
