@@ -184,6 +184,26 @@ async function runCase(browser, { name, context }) {
     // edit while showing the translation edits the translation
     await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="tr"]').click(), v.id);
     await page.waitForTimeout(300);
+    // 재번역: a new translation, the original untouched, all buttons inside the card
+    const b0 = await page.evaluate((id) => {
+        const root = document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot;
+        const bag = root.querySelector('.bag').getBoundingClientRect();
+        const x = SillyTavern.getContext().chat[id].extra.mst_status;
+        const btns = [...root.querySelectorAll('.tools button')];
+        const out = { tr: x.tr.at, at: x.at, n: btns.length, fits: btns.every((b) => { const r = b.getBoundingClientRect(); return r.left >= bag.left && r.right <= bag.right + 4 && b.scrollWidth <= b.clientWidth + 1 && r.height < 34 && b.querySelector('span').getBoundingClientRect().height < 20; }) };
+        // narrower bubbles too (a theme with side margins)
+        const slot = document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`);
+        out.narrow = [300, 260, 230].map((w) => { slot.style.width = `${w}px`; const g = root.querySelector('.bag').getBoundingClientRect(); return btns.every((b) => { const r = b.getBoundingClientRect(); return r.left >= g.left && r.right <= g.right + 4 && b.scrollWidth <= b.clientWidth + 1 && b.querySelector('span').getBoundingClientRect().height < 20; }); });
+        slot.style.width = '';
+        root.querySelector('[data-sb="retr"]').click();
+        return out;
+    }, v.id);
+    await page.waitForFunction(({ id, at }) => SillyTavern.getContext().chat[id].extra.mst_status.tr.at > at, { id: v.id, at: b0.tr }, { timeout: 15000 }).catch(() => {});
+    const b1 = await page.evaluate((id) => { const x = SillyTavern.getContext().chat[id].extra.mst_status; return { tr: x.tr.at, at: x.at }; }, v.id);
+    check('재번역 makes a new translation only', b1.tr > b0.tr && b1.at === b0.at, '');
+    check('four buttons fit in the card', b0.n === 4 && b0.fits && b0.narrow.every(Boolean), JSON.stringify(b0));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status2-${name}-retr.png`) });
     await page.evaluate((id) => document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="edit"]').click(), v.id);
     await page.waitForSelector('.mst-sb-edit textarea', { timeout: 5000 }).catch(() => {});
     await page.evaluate(() => { document.querySelectorAll('.mst-sb-edit textarea')[1].value = '고친 번역 장소'; });
@@ -192,6 +212,12 @@ async function runCase(browser, { name, context }) {
     v = await shown(page);
     check('edit on translation keeps the original', v.status?.tr?.values['장소'] === '고친 번역 장소' && /낡은 역/.test(v.status?.values['장소'] || ''), v.status?.tr?.values?.['장소']);
     check('weather kept after edit', v.status?.weatherKey === 'rain', v.status?.weatherKey);
+    // status written in the reading language: no translation request
+    await page.evaluate(async (B) => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.lang = 'ko'; (await import(`${B}/modules/status-board/index.js`))._test.make(SillyTavern.getContext().chat.length - 1); }, BASE);
+    await page.waitForFunction((at) => SillyTavern.getContext().chat.at(-1).extra.mst_status.at > at, b1.at, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1800);
+    const kk = await page.evaluate((id) => { const x = SillyTavern.getContext().chat[id].extra.mst_status; return { lang: x.lang, tr: !!x.tr, btn: !!document.querySelector(`#chat > .mes[mesid="${id}"] .mst-sb-slot`).shadowRoot.querySelector('[data-sb="tr"], [data-sb="retr"]') }; }, v.id);
+    check('status in the reading language is not translated', kk.lang === 'ko' && !kk.tr && !kk.btn && /상태창을 채우는/.test(JSON.stringify(await lastTask(SB_PORT))), JSON.stringify(kk));
     check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 
     await setInterpres(page, false);

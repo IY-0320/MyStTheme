@@ -62,6 +62,11 @@ function tabs(view, cls) {
     return `<div class="${cls}" role="tablist">${persons.map((p, k) => `<button type="button" role="tab" data-sb="person" data-i="${k}" aria-selected="${k === i}"${k === i ? ' class="on"' : ''}>${esc(p.name || '?')}</button>`).join('')}</div>`;
 }
 
+/** Translate again: only while the translation is shown. */
+function retrButton(view) {
+    return view.showTr && view.status?.tr ? `<button type="button" data-sb="retr" aria-label="번역 다시 하기">${toolIcon('again')}<span>재번역</span></button>` : '';
+}
+
 /** Translate / original button: shown when a translation exists or can be made. */
 function trButton(view) {
     if (!view.status || !view.canTr) return '';
@@ -93,7 +98,7 @@ function g1(view) {
         return `<span class="chk">✓</span><span class="lab">${esc(it.label)}</span><span class="val"><span>${v}</span>${icon}</span>`;
     }).join('');
     const mind = thoughts.map((it) => `<div class="mind"><div class="lab2">${esc(it.label)}</div><div class="txt">${wait ? '…' : esc(values[it.label] || '-')}<span class="cursor"></span></div></div>`).join('');
-    const tools = state === 'busy' || state === 'translating' ? '' : `<div class="tools">${trButton(view)}${againBtn}${status ? editBtn : ''}</div>`;
+    const tools = state === 'busy' || state === 'translating' ? '' : `<div class="tools">${trButton(view)}${retrButton(view)}${againBtn}${status ? editBtn : ''}</div>`;
     return `<div class="bag${folded ? ' folded' : ''}${state === 'busy' || state === 'translating' ? ' busy' : ''}${wait ? ' wait' : ''}">
         <span class="seal-b"></span>
         <span class="tear" aria-hidden="true">뜯는 곳 - - - -</span>
@@ -122,7 +127,7 @@ function custom(view) {
     });
     const purify = globalThis.DOMPurify;
     html = purify ? purify.sanitize(html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['srcdoc'] }) : esc(html);
-    const tools = state === 'busy' || state === 'translating' ? `<div class="sb-tools">${state === 'busy' ? '불러오는 중…' : '번역하는 중…'}</div>` : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}${trButton(view)}${againBtn}${status ? editBtn : ''}</div>`;
+    const tools = state === 'busy' || state === 'translating' ? `<div class="sb-tools">${state === 'busy' ? '불러오는 중…' : '번역하는 중…'}</div>` : `<div class="sb-tools">${state === 'error' ? `<span>${esc(error || '실패')}</span>` : ''}${trButton(view)}${retrButton(view)}${againBtn}${status ? editBtn : ''}</div>`;
     return `${tabs(view, 'sb-tabs')}${html}${tools}`;
 }
 

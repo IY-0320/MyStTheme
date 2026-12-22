@@ -10,11 +10,11 @@ const st = () => SillyTavern.getContext();
 
 export const WEATHER = {
     sun: ['맑음', '해', '화창', 'sunny', 'clear', 'sun', '晴'],
-    cloud: ['흐림', '구름', '흐린', 'cloudy', 'cloud', '曇'],
+    cloud: ['흐림', '구름', '흐린', 'cloudy', 'cloud', '曇', '阴', '陰', '多云', '多雲'],
     rain: ['비', '소나기', '장마', 'rain', 'rainy', '雨'],
     snow: ['눈', '눈보라', 'snow', 'snowy', '雪'],
     storm: ['천둥', '번개', '폭풍', 'storm', 'thunder', '雷', '嵐'],
-    fog: ['안개', 'fog', 'mist', '霧'],
+    fog: ['안개', 'fog', 'mist', '霧', '雾'],
     night: ['밤', '달', 'night', 'moon', '夜'],
 };
 const WEATHER_WORDS = '맑음 / 흐림 / 비 / 눈 / 천둥 / 안개 / 밤';
@@ -140,8 +140,12 @@ const blocks = (persons, items, weather) => {
     return out.join('\n');
 };
 
-/** people: resolved names (at least one). */
-export function buildMessages({ id, items, weather, history, charDesc, extra, lang, people }) {
+/**
+ * people: resolved names (at least one). descs: [{ name, text }] about them (people-desc.js).
+ * lang: language name for the values ('' = the story's own); fixedLang: the user chose it, so it wins
+ * over the language of the story and of the previous status.
+ */
+export function buildMessages({ id, items, weather, history, descs = [], extra, lang, fixedLang, people }) {
     const c = st();
     const chat = c.chat || [];
     const sub = (t) => (typeof c.substituteParams === 'function' ? c.substituteParams(String(t ?? '')) : String(t ?? ''));
@@ -161,18 +165,14 @@ export function buildMessages({ id, items, weather, history, charDesc, extra, la
         '아래 형식의 줄만 그대로 써. [이름] 줄 다음에 그 사람의 항목을 써. 한 항목에 한 줄, 대표 내용 하나만 짧게. 다른 말, 꾸밈, 따옴표, 마크다운은 쓰지 마.',
         '괄호 안은 그 칸에 쓸 내용 설명이야. 설명은 쓰지 말고 값만 써.',
         '이야기에 안 나온 칸은 전 상태창 값을 그대로 이어 써. 이번 이야기에 안 나온 사람도 전 상태를 이어 쓰거나 짐작해서 채워.',
-        lang ? `값은 ${lang}로 써. 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.` : '값은 이야기와 같은 언어로 써. 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.',
+        lang ? `값은 ${lang}로 써.${fixedLang ? ` 이야기나 전 상태창이 다른 언어여도 값은 모두 ${lang}로 옮겨 써. 날씨는 위에 적힌 낱말 그대로 써.` : ''} 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.` : '값은 이야기와 같은 언어로 써. 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.',
         '',
         ...form,
         extra ? `\n추가 지시: ${sub(extra)}` : '',
     ].filter((x) => x !== '').join('\n');
 
     const parts = [];
-    if (charDesc) {
-        const ch = c.characters?.[c.characterId];
-        const d = plain(sub(ch?.description || ''), 3000);
-        if (d) parts.push(`[${char} 설정]\n${d}`);
-    }
+    for (const d of descs) parts.push(`[${d.name} 설정]\n${plain(d.text, 6000)}`);
     const prev = previousStatus(chat, id);
     if (prev) {
         const named = people.map((name, i) => ({ name, values: prevFor(prev, name, i) })).filter((p) => p.values);
@@ -287,6 +287,19 @@ export function parse(text, items, weather, people, fallback = () => null) {
 
 export const LANG_NAMES = { ko: 'Korean', en: 'English', ja: 'Japanese', zh: 'Chinese', es: 'Spanish', fr: 'French', de: 'German', ru: 'Russian', pt: 'Portuguese', it: 'Italian', vi: 'Vietnamese', th: 'Thai', id: 'Indonesian' };
 const langName = (code) => LANG_NAMES[code] || String(code || '');
+
+/** The languages offered for the status itself: [code, name in the menu, name told to the AI]. */
+export const STATUS_LANGS = [
+    ['ko', '한국어', '한국어(Korean)'],
+    ['en', 'English', '영어(English)'],
+    ['ja', '日本語', '일본어(Japanese)'],
+    ['zh-CN', '中文 (간체)', '중국어 간체(Simplified Chinese)'],
+    ['zh-TW', '中文 (번체)', '중국어 번체(Traditional Chinese)'],
+];
+/** 'zh-CN' and Interpres's 'zh' are the same language here. */
+export const sameLang = (a, b) => !!a && !!b && String(a).split('-')[0].toLowerCase() === String(b).split('-')[0].toLowerCase();
+/** A status's own language (a code, or the words the user typed) as a name for the translator. */
+export const statusLangName = (lang) => ({ 'zh-CN': 'Simplified Chinese', 'zh-TW': 'Traditional Chinese' }[lang] || langName(lang));
 const INTERPRES_KEY = 'interpres_codeblocks';
 
 /**

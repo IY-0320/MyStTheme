@@ -58,7 +58,22 @@
 .mst-sb-edit textarea, .mst-sb-edit select { width: 100%; box-sizing: border-box; }
 .mst-sb-set [data-act="add"] { align-self: flex-start; width: auto; white-space: nowrap; }
 .mst-sb-people { display: flex; flex-direction: column; gap: 6px; }
-.mst-sb-person { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; align-items: center; }
+.mst-sb-person { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px; align-items: center; }
 .mst-sb-person .text_pole { margin: 0; min-width: 0; }
 .mst-sb-person .menu_button { margin: 0; padding: 4px 8px; }
 .mst-sb-set [data-act="addp"] { align-self: flex-start; width: auto; white-space: nowrap; }
+
+.mst-sb-person .menu_button { width: auto; white-space: nowrap; }
+.mst-sb-set [hidden] { display: none !important; }
+.mst-sb-wi { display: flex; flex-direction: column; gap: 6px; }
+.mst-sb-wi .text_pole, .mst-sb-desc textarea { margin: 0; width: 100%; box-sizing: border-box; }
+.mst-sb-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.mst-sb-chips:empty { display: none; }
+.mst-sb-chips .menu_button { margin: 0; padding: 4px 8px; width: auto; max-width: 100%; overflow-wrap: anywhere; }
+.mst-sb-entries { max-height: 38vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; -webkit-overflow-scrolling: touch; }
+.mst-sb-entries label { min-height: 34px; margin: 0; align-items: center; }
+.mst-sb-entries span { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+    .mst-sb-person { grid-template-columns: 1fr auto auto; }
+    .mst-sb-person [data-act="descp"] { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+}

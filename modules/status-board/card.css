@@ -169,7 +169,17 @@
     color: #3c3f4a;
     text-shadow: 0 1px 0 rgba(255,255,255,.85);
     font: 12px/1 "MST Galmuri", ui-monospace, monospace;
+    white-space: nowrap;
     cursor: pointer;
+}
+/* four buttons (원문 · 재번역 · 다시 · 고치기) in a card on a phone: tighter, then without icons */
+.bag { container-type: inline-size; }
+@container (max-width: 330px) {
+    .tools { gap: 3px; margin-left: -4px; }
+    .tools button { gap: 3px; padding: 0 6px 0 5px; }
+}
+@container (max-width: 262px) {
+    .tools button:nth-last-child(n+4) .ti, .tools button:nth-last-child(n+4) ~ button .ti { display: none; }
 }
 .tools .ti { width: 14px; height: 14px; flex: none; filter: drop-shadow(0 1px 0 rgba(255,255,255,.8)); }
 .tools button:active {

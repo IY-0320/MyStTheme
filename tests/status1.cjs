@@ -114,6 +114,8 @@ async function runCase(browser, { name, context }) {
     // a profile only for the status board, pointing at the second fake AI
     await page.evaluate((port) => {
         const c = SillyTavern.getContext();
+        // without Interpres (tests/status2.cjs covers it)
+        c.extensionSettings.disabledExtensions = [...new Set([...(c.extensionSettings.disabledExtensions || []), 'third-party/ST-Interpres-Codeblocks'])];
         const cm = c.extensionSettings.connectionManager;
         cm.profiles = (cm.profiles || []).filter((p) => p.id !== 'mst-sb-test');
         cm.profiles.push({ id: 'mst-sb-test', name: '상태창 시험', mode: 'cc', api: 'custom', model: 'fake-model', 'api-url': `http://127.0.0.1:${port}/v1` });
@@ -123,6 +125,7 @@ async function runCase(browser, { name, context }) {
     let st0 = await setModules(page, { 'status-board': true }, { 'status-board': { auto: true, place: 'below', float: true, memoria: true } });
     // modules start a little after SillyTavern does; a reply sent before that gets no status
     await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css && (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', '/scripts/extensions/third-party/MyStTheme', { timeout: 20000, polling: 200 }).catch(() => {});
+    st0 = [await page.evaluate(async (B) => (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status, BASE)];
     check('module on', st0[0] === 'enabled' || st0[0] === 'on', st0.join());
     await openChat(page);
 

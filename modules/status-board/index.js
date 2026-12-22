@@ -13,6 +13,7 @@
 
 import * as R from './request.js';
 import * as SB from './scenebook.js';
+import * as PD from './people-desc.js';
 import { draw, addFont } from './card.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
@@ -36,6 +37,8 @@ function D() {
     if (!Array.isArray(d.items) || !d.items.length) d.items = structuredClone(DEFAULT_ITEMS);
     if (typeof d.profile !== 'string') d.profile = '';
     if (typeof d.extra !== 'string') d.extra = '';
+    if (typeof d.lang !== 'string') d.lang = ''; // '' = follow the chat, a code of STATUS_LANGS, or 'custom'
+    if (typeof d.langText !== 'string') d.langText = '';
     if (typeof d.weather !== 'boolean') d.weather = true;
     if (!d.template || typeof d.template !== 'object') d.template = { mode: 'g1', html: '', css: '' };
     if (!d.float || typeof d.float !== 'object') d.float = { open: true, x: -1, y: 90, folded: document.documentElement.classList.contains('mst-device-phone') }; // a phone starts with the window folded to its title bar
@@ -107,6 +110,17 @@ function dropJob(id, job) {
     if (s?.jobs.get(id) === job) s.jobs.delete(id);
 }
 
+/** The language the status is written in: { code, name, fixed }. */
+function statusLang() {
+    const d = D();
+    const own = R.STATUS_LANGS.find(([code]) => code === d.lang);
+    if (own) return { code: own[0], name: own[2], fixed: true };
+    const typed = d.lang === 'custom' ? d.langText.trim() : '';
+    if (typed) return { code: typed, name: typed, fixed: true };
+    const ip = R.interpres();
+    return ip?.enabled ? { code: ip.storyLang, name: ip.storyName, fixed: false } : { code: '', name: '', fixed: false };
+}
+
 async function make(id) {
     const c = st();
     const m = c.chat?.[id];
@@ -125,11 +139,13 @@ async function make(id) {
     try {
         const o = s.ctx.options;
         const d = D();
-        const ip = R.interpres();
-        const lang = ip?.enabled ? ip.storyName : '';
+        const lang = statusLang();
         const who = people();
+        const descs = await PD.collect(d, who, !!o.charDesc, s.ctx.log);
+        if (!s) return;
+        if (ctrl.signal.aborted || st().getCurrentChatId?.() !== chatId || st().chat?.[id] !== m) { dropJob(id, job); return; }
         const prev = R.previousStatus(c.chat, id);
-        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, charDesc: !!o.charDesc, extra: d.extra, lang, people: who });
+        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, descs, extra: d.extra, lang: lang.name, fixedLang: lang.fixed, people: who });
         const answer = await R.send({ profileId: d.profile, messages, maxTokens: Number(o.maxTokens) || 600, usePreset: !!o.usePreset, signal: ctrl.signal });
         if (!s) return;
         if (ctrl.signal.aborted) { dropJob(id, job); return; }
@@ -138,7 +154,7 @@ async function make(id) {
         if (now.getCurrentChatId?.() !== chatId || m2 !== m || jobKey(id, m2) !== key) { dropJob(id, job); return; }
         const got = R.parse(answer, list, d.weather, who, (name, i) => R.prevFor(prev, name, i));
         if (!got) throw new Error('답에서 항목을 못 찾았어요');
-        writeStatus(m2, { persons: got.persons, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: ip?.enabled ? ip.storyLang : '' });
+        writeStatus(m2, { persons: got.persons, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: lang.code });
         s.jobs.delete(id);
         s.save(m2);
         if (autoTranslate(m2)) queueMicrotask(() => translate(id));
@@ -199,7 +215,7 @@ const replyOriginal = (m) => !!m?.extra?.interpres_codeblocks_original;
 
 function autoTranslate(m) {
     const ip = R.interpres();
-    return !!(ip?.enabled && ip.autoIn && ip.viewLang !== ip.storyLang && !replyOriginal(m));
+    return !!(ip?.enabled && ip.autoIn && ip.viewLang !== ip.storyLang && !R.sameLang(statusOf(m)?.lang, ip.viewLang) && !replyOriginal(m));
 }
 
 function showTr(m, status) {
@@ -226,7 +242,7 @@ async function translate(id) {
     paintFloat();
     try {
         const to = ip?.viewName || R.LANG_NAMES.ko;
-        const from = ip?.storyName || '';
+        const from = R.statusLangName(cur.lang) || ip?.storyName || '';
         const messages = R.buildTranslateMessages({ items: items(), status: cur, from, to });
         const answer = await R.send({ profileId: ip?.profileId || D().profile, messages, maxTokens: Number(s.ctx.options.maxTokens) || 600, usePreset: false, signal: ctrl.signal });
         if (!s) return;
@@ -409,7 +425,7 @@ function viewFor(id) {
         weatherOn: d.weather,
         folded: !!d.folded[String(c.getCurrentChatId?.() || '') + ':' + id],
         showTr: showTr(m, status),
-        canTr: !!R.interpres() || !!status?.tr,
+        canTr: !!status?.tr || (!!R.interpres() && !R.sameLang(status?.lang, R.interpres().viewLang)),
         template: d.template,
         cssText: s.css,
     };
@@ -578,6 +594,7 @@ function cardAction(e) {
     const what = btn.dataset.sb;
     if (what === 'again') make(id);
     else if (what === 'tr') toggleTr(id);
+    else if (what === 'retr') translate(id); // a new translation of the same original
     else if (what === 'person') {
         s.sel.set(selKey(id), Number(btn.dataset.i) || 0);
         paintId(id);
@@ -647,6 +664,7 @@ async function openSettings() {
     box.className = 'mst-sb-set';
     const chatOpen = c.getCurrentChatId?.() || '';
     const personRow = (name) => `<div class="mst-sb-person"><input type="text" class="text_pole" value="${esc(name)}" placeholder="이름 또는 {{char}}">
+        <button type="button" class="menu_button" data-act="descp" title="이 사람 설명"></button>
         <button type="button" class="menu_button" data-act="upp" title="위로">↑</button><button type="button" class="menu_button" data-act="delp" title="빼기">✕</button></div>`;
     const itemRow = (it) => `<div class="mst-sb-item"><input type="text" class="text_pole" data-k="label" value="${esc(it.label)}" placeholder="항목 이름">
         <input type="text" class="text_pole" data-k="desc" value="${esc(it.desc)}" placeholder="AI에게 주는 설명">
@@ -656,9 +674,12 @@ async function openSettings() {
         <label class="mst-sb-l">연결 프로필 (상태창만 이걸로 보내요)
             <select class="text_pole" data-f="profile"><option value="">지금 연결 (프로필 안 씀)</option>${profs.map((p) => `<option value="${esc(p.id)}"${p.id === d.profile ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
         ${profs.length ? '' : '<div class="mst-sb-note">연결 프로필이 없어요. 실리태번 연결 설정의 연결 프로필에서 상태창용 프로필을 만들어 주세요.</div>'}
-        ${chatOpen ? `<div class="mst-sb-l">누구 상태 (이 채팅방만, 여러 명이면 이름 탭이 생겨요. {{char}}는 캐릭터 카드 이름)</div>
+        ${chatOpen ? `<div class="mst-sb-l">누구 상태 (이 채팅방만, 여러 명이면 이름 탭이 생겨요. {{char}}는 캐릭터 카드 이름. '설명'에서 그 사람 설명을 같이 보낼 수 있어요)</div>
         <div class="mst-sb-people">${peopleRaw().map(personRow).join('')}</div>
         <button type="button" class="menu_button" data-act="addp">+ 사람 넣기</button>` : '<div class="mst-sb-note">채팅을 열면 그 채팅방에서 누구 상태를 적을지 정할 수 있어요.</div>'}
+        <label class="mst-sb-l">상태창 언어 (다음에 만드는 상태창부터)
+            <select class="text_pole" data-f="lang"><option value="">채팅 언어 따라가기 (Interpres를 쓰면 모델어)</option>${R.STATUS_LANGS.map(([code, t]) => `<option value="${code}"${code === d.lang ? ' selected' : ''}>${t}</option>`).join('')}<option value="custom"${d.lang === 'custom' ? ' selected' : ''}>직접 입력</option></select></label>
+        <input type="text" class="text_pole" data-f="langText" value="${esc(d.langText)}" placeholder="언어 이름 (예: Français)"${d.lang === 'custom' ? '' : ' hidden'}>
         <div class="mst-sb-l">항목 (위에서부터 순서대로, '속마음 칸'은 아래 분홍 칸에 나와요)</div>
         <div class="mst-sb-items">${d.items.map(itemRow).join('')}</div>
         <button type="button" class="menu_button" data-act="add">+ 항목 넣기</button>
@@ -672,12 +693,26 @@ async function openSettings() {
             <textarea class="text_pole" rows="6" data-f="html" placeholder="HTML">${esc(d.template.html)}</textarea>
             <textarea class="text_pole" rows="6" data-f="css" placeholder="CSS">${esc(d.template.css)}</textarea>
         </div>`;
-    box.addEventListener('click', (e) => {
+    // the 설명 button of each person says what is chosen for the name in its row now
+    const nameIn = (row) => c.substituteParams(row.querySelector('input').value).trim();
+    const descLabels = () => box.querySelectorAll('.mst-sb-person').forEach((row) => {
+        row.querySelector('[data-act="descp"]').textContent = PD.label(PD.choiceOf(d, nameIn(row), !!s?.ctx.options.charDesc));
+    });
+    descLabels();
+    box.addEventListener('input', (e) => { if (e.target.closest('.mst-sb-person')) descLabels(); });
+    box.querySelector('[data-f="lang"]').addEventListener('change', (e) => { box.querySelector('[data-f="langText"]').hidden = e.target.value !== 'custom'; });
+    box.addEventListener('click', async (e) => {
         const b = e.target.closest('button[data-act]');
         if (!b) return;
+        if (b.dataset.act === 'descp') {
+            const name = nameIn(b.closest('.mst-sb-person'));
+            if (!name) { toastr.info('이름을 먼저 적어 주세요.', '상태창'); return; }
+            if (s && await PD.openDialog({ data: d, name, charDesc: !!s.ctx.options.charDesc, save: () => s?.ctx.saveData() })) descLabels();
+            return;
+        }
         const wrap = box.querySelector('.mst-sb-items');
         if (b.dataset.act === 'add') wrap.insertAdjacentHTML('beforeend', itemRow({ label: '', desc: '', kind: 'row' }));
-        else if (b.dataset.act === 'addp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow(''));
+        else if (b.dataset.act === 'addp') box.querySelector('.mst-sb-people').insertAdjacentHTML('beforeend', personRow('')), descLabels();
         else if (b.dataset.act === 'delp') b.closest('.mst-sb-person').remove();
         else if (b.dataset.act === 'upp') { const row = b.closest('.mst-sb-person'); if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); }
         else if (b.dataset.act === 'del') b.closest('.mst-sb-item').remove();
@@ -703,6 +738,8 @@ async function openSettings() {
         kind: row.querySelector('[data-k="kind"]').value === 'thought' ? 'thought' : 'row',
     })).filter((it) => it.label);
     dd.items = list.length ? list : structuredClone(DEFAULT_ITEMS);
+    dd.lang = box.querySelector('[data-f="lang"]').value;
+    dd.langText = box.querySelector('[data-f="langText"]').value.trim();
     dd.weather = box.querySelector('[data-f="weather"]').checked;
     dd.extra = box.querySelector('[data-f="extra"]').value;
     dd.template = { mode: box.querySelector('[data-f="mode"]').value === 'custom' ? 'custom' : 'g1', html: box.querySelector('[data-f="html"]').value, css: box.querySelector('[data-f="css"]').value };
