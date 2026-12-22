@@ -320,6 +320,26 @@ async function runCase(browser, { name, context }) {
     const t2 = await tabInfo('.mst-sb-float .mst-sb-card');
     check('tab in window switches both', /Ren/.test(t1.on) && /Ren의 방/.test(t1.text) && /Ren/.test(t2.on) && /Ren의 방/.test(t2.text), `${t1.on} / ${t2.on}`);
     await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-tabs.png`) });
+    // the floating window follows the theme: light, dark, see-through, and a theme that only styles popups in CSS
+    const wear = (vars, css) => page.evaluate(async ([v, c]) => {
+        const ctx = SillyTavern.getContext();
+        const st = document.getElementById('t-wear') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 't-wear' }));
+        st.textContent = `:root:root:root{--SmartThemeBlurTintColor:${v[0]} !important;--SmartThemeBodyColor:${v[1]} !important}${c}`;
+        await ctx.eventSource.emit(ctx.eventTypes.SETTINGS_UPDATED);
+        await new Promise((r) => setTimeout(r, 700));
+        const x = getComputedStyle(document.querySelector('.mst-sb-float'));
+        return `${x.backgroundColor}|${x.color}|${document.querySelectorAll('dialog.popup[open]').length}`;
+    }, [vars, css || '']);
+    const plain = 'html:not(#x) dialog.popup.popup{background-color:var(--SmartThemeBlurTintColor) !important;color:var(--SmartThemeBodyColor) !important}';
+    const w1 = await wear(['rgba(252,252,252,.8)', 'rgb(50,50,50)'], plain);
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-wear-light.png`) });
+    const w2 = await wear(['rgb(30,34,48)', 'rgb(220,224,240)'], plain);
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status1-${name}-wear-dark.png`) });
+    const w3 = await wear(['transparent', 'rgb(40,40,40)'], plain);
+    const w4 = await wear(['rgb(20,20,20)', 'rgb(230,230,230)'], 'html:not(#x) dialog.popup.popup{background-color:#fdeef3 !important;color:#553344 !important}');
+    const w5 = await wear(['rgb(250,250,250)', 'rgb(240,240,240)'], plain);
+    check('floating window follows the theme', w1 === 'rgb(252, 252, 252)|rgb(50, 50, 50)|0' && w2 === 'rgb(30, 34, 48)|rgb(220, 224, 240)|0' && w3 === 'rgb(255, 255, 255)|rgb(40, 40, 40)|0' && w4 === 'rgb(253, 238, 243)|rgb(85, 51, 68)|0' && w5 === 'rgb(250, 250, 250)|rgb(43, 43, 51)|0', [w1, w2, w3, w4, w5].join(' / '));
+    await page.evaluate(() => document.getElementById('t-wear').remove());
     // an old one-person status (before several people) still shows
     const oldShown = await page.evaluate(async () => {
         const c = SillyTavern.getContext();

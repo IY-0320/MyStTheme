@@ -15,6 +15,7 @@ import * as R from './request.js';
 import * as SB from './scenebook.js';
 import * as PD from './people-desc.js';
 import { draw, addFont, exampleTemplate } from './card.js';
+import { wearTheme } from './theme-colors.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
@@ -527,6 +528,7 @@ function paintFloat() {
         el.addEventListener('click', onFloatClick);
         document.body.appendChild(el);
         s.float = el;
+        wearTheme(el);
     }
     const el = s.float;
     el.classList.toggle('folded', !!d.float.folded);
@@ -540,6 +542,13 @@ function paintFloat() {
         draw(card, { ...viewFor(id), folded: false });
     }
     requestAnimationFrame(() => s?.float && clampFloat(s.float));
+}
+
+/** After a theme change (SillyTavern saves its settings then) the window takes the new colours. */
+let wearTimer = 0;
+function wearSoon() {
+    clearTimeout(wearTimer);
+    wearTimer = setTimeout(() => { if (s?.float) wearTheme(s.float); }, 300);
 }
 
 function dragStart(e) {
@@ -831,7 +840,9 @@ export async function enable(ctx) {
     for (const ev of [t.MESSAGE_SWIPED, t.MESSAGE_DELETED, t.MESSAGE_UPDATED, t.MESSAGE_EDITED, t.MORE_MESSAGES_LOADED]) {
         if (ev) ctx.on(ev, () => repaintAll());
     }
+    if (t.SETTINGS_UPDATED) ctx.on(t.SETTINGS_UPDATED, wearSoon);
     ctx.on(t.CHAT_CHANGED, () => {
+        wearSoon();
         if (!s) return;
         s.ctrl?.abort();
         s.trCtrl.forEach((x) => x.abort());
