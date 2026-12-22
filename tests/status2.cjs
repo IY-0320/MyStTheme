@@ -104,7 +104,7 @@ async function runCase(browser, { name, context }) {
         const mods = c.extensionSettings.MyStTheme.modules;
         for (const rec of Object.values(mods)) rec.enabled = false;
         mods['status-board'].enabled = true;
-        Object.assign(mods['status-board'].options, { auto: true, place: 'below', float: true });
+        Object.assign(mods['status-board'].options, { auto: true, place: 'below', float: true, memoria: true });
         mods['status-board'].data = { profile: 'mst-sb-test', float: { open: true, x: -1, y: 90, folded: false } };
     }, { port: SB_PORT });
     await setInterpres(page, true);
@@ -126,6 +126,24 @@ async function runCase(browser, { name, context }) {
     check('card shows the translation', /\[번역\] 낡은 역/.test(v.card), v.card.slice(0, 80));
     check('floating window shows the same', /\[번역\] 낡은 역/.test(v.float), v.float.slice(0, 80));
     await page.screenshot({ path: path.join(process.env.SHOT_DIR || '.', `status2-${name}-tr.png`) });
+
+    // Memoria line with Interpres: written after its translation, the stamp follows, the translation stays
+    await page.waitForFunction(() => { const c = SillyTavern.getContext(); return /mst-status/.test(c.chat[c.chat.length - 1].mes); }, null, { timeout: 40000 }).catch(() => {});
+    const stampInfo = async () => page.evaluate(async (BASE) => {
+        const R = await import(`${BASE}/modules/status-board/request.js`);
+        const c = SillyTavern.getContext();
+        const m = c.chat[c.chat.length - 1];
+        return { mark: /mst-status/.test(m.mes), display: m.extra?.display_text || '', ok: m.extra?.interpres_codeblocks_src === R.strHash(String(m.mes)), stamp: m.extra?.interpres_codeblocks_src };
+    }, BASE);
+    const k1 = await stampInfo();
+    check('memoria line written with Interpres on', k1.mark, '');
+    check('Interpres stamp follows the new text', k1.ok && !!k1.display, `${k1.stamp}`);
+    await page.evaluate(async () => { const c = SillyTavern.getContext(); await c.saveChat(); await c.reloadCurrentChat(); });
+    await page.waitForTimeout(4000);
+    const k2 = await stampInfo();
+    const busy = await page.evaluate(() => !!document.querySelector('#chat .icb_msg_btn.fa-hourglass-half'));
+    check('after reload Interpres keeps its translation (no redo)', k2.ok && k2.display === k1.display && !busy, `${k2.ok} ${busy}`);
+    v = await shown(page);
 
     // Interpres globe → original: both follow
     await page.waitForFunction(() => { const c = SillyTavern.getContext(); return !!c.chat[c.chat.length - 1]?.extra?.display_text; }, null, { timeout: 20000 }).catch(() => {});

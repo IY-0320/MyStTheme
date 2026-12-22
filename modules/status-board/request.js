@@ -27,9 +27,63 @@ export function profiles() {
     return Array.isArray(list) ? list.filter((p) => p?.id).map((p) => ({ id: p.id, name: String(p.name ?? p.id) })) : [];
 }
 
+// ------------------------------------------------------------ Memoria line
+//
+// Memoria (a memory extension) reads time / date / place / weather lines from the reply text itself.
+// With the 'memoria' option the status board leaves such lines at the end of the reply, inside an
+// HTML comment so nothing shows on screen and the Interpres translator keeps it untouched. The comment
+// opens with "<!-- >" so Memoria, which drops anything between "<" and the first ">", still sees the
+// lines. The roleplay prompt never carries it: the module takes it out of every outgoing prompt.
+
+export const MARK_RX = /\n*<!-- > mst-status\n[\s\S]*?\n-->/g;
+const KIND_RX = [
+    ['날짜', /날짜|일자|date|day|日付/i],
+    ['시간', /시간|시각|time|clock|時刻/i],
+    ['장소', /장소|위치|place|location|where|場所/i],
+];
+
+/** The hidden lines for a status (its first person: the scene), or '' when there is no date / time. */
+export function markText(status, items) {
+    const values = status?.persons?.[0]?.values || {};
+    const lines = [];
+    for (const [name, rx] of KIND_RX) {
+        const it = items.find((x) => rx.test(x.label));
+        const v = it && String(values[it.label] || '').replace(/\s+/g, ' ').replace(/-->/g, '').trim();
+        if (v) lines.push(`${name}: ${v.slice(0, 100)}`);
+    }
+    if (!lines.some((l) => /^(날짜|시간):/.test(l))) return '';
+    const w = String(status.weather || '').replace(/\s+/g, ' ').replace(/-->/g, '').trim();
+    if (w) lines.push(`날씨: ${w.slice(0, 40)}`);
+    return `<!-- > mst-status\n${lines.join('\n')}\n-->`;
+}
+
+/** The reply text with the hidden lines put at its end (an older one taken out first). */
+export function withMark(text, mark) {
+    const bare = String(text ?? '').replace(MARK_RX, '').replace(/\s+$/, '');
+    return mark ? `${bare}\n\n${mark}` : bare;
+}
+
+/** Take the hidden lines out of a prompt text. */
+export const stripMark = (text) => String(text ?? '').replace(MARK_RX, '');
+
+/** The same string hash SillyTavern uses (cyrb53), to keep the Interpres stamp in step. */
+export function strHash(str, seed = 0) {
+    let h1 = 0xdeadbeef ^ seed;
+    let h2 = 0x41c6ce57 ^ seed;
+    for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
 /** Message text for the transcript: no reasoning, no HTML tags, not endless. */
 function plain(text, max = 2500) {
     let t = String(text ?? '');
+    t = t.replace(MARK_RX, '');
     t = t.replace(/<(think|thinking|details)[\s\S]*?<\/\1>/gi, '');
     t = t.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '');
     t = t.replace(/\n{3,}/g, '\n\n').trim();

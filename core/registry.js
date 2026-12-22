@@ -640,6 +640,7 @@ export const MODULES = [
             { key: 'charDesc', type: 'bool', label: '캐릭터 설명도 같이 보내기', default: false },
             { key: 'usePreset', type: 'bool', label: '연결 프로필의 프리셋도 같이 쓰기', default: false },
             { key: 'maxTokens', type: 'number', label: '상태창 답 최대 길이 (토큰)', default: 600, min: 100, max: 4000, step: 50 },
+            { key: 'memoria', type: 'bool', label: 'Memoria가 읽게 날짜·시간·장소·날씨를 답 끝에 숨겨 두기 (화면·롤플레이 프롬프트엔 안 나옴)', default: false },
         ],
     },
     {

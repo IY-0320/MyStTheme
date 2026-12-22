@@ -138,6 +138,7 @@ async function make(id) {
         s.jobs.delete(id);
         saveChatSoon();
         if (autoTranslate(m2)) queueMicrotask(() => translate(id));
+        if (s.ctx.options.memoria) markLater(id);
     } catch (err) {
         if (!s) return;
         if (ctrl.signal.aborted || err?.name === 'AbortError') {
@@ -278,6 +279,72 @@ function replyViewChanged(mes) {
     }
     queuePaint(mes);
     paintFloat();
+}
+
+
+// ------------------------------------------------------------ Memoria line (option 'memoria')
+//
+// After a status is made (or its original edited) the reply text gets hidden date / time / place /
+// weather lines at its end (request.js markText). Changing the reply text would make Interpres drop
+// or redo its translation, so: wait while Interpres is translating that reply, then, when its stamp
+// said the translation belonged to the old text, move the stamp to the new text (the lines are a
+// comment Interpres never translates). The current swipe's text is changed with it.
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function interpresBusy(id) {
+    return !!document.querySelector(`#chat > .mes[mesid="${id}"] .icb_msg_btn.fa-hourglass-half`);
+}
+
+async function markLater(id) {
+    const c = st();
+    const m = c.chat?.[id];
+    const chatId = c.getCurrentChatId?.();
+    if (!s || !isAi(m)) return;
+    const key = jobKey(id, m);
+    const token = {};
+    s.marks.set(id, token);
+    const started = Date.now();
+    for (;;) {
+        if (!s || s.marks.get(id) !== token) return;
+        const now = st();
+        if (now.getCurrentChatId?.() !== chatId || now.chat?.[id] !== m || jobKey(id, m) !== key) return;
+        const ip = R.interpres();
+        if (!ip?.enabled || replyOriginal(m)) break;
+        if (!interpresBusy(id)) {
+            const stamp = m.extra?.interpres_codeblocks_src;
+            if (stamp !== undefined && stamp === R.strHash(String(m.mes || ''))) break; // translation done
+            if (Date.now() - started > 8000) break; // Interpres is not going to translate this one
+        } else if (Date.now() - started > 10 * 60000) return; // a stuck translation: leave the reply alone
+        await sleep(1500);
+    }
+    if (s.marks.get(id) === token) s.marks.delete(id);
+    writeMark(id, m);
+}
+
+function writeMark(id, m) {
+    const status = statusOf(m);
+    const mark = status ? R.markText(status, items()) : '';
+    const old = String(m.mes || '');
+    const next = R.withMark(old, mark);
+    if (next === old) return;
+    const stamped = m.extra?.interpres_codeblocks_src !== undefined && m.extra.interpres_codeblocks_src === R.strHash(old);
+    m.mes = next;
+    if (Array.isArray(m.swipes) && typeof m.swipes[m.swipe_id ?? 0] === 'string') m.swipes[m.swipe_id ?? 0] = next;
+    if (stamped) m.extra.interpres_codeblocks_src = R.strHash(next);
+    saveChatSoon();
+}
+
+/** Keep the hidden lines out of what is sent to the roleplay model. */
+function stripPrompt(data) {
+    if (!data) return; // dry runs too, so token counts match what is sent
+    if (Array.isArray(data.chat)) {
+        for (const msg of data.chat) {
+            if (typeof msg?.content === 'string') { if (msg.content.includes('mst-status')) msg.content = R.stripMark(msg.content); }
+            else if (Array.isArray(msg?.content)) for (const part of msg.content) if (typeof part?.text === 'string' && part.text.includes('mst-status')) part.text = R.stripMark(part.text);
+        }
+    }
+    if (typeof data.prompt === 'string' && data.prompt.includes('mst-status')) data.prompt = R.stripMark(data.prompt);
 }
 
 // ------------------------------------------------------------ drawing
@@ -521,6 +588,7 @@ async function editStatus(id) {
     else next.persons = put(now.persons);
     writeStatus(m2, next);
     saveChatSoon();
+    if (!onTr && s.ctx.options.memoria) markLater(id);
     paintId(id);
     paintFloat();
 }
@@ -623,7 +691,7 @@ function addWand() {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', still: false };
+    s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), marks: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, saveTimer: 0, css: '', still: false };
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {
@@ -635,6 +703,8 @@ export async function enable(ctx) {
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStarted);
     ctx.on(t.GENERATION_ENDED, onEnded);
+    ctx.on(t.CHAT_COMPLETION_PROMPT_READY, stripPrompt);
+    ctx.on(t.GENERATE_AFTER_COMBINE_PROMPTS, stripPrompt);
     ctx.on(t.GENERATION_STOPPED, onStopped);
     ctx.on(t.CHARACTER_MESSAGE_RENDERED, (id) => queuePaint(mesById(id)));
     for (const ev of [t.MESSAGE_SWIPED, t.MESSAGE_DELETED, t.MESSAGE_UPDATED, t.MESSAGE_EDITED, t.MORE_MESSAGES_LOADED]) {
@@ -646,6 +716,7 @@ export async function enable(ctx) {
         s.trCtrl.forEach((x) => x.abort());
         s.trCtrl.clear();
         s.views.clear();
+        s.marks.clear();
         s.jobs.clear();
         s.pending = null;
         setTimeout(repaintAll, 0);

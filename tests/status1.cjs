@@ -98,6 +98,7 @@ async function send(page, text) {
 }
 
 const lastTask = (port) => fetch(`http://127.0.0.1:${port}/v1/last`).then((r) => r.json()).catch(() => null);
+const lastAny = (port) => fetch(`http://127.0.0.1:${port}/v1/lastany`).then((r) => r.json()).catch(() => null);
 
 async function runCase(browser, { name, context }) {
     console.log(`\n[${name}]`);
@@ -119,7 +120,7 @@ async function runCase(browser, { name, context }) {
         const d = c.extensionSettings.MyStTheme.modules['status-board'];
         d.data = { profile: 'mst-sb-test' };
     }, SB_PORT);
-    const st0 = await setModules(page, { 'status-board': true }, { 'status-board': { auto: true, place: 'below', float: true } });
+    const st0 = await setModules(page, { 'status-board': true }, { 'status-board': { auto: true, place: 'below', float: true, memoria: true } });
     check('module on', st0[0] === 'enabled' || st0[0] === 'on', st0.join());
     await openChat(page);
 
@@ -133,8 +134,36 @@ async function runCase(browser, { name, context }) {
     check('weather read', s1.status?.weatherKey === 'rain', s1.status?.weather);
     check('thought kept two lines', /괜히 설렌다/.test(s1.status?.values?.['속마음'] || ''), s1.status?.values?.['속마음']);
     check('copied to the swipe', !!s1.infoStatus?.values, '');
+
+    // Memoria line: hidden at the end of the reply text, also in the swipe, not on screen
+    await page.waitForFunction(() => { const c = SillyTavern.getContext(); return /mst-status/.test(c.chat[c.chat.length - 1].mes); }, null, { timeout: 15000 }).catch(() => {});
+    const mk = await page.evaluate(() => {
+        const c = SillyTavern.getContext();
+        const id = c.chat.length - 1;
+        const m = c.chat[id];
+        return { mes: m.mes, swipe: m.swipes?.[m.swipe_id ?? 0], screen: document.querySelector(`#chat > .mes[mesid="${id}"] .mes_text`)?.textContent || '' };
+    });
+    check('memoria line at the end of the reply', /<!-- > mst-status\n날짜: [^\n]+\n장소: [^\n]+\n날씨: 비\n-->$/.test(mk.mes), mk.mes.slice(-120).replace(/\n/g, '⏎'));
+    check('memoria line in the swipe too', mk.swipe === mk.mes, '');
+    check('memoria line not on screen', !/mst-status|날씨: 비/.test(mk.screen), '');
+    if (process.env.MEMORIA_ENGINE) {
+        const { readStatusBars } = await import(process.env.MEMORIA_ENGINE);
+        const bars = readStatusBars(mk.mes, { mode: 'auto' });
+        check('Memoria reads it', bars.length === 1 && /3:2/.test(bars[0].when) && /낡은 역/.test(bars[0].place) && /비/.test(bars[0].weather), JSON.stringify(bars[0] || {}));
+    }
+    // reload the chat so the line is rendered from the text: still not on screen
+    await page.evaluate(async () => { const c = SillyTavern.getContext(); await c.saveChat(); await c.reloadCurrentChat(); });
+    await page.waitForTimeout(1200);
+    const screen2 = await page.evaluate(() => { const c = SillyTavern.getContext(); return document.querySelector(`#chat > .mes[mesid="${c.chat.length - 1}"] .mes_text`)?.innerHTML || ''; });
+    check('memoria line hidden after reload', !/mst-status|날씨: 비/.test(screen2), screen2.slice(-80));
+    // the next roleplay prompt does not carry it
+    await send(page, 'And then?');
+    const rp = JSON.stringify((await lastAny(RP_PORT))?.messages || '');
+    check('roleplay prompt has no memoria line', rp.length > 200 && !/mst-status/.test(rp) && /Paragraph 1/.test(rp), `${rp.length}`);
+    await page.waitForFunction(() => { const c = SillyTavern.getContext(); return !!c.chat[c.chat.length - 1]?.extra?.mst_status; }, null, { timeout: 15000 }).catch(() => {});
+    s1 = await lastStatus(page);
     const sbTask = await lastTask(SB_PORT);
-    const rpTask = await lastTask(RP_PORT);
+    const rpTask = await lastAny(RP_PORT);
     check('status went to the profile AI', /상태창을 채우는 도우미/.test(JSON.stringify(sbTask?.messages || '')), '');
     check('RP AI got no status request', !/상태창을 채우는 도우미/.test(JSON.stringify(rpTask?.messages || '')), '');
     check('RP prompt has no status text', !/C:\\\\꿈|상태 확인/.test(JSON.stringify(rpTask?.messages || '')), '');

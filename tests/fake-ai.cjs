@@ -4,6 +4,7 @@ const http = require('http');
 const PORT = Number(process.env.PORT || 5005);
 const para = (i) => `Paragraph ${i}. The rain kept falling on the old station roof while the lamps flickered one by one. `.repeat(3);
 let lastTask = null;
+let lastAny = null; // every chat request (the roleplay prompt too)
 let rounds = 0;
 let statusRounds = 0;
 const REPLY = Array.from({ length: 14 }, (_, i) => para(i + 1)).join('\n\n');
@@ -17,6 +18,11 @@ http.createServer((req, res) => {
         }
         let json = {};
         try { json = JSON.parse(body || '{}'); } catch {}
+        if (req.url.endsWith('/lastany')) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify(lastAny));
+        }
+        if (json.messages) lastAny = json;
         if (req.url.endsWith('/last')) {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             return res.end(JSON.stringify(lastTask));
