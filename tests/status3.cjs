@@ -240,6 +240,43 @@ async function runCase(browser, { name, context }) {
     check('music look fits narrow cards', wide.every(Boolean), wide.join());
     await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; d.template.mode = 'g1'; d.covers = {}; });
 
+    // Y2K look: asks for a mood word only while it is chosen, shows its picture, tabs change the person, folds
+    const task = async () => JSON.stringify((await fetch(`http://127.0.0.1:${SB_PORT}/v1/last`).then((r) => r.json())).messages || []);
+    const before = await task();
+    await settings();
+    await page.selectOption('[data-f="mode"]', 'y2k');
+    await ok();
+    await sleep(700);
+    const y = (sel) => page.evaluate((q) => { const c = document.querySelector(q)?.shadowRoot?.querySelector('.c'); return c?.querySelector('.web') ? { on: c.querySelector('.tab.on').textContent, mood: c.querySelector('.mb .l')?.textContent || '', pos: c.querySelector('.big')?.style.backgroundPosition, over: c.scrollWidth - c.clientWidth, h: c.offsetHeight, pics: [...c.querySelectorAll('img')].every((i) => i.naturalWidth > 0) } : null; }, sel);
+    await page.locator(`${last} .tab`).nth(0).click();
+    await sleep(300);
+    const y0 = await y(last);
+    await page.locator(`${last} [data-sb="again"]`).click();
+    await page.waitForFunction((q) => document.querySelector(q)?.shadowRoot?.querySelector('.mb .l'), last, { timeout: 20000 }).catch(() => {});
+    await sleep(400);
+    const y1 = await y(last);
+    const asked = await task();
+    await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'end' }), last);
+    await shot('y2k');
+    await page.locator(`${last} .tab`).nth(1).click();
+    await sleep(300);
+    const y2 = await y(last);
+    await shot('y2k2');
+    const fits = await page.evaluate((q) => { const h = document.querySelector(q); const c = h.shadowRoot.querySelector('.c'); const out = []; for (const w of [340, 300, 270, 240, 215]) { h.style.width = `${w}px`; const b = c.getBoundingClientRect(); out.push([...c.querySelectorAll('.win, .task button, .in > *, .mb p')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= b.right + 1 && r.left >= b.left - 1 && (e.tagName !== 'BUTTON' || e.scrollWidth <= e.clientWidth + 1); })); } h.style.width = ''; return out; }, last);
+    await page.locator(`${last} .fold`).click();
+    await sleep(300);
+    const y3 = await y(last);
+    await page.locator(`${last} .fold`).click();
+    check('Y2K look: mood picture, tabs, fold', y0?.mood === '' && !!y0?.pos && y0.pics && y1.mood === '설렘' && y2.on === 'Gojo' && y2.mood === '짜증' && y2.pos !== y1.pos && y1.over <= 0 && y3.h < 130, JSON.stringify([y0, y1, y2, y3]));
+    check('mood word asked only for the Y2K look, adult words for adults only', !/표정 낱말/.test(before) && /표정 낱말/.test(asked) && /성인 인물에게만/.test(asked), '');
+    check('Y2K look fits narrow cards', fits.every(Boolean), fits.join());
+    await page.locator(`${last} [data-sb="edit"]`).click();
+    await page.locator('select[data-mood]').selectOption('일하는 중');
+    await ok();
+    await sleep(500);
+    check('mood can be changed by hand', (await y(last)).mood === '일하는 중', '');
+    await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.template.mode = 'g1'; });
+
     // the roleplay prompt has none of it
     await send(page, 'And then?');
     const rp = JSON.stringify((await fetch(`http://127.0.0.1:${RP_PORT}/v1/lastany`).then((r) => r.json())).messages);

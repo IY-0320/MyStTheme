@@ -12,6 +12,7 @@
 // module's data and are edited in a dialog opened from the floating window or the wand menu.
 
 import * as R from './request.js';
+import { MOODS } from './moods.js';
 import * as SB from './scenebook.js';
 import * as PD from './people-desc.js';
 import { draw, addFont, exampleTemplate } from './card.js';
@@ -147,7 +148,7 @@ async function make(id) {
         if (!s) return;
         if (ctrl.signal.aborted || st().getCurrentChatId?.() !== chatId || st().chat?.[id] !== m) { dropJob(id, job); return; }
         const prev = R.previousStatus(c.chat, id);
-        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, descs, extra: d.extra, lang: lang.name, fixedLang: lang.fixed, people: who });
+        const messages = R.buildMessages({ id, items: list, weather: d.weather, history: Number(o.history) || 6, descs, extra: d.extra, lang: lang.name, fixedLang: lang.fixed, people: who, mood: d.template.mode === 'y2k' });
         const answer = await R.send({ profileId: d.profile, messages, maxTokens: Number(o.maxTokens) || 600, usePreset: !!o.usePreset, signal: ctrl.signal });
         if (!s) return;
         if (ctrl.signal.aborted) { dropJob(id, job); return; }
@@ -412,7 +413,7 @@ function stripPrompt(data) {
 // ------------------------------------------------------------ drawing
 
 /** Looks other than G1: their code and style are fetched when chosen. G1 is shown until they are here. */
-const LOOKS = { music: { file: 'look-music', fn: 'music' } };
+const LOOKS = { music: { file: 'look-music', fn: 'music' }, y2k: { file: 'look-y2k', fn: 'y2k' } };
 
 async function loadLook() {
     const mode = D().template.mode;
@@ -678,7 +679,8 @@ async function editStatus(id) {
     const box = document.createElement('div');
     box.className = 'mst-sb-edit';
     box.innerHTML = `<h3>상태창 고치기${who ? ` · ${esc(who)}` : ''}${onTr ? ' (번역)' : ''}</h3>${list.map((it, i) => `<label><span>${esc(it.label)}</span><textarea rows="${it.kind === 'thought' ? 3 : 1}" data-i="${i}">${esc(vals[it.label] || '')}</textarea></label>`).join('')}
-        ${D().weather ? `<label><span>날씨</span><select data-w>${WEATHER_PICK.map(([k, w]) => `<option value="${k}"${k === (cur.weatherKey || '') ? ' selected' : ''}>${w}</option>`).join('')}</select></label>` : ''}`;
+        ${D().weather ? `<label><span>날씨</span><select data-w>${WEATHER_PICK.map(([k, w]) => `<option value="${k}"${k === (cur.weatherKey || '') ? ' selected' : ''}>${w}</option>`).join('')}</select></label>` : ''}
+        ${D().template.mode === 'y2k' ? `<label><span>기분</span><select data-mood><option value="">(없음)</option>${MOODS.map((x) => `<option${x.word === cur.persons[pi]?.mood ? ' selected' : ''}>${x.word}</option>`).join('')}</select></label>` : ''}`;
     const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: false });
     if (!ok || !s) return;
     const m2 = st().chat?.[id];
@@ -695,6 +697,8 @@ async function editStatus(id) {
     const put = (persons) => persons.map((p, k) => (k === pi ? { ...p, values } : p));
     if (onTr) next.tr = { ...now.tr, persons: put(now.tr.persons) };
     else next.persons = put(now.persons);
+    const mood = box.querySelector('select[data-mood]')?.value;
+    if (mood !== undefined) next.persons = next.persons.map((p, k) => (k === pi ? { ...p, mood } : p));
     writeStatus(m2, next);
     s.save(m2);
     if (!onTr && s.ctx.options.memoria) markLater(id);
@@ -740,7 +744,7 @@ async function openSettings() {
             <label class="mst-sb-l"><span>AI에게 더 할 말</span>
                 <textarea class="text_pole" rows="2" data-f="extra" placeholder="적지 않아도 돼요">${esc(d.extra)}</textarea></label>`)}
         ${sec('fa-palette', '모양', '', `
-            <select class="text_pole" data-f="mode" aria-label="모양"><option value="g1">기본 (은박 봉지 + 터미널 화면)</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
+            <select class="text_pole" data-f="mode" aria-label="모양"><option value="g1">기본 (은박 봉지 + 터미널 화면)</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="y2k"${d.template.mode === 'y2k' ? ' selected' : ''}>Y2K 창</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
             <label class="checkbox_label mst-sb-check"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}><span>첫 칸 끝에 날씨 아이콘</span></label>
             <div class="mst-sb-l mst-sb-covers"><span>앨범 표지</span>
                 <div class="mst-sb-list"></div>

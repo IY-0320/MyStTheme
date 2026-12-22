@@ -1,0 +1,90 @@
+/* Status board, "Y2K 창": washed-out pink windows on a checked desktop, black lace and silver props. */
+:host { all: initial; display: block; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid #6d5a66; outline-offset: 1px; }
+i { font-style: normal; }
+
+.c { container-type: inline-size; position: relative; max-width: 360px; margin: var(--sb-m, 6px auto 4px); padding: 14px 6px 0 10px; color: #463a42; font: 12px/1.6 "MST Galmuri", monospace; }
+.d {
+    position: relative; padding: 34px 10px 47px; border: 1px solid #6d5a66; border-radius: 3px;
+    background: conic-gradient(#fff 25%, #f7e9f0 0 50%, #fff 0 75%, #f7e9f0 0) 0 0 / 14px 14px;
+}
+.lace { position: absolute; inset: -1px -1px auto; height: 30px; overflow: hidden; opacity: .85; transform: scaleY(-1); }
+.lace img { width: 100%; height: 46px; display: block; }
+.s { position: absolute; pointer-events: none; }
+.bow { left: 0; top: 0; width: 62px; transform: rotate(-10deg); }
+.fly { right: -11px; bottom: 6px; width: 44px; transform: rotate(14deg); }
+.spark { right: 34px; top: 0; width: 44px; }
+
+.win { position: relative; background: #ede5eb; border: 1px solid #6d5a66; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #bfaebb, 3px 3px 0 rgba(90, 70, 84, .2); }
+.bar { display: flex; align-items: center; gap: 4px; min-height: 20px; margin: 2px; padding: 0 3px 0 6px; font-size: 11px; line-height: 1.2; color: #fff; background: linear-gradient(90deg, #a48c9b, #c6b3c0); text-shadow: 0 1px 0 #7b6573; }
+.bar b { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs { flex: none; display: flex; gap: 3px; }
+.b { flex: none; display: grid; place-items: center; width: 14px; height: 13px; font-size: 9px; line-height: 1; color: #51434d; text-shadow: none; background: #efe8ed; border: 1px solid; border-color: #fff #7f6c78 #7f6c78 #fff; }
+
+.tabs { align-items: flex-end; min-height: 25px; padding-left: 4px; }
+.tl { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tl::-webkit-scrollbar { display: none; }
+.tab { flex: none; max-width: 120px; height: 20px; padding: 0 9px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #6b5a65; text-shadow: none; background: #d6c8d1; border: 1px solid #8c7885; border-bottom: 0; border-radius: 3px 3px 0 0; }
+.tab.on { height: 23px; color: #463a42; background: #ede5eb; }
+.fold { position: relative; width: 22px; height: 18px; margin-bottom: 3px; }
+.fold::after { content: ""; position: absolute; inset: -9px -8px; }
+.url { display: flex; align-items: center; gap: 4px; padding: 3px 6px 5px; font-size: 11px; }
+.url .b { width: 24px; height: 20px; }
+.url svg { height: 9px; fill: currentColor; }
+.url .b:disabled { opacity: .45; cursor: default; }
+.url span { flex: 1; min-width: 0; height: 20px; padding: 0 7px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #7d6c77; background: #fff; border: 1px solid; border-color: #8c7885 #fff #fff #8c7885; }
+.pic { position: relative; height: 104px; margin: 0 6px 6px; border: 1px solid #6d5a66; }
+.pic img { width: 100%; height: 100%; display: block; object-fit: cover; image-rendering: pixelated; }
+.w { position: absolute; right: 7px; top: 6px; width: 24px; height: 24px; color: #fff; filter: drop-shadow(1px 1px 0 #7d6a76); }
+.w svg { width: 100%; height: 100%; display: block; }
+
+.txt { margin-top: -14px; }
+.fail { margin: -20px 14px 22px; z-index: 1; }
+.in { margin: 0 5px 5px; padding: 8px 9px 9px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 9px; background: #fffdfe; border: 1px solid; border-color: #8c7885 #fff #fff #8c7885; word-break: keep-all; overflow-wrap: anywhere; }
+.in.one { display: block; }
+.l { align-self: start; max-width: 84px; padding: 0 5px; font-size: 11px; line-height: 19px; color: #fff; background: #4b3f47; }
+.l:nth-of-type(4n + 3) { background: #967c8d; }
+
+.err { position: relative; margin: 26px 2px 0 14px; }
+.g1, .g2 { position: absolute; height: 26px; left: -4px; right: 4px; top: -7px; }
+.g2 { left: -8px; right: 8px; top: -14px; }
+.mb { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: center; }
+.mb.plain { display: block; }
+.mb .l { display: inline-block; margin-bottom: 4px; }
+.mb p { margin: 0; line-height: 1.65; }
+.px { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+.big { width: 88px; height: 88px; margin: -8px; }
+.sm { position: absolute; right: -10px; bottom: -18px; width: 40px; height: 40px; }
+
+.task { position: absolute; inset: auto 0 0; height: 35px; display: flex; align-items: center; gap: 5px; padding: 0 6px; background: #d3c4ce; border-top: 1px solid #6d5a66; box-shadow: inset 0 1px 0 #f3ebf0; }
+.task img { flex: none; height: 25px; }
+.task button { position: relative; flex: 1; min-width: 0; font-size: 11px; line-height: 20px; white-space: nowrap; background: #efe8ed; border: 1px solid; border-color: #fff #7f6c78 #7f6c78 #fff; box-shadow: 0 0 0 1px #6d5a66; }
+.task button::after { content: ""; position: absolute; inset: -8px 0; }
+.task button:active { border-color: #7f6c78 #fff #fff #7f6c78; }
+.ti { display: none; }
+.ld { flex: 1; height: 14px; padding: 2px; background: #fff; border: 1px solid #6d5a66; }
+.ld i { display: block; width: 90%; height: 100%; background: repeating-linear-gradient(90deg, #a48c9b 0 7px, transparent 7px 9px); }
+
+@container (max-width: 270px) {
+    .d { padding-inline: 6px; }
+    .pic { height: 80px; }
+    .in { padding: 7px; gap: 6px 7px; }
+    .err { margin-inline: 9px 0; }
+    .fly { right: -7px; }
+    .sm { right: -6px; }
+    .mb { grid-template-columns: 1fr; }
+    .task { gap: 4px; padding: 0 4px; }
+    .task img { display: none; }
+    .task button { font-size: 10px; }
+}
+
+.folded .d { padding-bottom: 10px; }
+.folded :is(.pic, .txt, .err, .fail, .task) { display: none; }
+
+.busy .ld i { animation: ld 2.4s steps(9) infinite; }
+.busy .dots::after { content: "..."; }
+@keyframes ld { from { width: 6%; } to { width: 92%; } }
+:host(.still) .ld i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ld i { animation: none; } }

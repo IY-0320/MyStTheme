@@ -6,6 +6,8 @@
 // previous status (so values carry on) and the last few messages. The answer is plain lines
 // "항목: 값"; anything else in it is ignored.
 
+import { MOOD_LABEL, MOOD_FORM, ADULT_RULE, readMood } from './moods.js';
+
 const st = () => SillyTavern.getContext();
 
 export const WEATHER = {
@@ -143,9 +145,9 @@ const blocks = (persons, items, weather) => {
 /**
  * people: resolved names (at least one). descs: [{ name, text }] about them (people-desc.js).
  * lang: language name for the values ('' = the story's own); fixedLang: the user chose it, so it wins
- * over the language of the story and of the previous status.
+ * over the language of the story and of the previous status. mood: ask for one mood word per person too.
  */
-export function buildMessages({ id, items, weather, history, descs = [], extra, lang, fixedLang, people }) {
+export function buildMessages({ id, items, weather, history, descs = [], extra, lang, fixedLang, people, mood }) {
     const c = st();
     const chat = c.chat || [];
     const sub = (t) => (typeof c.substituteParams === 'function' ? c.substituteParams(String(t ?? '')) : String(t ?? ''));
@@ -158,6 +160,7 @@ export function buildMessages({ id, items, weather, history, descs = [], extra, 
     for (const name of people) {
         form.push(`[${name}]`);
         for (const it of items) form.push(`${it.label}: (${desc(it)})`);
+        if (mood) form.push(MOOD_FORM);
     }
     const sys = [
         `너는 롤플레이의 상태창을 채우는 도우미야. 아래 이야기를 읽고 ${people.join(', ')}의 "지금" 상태를 적어.`,
@@ -166,6 +169,7 @@ export function buildMessages({ id, items, weather, history, descs = [], extra, 
         '괄호 안은 그 칸에 쓸 내용 설명이야. 설명은 쓰지 말고 값만 써.',
         '이야기에 안 나온 칸은 전 상태창 값을 그대로 이어 써. 이번 이야기에 안 나온 사람도 전 상태를 이어 쓰거나 짐작해서 채워.',
         lang ? `값은 ${lang}로 써.${fixedLang ? ` 이야기나 전 상태창이 다른 언어여도 값은 모두 ${lang}로 옮겨 써. 날씨는 위에 적힌 낱말 그대로 써.` : ''} 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.` : '값은 이야기와 같은 언어로 써. 항목 이름(콜론 앞)과 [이름] 줄은 바꾸지 마.',
+        mood ? `'${MOOD_LABEL}'은 어느 언어로 쓰든 목록의 낱말 그대로 하나만 써. ${ADULT_RULE}` : '',
         '',
         ...form,
         extra ? `\n추가 지시: ${sub(extra)}` : '',
@@ -250,10 +254,12 @@ export function parse(text, items, weather, people, fallback = () => null) {
     const lines = answer.split('\n').map((raw) => raw.replace(/^\s*(?:[-*•▶►✓✔]|\d+[.)])\s*/, '').replace(/\*\*/g, '').replace(/^#+\s*/, ''));
     let w = '';
     const groups = [];
-    let cur = { name: null, lines: [] };
+    let cur = { name: null, lines: [], mood: '' };
     for (const line of lines) {
         const head = line.match(/^\s*[[【［(]\s*([^\]】］)]{1,40}?)\s*[\]】］)]\s*:?\s*$/);
-        if (head) { groups.push(cur); cur = { name: head[1].trim(), lines: [] }; continue; }
+        if (head) { groups.push(cur); cur = { name: head[1].trim(), lines: [], mood: '' }; continue; }
+        const mm = line.match(/^\s*표정\s*낱말\s*[:：]\s*(.*)$/);
+        if (mm) { cur.mood = readMood(clean(mm[1])); continue; }
         const wm = weather && line.match(/^\s*([^:：]{1,20})\s*[:：]\s*(.*)$/);
         if (wm && wm[1].includes(WEATHER_LABEL) && !items.some((it) => it.label === wm[1].trim())) { w = clean(wm[2]); continue; }
         cur.lines.push(line);
@@ -261,16 +267,18 @@ export function parse(text, items, weather, people, fallback = () => null) {
     groups.push(cur);
     const named = groups.filter((g) => g.name !== null);
     const found = new Map();
+    const moods = new Map(); // by the values they came with
     if (!named.length) {
         if (people.length === 1) {
             const v = readValues(groups[0].lines, items);
-            if (v) found.set(0, v);
+            if (v) { found.set(0, v); moods.set(v, groups[0].mood); }
         }
     } else {
         const free = [];
         for (const g of named) {
             const v = readValues(g.lines, items);
             if (!v) continue;
+            moods.set(v, g.mood);
             let i = people.findIndex((p, k) => !found.has(k) && sameName(p, g.name));
             if (i < 0) i = people.findIndex((p, k) => !found.has(k) && (g.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(g.name.toLowerCase())));
             if (i < 0) free.push(v); else found.set(i, v);
@@ -279,7 +287,11 @@ export function parse(text, items, weather, people, fallback = () => null) {
     }
     if (!found.size) return null;
     const empty = () => Object.fromEntries(items.map((it) => [it.label, '']));
-    const persons = people.map((name, i) => ({ name, values: found.get(i) || fallback(name, i) || empty() }));
+    const persons = people.map((name, i) => {
+        const values = found.get(i) || fallback(name, i) || empty();
+        const mood = moods.get(values);
+        return mood ? { name, values, mood } : { name, values };
+    });
     return { persons, weather: w };
 }
 

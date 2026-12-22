@@ -42,7 +42,7 @@ http.createServer((req, res) => {
             lastTask = json;
             statusRounds++;
             const who = (sysText.match(/상태를 적을 사람: (.*)/)?.[1] || 'Someone').split(', ');
-            const block = (name, k) => `[${name}]\n날짜: 12.19 토요일 · 오후 3:2${statusRounds % 10}\n장소: ${k ? `${name}의 방` : '낡은 역 대합실, 비 피하는 중'}\n옷차림: 젖은 회색 코트\n몸상태: 조금 추움\n속마음: 비가 그치면 같이 걸을 수 있을까.\n괜히 설렌다. (${statusRounds})`;
+            const block = (name, k) => `[${name}]\n날짜: 12.19 토요일 · 오후 3:2${statusRounds % 10}\n장소: ${k ? `${name}의 방` : '낡은 역 대합실, 비 피하는 중'}\n옷차림: 젖은 회색 코트\n몸상태: 조금 추움\n속마음: 비가 그치면 같이 걸을 수 있을까.\n괜히 설렌다. (${statusRounds})${/표정 낱말/.test(sysText) ? `\n표정 낱말: ${k ? '짜증' : '설렘'}` : ''}`;
             const out = process.env.STATUS_FAIL === '1' && statusRounds % 2 === 1
                 ? 'I cannot do that.'
                 : `날씨: 비\n${who.map(block).join('\n')}`;
