@@ -143,7 +143,7 @@ async function runCase(browser, { name, context }) {
         const m = c.chat[id];
         return { mes: m.mes, swipe: m.swipes?.[m.swipe_id ?? 0], screen: document.querySelector(`#chat > .mes[mesid="${id}"] .mes_text`)?.textContent || '' };
     });
-    check('memoria line at the end of the reply', /<!-- > mst-status\n날짜: [^\n]+\n장소: [^\n]+\n날씨: 비\n-->$/.test(mk.mes), mk.mes.slice(-120).replace(/\n/g, '⏎'));
+    check('memoria line at the end of the reply', /<mst-status><!-- >\n날짜: [^\n]+\n장소: [^\n]+\n날씨: 비\n--><\/mst-status>$/.test(mk.mes), mk.mes.slice(-120).replace(/\n/g, '⏎'));
     check('memoria line in the swipe too', mk.swipe === mk.mes, '');
     check('memoria line not on screen', !/mst-status|날씨: 비/.test(mk.screen), '');
     if (process.env.MEMORIA_ENGINE) {
