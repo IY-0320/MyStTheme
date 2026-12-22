@@ -4,12 +4,45 @@
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-export const HTML = `<div class="mst-sb-l"><span>저장한 틀</span><button type="button" class="text_pole mst-sb-pick" data-tpl="pick" aria-haspopup="dialog"><span></span><i class="fa-solid fa-caret-down"></i></button></div>
+const PICK = (attr) => `<button type="button" class="text_pole mst-sb-pick" ${attr} aria-haspopup="dialog"><span></span><i class="fa-solid fa-caret-down"></i></button>`;
+
+export const HTML = `<div class="mst-sb-l"><span>저장한 틀</span>${PICK('data-tpl="pick"')}</div>
     <div class="mst-sb-chips mst-sb-tplbar">
         <button type="button" class="mst-sb-chip" data-tpl="new"><i class="fa-solid fa-plus"></i> 새 틀</button>
         <button type="button" class="mst-sb-chip" data-tpl="copy"><i class="fa-solid fa-copy"></i> 복사</button>
         <button type="button" class="mst-sb-chip" data-tpl="name"><i class="fa-solid fa-pen"></i> 이름 바꾸기</button>
     </div>`;
+
+// ---- a choice shown in our own window instead of the browser's list (the look, the templates)
+
+
+/** A button for the hidden <select data-f="key"> right after it. */
+export const pickButton = (key) => PICK(`data-pick="${key}"`);
+
+export function bindPick(box, key, title) {
+    const c = SillyTavern.getContext();
+    const button = box.querySelector(`[data-pick="${key}"]`);
+    const select = box.querySelector(`[data-f="${key}"]`);
+    const paint = () => { button.querySelector('span').textContent = select.selectedOptions[0]?.textContent || ''; };
+    button.setAttribute('aria-label', title);
+    select.addEventListener('change', paint);
+    button.addEventListener('click', () => {
+        const win = document.createElement('div');
+        win.className = 'mst-sb-set mst-sb-tpls mst-sb-choice';
+        win.innerHTML = `<div class="mst-sb-tplhead"><h3>${esc(title)}</h3></div><div class="mst-sb-list">${[...select.options].map((o) => `<div class="mst-sb-row mst-sb-tplrow${o.selected ? ' on' : ''}">
+            <button type="button" data-v="${esc(o.value)}"${o.selected ? ' aria-current="true"' : ''}><i class="fa-solid${o.selected ? ' fa-check' : ''}"></i><span>${esc(o.textContent)}</span></button></div>`).join('')}</div>`;
+        const popup = new c.Popup(win, c.POPUP_TYPE.TEXT, '', { okButton: '닫기', allowVerticalScrolling: true });
+        win.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-v]');
+            if (!b) return;
+            select.value = b.dataset.v;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            popup.completeAffirmative();
+        });
+        popup.show();
+    });
+    paint();
+}
 
 /** Wire the list into the dialog. field(k): the html / css boxes. changed(): the boxes got other text.
  *  Returns result() → { templates, id } with what is typed now. */

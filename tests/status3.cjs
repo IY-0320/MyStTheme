@@ -114,6 +114,7 @@ async function runCase(browser, { name, context }) {
         const t = await lastTask(SB_PORT);
         return { sys: t.messages.find((m) => m.role === 'system').content, user: t.messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n') };
     };
+    const pickMode = async (v) => { await page.locator('[data-pick="mode"]').click(); await sleep(400); await shot('look-list'); await page.locator(`.mst-sb-choice [data-v="${v}"]`).click(); await sleep(500); };
     const labels = () => page.evaluate(() => [...document.querySelectorAll('.mst-sb-person [data-act="descp"]')].map((x) => x.textContent.trim()));
 
     let t = await make();
@@ -307,7 +308,7 @@ async function runCase(browser, { name, context }) {
 
     // own template: the example fills both boxes, the preview shows it, a name tag goes in at the cursor
     await settings();
-    await page.selectOption('[data-f="mode"]', 'custom');
+    await pickMode('custom');
     await page.locator('[data-act="example"]').click();
     await sleep(500);
     await page.locator('[data-var="장소"]').click();
@@ -324,7 +325,7 @@ async function runCase(browser, { name, context }) {
     await page.evaluate(() => { SillyTavern.getContext().chatMetadata.mst_status_people = ['{{char}}', 'Gojo']; });
     // music look: loaded when chosen, card avatar as cover, own picture for a person without a card, ⏩ changes the person
     await settings();
-    await page.selectOption('[data-f="mode"]', 'music');
+    await pickMode('music');
     await sleep(900);
     const cv0 = await page.evaluate(() => [...document.querySelectorAll('.mst-sb-cover')].map((r) => `${r.dataset.name}:${!!r.querySelector('img')}`).join());
     await page.locator('.mst-sb-cover').nth(1).locator('[data-act="cover"]').scrollIntoViewIfNeeded();
@@ -363,7 +364,7 @@ async function runCase(browser, { name, context }) {
     // 봇카드: the open bot's card picture for a person whose name is not the card's name; a card's own name goes back to it
     await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.covers = { gojo: 'data:image/png;base64,iVBORw0KGgo=', seraphina: 'data:image/png;base64,iVBORw0KGgo=' }; });
     await settings();
-    await page.selectOption('[data-f="mode"]', 'music');
+    await pickMode('music');
     await sleep(400);
     for (const k of [0, 1]) { await page.locator('.mst-sb-cover').nth(k).locator('[data-act="covercard"]').click(); await sleep(400); }
     await page.locator('.mst-sb-cover').nth(1).scrollIntoViewIfNeeded();
@@ -382,7 +383,7 @@ async function runCase(browser, { name, context }) {
     const task = async () => JSON.stringify((await fetch(`http://127.0.0.1:${SB_PORT}/v1/last`).then((r) => r.json())).messages || []);
     const before = await task();
     await settings();
-    await page.selectOption('[data-f="mode"]', 'y2k');
+    await pickMode('y2k');
     await ok();
     await sleep(700);
     const y = (sel) => page.evaluate((q) => { const c = document.querySelector(q)?.shadowRoot?.querySelector('.c'); return c?.querySelector('.web') ? { on: c.querySelector('.tab.on').textContent, mood: c.querySelector('.mb .l')?.textContent || '', pos: c.querySelector('.big')?.style.backgroundPosition, over: c.scrollWidth - c.clientWidth, h: c.offsetHeight, pics: [...c.querySelectorAll('img')].every((i) => i.naturalWidth > 0) } : null; }, sel);
@@ -414,6 +415,21 @@ async function runCase(browser, { name, context }) {
     await sleep(500);
     check('mood can be changed by hand', (await y(last)).mood === '일하는 중', '');
     await page.evaluate(() => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data.template.mode = 'g1'; });
+
+    // a theme that makes a reply a grid with a fixed row for the text: the card keeps the text's width and side
+    await page.evaluate(() => { const e = document.createElement('style'); e.id = 't-grid'; e.textContent = '#chat .mes{display:grid !important;grid-template-columns:30px 40px minmax(0,1fr)}#chat .mes .mes_block,#chat .mes .mesAvatarWrapper,#chat .mes .ch_name{display:contents !important}#chat .mes .mes_text{grid-row:4;grid-column:1/-1;margin-bottom:5px}#chat .mes .mes_media_wrapper{grid-row:5;grid-column:1/-1}'; document.head.append(e); });
+    const gridAt = async (place) => {
+        await page.evaluate(async ({ B, place }) => { SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].options.place = place; (await import(`${B}/core/loader.js`)).notifyOptionChange('status-board', 'place'); }, { B: BASE, place });
+        await sleep(600);
+        return page.evaluate((q) => { const c = document.querySelector(q); const t = c.closest('.mes').querySelector('.mes_text'); const range = document.createRange(); range.selectNodeContents(t); const a = c.getBoundingClientRect(); const b = range.getBoundingClientRect(); const m = c.closest('.mes').getBoundingClientRect(); return { w: Math.round(a.width), tw: t.offsetWidth, above: a.bottom <= b.top + 1, below: a.top >= b.bottom - 1, inside: a.bottom <= m.bottom + 1 && a.top >= m.top - 1 }; }, last);
+    };
+    const gb = await gridAt('below');
+    const ga = await gridAt('above');
+    await page.evaluate(() => { document.getElementById('t-grid').remove(); const c = SillyTavern.getContext(); c.eventSource.emit(c.eventTypes.SETTINGS_UPDATED); });
+    await sleep(700);
+    const gx = await gridAt('below');
+    const leftover = await page.evaluate((q) => { const c = document.querySelector(q); return `${c.getAttribute('style') || ''}|${c.closest('.mes').querySelector('.mes_text').style.margin}`; }, last);
+    check('grid themes: full width, right side, nothing left after', [gb, ga].every((x) => x.w >= Math.min(520, x.tw) - 1 && x.inside) && gb.below && ga.above && gx.below && leftover === '|', JSON.stringify([gb, ga, gx, leftover]));
 
     // the roleplay prompt has none of it
     await send(page, 'And then?');

@@ -1,5 +1,6 @@
 /* Status board: page-side pieces (the card itself is styled inside its shadow root, card.css). */
 .mst-sb-slot { display: block; margin: 8px 0; max-width: 520px; }
+.mst-sb-slot.mst-sb-wide { grid-column: 1 / -1; }
 .mst-sb-float {
     position: fixed;
     top: 90px;
@@ -203,3 +204,4 @@
 .mst-sb-red, .mst-sb-red i { color: #d9434e; }
 .mst-sb-chip.mst-sb-red { border-color: color-mix(in srgb, #d9434e 45%, transparent); }
 .mst-sb-chip:disabled { opacity: 0.4; }
+.mst-sb-choice .mst-sb-list { height: auto; max-height: min(260px, 45vh); }

@@ -19,6 +19,7 @@ import { draw, addFont, exampleTemplate } from './card.js';
 import { wearTheme } from './theme-colors.js';
 import * as CV from './covers.js';
 import * as TP from './templates.js';
+import * as FT from './fit.js';
 import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
@@ -476,6 +477,7 @@ function slotFor(mes, make = true) {
     const above = s.ctx.options.place === 'above';
     const want = above ? text : text.nextSibling;
     if (above ? slot.nextSibling !== text : slot.previousSibling !== text) text.parentNode.insertBefore(slot, want);
+    FT.fit(slot, text, above);
     return slot;
 }
 
@@ -486,7 +488,7 @@ function paint(mes) {
     if (isAi(m) && !s.views.has(id)) s.views.set(id, `${jobKey(id, m)}|${replyOriginal(m) ? 'o' : 't'}`);
     const view = isAi(m) ? viewFor(id) : null;
     const show = view && s.ctx.options.place !== 'hide' && (view.status || view.state !== 'done');
-    if (!show) { mes.querySelector('.mst-sb-slot')?.remove(); return; }
+    if (!show) { FT.drop(mes.querySelector('.mst-sb-slot')); return; }
     const slot = slotFor(mes);
     if (!slot) return;
     slot.classList.toggle('still', !!s.still);
@@ -596,7 +598,11 @@ function paintFloat() {
 let wearTimer = 0;
 function wearSoon() {
     clearTimeout(wearTimer);
-    wearTimer = setTimeout(() => { if (s?.float) wearTheme(s.float); }, 300);
+    wearTimer = setTimeout(() => {
+        if (s?.float) wearTheme(s.float);
+        // another theme may lay replies out differently
+        document.querySelectorAll('#chat > .mes .mst-sb-slot').forEach((el) => slotFor(el.closest('.mes')));
+    }, 300);
 }
 
 function dragStart(e) {
@@ -768,7 +774,7 @@ async function openSettings() {
             <label class="mst-sb-l"><span>AI에게 더 할 말</span>
                 <textarea class="text_pole" rows="2" data-f="extra" placeholder="적지 않아도 돼요">${esc(d.extra)}</textarea></label>`)}
         ${sec('fa-palette', '모양', '', `
-            <select class="text_pole" data-f="mode" aria-label="모양"><option value="g1">기본 (은박 봉지 + 터미널 화면)</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="y2k"${d.template.mode === 'y2k' ? ' selected' : ''}>Y2K 창</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
+            ${TP.pickButton('mode')}<select data-f="mode" hidden><option value="g1">기본 (은박 봉지 + 터미널 화면)</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="y2k"${d.template.mode === 'y2k' ? ' selected' : ''}>Y2K 창</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
             <label class="checkbox_label mst-sb-check"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}><span>첫 칸 끝에 날씨 아이콘</span></label>
             <div class="mst-sb-l mst-sb-covers"><span>앨범 표지</span>
                 <div class="mst-sb-list"></div>
@@ -899,6 +905,7 @@ async function openSettings() {
         peopleChanged();
         coverRows();
     });
+    TP.bindPick(box, 'mode', '모양');
     box.querySelector('[data-f="mode"]').addEventListener('change', (e) => { box.querySelector('.mst-sb-custom').hidden = e.target.value !== 'custom'; preview(); coverRows(); });
     const ok = await c.callGenericPopup(box, c.POPUP_TYPE.CONFIRM, '', { okButton: '저장', cancelButton: '취소', wide: true, large: false, allowVerticalScrolling: true });
     clearTimeout(previewTimer);
@@ -1014,7 +1021,8 @@ export async function enable(ctx) {
     addWand();
     ctx.cleanup(() => {
         if (s?.raf) cancelAnimationFrame(s.raf);
-        document.querySelectorAll('.mst-sb-slot, .mst-sb-float').forEach((el) => el.remove());
+        document.querySelectorAll('.mst-sb-slot').forEach(FT.drop);
+        document.querySelectorAll('.mst-sb-float').forEach((el) => el.remove());
         document.getElementById(WAND_ID)?.remove();
         CV.forget();
     });
@@ -1032,7 +1040,7 @@ export async function disable() {
 
 export function onOptionChange() {
     if (!s) return;
-    document.querySelectorAll('.mst-sb-slot').forEach((el) => el.remove());
+    document.querySelectorAll('.mst-sb-slot').forEach(FT.drop);
     repaintAll();
     markMissing();
 }
