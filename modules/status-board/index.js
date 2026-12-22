@@ -774,7 +774,7 @@ async function openSettings() {
             <label class="mst-sb-l"><span>AI에게 더 할 말</span>
                 <textarea class="text_pole" rows="2" data-f="extra" placeholder="적지 않아도 돼요">${esc(d.extra)}</textarea></label>`)}
         ${sec('fa-palette', '모양', '', `
-            ${TP.pickButton('mode')}<select data-f="mode" hidden><option value="g1">기본 (은박 봉지 + 터미널 화면)</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="y2k"${d.template.mode === 'y2k' ? ' selected' : ''}>Y2K 창</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
+            ${TP.pickButton('mode')}<select data-f="mode" hidden><option value="g1">은박 터미널</option><option value="music"${d.template.mode === 'music' ? ' selected' : ''}>음악 재생</option><option value="y2k"${d.template.mode === 'y2k' ? ' selected' : ''}>Y2K 창</option><option value="custom"${d.template.mode === 'custom' ? ' selected' : ''}>내 HTML·CSS 틀</option></select>
             <label class="checkbox_label mst-sb-check"><input type="checkbox" data-f="weather"${d.weather ? ' checked' : ''}><span>첫 칸 끝에 날씨 아이콘</span></label>
             <div class="mst-sb-l mst-sb-covers"><span>앨범 표지</span>
                 <div class="mst-sb-list"></div>
