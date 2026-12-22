@@ -173,3 +173,33 @@
 .mst-sb-edit label { display: flex; flex-direction: column; gap: 4px; }
 .mst-sb-edit label > span { font-size: 0.86em; color: var(--m); }
 .mst-sb-edit textarea, .mst-sb-edit select { width: 100%; margin: 0; box-sizing: border-box; }
+
+/* the list of saved templates: always the same size, long lists scroll inside */
+.mst-sb-set .mst-sb-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+.mst-sb-pick span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mst-sb-pick i { color: var(--m); }
+.mst-sb-tplhead, .mst-sb-tplfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mst-sb-tpls .mst-sb-list { height: min(260px, 45vh); overflow-y: auto; overscroll-behavior: contain; }
+.mst-sb-tplrow { flex-wrap: nowrap; padding: 2px 6px 2px 0; }
+.mst-sb-tplrow > button:first-child {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.mst-sb-tplrow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mst-sb-tplrow.on span { font-weight: 700; }
+.mst-sb-tplrow > button:first-child i { flex: none; width: 1.2em; text-align: center; color: var(--m); }
+.mst-sb-tplrow .mst-sb-ic { width: 44px; height: 44px; }
+.mst-sb-red, .mst-sb-red i { color: #d9434e; }
+.mst-sb-chip.mst-sb-red { border-color: color-mix(in srgb, #d9434e 45%, transparent); }
+.mst-sb-chip:disabled { opacity: 0.4; }

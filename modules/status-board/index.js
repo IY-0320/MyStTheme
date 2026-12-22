@@ -786,12 +786,13 @@ async function openSettings() {
     // the user's template drawn with the newest status of this chat, or sample values
     const field = (k) => box.querySelector(`[data-f="${k}"]`);
     let previewTimer = 0;
+    let previewSel = 0; // the person's tab shown in the preview
     const preview = () => {
         clearTimeout(previewTimer);
         previewTimer = setTimeout(() => {
             if (field('mode').value !== 'custom') return;
             const sample = { persons: [{ name: st().name2 || '이름', values: Object.fromEntries(items().map((it) => [it.label, it.kind === 'thought' ? '비가 그치면 같이 걸을 수 있을까.' : `${it.label} 내용`])) }], weather: '비', weatherKey: 'rain' };
-            draw(box.querySelector('.mst-sb-preview'), { state: 'done', status: R.previousStatus(st().chat || [], st().chat?.length || 0) || sample, items: items(), showTr: false, canTr: false, sel: 0, template: { mode: 'custom', html: field('html').value.trim() || '<p style="font:13px sans-serif;color:#888">HTML을 적으면 여기에 보여요.</p>', css: field('css').value }, cssText: s?.css || '' });
+            draw(box.querySelector('.mst-sb-preview'), { state: 'done', status: R.previousStatus(st().chat || [], st().chat?.length || 0) || sample, items: items(), showTr: false, canTr: false, sel: previewSel, template: { mode: 'custom', html: field('html').value.trim() || '<p style="font:13px sans-serif;color:#888">HTML을 적으면 여기에 보여요.</p>', css: field('css').value }, cssText: s?.css || '' });
         }, 200);
     };
     const templates = TP.mount({ box, data: d, field, changed: preview });
@@ -802,6 +803,12 @@ async function openSettings() {
         if (!v) return;
         const t = field('html');
         t.setRangeText(`{{${v}}}`, t.selectionStart, t.selectionEnd, 'end');
+        preview();
+    });
+    box.querySelector('.mst-sb-preview').addEventListener('click', (e) => {
+        const tab = e.composedPath().find((n) => n instanceof HTMLElement && n.dataset?.sb === 'person');
+        if (!tab) return;
+        previewSel = Number(tab.dataset.i) || 0;
         preview();
     });
     preview();

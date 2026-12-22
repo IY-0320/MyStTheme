@@ -236,8 +236,11 @@ async function runCase(browser, { name, context }) {
     await page.evaluate(() => { const c = SillyTavern.getContext(); const p = c.powerUserSettings; delete p.personas['t-kei.png']; delete p.persona_descriptions['t-kei.png']; delete c.chatMetadata.mst_status_people; c.extensionSettings.MyStTheme.modules['status-board'].data.descs = { gojo: { name: 'Gojo', kind: 'text', entries: [], text: 'TYPED about {{user}}' } }; });
 
     // several own templates: an old single one becomes the first, a new one starts empty, picking brings the text back
-    const boxes = () => page.evaluate(() => { const b = document.querySelector('.mst-sb-set'); const q = (k) => b.querySelector(k); return { html: q('[data-f="html"]').value, css: q('[data-f="css"]').value, names: [...b.querySelectorAll('[data-tpl="pick"] option')].map((x) => x.textContent), now: q('[data-tpl="pick"]').selectedOptions[0].textContent, over: b.scrollWidth - b.clientWidth }; });
-    const pickTpl = (label) => page.selectOption('[data-tpl="pick"]', { label });
+    const openTpls = async () => { await page.locator('[data-tpl="pick"]').click(); await page.waitForSelector('.mst-sb-tpls'); await sleep(400); };
+    const closeTop = async () => { await page.locator('.popup:visible .popup-button-ok').last().click(); await sleep(500); };
+    const listed = () => page.evaluate(() => { const w = document.querySelector('.mst-sb-tpls'); const l = w.querySelector('.mst-sb-list'); return { names: [...w.querySelectorAll('.mst-sb-tplrow span')].map((x) => x.textContent), h: Math.round(l.getBoundingClientRect().height), scrolls: l.scrollHeight > l.clientHeight, over: w.scrollWidth - w.clientWidth }; });
+    const boxes = async () => { await openTpls(); const { names } = await listed(); await closeTop(); return page.evaluate((names) => { const b = document.querySelector('.mst-sb-set'); const q = (k) => b.querySelector(k); return { html: q('[data-f="html"]').value, css: q('[data-f="css"]').value, names, now: q('[data-tpl="pick"] span').textContent, over: b.scrollWidth - b.clientWidth }; }, names); };
+    const pickTpl = async (label) => { await openTpls(); await page.locator('.mst-sb-tplrow [data-w="use"]', { has: page.getByText(label, { exact: true }) }).click(); await sleep(500); };
     const named = async (act, text) => { await page.locator(`[data-tpl="${act}"]`).click(); await sleep(400); await page.locator('.popup:visible .popup-input').last().fill(text); await ok(); };
     await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; delete d.templates; d.template = { mode: 'custom', html: '<b>OLD {{장소}}</b>', css: 'b{color:red}' }; });
     await settings();
@@ -257,9 +260,11 @@ async function runCase(browser, { name, context }) {
     await settings();
     const p4 = await boxes();
     await pickTpl('세번째');
-    await page.locator('[data-tpl="del"]').click();
+    await openTpls();
+    await page.locator('.mst-sb-tplrow', { has: page.getByText('세번째', { exact: true }) }).locator('[data-w="del"]').click();
     await sleep(400);
     await ok();
+    await closeTop();
     const p5 = await boxes();
     await page.locator('.popup:visible .popup-button-cancel').last().click(); // cancelled: nothing is lost
     await sleep(400);
@@ -267,6 +272,34 @@ async function runCase(browser, { name, context }) {
     const p6 = await boxes();
     await page.locator('.popup:visible .popup-button-cancel').last().click();
     await sleep(400);
+    // many templates: the window keeps its size, several go at once; the preview changes person
+    const few = await (async () => { await settings(); await openTpls(); const l = await listed(); await closeTop(); await page.locator('.popup:visible .popup-button-cancel').last().click(); await sleep(400); return l; })();
+    await page.evaluate(() => { const d = SillyTavern.getContext().extensionSettings.MyStTheme.modules['status-board'].data; for (let i = 0; i < 12; i++) d.templates.push({ id: `x${i}`, name: `여분 ${i}`, html: '<u>{{이름}}</u>', css: '' }); });
+    await settings();
+    await openTpls();
+    const lots = await listed();
+    const seen = await page.evaluate(() => { const l = document.querySelector('.mst-sb-tpls .mst-sb-list').getBoundingClientRect(); const r = document.querySelector('.mst-sb-tplrow.on').getBoundingClientRect(); return r.top >= l.top - 1 && r.bottom <= l.bottom + 1; });
+    check('the template in use is in view', seen, '');
+    await shot('templates-list');
+    await page.locator('[data-w="many"]').click();
+    for (let i = 0; i < 12; i++) await page.locator('.mst-sb-tplrow', { has: page.getByText(`여분 ${i}`, { exact: true }) }).locator('[data-w="tick"]').click();
+    await shot('templates-many');
+    await page.locator('[data-w="delmany"]').click();
+    await sleep(400);
+    await ok();
+    const after = await listed();
+    await closeTop();
+    await page.fill('[data-f="html"]', '<u>{{이름}}</u>');
+    await sleep(500);
+    const pv = () => page.evaluate(() => document.querySelector('.mst-sb-preview').shadowRoot.querySelector('u')?.textContent);
+    const v0 = await pv();
+    await page.locator('.mst-sb-preview [data-sb="person"]').nth(1).click();
+    await sleep(500);
+    const v1 = await pv();
+    await page.locator('.popup:visible .popup-button-cancel').last().click();
+    await sleep(400);
+    check('template window: same size, scrolls, deletes several', few.h === lots.h && !few.scrolls && lots.scrolls && lots.over <= 1 && lots.names.length === 15 && after.names.join() === '내 틀,두번째,세번째', JSON.stringify([few, lots.h, lots.scrolls, lots.over, after]));
+    check('preview changes person', v0 === 'Seraphina' && v1 === 'Gojo', `${v0} ${v1}`);
     const drawn = await page.evaluate(() => document.querySelector('#chat > .mes.last_mes .mst-sb-slot')?.shadowRoot.textContent || '');
     check('templates: old one kept, new one empty, picking switches', p0.names.join() === '내 틀' && /OLD/.test(p0.html) && p1.now === '두번째' && !p1.html && !p1.css && p2.html === p0.html && p2.css === p0.css && p2.over <= 1, JSON.stringify([p0, p1, p2]));
     check('templates: copy, rename, save, delete, cancel', p3.html === p0.html && p4.now === '두번째' && p4.html === '<i>SECOND</i>' && p4.names.join() === '내 틀,두번째,세번째' && p5.names.join() === '내 틀,두번째' && p6.names.join() === p4.names.join() && /SECOND/.test(drawn), JSON.stringify([p3.now, p4, p5.names, p6.names, drawn.slice(0, 40)]));
