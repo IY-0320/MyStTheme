@@ -1,0 +1,38 @@
+MyStTheme 라이선스
+Copyright (c) 2026 iy-0320. All rights reserved.
+
+[허용]
+- 개인이 자기 실리태번(SillyTavern)에 설치해서 비상업적으로 쓰는 것
+- 혼자 쓰려고 고치는 것
+
+[금지]
+- 상업적 이용: 판매, 유료 배포, 유료 서비스나 상품에 넣는 것, 후원의 대가로 주는 것 등
+- 무단 재배포: 저작권자의 허락 없이 원본이나 고친 것을, 전부든 일부든,
+  다시 올리거나 나눠 주는 것
+
+위에서 허용하지 않은 이용은 저작권자에게 먼저 허락을 받아야 합니다.
+
+[다른 사람이 만든 것]
+아래 것들은 이 라이선스가 아니라 각자의 라이선스를 따릅니다.
+- Galmuri 글꼴: modules/status-board/galmuri-OFL.md (SIL OFL 1.1)
+- CodeMirror: modules/css-editor/vendor/LICENSE
+- snapdom: modules/floor-manager/vendor/LICENSE-snapdom.txt
+- Lucide 아이콘: modules/dream-theme/img/LUCIDE-LICENSE
+
+그림 가운데 다른 자료에서 오려 온 것의 권리는 원래 권리자에게 있습니다.
+이 라이선스는 그 그림을 쓸 권리를 주지 않습니다.
+
+[보증 없음]
+이 소프트웨어는 있는 그대로 제공되며 어떤 보증도 하지 않습니다.
+이것을 써서 생긴 문제에 저작권자는 책임지지 않습니다.
+
+----------------------------------------------------------------------
+
+English summary (the Korean text above prevails)
+
+You may install and modify this software for your own personal,
+non-commercial use. Commercial use is prohibited. Redistribution of the
+original or a modified version, in whole or in part, is prohibited without
+prior permission from the copyright holder. Third-party components listed
+above remain under their own licenses, and no rights are granted to
+third-party images. Provided "as is", without warranty of any kind.
