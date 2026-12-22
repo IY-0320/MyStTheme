@@ -47,6 +47,7 @@ async function connect(page) {
 }
 
 async function openChat(page) {
+    await page.waitForFunction(() => SillyTavern.getContext().characters.length > 0, null, { timeout: 60000 }); // slow machine: the list comes late
     await page.evaluate(async () => {
         const c = SillyTavern.getContext();
         const ch = c.characters.find((x) => x.avatar === 'default_Seraphina.png');
@@ -425,6 +426,11 @@ async function runCase(browser, { name, context }) {
     };
     const gb = await gridAt('below');
     const ga = await gridAt('above');
+    // a theme that lines the parts of a reply up by order number in a wrapping row
+    await page.evaluate(() => { document.getElementById('t-grid').textContent = '#chat .mes{display:flex !important;flex-wrap:wrap}#chat .mes .mes_block,#chat .mes .mesAvatarWrapper,#chat .mes .ch_name{display:contents !important}#chat .mes .mes_text{order:11;flex:0 0 100%;padding:3px 0 0 14px !important}'; });
+    const fb = await gridAt('below');
+    const fa = await gridAt('above');
+    check('ordered-row themes: full width, right side', [fb, fa].every((x) => x.w >= x.tw - 1 && x.inside) && fb.below && fa.above, JSON.stringify([fb, fa]));
     await page.evaluate(() => { document.getElementById('t-grid').remove(); const c = SillyTavern.getContext(); c.eventSource.emit(c.eventTypes.SETTINGS_UPDATED); });
     await sleep(700);
     const gx = await gridAt('below');

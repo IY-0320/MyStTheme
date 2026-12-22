@@ -1,17 +1,20 @@
-// Room for the card in themes that lay a reply out as a grid.
+// Room for the card in themes that change how a reply is laid out.
 //
-// Some themes turn .mes into a grid (with .mes_block as display: contents) and give the reply text a
-// fixed row. The card, a new item in that grid, would land in whatever cell is free: often a column a
-// few pixels wide. There it is put into the reply text's own cell, and the text keeps a margin as tall
-// as the card, above or below. Other themes are left alone.
+// Some themes turn .mes into a grid or a wrapping flex row (with .mes_block as display: contents) and
+// give each part of the reply a fixed cell or an order number. The card is a part they do not know:
+// it would land in a free cell, or first in the row beside the avatar, a few pixels wide.
+// - grid: it goes into the reply text's own cell, and the text keeps a margin as tall as the card
+// - flex: it takes the text's order number and a full line of its own
+// Other themes are left alone.
 
 const texts = new WeakMap(); // card slot -> its .mes_text
 let sizes = null;
 
-function gridOf(el) {
+/** The box that lays el out, looking through display: contents. */
+function parentBox(el) {
     for (let p = el.parentElement; p; p = p.parentElement) {
-        const d = getComputedStyle(p).display;
-        if (d !== 'contents') return /grid/.test(d) ? p : null;
+        const style = getComputedStyle(p);
+        if (style.display !== 'contents') return style;
     }
     return null;
 }
@@ -32,8 +35,24 @@ function room(slot) {
 }
 
 export function fit(slot, text, above) {
-    const row = gridOf(slot) ? getComputedStyle(text) : null;
-    if (!row || row.gridRowStart === 'auto') { // no grid, or one that follows the order in the page
+    const box = parentBox(slot);
+    const isGrid = /grid/.test(box?.display);
+    const isFlex = /flex/.test(box?.display);
+    const row = isGrid || isFlex ? getComputedStyle(text) : null;
+    if (isFlex) {
+        unfit(slot);
+        slot.style.order = row.order; // same number: the order in the page decides above or below
+        if (box.flexDirection.startsWith('row') && box.flexWrap !== 'nowrap') {
+            // a whole line, as far in as the text is; the usual 520px limit becomes padding on the right
+            slot.style.flex = '0 0 100%';
+            slot.style.maxWidth = 'none';
+            slot.style.boxSizing = 'border-box';
+            slot.style.paddingLeft = row.paddingLeft;
+            slot.style.paddingRight = `max(${row.paddingRight}, calc(100% - ${row.paddingLeft} - 520px))`;
+        }
+        return;
+    }
+    if (!row || row.gridRowStart === 'auto') { // neither, or a grid that follows the order in the page
         unfit(slot);
         slot.classList.toggle('mst-sb-wide', !!row);
         return;
@@ -62,6 +81,7 @@ export function unfit(slot) {
     clearText(texts.get(slot));
     texts.delete(slot);
     slot.removeAttribute('style');
+    slot.classList.remove('mst-sb-wide');
 }
 
 /** Take a slot off the page and give its text back the margin it had. */

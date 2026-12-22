@@ -1,5 +1,5 @@
 /* Status board: page-side pieces (the card itself is styled inside its shadow root, card.css). */
-.mst-sb-slot { display: block; margin: 8px 0; max-width: 520px; }
+.mst-sb-slot { display: block; clear: both; margin: 8px 0; max-width: 520px; }
 .mst-sb-slot.mst-sb-wide { grid-column: 1 / -1; }
 .mst-sb-float {
     position: fixed;
