@@ -454,5 +454,5 @@ html.mst-ios #mst-settings .mst-log {
 #mst-settings .mst-later-row { min-height: 40px; cursor: pointer; }
 #mst-settings .mst-later-row[data-off] { cursor: default; opacity: .55; }
 #mst-settings .mst-later-row input { flex: none; margin: 0; }
-#mst-settings .mst-later-note { display: block; white-space: normal; }
+#mst-settings .mst-stash-row .mst-later-note { display: block; white-space: normal; }
 #mst-settings .mst-later-note[data-good] { font-weight: 600; opacity: 1; }

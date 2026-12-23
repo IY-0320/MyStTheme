@@ -30,6 +30,7 @@ async function open(browser, { on = true, first = 2000 } = {}) {
         s.now--;
         await r.fulfill({ json: { isUpToDate: !r.request().postData().includes('zz-3'), currentBranchName: 'main', currentCommitHash: 'abcdefg', remoteUrl: '' } }).catch(() => {});
     });
+    await page.route('**/api/extensions/update', (r) => r.fulfill({ json: { isUpToDate: true, shortCommitHash: 'abcdefg' } }));
     await page.route('**/api/settings/get', async (r) => {
         const res = await r.fetch(); const json = await res.json(); const d = JSON.parse(json.settings);
         d.extension_settings.notifyUpdates = true;
@@ -87,7 +88,11 @@ const zz = (s) => new Set(s.asks.map((a) => a.name).filter((n) => n.includes('zz
         await s.page.waitForSelector('[data-later], [data-role="later"] .mst-hint');
         const box = s.page.locator('[data-role="update-later"]');
         await box.scrollIntoViewIfNeeded();
+        const cover = () => s.page.evaluate(() => [...document.querySelectorAll('#preloader, #loader, #mst-loading, dialog[open], .splash-screen')].filter((e) => e.checkVisibility()).map((e) => `${e.tagName}#${e.id}.${e.className}: ${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 80)}`).join(' | '));
+        check('no cover is left on the screen', await until(s.page, async () => !(await cover()), 10000), await cover());
+        await box.scrollIntoViewIfNeeded();
         await s.page.screenshot({ path: `${SHOT_DIR}/later2.png` });
+        check('its text fits', await s.page.evaluate(() => { const n = document.querySelector('[data-role="update-later"]').closest('label'); const e = n.querySelector('small'); return e.getBoundingClientRect().right <= n.getBoundingClientRect().right + 1 && e.scrollWidth <= e.clientWidth + 1; }));
         const was = await box.isChecked();
         await box.tap();
         check('the tick in the tools tab changes the setting', was && await s.page.evaluate(() => SillyTavern.getContext().extensionSettings.MyStTheme.updateLater === false));
