@@ -52,3 +52,13 @@ export function showLater(box) {
         globalThis.toastr?.info('새로고침하면 적용돼요.', '확장 나중에 켜기', { preventDuplicates: true });
     };
 }
+
+/** The "확장 업데이트 확인도 나중에" tick. */
+export function showUpdateLater(input) {
+    input.checked = getSettings().updateLater;
+    input.onchange = () => {
+        getSettings().updateLater = input.checked;
+        saveSettings();
+        globalThis.toastr?.info('새로고침하면 적용돼요.', '확장 나중에 켜기', { preventDuplicates: true });
+    };
+}

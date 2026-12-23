@@ -253,6 +253,10 @@ function panelHtml({ device, safe, version }) {
                         <div class="mst-hint">실리태번은 확장을 하나씩 차례로 켜고, 다 켜질 때까지 화면이 안 떠요. 여기서 고른 확장은 화면이 먼저 뜬 뒤에 켜져요. 그 확장의 버튼은 그만큼 늦게 나타나요. 새로고침하면 적용돼요.</div>
                         <div class="mst-hint">답이나 번역에 영향을 주는 확장은 고르지 않는 게 좋아요. 새로고침하자마자 메시지를 보내면 아직 안 켜져 있을 수 있어요.</div>
                         <div class="mst-later" data-role="later"></div>
+                        <label class="mst-stash-row mst-later-row">
+                            <input type="checkbox" data-role="update-later">
+                            <span class="mst-stash-name">확장 업데이트 확인도 나중에<small class="mst-later-note">실리태번은 하루에 한 번, 그날 처음 켤 때 확장마다 새 버전이 있는지 확인해요. 켜 두면 화면이 뜨고 1분 뒤부터 하나씩, 답을 받지 않을 때만 확인해요. 확장 관리 창을 열면 바로 확인해요.</small></span>
+                        </label>
                     </div>
                 </details>
 
@@ -450,7 +454,8 @@ export async function mountPanel(env) {
 
     $('[data-role="later-box"]')?.addEventListener('toggle', async (e) => {
         if (!e.currentTarget.open) return;
-        const { showLater } = await import('./ext-later.js');
+        const { showLater, showUpdateLater } = await import('./ext-later.js');
+        showUpdateLater($('[data-role="update-later"]'));
         showLater($('[data-role="later"]'));
     });
     // 보관함: fill the lists when opened
