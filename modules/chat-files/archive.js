@@ -69,40 +69,48 @@ export function groupScope(id) {
 }
 
 /** Read a chat file from the server ([header, ...messages]). */
-export async function readChat(s, file) {
+async function fetchChat(s, file) {
     const res = s.group
         ? await post('/api/chats/group/get', { id: file })
         : await post('/api/chats/get', { ch_name: s.name, file_name: file, avatar_url: s.avatar });
     if (!res.ok) throw new Error(`채팅을 못 읽었어요 (${res.status})`);
-    const data = await res.json();
+    return res;
+}
+export async function readChat(s, file) {
+    const data = await (await fetchChat(s, file)).json();
     return Array.isArray(data) ? data : [];
 }
 
-const b64 = (text) => {
-    const bytes = new TextEncoder().encode(text);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return btoa(bin);
-};
+/** The browser does this outside the page's own thread: a long chat is 17MB. */
+const b64 = (parts) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).slice(String(reader.result).indexOf(',') + 1));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(new Blob(parts));
+});
 const fileUrl = (path) => `/${String(path).replace(/^\/+/, '')}`;
 
 /**
  * Put a copy of the chat as it is on the server into the archive.
  * Returns true when kept, false when there was nothing to keep. Throws when it failed.
+ * count = how many messages it has, when known (else the text is read through to count them).
  */
-export async function keepCopy(s, file, why) {
+export async function keepCopy(s, file, why, count = 0) {
     const days = keepDays();
     if (!days || !s || !file) return false;
-    const chat = await readChat(s, file);
-    if (chat.length < 2) return false; // only the header: an empty chat
+    const text = (await (await fetchChat(s, file)).text()).trim();
+    if (!text.startsWith('[')) return false; // no such chat
+    if (!text.endsWith(']')) throw new Error('채팅을 끝까지 못 읽었어요');
+    if (!count || text.length < 5000) count = JSON.parse(text).length - 1;
+    if (count < 1) return false; // only the header: an empty chat
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const name = `mst-chat-trash-${id}.json`;
-    const res = await post('/api/files/upload', { name, data: b64(JSON.stringify({ scope: s, file, chat })) });
+    const res = await post('/api/files/upload', { name, data: await b64([`${JSON.stringify({ scope: s, file }).slice(0, -1)},"chat":`, text, '}']) });
     if (!res.ok) throw new Error(`보관하지 못했어요 (${res.status})`);
     const out = await res.json().catch(() => ({}));
     const at = Date.now();
     const d = D();
-    d.trash.push({ id, at, until: at + days * DAY, scope: s, file, count: chat.length - 1, why, path: out.path || `user/files/${name}` });
+    d.trash.push({ id, at, until: at + days * DAY, scope: s, file, count, why, path: out.path || `user/files/${name}` });
     if (why !== 'delete') d.lastCopy[chatKey(s, file)] = at;
     save();
     emit();

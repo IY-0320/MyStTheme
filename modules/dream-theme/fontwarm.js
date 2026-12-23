@@ -18,7 +18,7 @@ function charsOf(text, into) {
     for (const ch of text) if (ch.charCodeAt(0) > 0x7f) into.add(ch);
 }
 
-/** @param {{ cleanup: (fn: () => void) => void }} ctx */
+/** @param {any} ctx */
 export function warmFonts(ctx) {
     let stopped = false;
     ctx.cleanup(() => { stopped = true; });
@@ -69,7 +69,8 @@ export function warmFonts(ctx) {
             await nextIdle();
         }
     };
-    // wait until SillyTavern is up and has settled a little
-    const timer = setTimeout(run, 4000);
+    // once SillyTavern is up, MST's other modules are on (their words are read too) and it has settled
+    let timer = 0;
+    ctx.on(ctx.st().eventTypes.APP_READY, () => { if (!timer && !stopped) timer = setTimeout(run, 6000); });
     ctx.cleanup(() => clearTimeout(timer));
 }

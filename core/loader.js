@@ -140,7 +140,8 @@ async function runSync() {
         const status = states.get(meta.id).status;
         if (shouldRun(meta.id) && !(holdLater && startsLater(meta)) && (status === 'off' || status === 'error' || (status === 'loading' && !states.get(meta.id).mod))) fetchModule(meta);
     }
-    for (const meta of MODULES) {
+    // `first`: must be there before SillyTavern's next extensions ask the server for things
+    for (const meta of [...MODULES.filter((m) => m.first), ...MODULES.filter((m) => !m.first)]) {
         const state = states.get(meta.id);
         const want = shouldRun(meta.id);
         if (want && holdLater && startsLater(meta) && state.status === 'off') {

@@ -90,6 +90,27 @@ async function bodyOf(init) {
     return JSON.parse(await new Response(stream).text());
 }
 
+/**
+ * What a save of the open chat holds, without reading its text again (17MB in a long chat): SillyTavern
+ * writes the list in memory into the request right before sending it, so that list is looked at instead.
+ * Anything out of the ordinary (another file, a part of the chat, a much shorter text) gives null.
+ */
+function openSave(path, body) {
+    if (typeof body !== 'string') return null;
+    const live = A.st().chat;
+    const at = body.indexOf('"chat":[');
+    if (!live?.length || at < 1 || at > 5000) return null;
+    let head;
+    try { head = JSON.parse(`${body.slice(0, at).replace(/,\s*$/, '')}}`); } catch { return null; }
+    const group = path === '/api/chats/group/save';
+    if (group !== !!A.st().groupId || (group ? head.id : head.file_name) !== currentFile()) return null;
+    const scope = A.scopeNow();
+    const had = scope && s.known.get(A.chatKey(scope, currentFile()));
+    if (!scope || (had?.size && body.length < had.size * 0.9)) return null;
+    if (body.lastIndexOf(JSON.stringify(live.at(-1))) < 0) return null;
+    return { s: scope, file: currentFile(), chat: [{}, ...live] };
+}
+
 const idOf = (m) => (m && m.send_date != null && m.send_date !== '' ? `${m.is_user ? 'u' : 'c'}|${m.send_date}` : null);
 /** Message ids with how often each comes (two messages can share a time). */
 function countIds(chat) {
@@ -100,9 +121,9 @@ function countIds(chat) {
     }
     return ids;
 }
+const note = (chat, size) => ({ ids: countIds(chat), count: Math.max(0, chat.length - 1), lastId: chat.length > 1 ? idOf(chat.at(-1)) : null, size });
 function remember(key, chat) {
-    if (!Array.isArray(chat)) return;
-    s.known.set(key, { ids: countIds(chat), count: Math.max(0, chat.length - 1), lastId: chat.length > 1 ? idOf(chat.at(-1)) : null });
+    if (Array.isArray(chat)) s.known.set(key, note(chat));
 }
 
 function targetOf(path, body) {
@@ -119,16 +140,15 @@ function targetOf(path, body) {
 }
 
 /** Does this save drop messages worth keeping a copy of first? */
-function shrinkWhy(t, key) {
+function shrinkWhy(next, key) {
     const had = s.known.get(key);
-    if (!had || !Array.isArray(t.chat)) return null;
-    const count = Math.max(0, t.chat.length - 1);
+    if (!had || !next) return null;
+    const { count, ids: now } = next;
     if (had.count >= LOST_FROM && count <= had.count * LOST_TO) return 'lost';
     if (!A.keepsMine()) return null;
     if (count < had.count) return 'shrink';
     // same count or more: a swipe changes the last message's time, which is
     // not a loss; any other message gone is
-    const now = countIds(t.chat);
     for (const [id, n] of had.ids) if (id !== had.lastId && (now.get(id) ?? 0) < n) return 'shrink';
     return null;
 }
@@ -142,20 +162,22 @@ function makeFetch(original) {
         if (!s || !path.startsWith('/api/chats/')) return original.call(this, input, init);
 
         if (DELETES.has(path) || SAVES.has(path)) {
-            let body = null;
-            try {
-                body = await bodyOf(init);
-            } catch {
-                return original.call(this, input, init);
+            let t = SAVES.has(path) ? openSave(path, init?.body) : null;
+            if (!t) {
+                try {
+                    t = targetOf(path, await bodyOf(init));
+                } catch {
+                    return original.call(this, input, init);
+                }
             }
-            const t = targetOf(path, body);
             if (!t?.s || !t.file) return original.call(this, input, init);
             const key = A.chatKey(t.s, t.file);
+            const had = s.known.get(key);
             if (DELETES.has(path)) {
                 s.known.delete(key);
                 if (A.keepDays() && A.keepsMine() && !s.skipKeep.has(key)) {
                     try {
-                        await A.keepCopy(t.s, t.file, 'delete');
+                        await A.keepCopy(t.s, t.file, 'delete', had?.count);
                     } catch (error) {
                         s.ctx.log.warn('could not keep a copy before deleting', error);
                         toast()?.error('보관함에 넣지 못해서 지우지 않았어요.', 'MyStTheme');
@@ -165,17 +187,18 @@ function makeFetch(original) {
                 return original.call(this, input, init);
             }
             // a save
-            const why = A.keepDays() ? shrinkWhy(t, key) : null;
+            const next = Array.isArray(t.chat) ? note(t.chat, typeof init?.body === 'string' ? init.body.length : 0) : null; // now: the list changes later
+            const why = A.keepDays() ? shrinkWhy(next, key) : null;
             if (why && !A.copiedLately(t.s, t.file)) {
                 try {
-                    await A.keepCopy(t.s, t.file, why);
+                    await A.keepCopy(t.s, t.file, why, had?.count);
                 } catch (error) {
                     // the save goes on: blocking it could lose more than it saves
                     s.ctx.log.warn('could not keep a copy before a shrinking save', error);
                 }
             }
             const res = await original.call(this, input, init);
-            if (res.ok && s) remember(key, t.chat);
+            if (res.ok && s && next) s.known.set(key, next);
             return res;
         }
 
@@ -186,7 +209,13 @@ function makeFetch(original) {
                 const t = targetOf(path, JSON.parse(init?.body || 'null'));
                 if (t?.s && t.file) {
                     const key = A.chatKey(t.s, t.file);
-                    res.clone().json().then((data) => { if (s) remember(key, data); }).catch(() => {});
+                    // looked at when SillyTavern reads it, so a big chat is not read twice
+                    const read = res.json.bind(res);
+                    res.json = async () => {
+                        const data = await read();
+                        if (s) remember(key, data);
+                        return data;
+                    };
                 }
             } catch {
                 // not JSON: nothing to note
@@ -692,7 +721,6 @@ export async function enable(ctx) {
         ctx.observe(pop.parentElement ?? pop, () => s && watchOpen(), { attributes: true, attributeFilter: ['style', 'class'] });
         ctx.observe(pop, () => s && watchOpen(), { attributes: true, attributeFilter: ['style', 'class'] });
     }
-    ctx.interval(() => s && watchOpen(), 1000);
     ctx.cleanup(A.onChange(() => { if (s && isOpen()) redraw(); }));
     popupEl()?.classList.add('mst-cf-on');
     ctx.cleanup(() => {

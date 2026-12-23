@@ -85,12 +85,19 @@ function makeFetch(original) {
             return rescue(`network: ${err?.message ?? err}`);
         }
         if (!response.ok) return rescue(`server ${response.status}`);
-        try {
-            const data = await response.clone().json();
-            if (!Array.isArray(data)) return rescue('answer is not a message list');
-        } catch {
-            return rescue('answer is not JSON');
-        }
+        // checked when SillyTavern reads it, so a big chat is not read twice
+        const read = response.json.bind(response);
+        response.json = async () => {
+            let why = 'answer is not a message list';
+            try {
+                const data = await read();
+                if (Array.isArray(data)) return data;
+            } catch (err) {
+                if (err?.name === 'AbortError') throw err;
+                why = 'answer is not JSON';
+            }
+            return rescue(why).json();
+        };
         return response;
     };
 }

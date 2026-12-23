@@ -32,8 +32,10 @@ async function main() {
     device.kind = resolveKind(device, getSettings().device);
     applyDeviceClasses(device, device.kind);
     watchWidthClasses();
+    let onNow = () => {};
+    const allOn = new Promise((resolve) => { onNow = resolve; });
     // before anything here waits: SillyTavern goes on to the next extension right after this script
-    if (!safe.active) try { startExtLater(getSettings().later); } catch (error) { log.error('Putting extensions off failed', error); }
+    if (!safe.active) try { startExtLater(getSettings().later, allOn); } catch (error) { log.error('Putting extensions off failed', error); }
     if (!safe.active && getSettings().updateLater) try { startUpdateLater(); } catch (error) { log.error('Putting the update check off failed', error); }
     document.documentElement.classList.toggle('mst-safe-mode', safe.active);
 
@@ -46,7 +48,7 @@ async function main() {
 
     const { eventSource, eventTypes } = SillyTavern.getContext();
     // APP_READY fires immediately for listeners added after it happened.
-    eventSource.on(eventTypes.APP_READY, async () => {
+    const afterReady = async () => {
         try {
             const { mountPanel } = await import('./ui/panel.js');
             await mountPanel({ baseUrl: BASE_URL, device, safe, applyDeviceOverride });
@@ -61,6 +63,7 @@ async function main() {
             else setTimeout(go, 300);
         });
         await releaseLaterModules();
+        onNow();
         if (!safe.active) markBootStable();
         if (!safe.active) import('./core/plugin.js').then((m) => m.initPlugin()).catch((e) => log.warn('Plugin link failed', e));
         // the start time of this load, for the "last 5 starts" line of the boot report
@@ -84,6 +87,10 @@ async function main() {
             localStorage.setItem('mst-avatar-restored', '1');
             import('./ui/speed-check.js').then((m) => m.tinyAccountPicture(false)).then((msg) => log.info(`account picture: ${msg}`)).catch(() => {});
         }
+    };
+    // not returned: SillyTavern waits for each listener before it tells the next extension
+    eventSource.on(eventTypes.APP_READY, () => {
+        afterReady().catch((error) => log.error('After-start work failed', error)).finally(onNow);
     });
 }
 

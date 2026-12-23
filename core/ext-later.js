@@ -16,6 +16,7 @@ const READY_LIMIT_MS = 60000; // a listener of another extension that never fini
 const LOAD_LIMIT_MS = 20000;  // one whose file never arrives must not hold back the next one
 const REST_MS = 300;          // longest pause before each one, so taps and scrolling get through
 const SETUP_MS = 10000;       // how long after its script one may still be setting itself up
+const MST_LIMIT_MS = 10000;   // longest wait for MST's own modules
 const SEND_LIMIT_MS = 8000;   // longest a sent message waits for them
 
 /** What was put off in this page load: { name, src, start, end, failed }. For the panel and the report. */
@@ -46,7 +47,7 @@ const idle = (timeout) => new Promise((r) => {
 });
 
 /** @param {string[]} names chosen extensions */
-export function startExtLater(names) {
+export function startExtLater(names, mstOn = Promise.resolve()) {
     const chosen = new Set((Array.isArray(names) ? names : []).filter((n) => typeof n === 'string' && !n.endsWith('/MyStTheme')));
     if (!chosen.size) return;
     const ctx = SillyTavern.getContext();
@@ -174,6 +175,8 @@ export function startExtLater(names) {
         if (!startOver()) eventSource.autoFireLastArgs.set(T.APP_READY, []);
         for (const off of undo.splice(0)) off();
         if (!kept.length) return;
+        // MST's own modules first, so functions are wrapped in the usual order
+        await Promise.race([mstOn, wait(MST_LIMIT_MS)]);
         watchListeners();
         const all = [];
         for (const item of kept) {

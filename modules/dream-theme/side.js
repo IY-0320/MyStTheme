@@ -452,8 +452,9 @@ export function startSide(ctx) {
         // the tag under the picture takes its place, and tapping it presses that toast's stop button.
         document.documentElement.classList.add('mst-side-drawing');
         try {
+            const look = side.looks[ch.avatar];
             const p = await buildPortrait(ctx, { ch, msg, looks: side.looks });
-            ctx.saveData();
+            if (side.looks[ch.avatar] !== look) ctx.saveData();
             const url = await drawPicture(st(), p.prompt, p.negative);
             if (!url) throw new Error('그림 주소를 받지 못했어요');
             const now = st();

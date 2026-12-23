@@ -246,7 +246,7 @@ function onTranslated(detail) {
         swipe.extra = swipe.extra || {};
         swipe.extra[TRANSLATION_KEY] = { ...record };
     }
-    s.save(message);
+    s.save(message, 25000); // a small note: it goes along with the next save, or alone much later
 }
 
 // Interpres Custom sends no "translation done" signal. It writes the

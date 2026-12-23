@@ -111,6 +111,12 @@ async function shrink(url) {
     return out;
 }
 
+/** The dream theme draws its own sky over the picture (unless told to show SillyTavern's). */
+const covered = () => {
+    const c = document.documentElement.classList;
+    return c.contains('mst-dream') && !c.contains('mst-dream-stbg');
+};
+
 async function handle() {
     if (!s) return;
     const current = s.bg.style.backgroundImage;
@@ -118,6 +124,7 @@ async function handle() {
     // SillyTavern changed the background: forget the old one.
     s.original = current;
     s.shown = '';
+    if (covered()) return;
     const url = cssUrl(current);
     if (skippable(url)) return;
 
@@ -144,6 +151,12 @@ export async function enable(ctx) {
     if (!bg) throw new Error('#bg1 not found');
     s = { ctx, bg, original: bg.style.backgroundImage, shown: '', job: 0 };
     ctx.observe(bg, () => handle(), { attributes: true, attributeFilter: ['style'] });
+    let was = covered();
+    ctx.observe(document.documentElement, () => {
+        if (covered() === was) return;
+        was = !was;
+        if (!was) handle();
+    }, { attributes: true, attributeFilter: ['class'] });
     handle();
 }
 

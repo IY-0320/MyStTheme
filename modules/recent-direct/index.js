@@ -61,6 +61,8 @@ const onHome = () => s && s.ctx.st().getCurrentChatId?.() === undefined;
 
 async function redraw(text) {
     if (!onHome()) return;
+    // a temporary chat was started meanwhile (it has no name either): redrawing would empty it
+    if (s.ctx.st().chat?.length && !document.querySelector('#chat > .welcomePanel')) return;
     try {
         const ws = await internal('scripts/welcome-screen.js');
         expectFunctions(ws, ['openWelcomeScreen'], 'welcome-screen.js');

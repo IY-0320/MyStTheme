@@ -46,7 +46,7 @@ const check = (label, ok, extra = '') => { console.log(`  ${ok ? 'ok  ' : 'FAIL'
 
             // a delayed save still works
             press('tr');
-            await wait(1500);
+            await wait(11500); // a mere view switch waits 10s for a save to go along with
             out.normal = (await read('mst-raceA')).at(-1).extra.mst_status.show;
 
             // 1. delayed save, then another chat is opened

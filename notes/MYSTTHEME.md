@@ -39,6 +39,14 @@
 - 0.1.62: 세로창 탭 **유령 터치** 고침 (사용자 승인): 손을 뗄 때(pointerup) 세로창을 열면 0.7초 안의 다음 click 하나를 document 캡처 단계에서 막음(탭 자체 click은 통과). 0.1.57부터 그 click이 새로 열린 세로창의 '캐릭터' 바로가기를 눌러 캐릭터 서랍이 같이 열렸음. 열림 판단은 side.open이 아니라 html의 mst-side-open으로. theme17에 터치 확인 추가.
 - 0.1.63: **MST 서버 플러그인 1단계 = 첫 로딩 화면** (사용자 "플러그인 계획대로 진행해!"). `server-plugin/mst/`(index.mjs·splash.css) + `server-plugin/install.sh`(터묵스 한 줄 설치 `curl -fsSL https://raw.githubusercontent.com/iy-0320/MyStTheme/main/server-plugin/install.sh | bash`, 지우기는 `| bash -s -- remove`. 실리태번 폴더 찾기(~/SillyTavern 등, ST_DIR로 지정), plugins/mst에 파일 받기, config.yaml 백업 뒤 enableServerPlugins: true. **저장소가 공개 + main에 있어야** 받아짐). 플러그인은 실리태번 요청 순서를 건드리지 않고, 시작할 때 `data/_css/user.css` 맨 위에 `@import url("/api/plugins/mst/splash.css")` 두 줄만 넣음(user.css는 실리태번 첫 화면 `<head>`에서 바로 불림). splash.css = 실리태번 시작 덮개 `#preloader`를 꿈속 수영장(구름·아치·물·카오모지·"물 아래로 내려가는 중")으로, 위에 뜨는 "초기화 중…" 창은 투명·로고 숨김·글 = "물결이 잦아들면 들어갈게"·톱니(fa-spin)는 돌지 않는 가는 막대로·나갈 때 흐림 없앰. `core/plugin.js`: 확장이 드림 테마·로딩 화면 옵션을 보고 `/api/plugins/mst/splash`로 켜고 끔(테마가 켜져 있는데 이 기기에서 안 도는 경우 = PC는 건드리지 않음). 플러그인이 없으면 아무 일도 안 함. loading.js의 늦은 시작 수영장(0.7초 번쩍)은 뺌, 동네 로딩은 그대로. `tests/plugin1.cjs`(S22U·CPU 4배 느리게): 첫 순간부터 수영장, 초기화 창 글·로고·회전·흐림, 확장 수영장 안 나옴, 테마 끄면 원래 화면. theme15 시작 검사 바꿈.
 - 0.1.64: 사용자 폰에서 플러그인 설치·수영장 첫 화면 확인됨("수영장 화면 잘 나와!"). 사용자 요청 "카오모지도 접속할 때마다 다르게" → `modules/dream-theme/kaomoji.js`(24개, < > & " \ 없음) + 플러그인 index.mjs에 같은 목록, splash.css의 `__MST_KAOMOJI__`를 보낼 때마다 무작위로 바꿈(no-store). 동네 로딩도 열 때마다 다른 것(바로 전 것은 피함). 플러그인 0.1.1 — `core/plugin.js`가 깔린 플러그인이 옛 판이면 하루 한 번 "설치 명령을 한 번 더" 알림(파일 복사 설치라 저절로 안 바뀜). 플러그인 2단계 시작: **새 모듈 `paint-first` "메시지 먼저 그리기"**(속도, 모든 기기, 기본 켜짐, breeze srv:paint_first 대신 — 서버 없이 `ctx.wrap(eventSource,'emit')`): 신호 6개(CHAT_ID_CHANGED·MESSAGE_SWIPED·USER/CHARACTER_MESSAGE_RENDERED·MESSAGE_UPDATED·MORE_MESSAGES_LOADED)만 첫 처리기 전에 한 프레임 기다리고, 처리기들이 8ms 넘게 돌면 한 박자 쉼. 순서·하나씩 기다리기·오류 처리·autoFire는 원래 emit과 같게 다시 씀. 숨은 탭은 안 기다림. `tests/paint1.cjs`. 실리태번 채팅 열기는 메시지마다 신호를 안 보내서(printMessages) 긴 채팅 열기가 느려지지 않음.
+- 0.1.150: **최적화 한 번 더 (사용자 "최적화 한번만 더 봐줘 상태창도!")**. 메시지 355개·17MB 채팅, S22U 흉내(CPU 4배 느리게), 가짜 AI로 재고, 코드를 세 갈래로 읽은 뒤 하나씩 반박해 남은 것만 고침. STATUS.exe에도 같이 넣음(버전 0.1.0 그대로).
+  - **채팅 저장 줄이기 (core/chat-save.js)**: 프리셋 스탬프·들어간 월드인포가 답이 끝난 뒤 채팅을 통째로 한 번 더 저장하던 것 → 그 사이 나간 저장에 그 메시지가 지금 모습 그대로 들어 있으면(본문에서 글자 그대로 확인) 안 보냄. 상태창은 번역·Memoria 줄이 뒤따라오면 최대 10초 기다려 같이 저장(MORE_MS), 보기만 바꾼 것도 10초. 앱을 내리거나 채팅·입력칸·상태창 밖을 누르면 기다리던 저장을 바로 보냄. **실리태번은 저장이 1초 넘게 걸리는 동안 들어온 저장을 말없이 버림**(saveChatConditional) → 정말 나갔는지 보고 2초 뒤 다시(5번까지).
+  - **상태창**: 커서가 끝없이 깜빡여 가만히 있어도 화면을 계속 그리던 것 → 4번 깜빡이고 멈춤. 창 누르기·접기·옮기기가 설정 파일(12MB)을 통째로 저장하던 것 → localStorage `mst-sb-window`(설정에는 다음 저장 때 같이 감). 여러 카드를 그릴 때 먼저 다 보고 나서 고침(fit.js look). 만드는 중 막대는 steps(12). Y2K 모양에서 안 쓰는 카드 사진을 안 받음. **버그: 2,500자 넘는 답은 앞부분만 보내서 '지금' 상태를 앞쪽으로 적던 것** → 새 답은 끝에서 8,000자, 전 메시지는 끝에서 2,000자.
+  - **채팅 파일 창**: 저장·열기마다 17MB를 한 번 더 읽던 것 → 열린 채팅이면 메모리의 목록을 보고, 열 때는 실리태번이 읽은 것을 같이 봄(보관함 규칙은 그대로). 보관 사본은 글자째로 옮김. 1초마다 보던 타이머 뺌. chat-guard도 두 번 읽지 않음.
+  - **켤 때**: 층 관리기·가벼운 화면이 바뀐 게 없어도 매번 설정을 저장하던 것 뺌. MST·STATUS.exe의 APP_READY 일은 기다리게 하지 않음(뒤 확장이 최대 몇 초 기다렸음). request-diet를 맨 먼저 켬. 글꼴 미리 받기는 준비 끝 6초 뒤. 테마가 가리는 배경 그림은 줄이지 않음.
+  - **버그: 임시 채팅을 막 시작했을 때 최근 채팅 목록이 늦게 오면 임시 채팅이 지워지던 것** 고침(recent-direct).
+  - 결과(시험 서버, 앞→뒤): 답 하나에 하는 일 약 13.1→10.1초, 스와이프 13.1→9.5, 지난 메시지 불러오기 4.1→1.9, 가만히 있을 때 화면 계산 10초에 426번→15번. 앞쪽은 코드 읽기와 같이 돌던 때라 조금 불리함. 저장 한 번 값은 시험 도구가 몇 배 부풀림(도구 없이 재면 이 컴퓨터에서 17MB 글자로 만들기 0.06 + 보내기 0.1초). **폰에서 잰 값은 아직 없음.**
+  - 시험: 새 tests/saves1.cjs 12, light2.cjs 8(옛 코드는 4개 실패), status1·2·3, saverace 18, scenebook1 14, later1 31, later2 14, smoke 80, boot 3, conv2·8·15·16·17, bai1, light1, paint1, panel2, host 13 통과. status1 "module on (loading)" 1개와 conv4는 옛 코드에서도 실패.
 - 0.1.149: **확장 나중에 켜기 다듬기 + 업데이트 확인 미루기 고침**. 사용자 0.1.147 결과 "개빨라짐": 준비 끝 **5.3초**(전 기록 8.9 / 19.1 / 17.6 / 11.6). 9개 미룸(llm-translator-custom, AlternateDescriptions, Slow-Plot, SceneVoice, sideleaf, st-memo, QuickActions, Batch-Manager, Gemini-Cost-Calculator). 8.9초 기록과 비교하면 3.6초 가운데 MST가 켜지기 전에 줄어든 1.3초는 이 기능과 상관없음(그때 폰이 빨랐음), 미룬 확장 몫은 그 기록으로 약 1.3초, 나머지는 다른 확장도 빨리 켜진 것 → **한 번 기록으로 이 기능 덕이라고 다 말하지 말 것**.
   - 고친 것: (1) 늦게 켠 확장이 놓친 알림을 script 뒤 0.05초에 한 번만 전해 줘서, 나중에 듣기 시작하는 확장(QuickActions는 index.js가 main.js를 따로 import, 번역기는 html 두 개를 받은 뒤)은 놓칠 수 있었음 → `eventSource.on/makeFirst/makeLast`를 켜는 동안만(마지막 script 뒤 10초까지) 감싸 호출 스택으로 누가 붙였는지 보고, 놓친 것만 한 번 전함. (2) 다 켜지기 전에 보낸 메시지는 GENERATION_STARTED에서 기다림(남은 것을 쉬지 않고 켬, 길어야 8초. 시험 생성(dryRun)과 APP_READY 도중은 안 기다림) → 0.1.147에서는 켜자마자 보낸 메시지가 번역·비용 기록에서 빠지는 것을 진짜 확장으로 확인, 이제 됨. (3) 확장 사이 쉬는 시간 최대 1초→0.3초(폰에서 9개 켜는 일은 0.8초인데 6.8~12.7초에 걸침). (4) **0.1.148의 업데이트 확인 미루기는 폰에서 안 됐을 것**: 부른 곳을 호출 스택으로 보는데 크롬은 10줄만 남김 → MST 모듈을 다 켜면 fetch를 7번 감싸 잘림. `core/patch.js` `callStack()`(60줄)으로 고침.
   - 진짜 확장 6개(번역기, QuickActions, AlternateDescriptions, sideleaf, Batch-Manager, Gemini-Cost)를 처음부터/나중에 켜서 비교: 메시지 버튼·요술봉·설정·명령어 같음, 오류 0 → 목록에 '미뤄도 괜찮아요'. **SceneVoice·Slow-Plot은 저장소 읽기가 막혔고 st-memo는 못 찾아서 확인 못 함.**
@@ -817,6 +825,8 @@
 | `tests/conv4.cjs` | 답 정보(프리셋 스탬프·들어간 월드인포)를 진짜 생성으로 점검 + Interpres 번역 + breeze 옛 기록 |
 | `tests/fake-ai.cjs` | 시험용 가짜 AI 서버 (conv3가 스스로 띄움) |
 | `tests/smoke.cjs` | 자동 점검 (Playwright) |
+| `tests/saves1.cjs` | 채팅 저장 횟수, 버려진 저장 다시 보내기, 보관함 |
+| `tests/light2.cjs` | 상태창 누르기·커서·긴 답, 임시 채팅 |
 | `tests/speed.cjs` | 최적화 모듈 점검 (긴 채팅 자동 생성) |
 | `tests/speed4.cjs` | 내부 파일 쓰는 기능 점검 (최근 채팅 먼저 띄우기, 프롬프트 목록, 월드인포 자동완성) |
 | `tests/speed3.cjs` | 최적화 3차 점검 (Seraphina 채팅 2개 이상 필요) |
@@ -838,6 +848,8 @@
 - 모듈은 APP_READY 전에 바로 시작 (첫 채팅 그리기 전에 최적화가 걸리게). 설정 화면은 APP_READY 때.
 
 ## 4. 겪은 문제와 교훈
+- (0.1.150) 채팅·설정 저장은 통째로 쓰는 일(채팅 17MB, 설정 12MB). **모듈에서 saveData()/s.save()는 정말 바뀌었을 때만.** 창 위치처럼 자주 바뀌고 잃어도 되는 것은 localStorage.
+- (0.1.150) APP_READY에 async 함수를 그대로 걸면 다음 확장이 다 기다림. 안에서 부르고 돌려주지 말 것. 끝없는 CSS 애니메이션은 작은 커서 하나라도 화면을 계속 그리게 함.
 - (0.1.149) `new Error().stack`으로 부른 곳을 볼 때는 `callStack()`(core/patch.js)을 써야 함. 크롬 기본은 10줄이라 감싼 함수가 많으면 잘림. **새 기능은 모듈을 다 켠 상태로도 시험할 것**(시험 데이터는 모듈 1개만 켜져 있음).
 - (0.1.149) 확장 script의 load 알림은 그 확장이 준비를 마쳤다는 뜻이 아님(top-level await, jQuery(async) 뒤에 듣기 시작).
 

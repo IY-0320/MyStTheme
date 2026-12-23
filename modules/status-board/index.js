@@ -24,6 +24,10 @@ import { createChatSaver } from '../../core/chat-save.js';
 
 const KEY = 'mst_status';
 const WAND_ID = 'mst_sb_wand';
+// a save writes the whole chat: when more is coming for the same reply (its translation, the Memoria
+// line), or for a mere view switch, it waits this long to go together
+const MORE_MS = 10000;
+const WIN_KEY = 'mst-sb-window';
 
 const DEFAULT_ITEMS = [
     { label: '날짜', desc: '이야기 속 날짜·요일·시각 (예: 12.19 토요일 · 오후 3:20)', kind: 'row' },
@@ -49,6 +53,24 @@ function D() {
     if (!d.float || typeof d.float !== 'object') d.float = { open: true, x: -1, y: 90, folded: document.documentElement.classList.contains('mst-device-phone') }; // a phone starts with the window folded to its title bar
     if (!d.folded || typeof d.folded !== 'object') d.folded = {};
     return d;
+}
+
+/**
+ * Where the window is and what is folded. Kept in this browser: a tap on the window would otherwise
+ * write SillyTavern's whole settings file (12MB on the user's phone). The settings keep a copy that goes
+ * along whenever they are saved for another reason.
+ */
+function saveWin() {
+    const d = D();
+    try { localStorage.setItem(WIN_KEY, JSON.stringify({ float: d.float, folded: d.folded })); } catch { s.ctx.saveData(); }
+}
+function loadWin() {
+    try {
+        const w = JSON.parse(localStorage.getItem(WIN_KEY) || 'null');
+        const d = D();
+        if (w?.float && typeof w.float === 'object') Object.assign(d.float, w.float);
+        if (w?.folded && typeof w.folded === 'object') d.folded = w.folded;
+    } catch { /* the settings' own copy is used */ }
 }
 
 const items = () => D().items.filter((it) => it && String(it.label || '').trim()).map((it) => ({ label: String(it.label).trim(), desc: String(it.desc || ''), kind: it.kind === 'thought' ? 'thought' : 'row' }));
@@ -161,8 +183,9 @@ async function make(id) {
         if (!got) throw new Error('답에서 항목을 못 찾았어요');
         writeStatus(m2, { persons: got.persons, weather: got.weather, weatherKey: R.weatherKey(got.weather), at: Date.now(), lang: lang.code });
         s.jobs.delete(id);
-        s.save(m2);
-        if (autoTranslate(m2)) queueMicrotask(() => translate(id));
+        const tr = autoTranslate(m2);
+        s.save(m2, tr || s.ctx.options.memoria ? MORE_MS : undefined);
+        if (tr) queueMicrotask(() => translate(id));
         if (s.ctx.options.memoria) markLater(id);
     } catch (err) {
         if (!s) return;
@@ -268,7 +291,7 @@ async function translate(id) {
         if (next.show === 'src') delete next.show;
         writeStatus(m2, next);
         s.jobs.delete(id);
-        s.save(m2);
+        s.save(m2, s.marks.has(id) ? MORE_MS : undefined);
     } catch (err) {
         if (!s) return;
         if (ctrl.signal.aborted || err?.name === 'AbortError') dropJob(id, job);
@@ -289,7 +312,7 @@ function toggleTr(id) {
     if (!cur.tr?.persons) { translate(id); return; }
     const next = { ...cur, show: showTr(m, cur) ? 'src' : 'tr' };
     writeStatus(m, next);
-    s.save(m);
+    s.save(m, MORE_MS);
     paintId(id);
     paintFloat();
 }
@@ -308,7 +331,7 @@ function replyViewChanged(mes) {
         const next = { ...cur };
         delete next.show;
         writeStatus(m, next);
-        s.save(m);
+        s.save(m, MORE_MS);
     }
     queuePaint(mes);
     paintFloat();
@@ -450,7 +473,7 @@ function viewFor(id) {
     return {
         look,
         img: (f) => s.ctx.url(`img/${f}`),
-        cover: look && who ? CV.coverOf(d, who, () => s && repaintAll()) : '',
+        cover: d.template.mode === 'music' && look && who ? CV.coverOf(d, who, () => s && repaintAll()) : '',
         state: live?.state || 'done',
         error: live?.error,
         status,
@@ -477,22 +500,38 @@ function slotFor(mes, make = true) {
     const above = s.ctx.options.place === 'above';
     const want = above ? text : text.nextSibling;
     if (above ? slot.nextSibling !== text : slot.previousSibling !== text) text.parentNode.insertBefore(slot, want);
-    FT.fit(slot, text, above);
     return slot;
 }
 
-function paint(mes) {
-    if (!s || !mes?.isConnected) return;
+/** Give the slots their place: all are looked at first, then changed (see fit.js look). */
+function fitAll(slots) {
+    const above = s.ctx.options.place === 'above';
+    const list = slots.filter(Boolean).map((slot) => [slot, slot.closest('.mes').querySelector('.mes_text')]);
+    const looks = list.map(([slot, text]) => FT.look(slot, text));
+    list.forEach(([slot, text], i) => FT.fit(slot, text, above, looks[i]));
+}
+
+/** Draw the cards of these messages. */
+function paint(...all) {
+    const todo = all.map(place).filter(Boolean);
+    fitAll(todo.map(([slot]) => slot));
+    for (const [slot, view] of todo) {
+        slot.classList.toggle('still', !!s.still);
+        draw(slot, view);
+    }
+}
+
+/** Put the card's slot into the message, or take it out: [slot, view] when there is something to draw. */
+function place(mes) {
+    if (!s || !mes?.isConnected) return null;
     const id = Number(mes.getAttribute('mesid'));
     const m = st().chat?.[id];
     if (isAi(m) && !s.views.has(id)) s.views.set(id, `${jobKey(id, m)}|${replyOriginal(m) ? 'o' : 't'}`);
     const view = isAi(m) ? viewFor(id) : null;
     const show = view && s.ctx.options.place !== 'hide' && (view.status || view.state !== 'done');
-    if (!show) { FT.drop(mes.querySelector('.mst-sb-slot')); return; }
+    if (!show) { FT.drop(mes.querySelector('.mst-sb-slot')); return null; }
     const slot = slotFor(mes);
-    if (!slot) return;
-    slot.classList.toggle('still', !!s.still);
-    draw(slot, view);
+    return slot ? [slot, view] : null;
 }
 
 function paintId(id) {
@@ -509,7 +548,7 @@ function queuePaint(mes) {
         s.raf = 0;
         const list = [...s.queue];
         s.queue.clear();
-        list.forEach(paint);
+        paint(...list);
     });
 }
 
@@ -601,7 +640,7 @@ function wearSoon() {
     wearTimer = setTimeout(() => {
         if (s?.float) wearTheme(s.float);
         // another theme may lay replies out differently
-        document.querySelectorAll('#chat > .mes .mst-sb-slot').forEach((el) => slotFor(el.closest('.mes')));
+        fitAll([...document.querySelectorAll('#chat > .mes .mst-sb-slot')].map((el) => slotFor(el.closest('.mes'))));
     }, 300);
 }
 
@@ -624,7 +663,7 @@ function dragStart(e) {
         const box = el.getBoundingClientRect();
         D().float.x = Math.round(box.left);
         D().float.y = Math.round(box.top);
-        s.ctx.saveData();
+        saveWin();
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -638,12 +677,12 @@ function onFloatClick(e) {
     // a tap on the card itself shows or hides the bar above it (its buttons are handled in cardAction)
     if (!b && e.target.closest('.mst-sb-card') && !String(window.getSelection?.() || '')) {
         d.float.bare = !d.float.bare;
-        s.ctx.saveData();
+        saveWin();
         paintFloat();
     }
     if (!b) return;
-    if (b.dataset.f === 'close') { d.float.open = false; s.ctx.saveData(); paintFloat(); }
-    else if (b.dataset.f === 'fold') { d.float.folded = !d.float.folded; d.float.bare = false; s.ctx.saveData(); paintFloat(); }
+    if (b.dataset.f === 'close') { d.float.open = false; saveWin(); paintFloat(); }
+    else if (b.dataset.f === 'fold') { d.float.folded = !d.float.folded; d.float.bare = false; saveWin(); paintFloat(); }
     else if (b.dataset.f === 'set') openSettings();
     else if (b.dataset.f === 'make') { const id = missingId(); if (id >= 0) make(id); else paintFloat(); }
 }
@@ -676,7 +715,7 @@ function cardAction(e) {
     else if (what === 'fold' && btn.dataset.win && host.classList.contains('mst-sb-card')) {
         D().float.folded = true;
         D().float.bare = false;
-        s.ctx.saveData();
+        saveWin();
         paintFloat();
     }
     else if (what === 'fold' && host.classList.contains('mst-sb-slot')) {
@@ -685,7 +724,7 @@ function cardAction(e) {
         if (f[k]) delete f[k]; else f[k] = 1;
         const keys = Object.keys(f);
         if (keys.length > 300) for (const old of keys.slice(0, keys.length - 300)) delete f[old];
-        s.ctx.saveData();
+        saveWin();
         paintId(id);
     }
 }
@@ -956,7 +995,7 @@ function addWand() {
         if (!s.ctx.options.float) { openSettings(); return; }
         d.float.open = true;
         d.float.folded = false;
-        s.ctx.saveData();
+        saveWin();
         paintFloat();
     });
     menu.appendChild(row);
@@ -966,6 +1005,7 @@ function addWand() {
 
 export async function enable(ctx) {
     s = { ctx, jobs: new Map(), trCtrl: new Map(), views: new Map(), sel: new Map(), marks: new Map(), ctrl: null, pending: null, queue: new Set(), raf: 0, float: null, save: createChatSaver(600), css: '', looks: {}, still: false };
+    loadWin();
     try {
         s.css = await (await fetch(ctx.url('card.css'))).text();
     } catch (err) {
@@ -973,7 +1013,7 @@ export async function enable(ctx) {
     }
     if (!s) return;
     addFont(ctx.url('galmuri11.woff2'), ctx.url('galmuri11-ja.woff2'));
-    s.still = document.documentElement.classList.contains('mst-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    s.still = document.documentElement.classList.contains('mst-dream-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStarted);
     ctx.on(t.GENERATION_ENDED, onEnded);

@@ -102,7 +102,7 @@ button:focus-visible { outline: 2px solid #8b8b92; outline-offset: 2px; }
 
 /* making a status: the record turns and the bar fills */
 .busy .lp { animation: turn 2.4s linear infinite; }
-.busy .pr i { animation: load 2.4s ease-in-out infinite; }
+.busy .pr i { animation: load 2.4s steps(12) infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes load { 0% { width: 6%; } 70% { width: 88%; } 100% { width: 94%; } }
 :host(.still) .busy :is(.lp, .pr i) { animation: none; }

@@ -9,6 +9,7 @@
 //   enabled     default on/off
 //   devices     default per-device switches { pc, tablet, phone }
 //   requires    ids of modules that must also be running
+//   first       true: switched on before the other modules
 //   internal    true if the module uses SillyTavern internal files (core/internal.js); shown in the panel
 //   replaces    features of other extensions that do the same job (shown in the panel: switch those off first)
 //   options     settings of the module, drawn by the panel:
@@ -192,6 +193,7 @@ export const MODULES = [
     },
     {
         id: 'request-diet',
+        first: true, // before Quick Reply asks for all the settings again (12MB)
         name: '요청 줄이기',
         desc: '같은 파일을 동시에 여러 번 받으면 한 번만 받아요. 밖에서(인터넷으로) 접속할 때는 채팅 저장을 압축해서 보내요. 기본 번역 확장의 헛저장을 막아요. QR·월드인포 목록만 필요할 때 설정 전체를 다시 받지 않아요. 실리태번 버전 확인은 기억해 둔 답으로 바로 줘요.',
         replaces: ['Performance Optimizer: 🌐 네트워크 최적화', '바이바이 보물상자: 聊天保存请求 Gzip 压缩 (채팅 저장 Gzip 압축), 翻译更新事件保存优化 (번역 헛저장 막기)'],

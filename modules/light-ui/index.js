@@ -132,8 +132,10 @@ function applySettings(on) {
         if (!s.saved) s.saved = { fast: !!pu.fast_ui_mode, blur: Number(pu.blur_strength) || 0 };
         if (!pu.fast_ui_mode) { fast.checked = true; fast.dispatchEvent(new Event('change', { bubbles: true })); }
         if (Number(pu.blur_strength) !== 0) { blur.value = '0'; blur.dispatchEvent(new Event('input', { bubbles: true })); }
+        // SillyTavern saves by itself when its controls change; this is only for the values to go back to
+        const known = !!s.ctx.data().saved;
         s.ctx.data().saved = s.saved;
-        s.ctx.saveData();
+        if (!known) s.ctx.saveData();
     } else {
         const old = s.saved ?? s.ctx.data().saved;
         if (!old) return;

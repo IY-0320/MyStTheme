@@ -88,6 +88,8 @@ const zz = (s) => new Set(s.asks.map((a) => a.name).filter((n) => n.includes('zz
         ]);
         {
             const s = await open(browser, { modules: true });
+            // MST's modules come on after SillyTavern is ready, without holding it up
+            await until(s.page, () => s.page.evaluate(async () => { const { getModuleState } = await import('/scripts/extensions/third-party/MyStTheme/core/loader.js'); const { MODULES } = await import('/scripts/extensions/third-party/MyStTheme/core/registry.js'); return MODULES.every((m) => getModuleState(m.id).status !== 'loading') && !!document.querySelector('#mst-entry'); }));
             const m = await s.page.evaluate(async () => { const l = await import('/scripts/extensions/third-party/MyStTheme/core/loader.js'); const p = await import('/scripts/extensions/third-party/MyStTheme/core/patch.js'); return { on: performance.getEntriesByType('resource').filter((e) => /MyStTheme\/modules\/[^/]+\/index\.js/.test(e.name)).length, wraps: p.listPatches().filter((x) => x.label === 'window.fetch').length, l: !!l }; });
             await s.page.waitForTimeout(800);
             check('with every MST module on nothing is asked while starting either', s.asks.length === 0 && m.on > 20, `${s.asks.length} asked, ${m.on} modules, ${m.wraps} wraps on fetch`);
@@ -95,6 +97,7 @@ const zz = (s) => new Set(s.asks.map((a) => a.name).filter((n) => n.includes('zz
             await s.context.close();
         }
         const s = await open(browser, { first: 60000 });
+        await s.page.waitForSelector('#mst-entry [data-action="open"]', { state: 'attached', timeout: 20000 });
         await s.page.evaluate(() => { document.querySelector('#mst-entry [data-action="open"]').click(); document.querySelector('.mst-tab[data-tab="tools"]').click(); document.querySelector('[data-role="later-box"]').open = true; });
         await s.page.waitForSelector('[data-later], [data-role="later"] .mst-hint');
         const box = s.page.locator('[data-role="update-later"]');

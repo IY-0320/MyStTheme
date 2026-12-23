@@ -34,11 +34,20 @@ function room(slot) {
     if (text.style.getPropertyValue(text.mstSbSide) !== want) text.style.setProperty(text.mstSbSide, want, 'important');
 }
 
-export function fit(slot, text, above) {
-    const box = parentBox(slot);
-    const isGrid = /grid/.test(box?.display);
-    const isFlex = /flex/.test(box?.display);
-    const row = isGrid || isFlex ? getComputedStyle(text) : null;
+/**
+ * What the page's layout says about a slot's place. Reading it makes the browser bring its styles up to
+ * date, so with several cards all are read first and then changed.
+ */
+export function look(slot, text) {
+    const style = parentBox(slot);
+    const box = { display: style?.display || '', flexDirection: style?.flexDirection || '', flexWrap: style?.flexWrap || '' };
+    if (!/grid|flex/.test(box.display)) return { box, row: null };
+    const { order, paddingLeft, paddingRight, gridRowStart, gridRowEnd, gridColumnStart, gridColumnEnd } = getComputedStyle(text);
+    return { box, row: { order, paddingLeft, paddingRight, gridRowStart, gridRowEnd, gridColumnStart, gridColumnEnd } };
+}
+
+export function fit(slot, text, above, { box, row } = look(slot, text)) {
+    const isFlex = /flex/.test(box.display);
     if (isFlex) {
         unfit(slot);
         slot.style.order = row.order; // same number: the order in the page decides above or below

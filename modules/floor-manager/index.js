@@ -981,6 +981,7 @@ export async function enable(ctx) {
         ui: { tab: 'list', query: '', shown: L.PAGE, floor: null, phraseEdit: null, phraseQuery: '' },
     };
     const d = D();
+    const before = JSON.stringify(d.imported);
     if (!d.imported.phrases) {
         const k = S.importBaibai(ctx.st(), d);
         if (k >= 0) d.imported.phrases = true;
@@ -991,7 +992,8 @@ export async function enable(ctx) {
         if (k >= 0) d.imported.rules = true;
         if (k > 0) ctx.log.info(`imported ${k} replace rules from BaiBai`);
     }
-    ctx.saveData();
+    // only when something was brought over: every settings save writes the whole file (12MB)
+    if (JSON.stringify(d.imported) !== before) ctx.saveData();
 
     addWand();
     placeOrb();

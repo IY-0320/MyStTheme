@@ -119,13 +119,13 @@
 .mind .lab2 { color: #f2a7c1; }
 .mind .lab2::before { content: "▶ "; font-size: 9px; vertical-align: 1px; }
 .mind .txt { margin: 3px 0 0 16px; color: #ffcadb; text-shadow: 0 0 4px rgba(255, 170, 200, .3); word-break: keep-all; overflow-wrap: anywhere; }
-.cursor { display: inline-block; width: 7px; height: 12px; margin-left: 2px; vertical-align: -1px; background: #ffcadb; animation: mst-sb-blink 1s steps(1) infinite; }
+.cursor { display: inline-block; width: 7px; height: 12px; margin-left: 2px; vertical-align: -1px; background: #ffcadb; animation: mst-sb-blink 1s steps(1) 4; } /* a few blinks when drawn, then still: endless motion keeps the phone warm */
 @keyframes mst-sb-blink { 50% { opacity: 0; } }
 
 .bar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 12px; color: #6f978a; font-size: 11px; }
 .track { height: 9px; border: 1px solid #7fa697; padding: 1px; }
 .fill { height: 100%; width: var(--sb-fill, 100%); background: linear-gradient(90deg, #8fe2c0, #c6f4e1); box-shadow: 0 0 6px rgba(143, 226, 192, .45); }
-.busy .fill { animation: mst-sb-load 2.4s ease-in-out infinite; }
+.busy .fill { animation: mst-sb-load 2.4s steps(12) infinite; }
 @keyframes mst-sb-load { 0% { width: 6%; } 70% { width: 88%; } 100% { width: 94%; } }
 
 .err { color: #ffb4a8; }
@@ -189,4 +189,4 @@
 @media (prefers-reduced-motion: reduce) {
     .dots::after, .cursor, .busy .fill { animation: none; }
 }
-:host(.still) .busy .fill { animation: none; }
+:host(.still) :is(.busy .fill, .cursor, .dots::after) { animation: none; }

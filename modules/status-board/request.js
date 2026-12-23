@@ -86,14 +86,15 @@ export function strHash(str, seed = 0) {
     return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 
-/** Message text for the transcript: no reasoning, no HTML tags, not endless. */
-function plain(text, max = 2500) {
+/** Message text for the transcript: no reasoning, no HTML tags, not endless. `end`: keep the end of a long one. */
+function plain(text, max, end = false) {
     let t = String(text ?? '');
     t = t.replace(MARK_RX, '');
     t = t.replace(/<(think|thinking|details)[\s\S]*?<\/\1>/gi, '');
     t = t.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '');
     t = t.replace(/\n{3,}/g, '\n\n').trim();
-    return t.length > max ? `${t.slice(0, max)}…` : t;
+    if (t.length <= max) return t;
+    return end ? `…${t.slice(-max)}` : `${t.slice(0, max)}…`;
 }
 
 /**
@@ -187,7 +188,8 @@ export function buildMessages({ id, items, weather, history, descs = [], extra, 
     for (let i = from; i <= id; i++) {
         const m = chat[i];
         if (!m || m.is_system) continue;
-        const text = plain(m.mes);
+        // the state "now" is at the end of a reply: the newest one gets the most room
+        const text = plain(m.mes, i === id ? 8000 : 2000, true);
         if (text) talk.push(`${m.name || (m.is_user ? c.name1 : char)}: ${text}`);
     }
     parts.push(`[최근 이야기]\n${talk.join('\n\n')}`);
