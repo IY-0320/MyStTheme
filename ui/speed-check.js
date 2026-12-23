@@ -115,6 +115,44 @@ function stepOf(url) {
     return { step: 'core' };
 }
 
+/**
+ * SillyTavern's own files in groups, and how many of all files the browser had to ask the server for again
+ * (user 2026-12-23: a start 10~20 minutes later is slower, and those starts fetch 60~130 more files here).
+ */
+function coreParts(list, all, wrapFrom) {
+    const kind = (e) => {
+        const u = new URL(e.name, location.href);
+        const away = u.origin !== location.origin;
+        const font = /\.(woff2?|ttf|otf)$/i.test(u.pathname);
+        const dir = u.pathname.split('/').slice(1, -1).slice(0, away ? 3 : 2).join('/');
+        return { type: font ? '글꼴' : away ? '다른 사이트' : '실리태번 파일', place: `${away ? u.host : ''}/${dir}` };
+    };
+    const types = new Map(), special = new Map(), places = new Map();
+    const put = (map, key, e) => {
+        const g = map.get(key) || { n: 0, size: 0, start: Infinity, end: 0, late: 0 };
+        g.n++;
+        g.size += e.decodedBodySize || e.encodedBodySize || e.transferSize || 0;
+        g.start = Math.min(g.start, e.startTime);
+        g.end = Math.max(g.end, e.responseEnd || e.startTime);
+        if (wrapFrom && e.startTime >= wrapFrom) g.late++;
+        map.set(key, g);
+    };
+    for (const e of list) {
+        let k;
+        try { k = kind(e); } catch { continue; }
+        put(types, k.type, e);
+        if (k.type === '실리태번 파일') put(places, k.place, e);
+        else put(special, `${k.type} ${k.place}`, e);
+    }
+    const line = ([name, g]) => `  ${name}: ${g.n}개, ${mb(g.size)}, ${sec(g.start)} ~ ${sec(g.end)}${g.late ? ` (마무리 때부터 ${g.late}개)` : ''}`;
+    const byCount = (map) => [...map].sort((a, b) => b[1].n - a[1].n);
+    // 300 is what the browser writes for "asked, not changed"; 0 = kept by the browser, or a site that does not tell
+    const asked = all.filter((e) => e.transferSize === 300).length;
+    const kept = all.filter((e) => !e.transferSize).length;
+    return ['', '실리태번 기본 파일 나눠 보기:', ...byCount(types).map(line), '  많이 온 곳:', ...byCount(special).slice(0, 6).map((x) => `  ${line(x)}`), ...byCount(places).slice(0, 6).map((x) => `  ${line(x)}`),
+        `모든 파일 ${all.length}개: 물어봤더니 그대로 ${asked}개, 새로 받음 ${all.length - asked - kept}개, 안 물어봄(또는 모름) ${kept}개`];
+}
+
 export async function bootTimeReport() {
     const { bootMarks } = await import('../core/boot-mark.js');
     const { laterRuns } = await import('../core/ext-later.js');
@@ -165,6 +203,8 @@ export async function bootTimeReport() {
         const last = hist.slice(-5).map((h) => h.ready);
         const mid = [...last].sort((a, b) => a - b)[Math.floor(last.length / 2)];
         out.push(`- 최근 ${last.length}번 준비 끝: ${last.map((ms) => (ms / 1000).toFixed(1)).join(' / ')}초 (가운데 값 ${sec(mid)})`);
+        const gap = hist[hist.length - 1].at - hist[hist.length - 2].at;
+        if (gap > 0) out.push(`- 지난번 켠 뒤 ${gap < 5400000 ? `${Math.round(gap / 60000)}분` : `${(gap / 3600000).toFixed(1)}시간`} 만에 켬`);
     }
     out.push('', '단계별로 파일을 받은 때:');
     out.push(`- 실리태번 기본 파일: ${span(steps.get('core'))}`);
@@ -199,6 +239,7 @@ export async function bootTimeReport() {
         dirOf.set(p.includes('/third-party/') ? decodeURIComponent(m[1]) : `기본: ${decodeURIComponent(m[1])}`, p.slice(0, p.indexOf(m[1]) + m[1].length + 1));
     }
     const order = [...firsts].sort((a, b) => a[1] - b[1]);
+    let wrapFrom = 0;
     if (order.length > 1) {
         const readyAt = bootMarks.appReady || until;
         // the last extension has no next one to end its turn: end it when its own files are in,
@@ -251,6 +292,7 @@ export async function bootTimeReport() {
             .forEach(([name, ms]) => out.push(`  ${name}: ${sec(ms)}${detail(name, ms)}`));
         // SillyTavern's own finishing work after the last extension is on
         const wrap = readyAt - lastEnd;
+        wrapFrom = lastEnd;
         if (wrap > 0) {
             const slow = [];
             for (const e of res) {
@@ -295,6 +337,7 @@ export async function bootTimeReport() {
         [...api.items].sort((a, b) => (b[1].end - b[1].start) - (a[1].end - a[1].start)).slice(0, 5)
             .forEach(([name, it]) => out.push(`  ${name}: ${sec(it.end - it.start)} (${mb(it.size)})`));
     }
+    if (steps.get('core')) out.push(...coreParts(steps.get('core').list, res.filter((e) => e.startTime <= until), wrapFrom));
     if (bootMarks.bufferFull) out.push('', '(받은 파일이 너무 많아 일부는 못 셌어요)');
     out.push('', '새로고침한 직후에 눌러야 정확해요. 아무것도 바꾸지 않았어요.');
     return out.join('\n');
