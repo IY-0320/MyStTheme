@@ -8,7 +8,9 @@ let failed = 0;
 const check = (label, ok, extra = '') => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${label}${extra ? ` (${extra})` : ''}`); if (!ok) failed++; };
 const COUNT = 7;
 
-async function open(browser, { on = true, first = 2000 } = {}) {
+const MODULES = require('fs').readdirSync(require('path').join(__dirname, '..', 'modules'));
+
+async function open(browser, { on = true, first = 2000, modules = false } = {}) {
     const context = await browser.newContext({ ...S22U });
     const page = await context.newPage();
     const s = { page, context, asks: [], ready: 0, now: 0, most: 0, errors: [] };
@@ -35,6 +37,7 @@ async function open(browser, { on = true, first = 2000 } = {}) {
         const res = await r.fetch(); const json = await res.json(); const d = JSON.parse(json.settings);
         d.extension_settings.notifyUpdates = true;
         (d.extension_settings.MyStTheme ??= {}).updateLater = on;
+        if (modules) d.extension_settings.MyStTheme.modules = Object.fromEntries(MODULES.map((id) => [id, { enabled: true }]));
         if (d.accountStorage) delete d.accountStorage.extension_update_nag;
         json.settings = JSON.stringify(d);
         await r.fulfill({ response: res, json });
@@ -83,6 +86,14 @@ const zz = (s) => new Set(s.asks.map((a) => a.name).filter((n) => n.includes('zz
                 await s.context.close();
             })(),
         ]);
+        {
+            const s = await open(browser, { modules: true });
+            const m = await s.page.evaluate(async () => { const l = await import('/scripts/extensions/third-party/MyStTheme/core/loader.js'); const p = await import('/scripts/extensions/third-party/MyStTheme/core/patch.js'); return { on: performance.getEntriesByType('resource').filter((e) => /MyStTheme\/modules\/[^/]+\/index\.js/.test(e.name)).length, wraps: p.listPatches().filter((x) => x.label === 'window.fetch').length, l: !!l }; });
+            await s.page.waitForTimeout(800);
+            check('with every MST module on nothing is asked while starting either', s.asks.length === 0 && m.on > 20, `${s.asks.length} asked, ${m.on} modules, ${m.wraps} wraps on fetch`);
+            check('and every extension is asked afterwards, one at a time', await until(s.page, () => zz(s) === COUNT) && s.most === 1, `${zz(s)}, ${s.most} at once`);
+            await s.context.close();
+        }
         const s = await open(browser, { first: 60000 });
         await s.page.evaluate(() => { document.querySelector('#mst-entry [data-action="open"]').click(); document.querySelector('.mst-tab[data-tab="tools"]').click(); document.querySelector('[data-role="later-box"]').open = true; });
         await s.page.waitForSelector('[data-later], [data-role="later"] .mst-hint');

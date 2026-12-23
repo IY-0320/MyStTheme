@@ -52,6 +52,20 @@ export function wrap(owner, obj, name, makeImpl, label = name) {
     };
 }
 
+/**
+ * Who is calling, as text. Chrome keeps only 10 lines of the call stack; with several wraps on one
+ * function (each adds two lines) the real caller falls off the end, so ask for more.
+ */
+export function callStack(depth = 60) {
+    const before = Error.stackTraceLimit;
+    try {
+        Error.stackTraceLimit = depth;
+        return new Error().stack || '';
+    } finally {
+        Error.stackTraceLimit = before;
+    }
+}
+
 /** For the panel: what is wrapped right now. */
 export function listPatches() {
     return ledger.map((p) => ({ owner: p.owner, label: p.label, ontop: p.obj[p.name] === p.wrapped }));

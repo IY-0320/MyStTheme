@@ -8,10 +8,12 @@ import { getSettings, saveSettings } from '../core/settings.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const short = (name) => name.replace(/^third-party\//, '');
 const WHY = { prompt: '보내는 글을 바꿔서 못 미뤄요', hook: '실리태번이 바로 불러서 못 미뤄요', needed: '다른 확장이 써서 못 미뤄요' };
-// read and checked (2026-12-22): buttons and windows of their own, nothing in the answers
-const GOOD = new Set(['sillytavern-sideleaf', 'ST-Batch-Manager']);
+// read and tried late (2026-12-23): same buttons, settings and commands as when on from the start, and a
+// message sent before they are on still goes through them (core/ext-later.js holds it for them)
+const GOOD = new Set(['sillytavern-sideleaf', 'ST-Batch-Manager', 'ST-QuickActions', 'llm-translator-custom',
+    'SillyTavern-AlternateDescriptions', 'Gemini-Cost-Calculator']);
 // change answers, translations, macros or the look of the page: better on from the start
-const KEEP = new Set(['MyStStatus', 'SceneBook-add', 'ST-memoria', 'JS-Slash-Runner', 'ST-Interpres-Codeblocks', 'llm-translator-custom',
+const KEEP = new Set(['MyStStatus', 'SceneBook-add', 'ST-memoria', 'JS-Slash-Runner', 'ST-Interpres-Codeblocks',
     'SillyTavern-LALib', 'ST-Prompt-Template', 'st-persona-au-manager', 'ThemeCssPlus', 'SillyTavern-CustomThemeStyleInputs']);
 
 /** Extensions switched on after MST (the ones that can be put off), with about how long each took. */

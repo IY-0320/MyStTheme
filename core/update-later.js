@@ -4,7 +4,7 @@
 // here and asked one by one after the start, not while an answer is coming in. The extension manager's own
 // checks are never held: opening it lets everything go at once.
 
-import { wrap } from './patch.js';
+import { callStack, wrap } from './patch.js';
 import { createLogger } from './log.js';
 
 const log = createLogger('update-later');
@@ -17,7 +17,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** SillyTavern's own daily check: it passes no abort signal, the extension manager does. */
 function isDailyCheck(input, init) {
     if (input !== '/api/extensions/version' || init?.signal) return false;
-    return /\/scripts\/extensions\.js/.test(new Error().stack || '');
+    return callStack().includes('/scripts/extensions.js');
 }
 
 export function startUpdateLater() {

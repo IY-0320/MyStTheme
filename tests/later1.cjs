@@ -23,7 +23,7 @@ const script = (id) => `
         for (const e of ['APP_READY', 'SETTINGS_LOADED', 'EXTENSION_SETTINGS_LOADED', 'CHAT_CHANGED', 'CHAT_LOADED']) eventSource.on(eventTypes[e], () => log.push(['${id}', e]));
     });`;
 
-async function open(browser, later) {
+async function open(browser, later, only = null) {
     const context = await browser.newContext({ ...S22U });
     const page = await context.newPage();
     const errors = [];
@@ -31,10 +31,13 @@ async function open(browser, later) {
     await page.route('**/api/extensions/discover', async (route) => {
         const res = await route.fetch();
         const list = await res.json();
-        await route.fulfill({ response: res, json: [...list, ...Object.keys(FAKE).map((n) => ({ type: 'local', name: `third-party/${n}` }))] });
+        await route.fulfill({ response: res, json: [...list, ...Object.keys(only || FAKE).map((n) => ({ type: 'local', name: `third-party/${n}` }))] });
     });
     await page.route('**/scripts/extensions/third-party/zz-*/**', async (route) => {
         const [, id, file] = new URL(route.request().url()).pathname.match(/third-party\/(zz-[^/]+)\/(.+)$/);
+        const own = only?.[id];
+        if (own && file === 'manifest.json') return route.fulfill({ json: { author: 't', version: '1', ...own.manifest } });
+        if (own) { await new Promise((r) => setTimeout(r, own.wait)); return route.fulfill({ contentType: 'text/javascript', body: own.body }); }
         if (file === 'manifest.json') return route.fulfill({ json: { author: 't', version: '1', ...FAKE[id] } });
         if (file.endsWith('.css')) return route.fulfill({ contentType: 'text/css', body: ':root { --zz: 1; }' });
         if (id === 'zz-slow') await new Promise((r) => setTimeout(r, 2500));
@@ -118,6 +121,82 @@ async function chosen(browser, base) {
     await context.close();
 }
 
+// Like the real ones on a slow phone: one gets its page parts first and only then listens, one imports its real file late.
+const SLOW = {
+    'zz-parts': `const c = SillyTavern.getContext(); const T = c.eventTypes; window.zz ??= [];
+        jQuery(async () => { await new Promise((r) => setTimeout(r, 900));
+            c.eventSource.makeFirst(T.CHAT_CHANGED, (id) => window.zz.push(['zz-parts', 'CHAT_CHANGED', id]));
+            c.eventSource.on(T.GENERATION_STARTED, (type, _o, dry) => { if (!dry) window.zz.push(['zz-parts', 'GENERATION_STARTED', type]); });
+            c.eventSource.on(T.CHAT_COMPLETION_PROMPT_READY, () => window.zz.push(['zz-parts', 'PROMPT'])); });`,
+    'zz-import': `(async () => { await new Promise((r) => setTimeout(r, 700)); const c = SillyTavern.getContext(); (window.zz ??= []).push(['zz-import', 'run']);
+        c.eventSource.once(c.eventTypes.CHAT_CHANGED, (id) => window.zz.push(['zz-import', 'CHAT_CHANGED', id])); })();`,
+    'zz-last': `(window.zz ??= []).push(['zz-last', 'run']);`,
+};
+
+async function whileStarting(browser) {
+    const start = async () => {
+        const s = await open(browser, names(...Object.keys(SLOW)), Object.fromEntries(Object.keys(SLOW).map((n, i) => [n, { manifest: { display_name: n, loading_order: 300 + i, js: 'index.js' }, body: SLOW[n], wait: 400 }])));
+        s.zz = (id, what) => s.page.evaluate(([i, w]) => (window.zz || []).filter((x) => x[0] === i && (!w || x[1] === w)), [id, what]);
+        return s;
+    };
+
+    console.log('a chat opened while they are being switched on');
+    let { context, page, zz, errors } = await start();
+    const id = await page.evaluate(async () => { const c = SillyTavern.getContext(); await c.selectCharacterById(0); return c.getCurrentChatId(); });
+    const before = (await zz('zz-parts', 'CHAT_CHANGED')).length;
+    await page.waitForTimeout(5000);
+    check('the chat was open before they listened', before === 0 && !!id, `${before}, ${id}`);
+    let got = await zz('zz-parts', 'CHAT_CHANGED');
+    check('one that sets itself up slowly still hears it, once', got.length === 1 && got[0][2] === id, JSON.stringify(got));
+    got = await zz('zz-import', 'CHAT_CHANGED');
+    check('one that imports its real file late hears it, once', got.length === 1 && got[0][2] === id, JSON.stringify(got));
+    // listeners added much later, in use, are not told about old events
+    await page.waitForTimeout(8500);
+    check('the wraps are gone afterwards', !(await page.evaluate(() => { const es = SillyTavern.getContext().eventSource; return es.on !== Object.getPrototypeOf(es).on || es.makeFirst !== Object.getPrototypeOf(es).makeFirst; })));
+    check('no page errors', !errors.length, errors.join(' | ').slice(0, 300));
+    await context.close();
+
+    console.log('a message sent while they are being switched on');
+    ({ context, page, zz, errors } = await start());
+    const times = await page.evaluate(async () => {
+        const c = SillyTavern.getContext();
+        const l = await import('/scripts/extensions/third-party/MyStTheme/core/ext-later.js');
+        const dry0 = performance.now();
+        await c.eventSource.emit(c.eventTypes.GENERATION_STARTED, 'normal', {}, true);
+        const dry = performance.now() - dry0;
+        const on0 = l.laterRuns.filter((r) => r.end).length;
+        const t0 = performance.now();
+        await c.eventSource.emit(c.eventTypes.GENERATION_STARTED, 'normal', {}, false);
+        const waited = performance.now() - t0;
+        const on1 = l.laterRuns.filter((r) => r.end).length;
+        const heard = (window.zz || []).filter((x) => x[1] === 'GENERATION_STARTED').length;
+        await c.eventSource.emit(c.eventTypes.CHAT_COMPLETION_PROMPT_READY, { chat: [], dryRun: false });
+        const t1 = performance.now();
+        await c.eventSource.emit(c.eventTypes.GENERATION_STARTED, 'normal', {}, false);
+        return { dry, on0, waited, on1, heard, prompt: (window.zz || []).filter((x) => x[1] === 'PROMPT').length, again: performance.now() - t1, heard2: (window.zz || []).filter((x) => x[1] === 'GENERATION_STARTED').length };
+    });
+    check('SillyTavern\'s own trial runs are not held', times.dry < 300, `${Math.round(times.dry)}ms`);
+    check('the message waits until all are on', times.on0 < 3 && times.on1 === 3, `${times.on0} → ${times.on1}, waited ${Math.round(times.waited)}ms`);
+    check('and they take part in it', times.heard === 1 && times.prompt === 1, JSON.stringify(times));
+    check('the next message is not held and is heard once', times.again < 300 && times.heard2 === 2, `${Math.round(times.again)}ms, ${times.heard2}`);
+    await context.close();
+}
+
+// Another extension sends something by itself while SillyTavern is still telling everyone it is ready.
+async function sentAtReady(browser) {
+    console.log('a message sent by another extension at the very moment of the start');
+    const body = `const c = SillyTavern.getContext(); window.zz ??= []; c.eventSource.on(c.eventTypes.APP_READY, async () => { const t = performance.now(); await c.eventSource.emit(c.eventTypes.GENERATION_STARTED, 'normal', {}, false); window.zz.push(['zz-auto', 'sent', performance.now() - t]); });`;
+    const { context, page } = await open(browser, names('zz-last'), {
+        'zz-auto': { manifest: { display_name: 'zz-auto', loading_order: 300, js: 'index.js' }, body, wait: 50 },
+        'zz-last': { manifest: { display_name: 'zz-last', loading_order: 301, js: 'index.js' }, body: SLOW['zz-last'], wait: 300 },
+    });
+    for (let i = 0; i < 40 && !(await page.evaluate(() => (window.zz || []).some((x) => x[0] === 'zz-last'))); i++) await page.waitForTimeout(200);
+    const zz = await page.evaluate(() => window.zz);
+    const sent = zz.find((x) => x[0] === 'zz-auto');
+    check('it is not held, and the late one still comes on', !!sent && sent[2] < 2000 && zz.some((x) => x[0] === 'zz-last'), JSON.stringify(zz));
+    await context.close();
+}
+
 async function safeMode(browser) {
     console.log('safe mode');
     const context = await browser.newContext({ ...S22U });
@@ -133,7 +212,7 @@ async function safeMode(browser) {
     try {
         const base = await plain(browser);
         await chosen(browser, base);
-        await safeMode(browser);
+        await Promise.all([whileStarting(browser), sentAtReady(browser), safeMode(browser)]);
     } catch (e) { failed++; console.log('FAIL', e.message); }
     await browser.close();
     console.log(failed ? `${failed} failed` : 'all passed');

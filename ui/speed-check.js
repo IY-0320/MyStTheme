@@ -268,7 +268,7 @@ export async function bootTimeReport() {
     }
 
     if (laterRuns.length) {
-        out.push('', `화면이 뜬 뒤에 켠 확장 (확장 나중에 켜기, 위 시간에 안 들어가요): ${laterRuns.length}개`);
+        out.push('', `화면이 뜬 뒤에 켠 확장 (확장 나중에 켜기, 위 시간에 안 들어가요): ${laterRuns.length}개${laterRuns.every((r) => r.end) ? `, ${sec(Math.max(...laterRuns.map((r) => r.end)))}에 다 켜짐` : ''}`);
         for (const r of laterRuns) out.push(`  ${r.name.replace(/^third-party\//, '')}: ${r.failed ? '못 켰어요' : r.end ? `${sec(r.start)}에 켜기 시작, ${sec(r.end - r.start)}` : '켜는 중'}`);
     }
 
