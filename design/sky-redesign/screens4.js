@@ -1,0 +1,64 @@
+let uid=0;
+const I={home:'<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4Z"/>',book:'<path d="M5 4h4v16H5ZM9 4h4v16H9ZM14 5l3.800-.8L21 19.600l-3.800.8Z"/>',bolt:'<path d="M13 3L6 13.500h5L10 21l7.500-11H12Z"/>',again:'<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>',send:'<path d="M20 4L3.500 11l6.500 3 3 6.500ZM10 14L20 4"/>',pin:'<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3ZM12 15v6"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19Z"/>',bin:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',list:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.700" fill="currentColor"/><circle cx="15" cy="12" r="1.700" fill="currentColor"/><circle cx="8" cy="17" r="1.700" fill="currentColor"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>',me:'<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500c.600-4.500 3.600-6.500 7.500-6.500s6.900 2 7.500 6.500"/>',note:'<path d="M6 3h12v18H6ZM9 8h6M9 12h6M9 16h4"/>',down:'<path d="M5 9l7 7 7-7"/>',star:'<path d="M12 3Q13 11 21 12Q13 13 12 21Q11 13 3 12Q11 11 12 3Z"/>',menu:'<path d="M5 8h14M5 12h14M5 16h9"/>'};
+const ic=(n,s=22)=>`<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px" aria-hidden="true">${I[n]}</svg>`;
+const sp=(x,y,r,o='')=>`<path d="M${x} ${y-r}Q${x+r*.14} ${y-r*.14} ${x+r} ${y}Q${x+r*.14} ${y+r*.14} ${x} ${y+r}Q${x-r*.14} ${y+r*.14} ${x-r} ${y}Q${x-r*.14} ${y-r*.14} ${x} ${y-r}Z" ${o||'fill="#fff"'}/>`;
+const TX=[['q','"왔어? 문은 열어 두고 와도 돼."'],['','창밖으로 구름이 천천히 흘러갔다. 복도 끝의 불은 꺼져 있었지만, 바닥에는 아직 오후의 빛이 길게 남아 있었다.'],['t','전에도 이 복도를 걸은 적이 있는 것 같은데.'],['','그녀는 창틀에 기대어 손끝으로 유리를 두드렸다.'],['q','"너도 곧 익숙해질걸."']];
+const P=(...n)=>n.map(i=>`<p class="${TX[i][0]}">${TX[i][1]}</p>`).join('');
+const MB=`<button class="blk" aria-label="메뉴">${ic('menu',20)}</button>`,GO=`<button class="go" aria-label="보내기">${ic('send',20)}</button>`;
+const bottomA=()=>`<div class="sea"></div><div class="barA"><span>무슨 말을 할까요?</span><div><i>${ic('again')}${ic('note')}${ic('bolt')}</i>${MB}${GO}</div></div>`;
+const bottomB=()=>`<div class="barB"><span>무슨 말을 할까요?</span><i>${ic('note')}${ic('bolt')}</i>${MB}${GO}</div>`;
+const MENU=[['home','로비'],['book','서재'],['list','프리셋'],['bolt','퀵리플'],['again','다시'],['star','도구판'],['gear','설정'],['me','페르소나']];
+const phone=(k,h,cap,x='')=>`<figure><div class="phone ${k}" ${x}>${h}</div><figcaption>${cap}</figcaption></figure>`;
+// notched name plate (shape after reference 79)
+const plate=(w,h)=>{const r=12,o=i=>`M${r+i} ${i}H${w-r-i}A${r} ${r} 0 0 0 ${w-i} ${r+i}V${h-r-i}A${r} ${r} 0 0 0 ${w-r-i} ${h-i}H${r+i}A${r} ${r} 0 0 0 ${i} ${h-r-i}V${r+i}A${r} ${r} 0 0 0 ${r+i} ${i}Z`;return `<svg class="plate" width="${w}" height="${h}"><path d="${o(1)}" fill="var(--paperA)" stroke="var(--line)"/><path d="${o(5)}" fill="none" stroke="var(--line)" stroke-width=".8"/></svg>`};
+const REC=[['세라','하늘 복도','오늘','"너도 곧 익숙해질걸."','-34px -6px','132px'],['세라','비 오는 날','어제','"우산은 하나면 되잖아."','-52px -16px','162px'],['세라','처음 만난 숲','12월 22일','그녀는 천천히 고개를 들었다.','-28px -2px','118px'],['세라','늦은 버스','12월 20일','"다음 정류장에서 내릴까?"','-44px -10px','148px']];
+const lobbyA=()=>`<div class="shade"></div><h5>최근 꿈</h5><div class="recs">${REC.map((r,i)=>`<div class="rec">${plate(354,112)}<div class="mini" style="transform:rotate(${[-3,2,-1.500,2.500][i]}deg)"><i style="background-size:${r[5]} auto;background-position:${r[4]}"></i></div><div class="rt"><b>${r[0]}</b><small>${r[1]}</small><p>${r[3]}</p><small>${r[2]}</small></div><div class="ra">${ic('pin',19)}${ic('pen',19)}${ic('bin',19)}</div></div>`).join('')}</div><button class="more" aria-label="더 보기">${ic('down',20)}</button>${bottomA()}`;
+const RT=['문을 열어 두라고 한 건 처음이 아니다. 지난번보다 조금 편하게 대해도 좋겠다.','창밖을 먼저 보여 주고, 손짓은 하나만. 말은 짧게 끝내서 대답할 자리를 남긴다.'];
+const LB={shut:'생각한 내용',open:'생각한 내용',run:'생각하는 중'};
+const body=`<div class="rb"><p>${RT[0]}</p><p>${RT[1]}</p></div>`;
+const chev=s=>s==='run'?`<svg class="i dots" viewBox="0 0 30 12" width="30" height="12">${sp(5,6,4,'fill="currentColor"')}${sp(15,6,4,'fill="currentColor" opacity=".6"')}${sp(25,6,4,'fill="currentColor" opacity=".3"')}</svg>`:`<span class="cv ${s}">${ic('down',18)}</span>`;
+// 1: name plate from the lobby with the moon on its corner  2: star orbit, no box  3: the night sky in the palette's own colour
+const RS={
+ a:s=>{const h=s==='open'?204:54;return `<div class="ra1" style="height:${h}px">${plate(350,h)}<i class="mn"></i><b>${LB[s]}</b>${chev(s)}${s==='open'?body:''}</div>`},
+ b:s=>`<div class="ra2 ${s}"><svg width="390" height="56" fill="none"><path d="M-8 44C84 6 270 2 398 36" stroke="var(--star)" stroke-width="1.300"/>${sp(318,18,9,'fill="var(--star)"')}${sp(338,27,5,'fill="var(--star)"')}</svg><i class="mn"></i><div class="hd"><b>${LB[s]}</b>${chev(s)}</div>${s==='open'?body+`<svg width="390" height="34" fill="none"><path d="M-8 6C120 34 300 32 398 2" stroke="var(--star)" stroke-width="1.300"/>${sp(76,20,8,'fill="var(--star)"')}</svg>`:''}</div>`,
+ c:s=>`<div class="ra3 ${s}"><i class="mn"></i><svg class="st" width="110" height="52">${sp(18,18,5)}${sp(40,36,3.500)}${sp(98,13,3.500)}</svg><b>${LB[s]}</b>${chev(s)}${s==='open'?body:''}</div>`};
+let rk='a';const moon={toString:()=>RS[rk]('shut')};
+const pola=(w=212)=>`<div class="pola" style="width:${w}px;height:${w*1.225}px"><i></i><em><b>세라</b><span>바꾸기</span></em></div><i class="tape"></i>`;
+const user=`<div class="user"><b>나</b><p>여기 원래 이렇게 조용했어?</p></div>`;
+const chatA=()=>`<div class="tx" style="padding-top:20px">${moon}<div class="pw">${pola()}</div>${P(0,1,2)}<blockquote>조용한 게 아니라, 다들 자고 있는 거야.</blockquote></div>${bottomA()}`;
+const arch=()=>`<div class="archw"><i></i><svg width="354" height="282"><path d="M88 276V104A89 89 0 0 1 266 104V276Z" fill="none" stroke="var(--star)" stroke-width="1.300"/>${sp(258,34,13,'fill="var(--star)"')}${sp(240,14,6,'fill="var(--star)"')}${sp(88,150,9,'fill="none" stroke="var(--star)"')}${sp(62,196,13,'fill="none" stroke="var(--star)"')}${sp(266,214,18,'fill="none" stroke="var(--star)"')}${sp(300,120,6,'fill="var(--star)"')}${sp(50,96,6,'fill="var(--star)"')}</svg></div>`;
+const chatO=()=>`<div class="tx" style="padding-top:20px">${RS[rk]('open')}<div class="pw">${pola()}</div>${P(0,1)}</div>${bottomA()}`;
+const chatM=()=>chatA()+`<div class="veil"></div><div class="pillm">${MENU.map(([n,l])=>`<button>${ic(n,24)}<span>${l}</span></button>`).join('')}</div>`;
+const chatN=()=>`<div class="tx" style="padding-top:20px">${moon}${arch()}${P(0,1,2)}<blockquote>조용한 게 아니라, 다들 자고 있는 거야.</blockquote></div>${bottomA()}`;
+const chatB=()=>`<div class="wide"></div><svg class="orb" width="390" height="452" fill="none"><path d="M240 -6C266 66 318 98 396 114" stroke="#fff" stroke-width="1.800"/>${sp(302,70,24)}${sp(334,93,14)}<path d="M-6 352C90 338 200 356 396 452" stroke="#fff" stroke-width="1.800"/>${sp(96,348,20)}${sp(124,362,11)}</svg><div class="tx" style="padding-top:436px"><div class="nm">세라</div>${moon}${P(0,1,2)}</div>${bottomB()}`;
+const lobbyB=()=>`<div class="shade b"></div><div class="win"><i class="see"></i><i class="fr"></i></div><div class="cur"><b>세라</b><span>하늘 복도, 오늘</span><p>"너도 곧 익숙해질걸."</p><div>${ic('pin',20)}${ic('pen',20)}${ic('bin',20)}</div></div><div class="doors">${[1,2,1].map((n,i)=>`<div><i style="background-size:${[150,118,170][i]}px auto;background-position:${['-40px -4px','-22px 0','-58px -18px'][i]}"></i><b>${['비 오는 날','처음 만난 숲','늦은 버스'][i]}</b><small>${['어제','12월 22일','12월 20일'][i]}</small></div>`).join('')}<div class="mo"><i>${ic('down',22)}</i><b>더 보기</b></div></div>${bottomB()}`;
+
+const Q=t=>`<p class="q">"${t}"</p>`,N=t=>`<p>${t}</p>`,T=t=>`<p class="t">${t}</p>`,U=t=>`<div class="me2"><b>나</b><p>${t}</p></div>`;
+const LONG=Q('왔어? 문은 열어 두고 와도 돼.')+N('창밖으로 구름이 천천히 흘러갔다. 복도 끝의 불은 꺼져 있었지만, 바닥에는 아직 오후의 빛이 길게 남아 있었다.')+T('전에도 이 복도를 걸은 적이 있는 것 같은데.')+N('그녀는 창틀에 기대어 손끝으로 유리를 두드렸다. 복도 끝에서 전화벨이 한 번 울리다 멎었다. 아무도 받지 않는 전화였는데, 그녀는 누가 걸었는지 아는 얼굴이었다.')+Q('저 전화는 신경 쓰지 마. 늘 이 시간에 울려.')+N('햇빛이 한 칸씩 물러나면서 바닥의 창문 그림자도 길어졌다. 그녀가 옆자리를 톡톡 두드렸다.')+Q('여기 앉아. 너도 곧 익숙해질걸.');
+const S2=Q('조용한 게 아니라, 다들 자고 있는 거야.')+N('그녀가 참지 못하고 웃음을 터뜨렸다.'),S3=N('웃던 입이 천천히 다물어졌다.')+Q('...그런 말을 아무렇지 않게 하네.'),S4=Q('어? 방금 봤어?')+N('그녀가 벌떡 일어섰다.'),S5=N('문틈으로 찬 바람이 들어왔다.')+Q('오늘은 여기까지인가 봐.'),S6=N('그녀가 먼저 걸음을 옮겼다.');
+const U1=U('여기 원래 이렇게 조용했어?'),U2=U('그럼 우리만 깨어 있는 거네.'),U3=U('저기, 방금 문이 움직였어.');
+const im=(m,c='',s='')=>`<div class="im ${c}" style="--p:var(--s-${m});${s}"></div>`;
+const vf=`<div class="vf"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M4 20V4H20M80 4H96V20M96 80V96H80M20 96H4V80" vector-effect="non-scaling-stroke"/></svg><span><u></u>그리는 중</span><button>멈추기</button></div>`;
+const no=`<div class="no"><span>그림을 못 그렸어요</span><button>${ic('again',18)}다시 그리기</button></div>`;
+const fold=m=>`<button class="fold">${im(m)}<span>그림 펼치기</span>${ic('down',17)}</button>`;
+const R=(h,c='')=>`<article class="${c}">${h}</article>`,nm='<div class="nm">세라</div>';
+const scr=(h,c='')=>`<div class="scr ${c}">${h}</div>`;
+// P1 tall portrait beside the words
+const side=(m,c='',in_='')=>`<div class="side ${c}">${in_||im(m)}<svg viewBox="0 0 136 344" width="136" height="344">${c?'':`<path d="M3 341V69A65 65 0 0 1 133 69V341Z" fill="none" stroke="var(--star)" stroke-width="1.200"/>${sp(120,22,10,'fill="var(--star)"')}${sp(133,40,5,'fill="var(--star)"')}${sp(4,250,8,'fill="var(--star)"')}`}</svg></div>`;
+const p1=[()=>scr(R(RS[rk]('shut')+side('calm')+nm+LONG))+bottomA(),()=>scr(U1+R(side('happy','sm')+nm+S2)+U2+R(side('shy','sm')+nm+S3))+bottomA(),()=>scr(R(side('wow','sm',vf)+nm+S4)+R(nm+S5+no)+R(nm+fold('happy')+S2)+R(nm+S6))+bottomA()];
+// P2 fixed stage, words scroll below it
+const past=(...m)=>`<div class="past">${m.map((x,i)=>im(x,i===m.length-1?'on':'')).join('')}</div>`;
+const stage=(m,h,o='')=>`<div class="stage" style="height:${h}px">${m?im(m):''}${o}</div><div class="tag" style="top:${h-34}px">${plate(132,44)}<b>세라</b></div><button class="mnb" style="top:${h-34}px" aria-label="생각한 내용"><i class="mn"></i></button>`;
+const vn=(h,t)=>`<div class="scr" style="top:${h+16}px">${t}</div>`;
+const p2=[()=>stage('calm',392,past('sad','calm'))+vn(392,R(LONG))+bottomA(),()=>stage('calm',150)+vn(150,R(LONG))+bottomA(),()=>stage('shy',392,past('calm','happy','shy'))+vn(392,U2+R(S3))+bottomA(),()=>stage('shy',392,vf+past('happy','shy')).replace('class="stage"','class="stage old"')+vn(392,U3+R(S4))+bottomA(),()=>stage('shy',392,no+past('happy','shy')).replace('class="stage"','class="stage old"')+vn(392,R(S5))+bottomA()];
+// P3 photographs laid in the page
+const pol=(m,c='',in_='')=>`<div class="pl ${c}">${in_||im(m)}<em>${in_?'':'<b>세라</b><span>바꾸기</span>'}</em></div>`;
+const p3=[()=>scr(R(RS[rk]('shut')+`<div class="pw">${pola()}</div>`+LONG))+bottomA(),()=>scr(U1+R(pol('happy','l')+S2)+U2+R(pol('shy','r')+S3))+bottomA(),()=>scr(R(pol('wow','l',vf)+S4)+R(pol('sad','r bl',no)+S5)+R(nm+fold('happy')+S2)+R(nm+S6))+bottomA()];
+// P4 the picture melts into the page
+const orb=`<svg class="orb" width="390" height="452" fill="none"><path d="M240 -6C266 66 318 98 396 114" stroke="#fff" stroke-width="1.800"/>${sp(302,70,24)}${sp(334,93,14)}<path d="M-6 352C90 338 200 356 396 452" stroke="#fff" stroke-width="1.800"/>${sp(96,348,20)}${sp(124,362,11)}</svg>`;
+const melt=(m,c,t,in_='')=>`<article class="melt ${c}">${in_||im(m)}<div>${nm}${t}</div></article>`;
+const p4=[()=>scr(`<div class="hero">${im('calm')}${orb}</div>`+R(nm+RS[rk]('shut')+LONG),'b')+'<div class="sea lo"></div>'+bottomB(),()=>scr(U1+melt('happy','mr',S2)+U2+melt('shy','ml',S3),'b')+'<div class="sea lo"></div>'+bottomB(),()=>scr(melt('wow','mr',S4,vf)+R(nm+S5+no)+R(nm+fold('happy')+S2)+R(nm+S6),'b')+'<div class="sea lo"></div>'+bottomB()];
+const zoom=[()=>`<div class="zm">${im('shy')}<button class="x">닫기</button><div class="za"><button>${ic('again',22)}다시 그리기</button><button>${ic('pen',22)}바꾸기</button><button>${ic('down',22)}접기</button></div><div class="fs"><i></i>${['calm','happy','shy','wow'].map((m,i)=>im(m,i===2?'on':'')).join('')}</div></div>`];
+const ALL={p1:[p1,['긴 답','짧은 답이 이어질 때','그리는 중, 실패, 접음, 그림 없음']],p2:[p2,['긴 답','글을 올려서 읽을 때','짧은 답','그리는 중','못 그렸을 때']],p3:[p3,['긴 답','짧은 답이 이어질 때','그리는 중, 실패, 접음, 그림 없음']],p4:[p4,['긴 답','짧은 답이 이어질 때','그리는 중, 실패, 접음, 그림 없음']],zoom:[zoom,['그림을 눌렀을 때']]};
+const st={c:'dawn',n:'',r:'a'};function show(){rk=st.r;for(const k in ALL){const e=document.getElementById(k);e.className='row '+st.c+' '+st.n;const L=e.scrollLeft;e.innerHTML=ALL[k][0].map((f,i)=>phone(k,f(),ALL[k][1][i])).join('');e.scrollLeft=L}for(const k of'cnr')document.querySelectorAll('[data-'+k+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===st[k]))}
+for(const k of'cnr')document.querySelectorAll('[data-'+k+']').forEach(b=>b.onclick=()=>{st[k]=b.dataset[k];show()});show();

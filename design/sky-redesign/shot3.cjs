@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const u='file://'+__dirname+'/하늘복도-추론칸.html';const er=[];
+const flat='nav{position:static!important}main{max-width:none!important}';
+await Promise.all(['dawn','film','mist'].flatMap(c=>['','night'].map(async n=>{const p=await b.newPage({viewport:{width:2920,height:1000}});p.on('pageerror',e=>er.push(e.message));await p.goto(u);await p.addStyleTag({content:flat});await p.click(`[data-c=${c}]`);await p.click(`[data-n="${n}"]`);const t=c+(n?'-n':'');
+for(const r of'abc'){await p.click(`[data-r=${r}]`);await p.waitForTimeout(150);await(await p.$('#row')).screenshot({path:`x-${t}-${r}.png`})}
+await(await p.$('#cmp')).screenshot({path:`x-${t}-cmp.png`});
+// contrast: text rects + colours, then the same picture with the text hidden
+for(const [r,sel] of[['a','#row'],['a','#cmp'],['b','#row'],['c','#row']]){await p.click(`[data-r=${r}]`);const el=await p.$(sel),bb=await el.boundingBox();
+const T=await p.evaluate(([sel,ox,oy])=>{const o=[];const w=document.createTreeWalker(document.querySelector(sel),NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode;if(!t.data.trim()||t.parentElement.closest('figcaption'))continue;const g=document.createRange();g.selectNodeContents(t);for(const q of g.getClientRects())o.push([t.data.slice(0,14),getComputedStyle(t.parentElement).color,q.x+scrollX-ox,q.y+scrollY-oy,q.width,q.height,t.parentElement.closest('figure').innerText.split('\n').pop().slice(0,12)])}return o},[sel,bb.x+await p.evaluate(()=>scrollX),bb.y+await p.evaluate(()=>scrollY)]);
+const h=await p.addStyleTag({content:'.phone *{color:transparent!important}.veil,.pillm{display:none!important}'});const f=`c-${t}-${r}${sel.slice(1)}`;await el.screenshot({path:f+'.png'});fs.writeFileSync(f+'.json',JSON.stringify(T));await h.evaluate(x=>x.remove())}await p.close()})));
+const m=await b.newPage({viewport:{width:384,height:790}});await m.goto(u);await m.waitForTimeout(300);console.log('overflow',await m.evaluate(()=>document.documentElement.scrollWidth),er);await m.screenshot({path:'x-m.png'});await b.close()})()
