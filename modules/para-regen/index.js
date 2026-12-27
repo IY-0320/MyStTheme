@@ -477,7 +477,7 @@ async function regenerate() {
 }
 
 /** Extra keys that describe one swipe only and must not be copied to the new one. */
-const SWIPE_ONLY = ['display_text', 'reasoning_display_text', 'token_count', 'preset_stamp', 'preset_stamp_translation', 'mst_wi', 'breeze_wi',
+const SWIPE_ONLY = ['mst_portrait', 'display_text', 'reasoning_display_text', 'token_count', 'preset_stamp', 'preset_stamp_translation', 'mst_wi', 'breeze_wi',
     'interpres_codeblocks_src', 'interpres_codeblocks_code', 'interpres_codeblocks_original'];
 
 async function put() {

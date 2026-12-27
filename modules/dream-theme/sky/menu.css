@@ -78,3 +78,17 @@ html.mst-sky #mst-sk-menu {
 #mst-sk-pills .mst-sk-close {
     position: absolute;
 }
+/* ---------- the toolbox: only the box of dial.js, not its half moon ---------- */
+
+html.mst-sky #mst-dial .mst-dial-shade {
+    background: var(--sk-bg) 50% 50% / cover;
+    opacity: 0.86;
+}
+
+html.mst-sky #mst-dial :is(.mst-dial-moon, .mst-dial-b, .mst-dial-write) {
+    display: none;
+}
+
+html.mst-sky #mst-dial .mst-dial-tools {
+    max-height: calc(100% - 80px);
+}

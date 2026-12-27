@@ -1,3 +1,5 @@
+> 0.1.153 update. This is the pre-refactor map. For current code, begin with `portrait.js` (shared draw queue, character and swipe records), `side.js` (picker, shortcuts and lobby), then `sky/pictures.js` and `sky/album.js`. Sky injects its renderer into startSide. Never start another auto-draw listener. Section 5 is addressed. The classic panel keeps auto-draw when closed and leaves ST’s own stop control visible. Sky has a separate stop control. The album uses the selected swipe of each reply in the current chat. Removing from the album clears records only, never gallery files.
+
 > 0.1.151 코드를 읽고 적은 지도 (NAI 그림). 줄 번호는 그때 기준이라 조금 어긋날 수 있어요. 순서는 `../PLAN.md`.
 
 Files are in `modules/dream-theme/` unless noted. "ST" = the SillyTavern 1.20.1 staging copy in the scratchpad (`stnew/staging/public/`). Nothing was changed or run.

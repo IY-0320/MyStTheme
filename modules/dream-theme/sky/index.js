@@ -11,11 +11,12 @@
 //   - Parts that must work from the start are plain imports; the windows (quick replies, presets, toolbox,
 //     library) are fetched when they are first opened (`lazy`), the rest just after (`PARTS`). A part that
 //     fails to load is logged and the others go on.
-//   - Classic code still in use: chat.js (message menu, regenerate, continue), kb.js, tuck.js, side.js,
-//     drawers.js, loading.js, and the plain logic of tools.js.
+//   - Classic code still in use: chat.js (message menu, regenerate, continue), kb.js, tuck.js, side.js
+//     (picker, shortcuts, lobby), portrait.js, drawers.js, loading.js, and the plain logic of tools.js.
 
 import { startChat } from '../chat.js';
 import { startKeyboard } from '../kb.js';
+import { startPictures } from './pictures.js';
 import { startSide } from '../side.js';
 import { startTuck } from '../tuck.js';
 import { startDrawers } from '../drawers.js';
@@ -24,7 +25,7 @@ import { startMenu } from './menu.js';
 import { startLobby } from './lobby.js';
 import { clearGlass, makeGlass } from './glass.js';
 import { PALETTES } from './palettes.js';
-import { icon, mark, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
+import { icon, mark, meltOrbit, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap';
 const THINK = ['plate', 'orbit', 'moonlit'];
@@ -47,6 +48,7 @@ function variables(options) {
         lo: c.lo, hi: c.hi, ink: c.ink, dlg: c.dlg, th: c.th, quo: c.quo,
         // small words sit on the lighter night panels too: a step closer to the ink there
         sub: night ? `color-mix(in srgb, ${c.sub} 60%, ${c.ink})` : c.sub,
+        print: p.paper, printink: p.day.ink,
         paper,
         soft: night ? `color-mix(in srgb, ${p.night.hi} 80%, ${p.night.lo})` : `color-mix(in srgb, ${p.day.lo} 55%, ${p.paper})`,
         bubble: night ? `${c.lo}E0` : `${p.paper}EE`,
@@ -62,6 +64,7 @@ function variables(options) {
         break: sceneBreak(options.skyBreak),
         mark: mark(c.dlg), markbad: mark(night ? '#F6C9CC' : '#8E3B45'),
     };
+    if (options.skyPortrait === 'melt') v['melt-orbit'] = meltOrbit(p.paper);
     if (options.skyThink === 'orbit') Object.assign(v, { orbit: orbitTop(starColor), orbitend: orbitEnd(starColor) });
     if (options.skyThink === 'moonlit') Object.assign(v, { night: picture(`${set}-night`), stars: nightStars() });
     return { v, edge: c.lo, night };
@@ -69,6 +72,7 @@ function variables(options) {
 
 let paint = null; // set by enable: writes the variables again after an option change
 let chatApi = null;
+let pictureApi = null;
 let kbPart = null;
 
 function applyOptions(ctx) {
@@ -226,7 +230,9 @@ export async function enable(ctx) {
     chatApi = startChat(ctx);
     ctx.cleanup(() => { chatApi = null; });
     startTuck(ctx);
-    const side = startSide(ctx);
+    const side = startSide(ctx, startPictures);
+    pictureApi = side;
+    ctx.cleanup(() => { pictureApi = null; });
     startDrawers(ctx);
     startLoading(ctx);
     watchLobby(ctx);
@@ -267,6 +273,7 @@ export async function disable() {
 export function onOptionChange(ctx, key) {
     if (key === 'loading') import('../../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
     if (key === 'tapHide' && ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck', 'mst-untuck');
+    if (key === 'skyPortrait') pictureApi?.refresh();
     if (key === 'dcPins') chatApi?.hooks?.syncPins?.();
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);

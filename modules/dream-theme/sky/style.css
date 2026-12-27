@@ -10,8 +10,12 @@
 
 @import url('../side.css');
 @import url('../loading.css');
+@import url('../dial.css');
+@import url('../qr.css');
+@import url('../preset.css');
 @import url('../icons.css');
 @import url('chat.css');
+@import url('pictures.css');
 @import url('input.css');
 @import url('window.css');
 @import url('menu.css');

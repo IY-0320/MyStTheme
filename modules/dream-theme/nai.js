@@ -19,11 +19,12 @@ const FREE_STEPS = 28;
 let frameRatio = 88 / 300;
 
 /** A size in the shape of the side panel's picture frame, sides in steps of 64, never past the free pixel count. */
-export function pictureSize() {
-    const frame = document.querySelector('#mst-side .mst-side-photo');
-    const r = frame?.getBoundingClientRect();
-    if (r && r.width > 20 && r.height > 20) frameRatio = r.width / r.height;
-    const ratio = Math.min(1, Math.max(1 / 3, frameRatio));
+export function pictureSize(targetRatio) {
+    if (!targetRatio) {
+        const r = document.querySelector('#mst-side .mst-side-photo')?.getBoundingClientRect();
+        if (r && r.width > 20 && r.height > 20) frameRatio = r.width / r.height;
+    }
+    const ratio = Math.min(1, Math.max(1 / 3, targetRatio || frameRatio));
     let height = Math.floor(Math.sqrt(MAX_PIXELS / ratio) / 64) * 64;
     let width = Math.floor((height * ratio) / 64) * 64;
     while (width * height > MAX_PIXELS) height -= 64;
@@ -136,6 +137,7 @@ export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
             if (look) looks[ch.avatar] = look;
         }
     }
+    signal?.throwIfAborted();
     const reply = String(msg?.mes ?? '').replace(/\{\{img::[^}]*\}\}/gi, '').slice(-2500);
     const tags = reply.trim()
         ? cleanTags(await ask(ctx, sb?.profileId, EXPRESSION_SYSTEM, `Character: ${ch.name}\n\nLatest reply:\n${reply}\n\nTags:`, signal), 15)
@@ -159,14 +161,14 @@ export function cannotDraw(c) {
 let warnedSteps = false;
 
 /** SillyTavern's /imagine without posting to the chat. Returns the picture's address. */
-export async function drawPicture(c, prompt, negative) {
+export async function drawPicture(c, prompt, negative, ratio, signal) {
     const cmd = c.SlashCommandParser.commands.imagine;
-    const { width, height } = pictureSize();
+    const { width, height } = pictureSize(ratio);
     const steps = Number(c.extensionSettings.sd?.steps);
     if (steps > FREE_STEPS && !c.extensionSettings.sd?.novel_anlas_guard && !warnedSteps) {
         warnedSteps = true;
         toastr.warning(`이미지 생성 설정의 단계(steps)가 ${steps}예요. ${FREE_STEPS} 넘으면 Opus도 Anlas가 들어요. ${FREE_STEPS} 이하로 맞추거나 "Anlas 가드"를 켜 주세요.`, 'NAI 그림');
     }
-    const url = await cmd.callback({ quiet: 'true', width: String(width), height: String(height), negative, extend: 'false' }, prompt);
+    const url = await cmd.callback({ _abortController: signal, quiet: 'true', width: String(width), height: String(height), negative, extend: 'false' }, prompt);
     return typeof url === 'string' ? url : '';
 }
