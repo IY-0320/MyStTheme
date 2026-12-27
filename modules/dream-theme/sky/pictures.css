@@ -1,0 +1,193 @@
+/* Keep the full frame in flow before the media arrives. */
+.mst-sk-portrait, #mst-sk-album, .mst-sk-stop {
+    box-sizing: border-box;
+    color: var(--sk-ink);
+    font: 15px/1.45 var(--mainFontFamily);
+    text-shadow: none;
+}
+.mst-sk-portrait { position: relative; }
+.mst-sk-portrait button, #mst-sk-album button, .mst-sk-stop {
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    touch-action: manipulation;
+}
+.mst-sk-portrait .mst-sk-photo {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    background: var(--sk-soft);
+}
+.mst-sk-photo > :is(img, video), .mst-sk-past img, #mst-sk-album .mst-sk-grid :is(img, video) {
+    display: block;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.mst-sk-photo.missing { color: var(--sk-ink); font-size: 14px; }
+.mst-sk-fold button { padding: 0 16px; background: var(--sk-paper); border: 1px solid var(--sk-line); border-radius: 22px; }
+.mst-sk-stop:not([hidden]) {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4000;
+    border-radius: 24px;
+    padding: 0 18px;
+    white-space: nowrap;
+    background: var(--sk-ink);
+    color: var(--sk-paper);
+}
+.mst-sk-portrait:focus-within, #mst-sk-album button:focus-visible {
+    outline: 2px solid var(--sk-star);
+    outline-offset: 1px;
+}
+
+/* Album prints, with a short caption and a translucent paper tab. */
+.mst-sk-album, .mst-sk-grid button {
+    transform: rotate(-2.2deg);
+    background: var(--sk-print);
+    color: var(--sk-printink);
+    box-shadow: 0 3px 9px color-mix(in srgb, var(--sk-nlo) 25%, transparent);
+}
+.mst-sk-album {
+    width: min(212px, 76%);
+    aspect-ratio: 212 / 258;
+    margin: 23px auto;
+    padding: 12px 12px 0;
+}
+.mst-sk-album:not(.small)::before {
+    content: "";
+    position: absolute;
+    width: 84px;
+    height: 31px;
+    left: calc(50% - 42px);
+    top: -13px;
+    transform: rotate(4deg);
+    background: color-mix(in srgb, var(--sk-print) 56%, transparent);
+    box-shadow: inset 0 0 1px var(--sk-line);
+    pointer-events: none;
+}
+.mst-sk-album .mst-sk-photo { height: auto; aspect-ratio: 0.96; }
+.mst-sk-album > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; }
+.mst-sk-album b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mst-sk-album > div button { flex: none; }
+.mst-sk-album.small {
+    width: min(148px, 43%);
+    margin: 8px 17px 12px 0;
+    float: left;
+    padding: 8px 8px 0;
+}
+.mst-sk-album.small.right {
+    float: right;
+    transform: rotate(2.5deg);
+    margin: 8px 0 12px 17px;
+}
+.mst-sk-album.small > div { font-size: 13px; }
+.mst-sk-portrait + .mes_text { overflow: visible; display: block; }
+.mst-sk-portrait + .mes_text::after { content: ""; display: block; clear: both; }
+.mst-sk-beside {
+    float: right;
+    width: min(136px, 42%);
+    aspect-ratio: 136/344;
+    padding: 9px;
+    margin: 4px -4px 8px 14px;
+}
+.mst-sk-arch { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sk-star); pointer-events: none; overflow: visible; }
+.mst-sk-beside .mst-sk-photo { border-radius: 100px 100px 0 0; }
+.mst-sk-beside.small { width: min(124px, 40%); padding: 0; aspect-ratio: 124/158; margin-right: 0; }
+.mst-sk-melt {
+    width: calc(100% + 40px);
+    margin: 6px -20px 14px;
+    aspect-ratio: 390 / 452;
+    mask-image: linear-gradient(transparent, black 12% 74%, transparent);
+}
+.mst-sk-melt.small {
+    float: right;
+    width: 60%;
+    aspect-ratio: 232/250;
+    margin: 0 -20px 8px 0;
+    mask-image: linear-gradient(90deg,transparent, black 45%),linear-gradient(transparent, black 12% 74%, transparent);
+    mask-composite: intersect;
+}
+.mst-sk-melt:not(.small)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sk-melt-orbit) center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+/* The stage is a sibling of the scroll area and yields room to a keyboard. */
+#mst-sk-stage {
+    flex: 0 0 auto;
+    height: min(49%, 100vw, 392px);
+    margin-bottom: 16px;
+    z-index: 31;
+}
+#mst-sk-stage + #chat { min-height: 0; flex: 1 1 0; }
+.mst-sk-stage { height: 100%; }
+.mst-sk-stage .mst-sk-tag {
+    position: absolute;
+    left: 18px;
+    bottom: -10px;
+    width: 132px;
+    font-weight: bold;
+    border: 10px solid transparent;
+    border-image: var(--sk-plate) 20 fill / 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mst-sk-stage .mst-sk-moon {
+    position: absolute;
+    right: 20px;
+    bottom: -10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--sk-line);
+    background: var(--sk-print) var(--sk-moon) center/100%;
+}
+.mst-sk-past { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; max-height: calc(100% - 47px); overflow: auto; gap: 4px; }
+.mst-sk-past button { width: 44px; height: 58px; border: 2px solid var(--sk-print); flex-shrink: 0; }
+.mst-sk-past video { width: 100%; height: 100%; object-fit: cover; }
+html.mst-sky[data-mst-kb]:not([data-mst-kb="0"]) #mst-sk-stage { height: min(32%, 150px); }
+@media (max-height: 580px) { #mst-sk-stage { height: min(34%, 150px); } }
+
+html.mst-sky #mst-sk-stage.mst-sk-folded { height: 44px; margin: 6px auto; }
+
+/* Album and single-image view use the browser top layer. */
+#mst-sk-album {
+    width: min(100%, 480px);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    margin: auto;
+    padding: max(12px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+    background: var(--sk-paper);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+#mst-sk-album::backdrop { background: var(--sk-nlo); opacity: .55; }
+#mst-sk-album header, .mst-sk-actions, .mst-sk-shortcuts { display: flex; align-items: center; gap: 8px; }
+#mst-sk-album header { position: sticky; top: 0; z-index: 1; background: var(--sk-paper); }
+#mst-sk-album header b { margin-right: auto; font: 700 21px var(--sk-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mst-sk-album p { color: var(--sk-sub); margin: 8px 0 14px; }
+#mst-sk-album h3 { font-size: 16px; margin: 18px 0 9px; }
+.mst-sk-actions, .mst-sk-shortcuts { justify-content: space-evenly; flex-wrap: wrap; }
+.mst-sk-shortcuts { border-top: 1px solid var(--sk-line); color: var(--sk-sub); font-size: 14px; }
+.mst-sk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 8px; }
+#mst-sk-album .mst-sk-grid button { background: var(--sk-print); aspect-ratio: .83; padding: 6px 6px 15px; min-height: 0; min-width: 0; }
+#mst-sk-album .mst-sk-grid button:nth-child(even) { transform: rotate(2deg); }
+#mst-sk-album .mst-sk-grid button[aria-pressed=true] { outline: 3px solid var(--sk-star); }
+.mst-sk-zoom { height: max(180px, calc(100dvh - 218px)); margin: 8px 0; }
+.mst-sk-zoom :is(img,video) { width: 100%; height: 100%; object-fit: contain; }

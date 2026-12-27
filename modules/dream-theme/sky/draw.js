@@ -79,3 +79,8 @@ const ICONS = {
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 export const icon = (name, size = 22) => `<svg class="mst-sk-i" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${ICONS[name]}</svg>`;
+
+// The large opening illustration in the melt layout.
+export const meltOrbit = (c) => svgUrl(390, 452,
+    `<path d="M240 -6C266 66 318 98 396 114M-6 352C90 338 200 356 396 452" stroke="${c}" stroke-width="1.8" fill="none"/>`
+    + [[302, 70, 24], [334, 93, 14], [96, 348, 20], [124, 362, 11]].map(([x, y, r]) => star(x, y, r, `fill="${c}"`)).join(''));

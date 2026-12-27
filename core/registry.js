@@ -60,6 +60,11 @@ export const MODULES = [
                 key: 'skyColor', type: 'select', label: '색', default: 'dawn', when: SKY,
                 choices: [{ value: 'dawn', label: '새벽 복도' }, { value: 'film', label: '바랜 필름' }, { value: 'mist', label: '물안개' }],
             },
+            {
+                key: 'skyPortrait', type: 'select', label: '그림 배치', default: 'album', when: SKY,
+                choices: [{ value: 'album', label: '앨범' }, { value: 'beside', label: '옆 사람' },
+                    { value: 'stage', label: '무대' }, { value: 'melt', label: '녹아듦' }],
+            },
             { key: 'skyTime', type: 'select', label: '낮과 밤', default: 'day', when: SKY, choices: [{ value: 'day', label: '낮' }, { value: 'night', label: '밤' }] },
             {
                 key: 'skyThink', type: 'select', label: '추론칸 모양', default: 'plate', when: SKY,

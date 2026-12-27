@@ -8,11 +8,12 @@
 //     mst-sky-night while the night colours are used, mst-think-<style> for the reasoning box.
 //   - Colours and line drawings are custom properties (--sk-*) in one <style> made here from palettes.js
 //     and draw.js, so only the chosen colour set and shapes are loaded. sky/*.css only uses the names.
-//   - Everything that DOES something is the classic code: chat.js (message menu, regenerate, continue),
-//     kb.js, tuck.js, side.js, qr.js, preset.js, drawers.js, dial.js (its toolbox only), loading.js.
+//   - Reuse the existing actions: chat.js (message menu, regenerate, continue),
+//     kb.js, tuck.js, side.js (picker and lobby), qr.js, preset.js, drawers.js, dial.js (toolbox), loading.js.
 
 import { startChat } from '../chat.js';
 import { startKeyboard } from '../kb.js';
+import { startPictures } from './pictures.js';
 import { startSide } from '../side.js';
 import { startDial } from '../dial.js';
 import { startTuck } from '../tuck.js';
@@ -22,7 +23,7 @@ import { startDrawers } from '../drawers.js';
 import { startLoading } from '../loading.js';
 import { startMenu } from './menu.js';
 import { PALETTES } from './palettes.js';
-import { icon, mark, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
+import { icon, mark, meltOrbit, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap';
 const THINK = ['plate', 'orbit', 'moonlit'];
@@ -42,6 +43,7 @@ function variables(options) {
         lo: c.lo, hi: c.hi, ink: c.ink, dlg: c.dlg, th: c.th, quo: c.quo,
         // small words sit on the lighter night panels too: a step closer to the ink there
         sub: night ? `color-mix(in srgb, ${c.sub} 60%, ${c.ink})` : c.sub,
+        print: p.paper, printink: p.day.ink,
         paper,
         soft: night ? `color-mix(in srgb, ${p.night.hi} 80%, ${p.night.lo})` : `color-mix(in srgb, ${p.day.lo} 55%, ${p.paper})`,
         bubble: night ? `${c.lo}E0` : `${p.paper}EE`,
@@ -56,6 +58,7 @@ function variables(options) {
         break: sceneBreak(options.skyBreak),
         mark: mark(c.dlg), markbad: mark(night ? '#F6C9CC' : '#8E3B45'),
     };
+    if (options.skyPortrait === 'melt') v['melt-orbit'] = meltOrbit(p.paper);
     if (options.skyThink === 'orbit') Object.assign(v, { orbit: orbitTop(starColor), orbitend: orbitEnd(starColor) });
     if (options.skyThink === 'moonlit') Object.assign(v, { night: picture(`${set}-night`), stars: nightStars() });
     return { v, edge: c.lo, night };
@@ -63,6 +66,7 @@ function variables(options) {
 
 let paint = null; // set by enable: writes the variables again after an option change
 let chatApi = null;
+let pictureApi = null;
 let kbPart = null;
 
 function applyOptions(ctx) {
@@ -194,7 +198,9 @@ export async function enable(ctx) {
     chatApi = startChat(ctx);
     ctx.cleanup(() => { chatApi = null; });
     startTuck(ctx);
-    const side = startSide(ctx);
+    const side = startSide(ctx, startPictures);
+    pictureApi = side;
+    ctx.cleanup(() => { pictureApi = null; });
     const quick = startQuick(ctx);
     const preset = startPreset(ctx);
     startDrawers(ctx);
@@ -218,6 +224,7 @@ export async function disable() {
 export function onOptionChange(ctx, key) {
     if (key === 'loading') import('../../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
     if (key === 'tapHide' && ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck', 'mst-untuck');
+    if (key === 'skyPortrait') pictureApi?.refresh();
     if (key === 'dcPins') chatApi?.hooks?.syncPins?.();
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);

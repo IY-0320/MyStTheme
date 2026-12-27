@@ -172,7 +172,9 @@ function holdStartCover(ctx) {
             mo2.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'style', 'class', 'data-src'] });
             quiet = setTimeout(done2, QUIET);
         });
-        const imgs = [...document.querySelectorAll('#chat img, #mst-side img')].filter((i) => !i.complete);
+        // Do not force offscreen album prints to decode on startup.
+        const imgs = [...document.querySelectorAll('#chat img, #mst-side img, #mst-sk-stage .mst-sk-photo img')]
+            .filter(i => !i.complete && !(i.loading === 'lazy' && i.closest('.mst-sk-portrait')));
         await Promise.race([Promise.all(imgs.map((i) => i.decode?.().catch(() => {}))), new Promise((r) => setTimeout(r, IMG_WAIT))]);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     };

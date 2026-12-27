@@ -17,7 +17,7 @@ function keyboardUp() {
 
 /** A tap that counts: on the chat or on the bare background around it. */
 function onChat(t, chat) {
-    if (chat.contains(t)) return !t.closest('#toast-container, .popup, dialog');
+    if (chat.contains(t)) return !t.closest('#toast-container, .popup, dialog, .mst-sk-portrait');
     return t === document.body || t === document.documentElement
         || t.id === 'sheld' || t.id === 'bg1' || t.id === 'bg_custom';
 }

@@ -15,7 +15,8 @@
 //     and everything in the toolbox (tools.js). 메뉴 = the toolbox, 빠른 = the
 //     quick reply panel, 프리셋 = the preset panel (set by index.js in hooks).
 
-import { buildPortrait, cannotDraw, drawPicture, findPerson, sceneBook } from './nai.js';
+import { startPortrait } from './portrait.js';
+import { cannotDraw, findPerson, sceneBook } from './nai.js';
 import { collectTools, runTool, openDrawer as openTopDrawer, GROUPS } from './tools.js';
 
 const IC = {
@@ -48,20 +49,10 @@ const FIXED = [
 const DEFAULT_SHORTS = ['menu', 'quick', 'preset', 'char'];
 const MAX_SHORTS = 5;
 
-const TAG_RE = /\{\{img::\s*([^}]+?)\s*\}\}/gi;
 const VIDEO_RE = /\.(mp4|webm|m4v|mov)(\?|$)/i;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-const norm = (s) => String(s ?? '').toLowerCase().replace(/\.(png|webp|gif|jpe?g|avif|bmp)$/i, '').replace(/[\s_\-.]/g, '');
 const svg = (d, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${d}"></path></svg>`;
-
-function fileOf(path) {
-    try {
-        return decodeURIComponent(String(path).split('?')[0].split('/').pop());
-    } catch {
-        return String(path).split('?')[0].split('/').pop();
-    }
-}
 
 /** SillyTavern's html transform shifts fixed elements: measure and correct. */
 function fixTransform(el, left, top) {
@@ -72,7 +63,7 @@ function fixTransform(el, left, top) {
     if (Math.abs(dy) > 0.5) el.style.top = `${Math.round(top - dy)}px`;
 }
 
-export function startSide(ctx) {
+export function startSide(ctx, mountPictures = null) {
     const st = () => ctx.st();
     const root = document.documentElement;
     const sheld = document.getElementById('sheld');
@@ -119,8 +110,8 @@ export function startSide(ctx) {
 
     const photo = panel.querySelector('.mst-side-photo');
     panel.querySelector('.mst-side-busytag').addEventListener('click', () => {
-        const stop = document.querySelector('#toast-container .action-loader-toast[data-slug="sd-image-generation"] .action-loader-stop');
-        if (stop) stop.click();
+        // Only abort our own request.
+        portraits.stop();
     });
     ctx.cleanup(() => document.documentElement.classList.remove('mst-side-drawing'));
     const shortEl = panel.querySelector('.mst-side-short');
@@ -224,112 +215,17 @@ export function startSide(ctx) {
 
     /* ---------- who and which picture ---------- */
 
-    function speaker() {
-        const c = st();
-        if (c.groupId) {
-            for (let i = c.chat.length - 1; i >= 0; i--) {
-                const m = c.chat[i];
-                if (!m || m.is_user || m.is_system) continue;
-                const ch = c.characters.find(x => x.avatar === m.original_avatar) ?? c.characters.find(x => x.name === m.name);
-                if (ch) return { ch, msg: m, id: i };
-            }
-            const group = c.groups?.find(g => g.id === c.groupId);
-            const first = group?.members?.[0];
-            const ch = c.characters.find(x => x.avatar === first);
-            return ch ? { ch, msg: null, id: -1 } : null;
-        }
-        const ch = c.characters?.[c.characterId];
-        if (!ch) return null;
-        let msg = null;
-        let id = -1;
-        for (let i = c.chat.length - 1; i >= 0; i--) {
-            const m = c.chat[i];
-            if (m && !m.is_user && !m.is_system) {
-                msg = m;
-                id = i;
-                break;
-            }
-        }
-        return { ch, msg, id };
-    }
-
-    /** Sprite folder: Character Assets link / preset, then SillyTavern's expression override, then the name. */
-    function spriteFolder(ch) {
-        const es = st().extensionSettings;
-        const ca = es['character-assets']?.characterAssets?.[ch.name];
-        if (ca) {
-            const base = String(ca.linkedCharacter || '').trim() || ch.name;
-            return ca.activeAssetPreset ? `${base}/${ca.activeAssetPreset}` : base;
-        }
-        const avatarName = String(ch.avatar || '').replace(/\.[^/.]+$/, '');
-        const override = es.expressionOverrides?.find?.(e => e.name === avatarName);
-        return override?.path || ch.name;
-    }
-
-    const spriteCache = new Map();
-    async function sprites(folder) {
-        if (spriteCache.has(folder)) return spriteCache.get(folder);
-        const job = fetch(`/api/sprites/get?name=${encodeURIComponent(folder)}`, { cache: 'no-cache' })
-            .then(r => (r.ok ? r.json() : []))
-            .then(list => (Array.isArray(list) ? list : []))
-            .catch(() => []);
-        spriteCache.set(folder, job);
-        return job;
-    }
-
-    function lastTag(msg) {
-        if (!msg?.mes) return null;
-        let last = null;
-        for (const m of String(msg.mes).matchAll(TAG_RE)) last = m[1];
-        return last;
-    }
-
-    function matchSprite(list, tag) {
-        const want = norm(tag);
-        if (!want) return null;
-        const named = list.map(s => ({ s, n: norm(fileOf(s.path)) }));
-        return (named.find(x => x.n === want)
-            ?? list.map(s => ({ s, n: norm(s.label) })).find(x => x.n === want)
-            ?? named.find(x => x.n.startsWith(want) && /^\d*$/.test(x.n.slice(want.length)))
-        )?.s ?? null;
-    }
-
-    const cardUrl = (ch) => `/characters/${encodeURIComponent(ch.avatar)}`;
-    const thumbUrl = (ch) => st().getThumbnailUrl?.('avatar', ch.avatar) ?? cardUrl(ch);
-
-    function galleryFolder(ch) {
-        return st().extensionSettings.gallery?.folders?.[ch.avatar] ?? ch.name;
-    }
-
-    async function sanitized(name) {
-        try {
-            const r = await fetch('/api/files/sanitize-filename', { method: 'POST', headers: st().getRequestHeaders(), body: JSON.stringify({ fileName: name }) });
-            if (r.ok) return (await r.json()).fileName || name;
-        } catch { /* use the name as is */ }
-        return name;
-    }
-
-    async function galleryItems(ch) {
-        const folder = galleryFolder(ch);
-        try {
-            const r = await fetch('/api/images/list', {
-                method: 'POST',
-                headers: st().getRequestHeaders(),
-                body: JSON.stringify({ folder, type: 0b011, sortField: 'date', sortOrder: 'desc' }),
-            });
-            const files = r.ok ? await r.json() : [];
-            const safe = await sanitized(folder);
-            return (Array.isArray(files) ? files : []).map(f => ({ file: f, url: `user/images/${encodeURIComponent(safe)}/${encodeURIComponent(f)}` }));
-        } catch {
-            return [];
-        }
-    }
-
-    function pickedUrl(ch) {
-        const p = side.pick[ch.avatar];
-        if (p?.src === 'gallery' && p.url) return p.url;
-        return cardUrl(ch);
-    }
+    const portraits = startPortrait(ctx, side, {
+        changed: () => later(),
+        ratio: () => pictures?.ratio(),
+        busy(on) {
+            photo.classList.toggle('mst-side-busy', on);
+            root.classList.toggle('mst-side-drawing', on && !pictures);
+            pictures?.busy(on);
+        },
+    });
+    const { speaker, thumbUrl, galleryItems, galleryFolder, sanitized, cardUrl, applyFit, fitOf, draw } = portraits;
+    const pictures = mountPictures?.(ctx, { portraits, openPicker, runShortcut, shortLabel, side });
 
     function showMedia(url) {
         if (photo.dataset.src === url) return;
@@ -341,18 +237,10 @@ export function startSide(ctx) {
         applyFit(photo.firstElementChild, url);
     }
 
-    const fitOf = (url) => ({ x: 50, y: 15, z: 1, ...(side.fit[url] || {}) });
-    function applyFit(el, url) {
-        if (!el) return;
-        const f = fitOf(url);
-        el.style.objectPosition = `${f.x}% ${f.y}%`;
-        el.style.transformOrigin = `${f.x}% ${f.y}%`;
-        el.style.transform = f.z > 1 ? `scale(${f.z})` : '';
-    }
-
     // the persona in use: from SillyTavern's persona list (the selected one), else the default persona
     let personaNow = '';
     let meTries = 0;
+    let retry = 0;
     function persona() {
         const sel = document.querySelector('#user_avatar_block .avatar-container.selected[data-avatar-id]');
         return sel?.getAttribute('data-avatar-id') || personaNow || st().powerUserSettings?.default_persona || '';
@@ -361,7 +249,21 @@ export function startSide(ctx) {
     let seq = 0;
     async function refresh() {
         const my = ++seq;
+        clearTimeout(retry);
         const who = speaker();
+        if (pictures) {
+            root.classList.toggle('mst-side-open', !who && side.open);
+            root.classList.toggle('mst-side-closed', !who && !side.open);
+            if (who) {
+                panel.remove();
+                tab.remove();
+                photo.replaceChildren();
+                photo.dataset.src = '';
+                return pictures.refresh(who);
+            }
+            pictures.clear();
+            if (!panel.isConnected) sheld.prepend(panel, tab);
+        }
         if (!who) {
             const me = persona();
             panel.classList.toggle('mst-side-me', !!me);
@@ -380,7 +282,7 @@ export function startSide(ctx) {
             face.style.backgroundImage = '';
             panel.classList.add('mst-side-empty');
             // SillyTavern draws its persona list a little after start: look again soon
-            if (meTries++ < 8) setTimeout(later, 1500);
+            if (meTries++ < 8) retry = setTimeout(later, 1500);
             return;
         }
         meTries = 0;
@@ -388,15 +290,8 @@ export function startSide(ctx) {
         const { ch, msg } = who;
         nameEl.textContent = ch.name;
         face.style.backgroundImage = `url("${thumbUrl(ch)}")`;
-        let url = pickedUrl(ch);
-        const nai = msg?.extra?.mst_portrait?.url;
-        const tag = side.followTags && !nai ? lastTag(msg) : null;
-        if (nai) url = nai;
-        else if (tag) {
-            const hit = matchSprite(await sprites(spriteFolder(ch)), tag);
-            if (my !== seq) return;
-            if (hit) url = hit.path;
-        }
+        const url = await portraits.resolve(who);
+        if (my !== seq) return;
         showMedia(url);
     }
 
@@ -405,94 +300,15 @@ export function startSide(ctx) {
         clearTimeout(timer);
         timer = setTimeout(() => refresh().catch(err => ctx.log.error('Side panel refresh failed', err)), 60);
     };
-    ctx.cleanup(() => clearTimeout(timer));
+    ctx.cleanup(() => { seq++; clearTimeout(timer); clearTimeout(retry); });
     const ev = st().eventTypes;
     ctx.on(ev.CHAT_CHANGED, () => {
-        spriteCache.clear();
+        pictures?.clear();
         later();
     });
     if (ev.PERSONA_CHANGED) ctx.on(ev.PERSONA_CHANGED, (id) => { if (typeof id === 'string') personaNow = id; later(); });
-    for (const name of ['MESSAGE_RECEIVED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_UPDATED', 'GENERATION_ENDED', 'CHARACTER_EDITED']) {
+    for (const name of ['MESSAGE_RECEIVED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_UPDATED', 'GENERATION_ENDED', 'CHARACTER_EDITED', 'MORE_MESSAGES_LOADED', 'MESSAGE_SWIPE_DELETED', 'CHARACTER_MESSAGE_RENDERED']) {
         if (ev[name]) ctx.on(ev[name], later);
-    }
-    refresh().catch(err => ctx.log.error('Side panel refresh failed', err));
-
-    /* ---------- NovelAI picture ---------- */
-
-    let drawing = false;
-    let pending = null;
-    let warned = false;
-
-    function characterOf(c, msg) {
-        if (c.groupId) return c.characters.find(x => x.avatar === msg.original_avatar) ?? c.characters.find(x => x.name === msg.name) ?? null;
-        return c.characters?.[c.characterId] ?? null;
-    }
-
-    async function draw(id, manual) {
-        const c = st();
-        const why = cannotDraw(c);
-        if (why) {
-            if (manual || !warned) toastr.info(why, 'MST 세로창 NAI 그림');
-            warned = true;
-            return;
-        }
-        if (drawing) {
-            pending = { id, manual };
-            return;
-        }
-        const msg = c.chat?.[id];
-        if (!msg || msg.is_user || msg.is_system) return;
-        const ch = characterOf(c, msg);
-        if (!ch) return;
-        const chatId = c.getCurrentChatId?.();
-        const swipe = msg.swipe_id ?? 0;
-        drawing = true;
-        photo.classList.add('mst-side-busy');
-        // SillyTavern's own "Generating an image..." toast is hidden while this panel draws (side.css);
-        // the tag under the picture takes its place, and tapping it presses that toast's stop button.
-        document.documentElement.classList.add('mst-side-drawing');
-        try {
-            const look = side.looks[ch.avatar];
-            const p = await buildPortrait(ctx, { ch, msg, looks: side.looks });
-            if (side.looks[ch.avatar] !== look) ctx.saveData();
-            const url = await drawPicture(st(), p.prompt, p.negative);
-            if (!url) throw new Error('그림 주소를 받지 못했어요');
-            const now = st();
-            if (now.getCurrentChatId?.() !== chatId || now.chat?.[id] !== msg) return;
-            const rec = { url, prompt: p.prompt, at: Date.now() };
-            const info = Array.isArray(msg.swipe_info) ? msg.swipe_info[swipe] : null;
-            if (info) {
-                info.extra ??= {};
-                info.extra.mst_portrait = rec;
-            }
-            if ((msg.swipe_id ?? 0) === swipe) {
-                msg.extra ??= {};
-                msg.extra.mst_portrait = rec;
-            }
-            await now.saveChat?.();
-            later();
-        } catch (err) {
-            ctx.log.error('NAI picture failed', err);
-            toastr.warning(String(err?.message ?? err), 'NAI 그림을 못 그렸어요');
-        } finally {
-            drawing = false;
-            photo.classList.remove('mst-side-busy');
-            document.documentElement.classList.remove('mst-side-drawing');
-            if (pending) {
-                const next = pending;
-                pending = null;
-                draw(next.id, next.manual);
-            }
-        }
-    }
-
-    const SKIP_TYPES = new Set(['quiet', 'impersonate', 'first_message', 'continue', 'command']);
-    if (ev.MESSAGE_RECEIVED) {
-        ctx.on(ev.MESSAGE_RECEIVED, (id, type) => {
-            if (!side.naiAuto || SKIP_TYPES.has(type)) return;
-            const n = Number(id);
-            if (Number.isInteger(n)) draw(n, false);
-        });
     }
 
     /* ---------- 바꾸기 ---------- */
@@ -509,9 +325,8 @@ export function startSide(ctx) {
     ctx.cleanup(closePicker);
     ctx.on(ev.CHAT_CHANGED, closePicker);
 
-    async function openPicker() {
+    async function openPicker(who = speaker(), shownUrl) {
         closePicker();
-        const who = speaker();
         if (!who) {
             toastr.info('캐릭터를 먼저 골라 주세요.');
             return;
@@ -551,12 +366,12 @@ export function startSide(ctx) {
 
         pickerEl.querySelector('.mst-side-x').addEventListener('click', closePicker);
         pickerEl.querySelector('.mst-side-fitbtn').addEventListener('click', () => {
-            const url = photo.dataset.src;
+            const url = shownUrl || photo.dataset.src;
             if (!url) {
                 toastr.info('지금 보이는 그림이 없어요.');
                 return;
             }
-            openFit(url);
+            openFit(url, pictures?.ratio());
         });
         pickerEl.querySelector('.mst-side-draw').addEventListener('click', () => {
             closePicker();
@@ -564,16 +379,10 @@ export function startSide(ctx) {
                 toastr.info('그릴 답이 없어요.');
                 return;
             }
-            draw(id, true);
+            if (st().chat[id] === msg) draw(id, true);
         });
         // The reply's own NAI picture comes first, so a manual pick drops it.
-        const dropNai = async () => {
-            if (!msg?.extra?.mst_portrait) return;
-            delete msg.extra.mst_portrait;
-            const info = Array.isArray(msg.swipe_info) ? msg.swipe_info[msg.swipe_id ?? 0] : null;
-            if (info?.extra?.mst_portrait) delete info.extra.mst_portrait;
-            await st().saveChat?.();
-        };
+        const dropNai = () => portraits.dropNai(msg);
         pickerEl.querySelector('.mst-side-undraw')?.addEventListener('click', async () => {
             closePicker();
             await dropNai();
@@ -767,10 +576,10 @@ export function startSide(ctx) {
 
     /* ---------- 위치 맞추기: drag the picture inside a frame-shaped preview ---------- */
 
-    function openFit(url) {
+    function openFit(url, frameRatio) {
         closePicker();
         const frame = photo.getBoundingClientRect();
-        const ratio = frame.width > 20 && frame.height > 20 ? frame.width / frame.height : 88 / 300;
+        const ratio = frameRatio || (frame.width > 20 && frame.height > 20 ? frame.width / frame.height : 88 / 300);
         const f = fitOf(url);
         shadeEl = document.createElement('div');
         shadeEl.id = 'mst-side-shade';
@@ -846,7 +655,8 @@ export function startSide(ctx) {
             if (f.x === 50 && f.y === 15 && f.z === 1) delete side.fit[url];
             else side.fit[url] = { x: r(f.x), y: r(f.y), z: r(f.z * 10) / 10 };
             ctx.saveData();
-            if (photo.dataset.src === url) applyFit(photo.firstElementChild, url);
+            if (pictures) later();
+            else if (photo.dataset.src === url) applyFit(photo.firstElementChild, url);
             closePicker();
         });
         media.addEventListener('load', place, { once: true });
@@ -942,5 +752,6 @@ export function startSide(ctx) {
         fixTransform(shadeEl, 0, 0);
     }
 
+    refresh().catch(err => ctx.log.error('Side panel refresh failed', err));
     return { refresh, openPicker, closePicker, runShortcut, setOpen, openShorts, hooks };
 }
