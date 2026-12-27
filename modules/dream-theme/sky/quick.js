@@ -43,9 +43,12 @@ export function startQuick(ctx) {
     const form = document.getElementById('form_sheld');
     if (!sheld || !form) return null;
 
-    const data = ctx.data();
-    if (!data.qr || typeof data.qr !== 'object') data.qr = {};
-    const mem = data.qr; // set: the set last shown; folder: { set name: id of the folder last opened in it }
+    /** Our memory. set: the set last shown; folder: { set name: id of the folder last opened in it }. */
+    const memory = () => {
+        const data = ctx.data();
+        if (!data.qr || typeof data.qr !== 'object') data.qr = {};
+        return data.qr;
+    };
 
     const layer = document.createElement('section');
     layer.id = 'mst-sk-qr';
@@ -186,7 +189,7 @@ export function startQuick(ctx) {
 
     /* ---------- what to show ---------- */
 
-    const current = (sets) => sets.find((s) => s.name === mem.set) ?? sets[0] ?? null;
+    const current = (sets) => sets.find((s) => s.name === memory().set) ?? sets[0] ?? null;
 
     /** Everything the drawing needs, read fresh from SillyTavern each time. */
     function read() {
@@ -205,14 +208,14 @@ export function startQuick(ctx) {
             level = folderParts(same).flatMap((x) => x.items).filter((x) => x.folder);
         }
         path = good;
-        const last = folders.find((x) => x.qr.id === mem.folder?.[set?.name]) ?? folders[0] ?? null;
+        const last = folders.find((x) => x.qr.id === memory().folder?.[set?.name]) ?? folders[0] ?? null;
         return { sets, set, folders, plain, last };
     }
 
-    /** The rows of a folder: { run } | { head } | { note } | an item. */
+    /** The rows of a folder: { self } | { head } | { note } | an item. */
     function rowsOf(folder) {
         const rows = [];
-        if (folder.message) rows.push({ run: folder });
+        if (folder.message) rows.push({ self: folder });
         const parts = folderParts(folder);
         for (const p of parts) {
             if (parts.length > 1) rows.push({ head: p.name });
@@ -233,7 +236,7 @@ export function startQuick(ctx) {
     function row(r, cls = '') {
         if (r.head) return `<div class="mst-sk-qsub ${cls}">${esc(r.head)}</div>`;
         if (r.note) return `<div class="mst-sk-qnote ${cls}">${esc(r.note)}</div>`;
-        if (r.run) return `<button type="button" class="mst-sk-qb mst-sk-qrun ${cls}" data-i="${act({ ...r.run, folder: false, self: r.run })}">${STAR}<span>이 버튼 실행</span></button>`;
+        if (!r.qr) return `<button type="button" class="mst-sk-qb mst-sk-qrun ${cls}" data-i="${act({ ...r.self, folder: false, self: r.self })}">${STAR}<span>이 버튼 실행</span></button>`;
         const f = face(r.qr);
         return `<button type="button" class="mst-sk-qb ${cls}" data-i="${act(r)}" title="${esc(r.qr.title || r.qr.label || '')}">${pictureOf(f)}${words(f)}${r.folder ? icon('r', 17) : ''}</button>`;
     }
@@ -260,7 +263,7 @@ export function startQuick(ctx) {
         let col = 0;
         let line = 0;
         return `<div class="mst-sk-qgrid">${rows.map((r) => {
-            const wide = !!(r.head || r.note || r.run) || widthOf(face(r.qr)) + (r.folder ? 23 : 0) > half;
+            const wide = !r.qr || widthOf(face(r.qr)) + (r.folder ? 23 : 0) > half;
             if (wide && col) { col = 0; line++; }
             const cls = `${wide ? 'wide' : ''}${line ? ' ruled' : ''}`;
             if (wide || col) { col = 0; line++; } else col = 1;
@@ -466,6 +469,7 @@ export function startQuick(ctx) {
     }
 
     function remember(set, folder) {
+        const mem = memory();
         const was = JSON.stringify([mem.set, mem.folder]);
         if (set) mem.set = set;
         if (folder) mem.folder = { ...(mem.folder && typeof mem.folder === 'object' ? mem.folder : {}), [folder.set.name]: folder.qr.id };
@@ -515,7 +519,7 @@ export function startQuick(ctx) {
                 if (!draft.home) return toastr.info('폴더를 둘 세트를 골라 주세요.');
                 if (!draft.in.size) return toastr.info('안에 담을 세트를 하나 이상 골라 주세요.');
                 let qr = a.getQrByLabel(draft.home, label);
-                if (qr) toastr.info(`"${esc(label)}" 버튼이 이미 있어서 거기에 담았어요.`);
+                if (qr) toastr.info(`"${label}" 버튼이 이미 있어서 거기에 담았어요.`);
                 else qr = a.createQuickReply(draft.home, label, { message: '' });
                 const old = have(qr);
                 for (const name of draft.in) if (!old.has(name)) a.createContextItem(draft.home, qr.id, name, false);
@@ -525,7 +529,7 @@ export function startQuick(ctx) {
             }
         } catch (err) {
             ctx.log.error('Saving a folder failed', err);
-            toastr.warning(esc(err?.message ?? err), '폴더를 저장하지 못했어요');
+            toastr.warning(String(err?.message ?? err), '폴더를 저장하지 못했어요');
             return;
         }
         draft = null;
@@ -546,7 +550,7 @@ export function startQuick(ctx) {
             else a.clearContextMenu(home, qr.id);
         } catch (err) {
             ctx.log.error('Removing a folder failed', err);
-            toastr.warning(esc(err?.message ?? err), '폴더를 풀지 못했어요');
+            toastr.warning(String(err?.message ?? err), '폴더를 풀지 못했어요');
         }
         draft = null;
         if (isOpen()) render();

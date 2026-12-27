@@ -1,0 +1,401 @@
+/*
+ * The new sky corridor: the preset window (preset.js). Loaded when it is first opened.
+ * The box, the switch rows and the search box come from window.css.
+ */
+
+#mst-sk-preset .mst-sk-body {
+    padding-bottom: 34px;
+}
+
+/* SillyTavern fades every <small> */
+#mst-sk-preset small {
+    opacity: 1;
+}
+
+#mst-sk-preset {
+    --p-star: var(--sk-swon);
+}
+
+html.mst-sky-night #mst-sk-preset {
+    --p-star: var(--sk-star);
+}
+
+#mst-sk-preset [hidden] {
+    display: none;
+}
+
+#mst-sk-preset button:active {
+    opacity: 0.62;
+}
+
+#mst-sk-preset button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+#mst-sk-preset .mst-sk-pnone {
+    padding: 40px 0 24px;
+    text-align: center;
+}
+
+/* the preset is being loaded: its name is already here, the switches still belong to the last one */
+#mst-sk-preset.mst-sk-pbusy :is(.mst-sk-psent, .mst-sk-prows) {
+    opacity: 0.5;
+}
+
+/* ---------- a big title ---------- */
+
+#mst-sk-preset .mst-sk-ptitle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+    align-items: center;
+    min-height: 136px;
+    margin: 8px -6px 0;
+    text-align: center;
+}
+
+#mst-sk-preset .mst-sk-pnow {
+    display: grid;
+    justify-items: center;
+    max-width: 216px;
+    padding: 0 10px;
+}
+
+#mst-sk-preset .mst-sk-pthree {
+    color: var(--p-star);
+}
+
+#mst-sk-preset .mst-sk-pnow b {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font: 400 34px/1.35 var(--sk-serif);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#mst-sk-preset b.mid {
+    font-size: 26px;
+}
+
+#mst-sk-preset b.tiny {
+    font-size: 20px;
+    -webkit-line-clamp: 3;
+}
+
+#mst-sk-preset .mst-sk-pnow small {
+    max-width: 100%;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--sk-sub);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-preset .mst-sk-pside {
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    min-height: 88px;
+    margin-top: 6px;
+    color: var(--sk-sub);
+    font: 400 16px/1.35 var(--sk-serif);
+}
+
+#mst-sk-preset .mst-sk-pside span {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#mst-sk-preset .mst-sk-pnav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--sk-line);
+}
+
+#mst-sk-preset .mst-sk-pnav button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+}
+
+#mst-sk-preset .mst-sk-pmore span {
+    padding: 0 1px 2px;
+    border-bottom: 1px solid currentColor;
+    line-height: 1.3;
+}
+
+/* ---------- a constellation ---------- */
+
+#mst-sk-preset .mst-sk-pstars {
+    position: relative;
+    height: 212px;
+    margin: 14px -20px 8px;
+}
+
+#mst-sk-preset .mst-sk-ppath {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 206px;
+    color: var(--sk-star);
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+#mst-sk-preset .mst-sk-pstar {
+    position: absolute;
+    display: block;
+    width: 0;
+    height: 0;
+    color: var(--p-star);
+    pointer-events: none;
+}
+
+#mst-sk-preset .mst-sk-pstar svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+}
+
+/* the lines stop at the hollow stars */
+#mst-sk-preset .mst-sk-pstar svg path[fill="none"] {
+    fill: var(--sk-edge);
+}
+
+#mst-sk-preset .mst-sk-pstar .by {
+    left: 24px;
+    top: -16px;
+}
+
+#mst-sk-preset .mst-sk-pstars button {
+    position: absolute;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    max-width: 116px;
+    min-width: 88px;
+    min-height: 48px;
+    line-height: 1.35;
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+#mst-sk-preset .mst-sk-pstars .s1 {
+    top: 75px;
+    max-width: 92px;
+    min-width: 84px;
+}
+
+#mst-sk-preset .mst-sk-pstars .s2 {
+    top: 157px;
+    max-width: 88px;
+}
+
+#mst-sk-preset .mst-sk-pstars button.up {
+    bottom: calc(100% - 37px);
+    align-content: end;
+}
+
+#mst-sk-preset .mst-sk-pstars button b {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#mst-sk-preset .mst-sk-pstars button small {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--sk-sub);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-preset .mst-sk-pstars .on {
+    top: 131px;
+    width: 188px;
+    max-width: 188px;
+}
+
+#mst-sk-preset .mst-sk-pstars .on b {
+    font: 400 30px/1.3 var(--sk-serif);
+}
+
+#mst-sk-preset .mst-sk-pstars .on b.mid,
+#mst-sk-preset .mst-sk-pstars .on.mid b {
+    font-size: 23px;
+}
+
+#mst-sk-preset .mst-sk-pstars .on.tiny b {
+    font-size: 18px;
+}
+
+#mst-sk-preset .mst-sk-pstars .on small {
+    font-size: 14px;
+}
+
+#mst-sk-preset .mst-sk-pro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 46px;
+    border: solid var(--sk-line);
+    border-width: 1px 0;
+}
+
+/* ---------- what is sent along ---------- */
+
+#mst-sk-preset .mst-sk-psent {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 16px 0 4px;
+}
+
+#mst-sk-preset .mst-sk-psent h3 {
+    margin: 0;
+    font: 700 15px/1.6 var(--mainFontFamily);
+}
+
+#mst-sk-preset .mst-sk-psent small {
+    color: var(--sk-sub);
+    font-size: 13px;
+}
+
+#mst-sk-preset .mst-sk-prows .mst-sk-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 47px;
+}
+
+#mst-sk-preset .mst-sk-prows .mst-sk-row > span {
+    padding: 8px 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* the page melts into the bar */
+#mst-sk-preset .mst-sk-foot {
+    position: relative;
+    z-index: 1;
+}
+
+#mst-sk-preset .mst-sk-foot::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -24px;
+    width: 100%;
+    height: 24px;
+    background: linear-gradient(transparent, var(--sk-paper));
+    pointer-events: none;
+}
+
+/* ---------- all presets ---------- */
+
+#mst-sk-preset .mst-sk-pall:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#mst-sk-preset .mst-sk-pfind {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0 20px 10px 8px;
+}
+
+#mst-sk-preset .mst-sk-pfind button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+#mst-sk-preset .mst-sk-find {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+/* the design's own rule for text boxes comes later than window.css */
+#mst-sk-preset .mst-sk-find input {
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+#mst-sk-preset .mst-sk-plist {
+    flex: 1;
+    min-height: 0;
+    padding: 0 20px 34px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+#mst-sk-preset .mst-sk-pitem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 60px;
+    border-bottom: 1px solid var(--sk-line);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 61px;
+    text-align: left;
+}
+
+#mst-sk-preset .mst-sk-pitem i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    color: var(--p-star);
+}
+
+#mst-sk-preset .mst-sk-pitem > span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+}
+
+#mst-sk-preset .mst-sk-pitem b {
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+#mst-sk-preset .mst-sk-pitem.on b {
+    font-weight: 700;
+}
+
+#mst-sk-preset .mst-sk-pitem small {
+    overflow: hidden;
+    color: var(--sk-sub);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

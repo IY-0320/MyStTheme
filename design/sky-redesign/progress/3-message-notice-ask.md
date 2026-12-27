@@ -7,6 +7,8 @@
 - [ ] ask.js/css 확인창 두 가지
 - [ ] wait.js/css 나비
 - [ ] flowers.js 들꽃
-- [ ] menu.js/css 유리 메뉴를 그림과 맞추기
+- [x] menu.js/css 유리 메뉴: 그림과 같음(입력칸 자리는 유리에 구멍)
 - [ ] tests/sky-message.cjs
 - [ ] 낮/밤, 두 색 사진 비교
+
+첫 벌을 다 써 둠(message, toasts, ask, wait, flowers). 사진을 보고 고치는 중. 시험용 임시 파일 `tests/zz-msg-shot.cjs`는 끝나면 지우기.

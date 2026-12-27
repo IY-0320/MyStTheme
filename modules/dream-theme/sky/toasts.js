@@ -44,16 +44,17 @@ export function startToasts(ctx) {
     // toastr makes its box anew each time, and SillyTavern moves it into an open popup and back
     const inBox = new MutationObserver((records) => {
         for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains('toast')) dress(n);
+        find(); // the last notice takes the box with it, and SillyTavern puts a new one in the open popup
     });
     let box = null;
-    const find = () => {
+    function find() {
         const next = document.getElementById('toast-container');
         if (!next || next === box) return;
         box = next;
         inBox.disconnect();
         inBox.observe(box, { childList: true });
         for (const t of box.children) if (t.classList.contains('toast')) dress(t);
-    };
+    }
     const outside = new MutationObserver(find);
     outside.observe(document.body, { childList: true });
     find();

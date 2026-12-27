@@ -1,1 +1,246 @@
-/* The new sky corridor: toasts */
+/*
+ * The new sky corridor: notices as glass pills (toastr's boxes; toasts.js adds the ✕ and the late line).
+ *
+ * The [class] in the selectors only adds weight: toastr and SillyTavern write their colours on
+ * "#toast-container.toast-top-center > div" and on the body.
+ */
+
+html.mst-sky {
+    /* two colours the sets do not have, taken from the approved picture: a warning and an error */
+    --sk-honey: #F0DFB8;
+    --sk-rose: #EEBCC3;
+    --sk-roseink: #5C2234;
+    --sk-i-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    --sk-i-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14.5A8 8 0 1 1 10 4.5a6.5 6.5 0 0 0 9 10Z'/%3E%3C/svg%3E");
+    --sk-i-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.5L21 19.5H3ZM12 10v4.5M12 17v.2'/%3E%3C/svg%3E");
+    --sk-i-unplug: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 15l6-6M10.5 6.5l1.8-1.8a4 4 0 0 1 5.7 5.7L16.2 12.2M13.5 17.5l-1.8 1.8a4 4 0 0 1-5.7-5.7L7.8 11.8M4 4l16 16'/%3E%3C/svg%3E");
+}
+
+html.mst-sky.mst-sky-night {
+    --sk-honey: #66522F;
+    --sk-rose: #7D3C52;
+    --sk-roseink: #FFFFFF;
+}
+
+/* always at the top, never over the input; many notices scroll in their own strip */
+html.mst-sky #toast-container[class] {
+    box-sizing: border-box;
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: auto;
+    width: 100vw;
+    max-height: calc(var(--mst-app-h, 100dvh) - 210px);
+    padding: max(20px, env(safe-area-inset-top)) 22px 18px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+html.mst-sky.mst-dream-notop #toast-container[class] {
+    margin-top: 0;
+}
+
+/* the keyboard is up: half of what is left */
+html.mst-sky[data-mst-kb]:not([data-mst-kb="0"]) #toast-container[class] {
+    max-height: 34vh;
+}
+
+html.mst-sky #toast-container[class] > .toast[class] {
+    --tint: color-mix(in srgb, var(--sk-paper) 60%, transparent);
+    --late: var(--sk-star);
+    --mark: var(--sk-i-moon);
+    box-sizing: border-box;
+    display: grid;
+    grid-template: auto auto / 58px minmax(0, 1fr) 58px;
+    align-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 420px;
+    min-height: 68px;
+    margin: 0 auto 10px;
+    padding: 10px 0 11px;
+    overflow: visible;
+    border: 0;
+    border-radius: 34px;
+    background: linear-gradient(var(--tint), var(--tint)), var(--sk-glass, none) 50% 8% / 100vw var(--mst-app-h, 100dvh), var(--sk-paper) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 72%, transparent), 0 5px 18px rgba(28, 30, 42, 0.16);
+    color: var(--sk-ink);
+    font-family: var(--mainFontFamily);
+    text-align: center;
+    word-break: keep-all;
+}
+
+/* each pill lower on the screen shows a lower piece of the glass */
+html.mst-sky #toast-container[class] > .toast[class]:nth-child(2) { background-position: 0 0, 50% 20%, 0 0 !important; }
+html.mst-sky #toast-container[class] > .toast[class]:nth-child(3) { background-position: 0 0, 50% 34%, 0 0 !important; }
+html.mst-sky #toast-container[class] > .toast[class]:nth-child(n + 4) { background-position: 0 0, 50% 48%, 0 0 !important; }
+
+html.mst-sky.mst-sky-night #toast-container[class] > .toast[class] {
+    --tint: color-mix(in srgb, color-mix(in srgb, var(--sk-nhi) 72%, var(--sk-nlo)) 80%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 20%, transparent), 0 5px 18px rgba(28, 30, 42, 0.16);
+}
+
+html.mst-sky #toast-container[class] > .toast-success[class] {
+    --mark: var(--sk-i-ok);
+}
+
+html.mst-sky #toast-container[class] > .toast-warning[class][class] {
+    --mark: var(--sk-i-alert);
+    --tint: color-mix(in srgb, var(--sk-honey) 80%, transparent);
+}
+
+html.mst-sky #toast-container[class] > .toast-error[class][class] {
+    --mark: var(--sk-i-unplug);
+    --tint: color-mix(in srgb, var(--sk-rose) 80%, transparent);
+    --late: color-mix(in srgb, var(--sk-rose) 45%, var(--sk-roseink));
+    color: var(--sk-roseink);
+}
+
+/* the picture on the left */
+html.mst-sky #toast-container[class] > .toast::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    justify-self: center;
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+}
+
+html.mst-sky #toast-container .toast-title {
+    grid-area: 1 / 2;
+    color: inherit;
+    font: 400 18px/1.35 var(--sk-serif);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+html.mst-sky #toast-container .toast-message {
+    grid-area: 2 / 2;
+    max-height: 38vh;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    color: inherit;
+    font-size: 13.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* words without a title: a little larger; a few words are set like a title (toasts.js) */
+html.mst-sky #toast-container .toast-message:not(.toast-title ~ *) {
+    grid-area: 1 / 2 / 3 / 3;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+html.mst-sky #toast-container .toast-message.mst-sk-short:not(.toast-title ~ *) {
+    font: 400 18px/1.35 var(--sk-serif);
+    text-wrap: balance;
+}
+
+html.mst-sky #toast-container .toast :is(a, label) {
+    color: inherit;
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+}
+
+html.mst-sky #toast-container .toast label {
+    text-decoration-line: none;
+}
+
+/* the ✕ */
+html.mst-sky #toast-container .toast-close-button {
+    position: static;
+    grid-area: 1 / 3 / 3 / 4;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    float: none;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 20px;
+    font-weight: 400;
+    text-shadow: none;
+    opacity: 1;
+}
+
+html.mst-sky #toast-container .toast-progress {
+    left: 34px;
+    bottom: 5px;
+    max-width: calc(100% - 68px);
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.55;
+}
+
+/* what other extensions and SillyTavern put inside */
+html.mst-sky #toast-container .toast :is(input, textarea, select) {
+    max-width: 100%;
+    font-size: 16px;
+}
+
+html.mst-sky #toast-container .toast :is(button:not(.toast-close-button), .menu_button) {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid currentColor;
+    border-radius: 20px;
+    background: none;
+    color: inherit;
+}
+
+html.mst-sky #toast-container .action-loader-toast {
+    justify-content: center;
+    gap: 4px;
+}
+
+html.mst-sky #toast-container .action-loader-message {
+    flex: 0 1 auto;
+}
+
+html.mst-sky #toast-container .action-loader-stop {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 34px;
+    margin: -6px 0;
+    color: inherit;
+    opacity: 1;
+}
+
+/* the line that follows a little late: only around the newest */
+.mst-sk-late {
+    display: none;
+}
+
+html.mst-sky #toast-container > .toast:first-child > .mst-sk-late {
+    display: block;
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    fill: none;
+    stroke: var(--late);
+    pointer-events: none;
+}
+
+.mst-sk-late circle {
+    fill: var(--late);
+    stroke: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.mst-sky #toast-container > .toast:first-child > .mst-sk-late {
+        animation: mst-sk-late-in 0.5s 0.12s ease-out backwards;
+    }
+
+    @keyframes mst-sk-late-in {
+        from { opacity: 0; transform: translate(-7px, 3px); }
+    }
+}

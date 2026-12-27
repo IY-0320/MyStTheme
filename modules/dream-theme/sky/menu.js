@@ -22,13 +22,14 @@ export function startMenu(ctx, go) {
     layer.id = 'mst-sk-pills';
     layer.hidden = true;
     layer.innerHTML = `<div class="mst-sk-veil"></div>
-        <div class="mst-sk-list" role="menu">${ITEMS.map(([id, label, ic]) => `<button type="button" role="menuitem" data-go="${id}">${icon(ic, 23)}<span>${label}</span></button>`).join('')}</div>
+        <div class="mst-sk-list" role="menu">${ITEMS.map(([id, label, ic]) => `<button type="button" role="menuitem" data-go="${id}">${icon(ic, 22)}<span>${label}</span></button>`).join('')}</div>
         <button type="button" class="mst-sk-close" aria-label="메뉴 닫기">${icon('x', 20)}</button>`;
     document.body.append(layer);
     ctx.cleanup(() => { layer.remove(); root.classList.remove('mst-dial-open'); });
 
     const list = layer.querySelector('.mst-sk-list');
     const closer = layer.querySelector('.mst-sk-close');
+    const veil = layer.querySelector('.mst-sk-veil');
     let opener = null;
 
     /** Put the layer on the screen (html is transformed: measure, then correct) and the pills over the button. */
@@ -42,7 +43,15 @@ export function startMenu(ctx, go) {
         if (!b?.width) return;
         closer.style.left = `${b.left}px`;
         closer.style.top = `${b.top}px`;
-        const above = r.height - b.top + 16;
+        // the input stays in sight: the glass has a hole in the shape of its box
+        const box = document.getElementById('send_form');
+        const i = box?.getBoundingClientRect();
+        if (i?.height && i.bottom > 0 && i.top < r.height) {
+            const q = Math.min(parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0, i.height / 2);
+            const arc = (x, y) => `A${q} ${q} 0 0 1 ${x} ${y}`;
+            veil.style.clipPath = `path(evenodd, "M0 0H${r.width}V${r.height}H0ZM${i.left + q} ${i.top}H${i.right - q}${arc(i.right, i.top + q)}V${i.bottom - q}${arc(i.right - q, i.bottom)}H${i.left + q}${arc(i.left, i.bottom - q)}V${i.top + q}${arc(i.left + q, i.top)}Z")`;
+        } else veil.style.clipPath = '';
+        const above = r.height - Math.min(b.top, i?.height ? i.top : b.top) + 12;
         list.style.bottom = `${above}px`;
         list.style.maxHeight = `${r.height - above - 12}px`;
     }
@@ -74,7 +83,7 @@ export function startMenu(ctx, go) {
     };
 
     ctx.listen(layer, 'pointerdown', (e) => {
-        if (!e.target.classList.contains('mst-sk-veil')) return;
+        if (e.target !== layer && e.target !== veil) return; // the layer itself: the hole over the input
         e.preventDefault();
         close();
     });

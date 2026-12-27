@@ -201,6 +201,8 @@ export function sharpPictures() {
             const i = queue.findIndex((x) => x.img === img);
             if (i >= 0) queue.splice(i, 1);
         },
+        /** A character's picture was changed: make them again when they are needed. */
+        forget() { for (const u of made.values()) URL.revokeObjectURL(u); made.clear(); },
         stop() { gone = true; queue.length = 0; for (const u of made.values()) URL.revokeObjectURL(u); made.clear(); },
     };
 }

@@ -13,6 +13,12 @@ html.mst-sky #mst-sk-tools .mst-sk-body {
     padding-left: 18px;
 }
 
+/* style.css paints every search box of SillyTavern later than window.css */
+html.mst-sky #mst-sk-tools .mst-sk-find input {
+    border-radius: 0;
+    background: none;
+}
+
 #mst-sk-tools .mst-sk-toolarea {
     display: flex;
     flex: 0 1 auto;
@@ -112,7 +118,6 @@ html.mst-sky-night #mst-sk-tools .mst-sk-arc .on {
     padding: 0 20px;
 }
 
-#mst-sk-tools .mst-sk-finding .mst-sk-toollist,
 #mst-sk-tools.mst-sk-finding .mst-sk-toollist {
     margin-top: 14px;
 }
@@ -154,6 +159,7 @@ html.mst-sky-night #mst-sk-tools .mst-sk-arc .on {
     display: block;
     color: var(--sk-sub);
     font-size: 13px;
+    opacity: 1;
 }
 
 /* another extension's own icon, as big and as light as ours */

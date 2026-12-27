@@ -1,0 +1,708 @@
+/* The new sky corridor: the library (library.js). One list, four views; #mst-sk-library[data-view] says which. */
+
+#mst-sk-library .mst-sk-headtools {
+    margin-right: 5px;
+}
+
+#mst-sk-library .mst-sk-headtools button {
+    color: var(--sk-sub);
+}
+
+#mst-sk-library .mst-sk-headtools [aria-pressed="true"] {
+    color: var(--sk-ink);
+    box-shadow: inset 0 -2px var(--sk-main);
+}
+
+html.mst-sky-night #mst-sk-library:not([data-view="photo"]) .mst-sk-headtools [aria-pressed="true"] {
+    box-shadow: inset 0 -2px var(--sk-star);
+}
+
+html.mst-sky #mst-sk-library .mst-sk-body {
+    padding: 2px 20px 96px;
+}
+
+#mst-sk-library .mst-sk-find {
+    padding-left: 18px;
+}
+
+/* style.css paints every search box of SillyTavern later than window.css */
+html.mst-sky #mst-sk-library .mst-sk-find input {
+    border-radius: 0;
+    background: none;
+}
+
+#mst-sk-library small {
+    opacity: 1;
+}
+
+/* held rows must not select text or open the phone's own menu */
+#mst-sk-library .mst-sk-shelf {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* ---------- pictures ---------- */
+
+#mst-sk-library .mst-sk-face {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(var(--sk-nhi), var(--sk-nlo));
+    color: var(--sk-nink);
+    font-style: normal;
+}
+
+#mst-sk-library .mst-sk-face > b {
+    grid-area: 1 / 1 / -1 / -1;
+    place-self: center;
+    font: 400 26px/1 var(--sk-serif);
+}
+
+#mst-sk-library .mst-sk-face img {
+    z-index: 1;
+    grid-area: 1 / 1 / -1 / -1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 50% 12%;
+    pointer-events: none;
+}
+
+/* small frames show the face: most cards are a whole person */
+#mst-sk-library :is([data-shape="photo"], .mst-sk-shsheet, [data-shape="strip"], [data-shape="window"]) [data-n="1"] img {
+    transform: scale(var(--zoom, 1.5));
+    transform-origin: 50% 14%;
+}
+
+#mst-sk-library [data-shape="strip"] {
+    --zoom: 1.35;
+}
+
+#mst-sk-library [data-shape="window"] {
+    --zoom: 1.2;
+}
+
+/* a group: its members side by side */
+#mst-sk-library .mst-sk-face:is([data-n="2"], [data-n="3"], [data-n="4"]) {
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    gap: 1px;
+}
+
+#mst-sk-library .mst-sk-face:is([data-n="3"], [data-n="4"]) {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+#mst-sk-library .mst-sk-face:is([data-n="2"], [data-n="3"], [data-n="4"]) img {
+    grid-area: auto;
+}
+
+#mst-sk-library .mst-sk-face[data-n="3"] img:last-child {
+    grid-column: 1 / -1;
+}
+
+/* ---------- sort and filter ---------- */
+
+#mst-sk-library .mst-sk-shtabs {
+    display: flex;
+    gap: 22px;
+    margin: 6px 0 0;
+    font-size: 15px;
+}
+
+#mst-sk-library .mst-sk-shtabs button {
+    min-width: 0;
+    height: 44px;
+    white-space: nowrap;
+}
+
+#mst-sk-library .mst-sk-shtabs [data-filter][aria-pressed="true"] {
+    font-weight: 700;
+    box-shadow: inset 0 -2px var(--sk-main);
+}
+
+html.mst-sky-night #mst-sk-library .mst-sk-shtabs [data-filter][aria-pressed="true"] {
+    box-shadow: inset 0 -2px var(--sk-star);
+}
+
+#mst-sk-library .mst-sk-shtabs [data-more] {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    margin: 0 -11px 0 auto;
+}
+
+/* ---------- names ---------- */
+
+#mst-sk-library [data-shape="names"] {
+    margin-top: 8px;
+}
+
+#mst-sk-library [data-shape="names"] > button {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 67px;
+    padding: 7px 0 0;
+    border-bottom: 1px solid var(--sk-line);
+    contain-intrinsic-size: auto 67px;
+    text-align: left;
+}
+
+#mst-sk-library [data-shape="names"] b {
+    display: block;
+    overflow: hidden;
+    font: 400 25px/1.35 var(--sk-serif);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-library .mst-sk-shelf small,
+#mst-sk-library .mst-sk-shsheet header small {
+    display: block;
+    min-height: 1.35em;
+    overflow: hidden;
+    color: var(--sk-sub);
+    font-size: 14px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-library [data-shape="names"] > .on::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    background: var(--sk-main);
+}
+
+html.mst-sky-night #mst-sk-library [data-shape="names"] > .on::before {
+    background: var(--sk-star);
+}
+
+/* ---------- windows ---------- */
+
+#mst-sk-library [data-shape="window"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+    padding: 13px 4px 0;
+}
+
+#mst-sk-library [data-shape="window"] > button {
+    contain-intrinsic-size: auto 255px;
+}
+
+#mst-sk-library .mst-sk-pane {
+    position: relative;
+    display: block;
+}
+
+#mst-sk-library [data-shape="window"] .mst-sk-face {
+    height: 200px;
+    border-radius: 100vw 100vw 3px 3px;
+}
+
+#mst-sk-library [data-shape="window"] .mst-sk-face > b {
+    font-size: 46px;
+}
+
+#mst-sk-library [data-shape="window"] > button > b {
+    display: block;
+    margin-top: 11px;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-library [data-shape="window"] > .on > b {
+    font-weight: 700;
+}
+
+#mst-sk-library [data-shape="window"] small {
+    margin-top: 2px;
+    font-size: 13px;
+}
+
+/* the open one: a thin second arch, with two stars where it bends */
+#mst-sk-library .on > .mst-sk-pane::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    top: -9px;
+    bottom: 0;
+    border: 1.3px solid var(--sk-star);
+    border-bottom: 0;
+    border-radius: 100vw 100vw 0 0;
+    pointer-events: none;
+}
+
+#mst-sk-library .mst-sk-ringstars {
+    position: absolute;
+    right: -2px;
+    top: -10px;
+    width: 44px;
+    height: 40px;
+    fill: var(--sk-star);
+    pointer-events: none;
+}
+
+/* ---------- strips from a photo booth ---------- */
+
+#mst-sk-library [data-shape="strip"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 11px;
+    margin-top: 6px;
+}
+
+#mst-sk-library [data-shape="strip"] > div {
+    margin-top: 14px;
+    padding: 7px 7px 0;
+    background: var(--sk-print);
+    box-shadow: 0 2px 9px rgba(28, 30, 42, 0.27);
+    color: var(--sk-printink);
+}
+
+#mst-sk-library [data-shape="strip"] > div:nth-child(2) {
+    margin-top: 40px;
+}
+
+#mst-sk-library [data-shape="strip"] > div:nth-child(3) {
+    margin-top: 0;
+}
+
+#mst-sk-library [data-shape="strip"] > div:empty {
+    visibility: hidden;
+}
+
+html.mst-sky-night #mst-sk-library [data-shape="strip"] > div {
+    background: color-mix(in srgb, var(--sk-print) 90%, var(--sk-nhi));
+}
+
+#mst-sk-library [data-shape="strip"] button {
+    display: block;
+    width: 100%;
+    contain-intrinsic-size: auto 145px;
+}
+
+#mst-sk-library [data-shape="strip"] .mst-sk-face {
+    height: 113px;
+}
+
+#mst-sk-library [data-shape="strip"] button > b {
+    display: block;
+    overflow: hidden;
+    font: 400 16px/32px var(--sk-serif);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-library [data-shape="strip"] .on .mst-sk-face {
+    outline: 2px solid var(--sk-main);
+    outline-offset: -2px;
+}
+
+#mst-sk-library [data-shape="strip"] .on .mst-sk-face::after {
+    content: "";
+    z-index: 2;
+    grid-area: 1 / 1 / -1 / -1;
+    border: 2px solid var(--sk-main);
+}
+
+/* ---------- photo view: the open chat's picture on top, the list on a sheet of paper ---------- */
+
+#mst-sk-library[data-view="photo"] {
+    background: var(--sk-paper);
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-head {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-head > b {
+    visibility: hidden;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-headtools,
+#mst-sk-library[data-view="photo"] .mst-sk-x {
+    border-radius: 22px;
+    background: var(--sk-paper);
+    pointer-events: auto;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-headtools button {
+    border-radius: 22px;
+    color: var(--sk-ink);
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-headtools [aria-pressed="true"] {
+    background: color-mix(in srgb, var(--sk-ink) 14%, transparent);
+    box-shadow: none;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-foot {
+    display: none;
+}
+
+html.mst-sky #mst-sk-library[data-view="photo"] .mst-sk-body {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+#mst-sk-library .mst-sk-hero {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    height: 300px;
+}
+
+#mst-sk-library .mst-sk-hero .mst-sk-face {
+    height: 100%;
+}
+
+#mst-sk-library .mst-sk-hero .mst-sk-face > b {
+    font-size: 90px;
+}
+
+#mst-sk-library .mst-sk-hero p {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    padding: 56px 98px 34px 22px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--sk-nlo) 88%, transparent) 56%);
+    color: var(--sk-nink);
+    line-height: 1.4;
+}
+
+#mst-sk-library .mst-sk-hero p b {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-library .mst-sk-hero small {
+    flex: none;
+    font-size: 14px;
+}
+
+#mst-sk-library .mst-sk-shpaper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-top: -24px;
+    padding: 20px 20px 0;
+    border-radius: 30px 30px 0 0;
+    background: var(--sk-paper);
+}
+
+#mst-sk-library .mst-sk-shpaper.alone {
+    margin-top: 0;
+    padding-top: 64px;
+}
+
+#mst-sk-library .mst-sk-shpaper:not(.alone) .mst-sk-find {
+    margin-right: 72px;
+}
+
+#mst-sk-library .mst-sk-shgo {
+    position: absolute;
+    right: 19px;
+    top: -29px;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--sk-paper);
+    border-radius: 50%;
+    background: var(--sk-main);
+    color: var(--sk-nink);
+}
+
+/* the same three words as chips; the chip is 32px high, the finger gets 44 */
+#mst-sk-library[data-view="photo"] .mst-sk-shtabs {
+    gap: 8px;
+    font-size: 14px;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-shtabs [data-filter] {
+    box-shadow: none !important;
+    font-weight: 400;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-shtabs span {
+    display: block;
+    padding: 0 13px;
+    border: 1px solid var(--sk-line);
+    border-radius: 17px;
+    line-height: 32px;
+}
+
+#mst-sk-library[data-view="photo"] .mst-sk-shtabs [aria-pressed="true"] span {
+    border-color: transparent;
+    background: var(--sk-main);
+    color: var(--sk-nink);
+}
+
+#mst-sk-library [data-shape="photo"] > div {
+    display: flex;
+    align-items: center;
+    height: 65px;
+    border-bottom: 1px solid var(--sk-line);
+    contain-intrinsic-size: auto 65px;
+}
+
+#mst-sk-library [data-shape="photo"] [data-open] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    height: 100%;
+    text-align: left;
+}
+
+#mst-sk-library [data-shape="photo"] .mst-sk-face,
+#mst-sk-library .mst-sk-shsheet .mst-sk-face {
+    flex: none;
+    width: 46px;
+    height: 50px;
+    border-radius: 23px 23px 3px 3px;
+}
+
+#mst-sk-library [data-shape="photo"] .mst-sk-face > b {
+    font-size: 21px;
+}
+
+#mst-sk-library [data-open] > span:not(.mst-sk-pane) {
+    min-width: 0;
+}
+
+#mst-sk-library [data-shape="photo"] span > b {
+    display: block;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-library [data-shape="photo"] small {
+    font-size: 13px;
+}
+
+#mst-sk-library [data-shape="photo"] > .on .mst-sk-face {
+    box-shadow: 0 0 0 2px var(--sk-paper), 0 0 0 3.5px var(--sk-main);
+}
+
+html.mst-sky-night #mst-sk-library [data-shape="photo"] > .on .mst-sk-face {
+    box-shadow: 0 0 0 2px var(--sk-paper), 0 0 0 3.5px var(--sk-star);
+}
+
+#mst-sk-library [data-shape="photo"] :is([data-fav], [data-info]) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+#mst-sk-library [data-shape="photo"] [data-info] {
+    margin-right: -11px;
+}
+
+#mst-sk-library [data-fav][aria-pressed="true"] path {
+    fill: currentColor;
+}
+
+/* after a short list, and always in reach under a long one */
+#mst-sk-library .mst-sk-shtwo {
+    position: sticky;
+    bottom: -2px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 -20px;
+    padding: 12px 20px 16px;
+    background: linear-gradient(transparent, var(--sk-paper) 12px);
+}
+
+/* ---------- buttons at the bottom ---------- */
+
+html.mst-sky #mst-sk-library .mst-sk-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    gap: 10px;
+    padding: 26px 20px 20px;
+    background: linear-gradient(transparent, var(--sk-paper) 26px);
+    pointer-events: none;
+}
+
+#mst-sk-library .mst-sk-foot button,
+#mst-sk-library .mst-sk-shtwo button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    height: 44px;
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background: var(--sk-paper);
+    font-size: 15px;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+
+#mst-sk-library .mst-sk-foot .main {
+    border-color: transparent;
+    background: var(--sk-main);
+    color: var(--sk-nink);
+}
+
+/* ---------- long lists: rows far from the screen are not drawn ---------- */
+
+#mst-sk-library .mst-sk-shelf:not([data-shape="window"]) [data-key]:not(.on) {
+    content-visibility: auto;
+}
+
+#mst-sk-library .mst-sk-shmore {
+    height: 1px;
+}
+
+/* ---------- the small sheet ---------- */
+
+#mst-sk-library .mst-sk-shsheet:not([hidden]) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    height: 100%;
+}
+
+#mst-sk-library .mst-sk-shveil {
+    flex: 1;
+    min-height: 60px;
+    margin-bottom: -30px;
+    background: color-mix(in srgb, var(--sk-nlo) 55%, transparent);
+}
+
+#mst-sk-library .mst-sk-shsheet section {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 20px 20px 22px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border-radius: 30px 30px 0 0;
+    background: var(--sk-paper);
+}
+
+#mst-sk-library .mst-sk-shsheet header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 12px;
+}
+
+#mst-sk-library .mst-sk-shsheet header p {
+    min-width: 0;
+    margin: 0;
+}
+
+#mst-sk-library .mst-sk-shsheet header p > b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font: 400 24px/1.3 var(--sk-serif);
+}
+
+#mst-sk-library .mst-sk-shnote {
+    display: -webkit-box;
+    margin: 0 0 8px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    color: var(--sk-sub);
+    font-size: 14px;
+}
+
+#mst-sk-library .mst-sk-shsheet .mst-sk-row {
+    min-height: 54px;
+    font-size: 16px;
+}
+
+#mst-sk-library .mst-sk-shsheet .mst-sk-row > span {
+    flex: 1;
+    min-width: 0;
+}
+
+#mst-sk-library .mst-sk-shsheet .mst-sk-row small {
+    display: block;
+    color: var(--sk-sub);
+    font-size: 13px;
+}
+
+#mst-sk-library .mst-sk-shsheet h3 {
+    margin: 0 0 2px;
+    color: inherit;
+    font: 700 15px/1.5 var(--mainFontFamily);
+}
+
+#mst-sk-library .mst-sk-shsort {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 26px;
+    margin-bottom: 6px;
+}
+
+#mst-sk-library .mst-sk-shsort button {
+    height: 48px;
+    border-bottom: 1px solid var(--sk-line);
+    text-align: left;
+}
+
+#mst-sk-library .mst-sk-shsort [aria-pressed="true"] {
+    border-bottom: 2px solid var(--sk-main);
+    font-weight: 700;
+}
+
+html.mst-sky-night #mst-sk-library .mst-sk-shsort [aria-pressed="true"] {
+    border-bottom-color: var(--sk-star);
+}

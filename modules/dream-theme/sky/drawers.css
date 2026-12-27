@@ -16,6 +16,8 @@ html.mst-sky {
     --dw-bw: max(100vw, calc(var(--dw-h) * 0.4874));
     --dw-by: calc((var(--dw-h) - var(--dw-bw) * 2.052) / 2);
     --dw-on: var(--sk-main); /* filled stars and thick marks */
+    --dw-page: color-mix(in srgb, var(--sk-edge) 55%, var(--sk-paper)); /* about the colour of the sky behind words */
+    --dw-foot: var(--sk-paper);
     --dw-tick: color-mix(in srgb, var(--sk-star) 55%, transparent);
     /* a four-pointed star, and one standing on a stem: used as masks, so the theme paints them */
     --dw-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0Q13.7 10.3 24 12Q13.7 13.7 12 24Q10.3 13.7 0 12Q10.3 10.3 12 0Z'/%3E%3C/svg%3E");
@@ -24,8 +26,10 @@ html.mst-sky {
     --dw-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
 }
 
-html.mst-sky-night {
+html.mst-sky.mst-sky-night {
     --dw-on: var(--sk-star);
+    --dw-page: color-mix(in srgb, var(--sk-nlo) 78%, var(--sk-nhi));
+    --dw-foot: var(--sk-nlo);
 }
 
 /* ---------- the window: the whole screen, the theme's sky behind ---------- */
@@ -76,6 +80,7 @@ html.mst-sky #top-settings-holder :is(#left-nav-panel, #right-nav-panel) > .scro
     width: 100%;
     height: auto;
     min-height: 0;
+    max-height: none;
     margin: 0;
     padding: 0 20px 28px;
 }
@@ -247,7 +252,8 @@ html.mst-sky #top-settings-holder .drawer-content :where(.standoutHeader):not(#m
 
 /* ---------- folding rows ---------- */
 
-html.mst-sky .inline-drawer-toggle.inline-drawer-header {
+html.mst-sky .inline-drawer-toggle.inline-drawer-header,
+html.mst-sky #top-settings-holder :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header {
     min-height: 48px;
     margin: 0;
     padding: 4px 0;
@@ -264,7 +270,8 @@ html.mst-sky :where(.inline-drawer-toggle.inline-drawer-header) :where(b, strong
     font-weight: 400;
 }
 
-html.mst-sky .inline-drawer-toggle.inline-drawer-header:hover {
+html.mst-sky .inline-drawer-toggle.inline-drawer-header:hover,
+html.mst-sky #top-settings-holder :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header:hover {
     background: none;
     filter: none;
 }
@@ -321,7 +328,7 @@ html.mst-sky #top-settings-holder .drawer-content :where(summary) {
 /* ---------- buttons ---------- */
 
 /* a button with words: a pale pill */
-html.mst-sky .drawer-content :where(.menu_button) {
+html.mst-sky .drawer-content :where(.menu_button):not(#mst-x) {
     min-height: 40px;
     border: 1px solid var(--sk-line);
     border-radius: 20px;
@@ -364,8 +371,8 @@ html.mst-sky #top-settings-holder .drawer-content .hidden {
     display: none !important;
 }
 
-html.mst-sky .drawer-content :is(.redWarningBG, .red_button) {
-    background-color: transparent;
+html.mst-sky #top-settings-holder .drawer-content .menu_button:is(.redWarningBG, .red_button) {
+    background-color: transparent !important;
     color: var(--sk-danger);
 }
 
@@ -507,22 +514,24 @@ html.mst-sky #top-settings-holder .drawer-content :where(.checkbox_label > input
 
 /* ---------- sliders: a ruler with a star on a needle ---------- */
 
+/* !important: SillyTavern's .neo-range-slider is a 5px dark bar made of !important rules */
 html.mst-sky input[type="range"] {
-    -webkit-appearance: none;
-    appearance: none;
-    box-sizing: border-box;
-    height: 34px;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    box-sizing: border-box !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     border: 0;
-    border-radius: 0;
+    border-radius: 0 !important;
     background:
-        linear-gradient(90deg, var(--sk-star) 1px, transparent 1px) 11px 100% / calc((100% - 23px) / 5) 18px repeat-x,
-        linear-gradient(90deg, var(--dw-tick) 1px, transparent 1px) 11px 100% / calc((100% - 23px) / 50) 12px repeat-x;
-    background-clip: content-box;
-    background-origin: border-box;
-    padding: 0 11px 6px;
-    box-shadow: none;
-    filter: none;
-    outline-offset: 2px;
+        linear-gradient(90deg, var(--sk-star) 1px, transparent 1px) 0 0 / calc((100% - 1px) / 5) 18px repeat-x,
+        linear-gradient(90deg, var(--dw-tick) 1px, transparent 1px) 0 6px / calc((100% - 1px) / 50) 12px repeat-x !important;
+    background-position: 0 10px, 0 16px !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transition: none;
+    touch-action: pan-y;
 }
 
 html.mst-sky input[type="range"]::-webkit-slider-runnable-track {
@@ -554,6 +563,267 @@ html.mst-sky input[type="range"]::-moz-range-thumb {
     background: var(--dw-on);
     box-shadow: none;
     mask: var(--dw-needle) center / contain no-repeat;
+}
+
+/* a value: its name on the left, the number large on the right, the ruler under both */
+html.mst-sky #top-settings-holder .drawer-content :is(.range-block:has(> .range-block-range-and-counter), div:has(> .neo-range-slider)) {
+    display: grid;
+    flex: 1 0 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 8px;
+    width: 100%;
+    margin: 0 0 14px;
+}
+
+html.mst-sky #top-settings-holder .range-block > .range-block-range-and-counter {
+    display: contents;
+}
+
+html.mst-sky #top-settings-holder .range-block:has(> .range-block-range-and-counter) > *,
+html.mst-sky #top-settings-holder .range-block-range,
+html.mst-sky #top-settings-holder div:has(> .neo-range-slider) > * {
+    grid-column: 1 / 3;
+    width: 100%;
+    margin: 0;
+    text-align: left;
+}
+
+html.mst-sky #top-settings-holder .range-block:has(> .range-block-range-and-counter) > .range-block-title,
+html.mst-sky #top-settings-holder div:has(> .neo-range-slider) > small:first-child {
+    grid-area: 1 / 1;
+    justify-content: flex-start;
+    color: var(--sk-ink);
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+}
+
+html.mst-sky #top-settings-holder .range-block-range-and-counter > .range-block-counter,
+html.mst-sky #top-settings-holder .neo-range-slider + .neo-range-input,
+html.mst-sky #top-settings-holder .neo-range-slider + div:has(> .neo-range-input) {
+    grid-area: 1 / 2;
+    justify-self: end;
+    width: auto;
+    margin: 0;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :is(.range-block-counter input, .neo-range-input) {
+    width: 124px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--sk-ink);
+    font: 400 24px/1.3 var(--sk-serif);
+    text-align: right;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+html.mst-sky .drawer-content :is(.range-block-counter input, .neo-range-input)::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(.range-block-title) {
+    margin: 0;
+    text-align: left;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(.toggle-description) {
+    width: auto;
+    margin: 0 0 6px;
+    color: var(--sk-sub);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* ---------- the prompt list of a preset ---------- */
+
+/* SillyTavern draws it in pale white with black shadows: names on thin lines, and a real switch */
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_header {
+    align-items: center;
+    margin-top: 18px;
+    padding: 0;
+    color: var(--sk-ink);
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_header > div:first-child {
+    font-weight: 700;
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_header_advanced span {
+    filter: none;
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_footer {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0;
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_footer select {
+    flex: 1 0 100%;
+    width: 100%;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt {
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    min-height: 48px;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_list_head {
+    padding: 0;
+    color: var(--sk-sub);
+    font-size: 14px;
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_list_head::after {
+    content: none;
+}
+
+html.mst-sky #completion_prompt_manager .completion_prompt_manager_list_separator hr {
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    border-top: 1px solid var(--sk-line);
+    background: none;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .completion_prompt_manager_prompt_name {
+    overflow: hidden;
+    font-size: 16px;
+    text-overflow: ellipsis;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled :is(.completion_prompt_manager_prompt_name, .completion_prompt_manager_prompt_name .prompt-manager-inspect-action) {
+    color: var(--sk-sub);
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .fa-solid {
+    color: var(--sk-sub);
+    filter: none;
+    text-shadow: none;
+    opacity: 0.9;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-detach-action {
+    color: var(--sk-danger);
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt_manager_prompt_controls {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt_manager_prompt_controls span {
+    align-items: center;
+    width: auto;
+    height: auto;
+    margin: 0;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt_manager_prompt_controls :is(.prompt-manager-edit-action, .prompt-manager-detach-action) {
+    justify-content: center;
+    width: 32px;
+    height: 44px;
+}
+
+/* the switch: the picture is dropped, the box itself is the pill and ::after its knob */
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-toggle-action {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    flex: none;
+    width: 42px;
+    min-width: 42px;
+    height: 24px;
+    margin: 0;
+    border: 1px solid var(--sk-sub);
+    border-radius: 12px;
+    background: none;
+    box-shadow: none;
+    color: transparent;
+    opacity: 1;
+    cursor: pointer;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list .prompt-manager-toggle-action::before {
+    content: "";
+    position: absolute;
+    inset: -10px -2px; /* a finger needs more than the pill */
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-toggle-action::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+    background: none;
+    box-shadow: none;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt:not(.completion_prompt_manager_prompt_disabled) .prompt-manager-toggle-action {
+    border-color: var(--sk-swon);
+    background-color: var(--sk-swon);
+    box-shadow: none;
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt:not(.completion_prompt_manager_prompt_disabled) .prompt-manager-toggle-action::after {
+    left: 21px;
+    top: 3px;
+    width: 16px;
+    height: 16px;
+    border: 0;
+    background: var(--sk-swdot);
+}
+
+html.mst-sky #completion_prompt_manager #completion_prompt_manager_list .prompt_manager_prompt_tokens {
+    color: var(--sk-sub);
+}
+
+/* one prompt opened: a page of its own over the panel */
+html.mst-sky #completion_prompt_manager_popup.drawer-content {
+    left: 0 !important;
+    top: 0 !important;
+    box-sizing: border-box;
+    width: 100vw !important;
+    max-width: none !important;
+    height: var(--dw-h) !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 12px 16px 20px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--sk-edge) var(--sk-bg) 50% var(--dw-by) / var(--dw-bw) auto no-repeat !important;
+    box-shadow: none !important;
+    color: var(--sk-ink);
 }
 
 /* ---------- SillyTavern's popups (ask.css shapes the questions) ---------- */

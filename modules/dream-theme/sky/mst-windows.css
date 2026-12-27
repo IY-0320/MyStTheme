@@ -1,2 +1,161 @@
-/* The new sky corridor: MST's own windows and its settings screen. */
+/*
+ * The new sky corridor: MST's own windows (floor manager, preset folders, connection list, character list,
+ * paragraph rewrite, reply info, world info finder). ../windows.css still says which part is which and takes
+ * its colours from this theme; here the shapes change: the sky behind, thin lines instead of boxes, words
+ * that grow when chosen. The settings screen is in settings.css, the chat list window in drawers-2.
+ */
 @import url('../windows.css');
+
+/* ---------- windows ---------- */
+
+html.mst-sky.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pr) {
+    border-color: var(--sk-line);
+    background: var(--sk-edge) var(--sk-bg) 50% 50% / cover no-repeat;
+}
+
+html.mst-sky.mst-dream :is(.mst-cl-pop, .mst-pf-pop, .mst-stamp-panel, .mst-wi-pop) {
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background: var(--sk-paper);
+}
+
+html.mst-sky.mst-dream :is(.mst-fm-title, .mst-pfw-title, .mst-cs-toptitle, .mst-pr-head > b) {
+    color: var(--sk-ink);
+    font: 400 26px/1.35 var(--sk-serif);
+}
+
+html.mst-sky.mst-dream :is(.mst-cs-handle, .mst-fm-grip::after, .mst-pfw-handle::after) {
+    opacity: 0.6;
+}
+
+/* ---------- icon buttons: only the icon ---------- */
+
+html.mst-sky.mst-dream :is(.mst-cs-tool, .mst-fm-icon, .mst-pf-tool, .mst-pfw-tool, .mst-cl-tool, .mst-cl-ic, .mst-pr-icon) {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: var(--sk-ink);
+}
+
+html.mst-sky.mst-dream :is(.mst-cs-tool, .mst-pf-tool, .mst-pfw-tool)[aria-pressed="true"] {
+    background: var(--sk-soft);
+}
+
+/* ---------- tabs: plain words, the chosen one larger ---------- */
+
+html.mst-sky.mst-dream :is(.mst-fm-tabs, .mst-fm-modes, .mst-fm-seg, .mst-cs-segs) {
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+html.mst-sky.mst-dream :is(.mst-fm-modes, .mst-fm-tabs, .mst-fm-seg) button:not(.mst-x):not(.mst-x) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--sk-sub);
+}
+
+html.mst-sky.mst-dream :is(.mst-fm-modes, .mst-fm-tabs, .mst-fm-seg) button.on:not(.mst-x):not(.mst-x) {
+    color: var(--sk-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--sk-star);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 7px;
+}
+
+/* ---------- search and fields ---------- */
+
+html.mst-sky.mst-dream :is(.mst-cs-search, .mst-fm-search, .mst-pf-search, .mst-pfw-search) {
+    border: 1px solid var(--sk-line);
+    background: var(--sk-paper);
+}
+
+html.mst-sky.mst-dream :is(.mst-cs-search, .mst-fm-search, .mst-pf-search, .mst-pfw-search) input {
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+html.mst-sky.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pf-pop, .mst-pr, .mst-wr) ::placeholder {
+    color: var(--sk-sub);
+    opacity: 1;
+}
+
+html.mst-sky.mst-dream :is(.mst-cs, .mst-fm, .mst-pfw, .mst-pr, .mst-wr) :is(textarea, .text_pole):not(.mst-x) {
+    border: 1px solid var(--sk-line);
+    background-color: var(--sk-paper);
+    color: var(--sk-ink);
+}
+
+/* ---------- rows: a thin line under each, the chosen one tinted ---------- */
+
+html.mst-sky.mst-dream :is(.mst-cs-line, .mst-fm-card, .mst-fm-box, .mst-fm-para, .mst-fm-patch, .mst-fm-rule, .mst-pf-row, .mst-pfw-srow, .mst-pfw-prow, .mst-cl-row, .mst-wi-item, .mst-pr-para) {
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+html.mst-sky.mst-dream :is(.mst-pf-row.mst-pf-cur, .mst-pfw-srow.mst-pfw-on, .mst-pfw-prow.mst-pfw-cur, .mst-fm-para.picked, .mst-fm-para.open, .mst-cl-row.mst-cl-on, .mst-pr-para.mst-pr-on) {
+    background: linear-gradient(var(--sk-star), var(--sk-star)) 0 50% / 3px 62% no-repeat, var(--sk-soft);
+}
+
+/* the person's own floors: the same thin bar as "chosen" would lie, so a lighter tint only */
+html.mst-sky.mst-dream .mst-fm-card.is-user {
+    background: color-mix(in srgb, var(--sk-paper) 55%, transparent);
+}
+
+html.mst-sky.mst-dream .mst-fm-num:not(.text_pole) {
+    border: 0;
+    background: none;
+    color: var(--sk-sub);
+}
+
+/* ---------- buttons ---------- */
+
+html.mst-sky.mst-dream :is(.mst-cs-btn, .mst-cs-bulk, .mst-cs-pickbtn, .mst-fm-btn, .mst-fm-addreq, .mst-fm-order, .mst-pfw-btn, .mst-pr-btn2):not(.mst-cs-primary, .main, .mst-pfw-pri, .mst-pr-main, .mst-pfw-danger-fill) {
+    border: 1px solid var(--sk-line);
+    background: var(--sk-paper);
+    box-shadow: none;
+}
+
+html.mst-sky.mst-dream :is(.mst-cs-btn.mst-cs-primary, .mst-fm-btn.main, .mst-pfw-btn.mst-pfw-pri, .mst-pr-btn2.mst-pr-main) {
+    border: 0;
+    background: var(--sk-main);
+    box-shadow: none;
+    color: #FFFFFF;
+}
+
+/* ---------- bars at the bottom ---------- */
+
+html.mst-sky.mst-dream :is(.mst-fm-foot, .mst-pfw-bar, .mst-cs-cardfoot, .mst-cs-pickbar) {
+    border: 0;
+    border-top: 1px solid var(--sk-line);
+    background: var(--sk-paper);
+    box-shadow: none;
+}
+
+/* a tag that carries its own colour: darkened a little, so white words can be read */
+html.mst-sky.mst-dream :is(.mst-cs, .mst-fm) .tag[style*="background-color"] {
+    background-image: linear-gradient(rgba(20, 22, 32, 0.42), rgba(20, 22, 32, 0.42));
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(20, 22, 32, 0.75);
+}
+
+/* the preset window's title row has five more things in it */
+html.mst-sky.mst-dream .mst-pfw-title {
+    overflow: hidden;
+    font-size: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* quiet words: a quiet colour, not see-through on top of it */
+html.mst-sky.mst-dream :is(.mst-pf-count, .mst-pf-fmemo, .mst-pf-hint, .mst-pf-older, .mst-pf-memo, .mst-pf-empty, .mst-pfw-chip small, .mst-pfw-n, .mst-pfw-count, .mst-pfw-add, .mst-pfw-prow small, .mst-pfw-psub, .mst-pfw-cap, .mst-pfw-hint) {
+    color: var(--sk-sub);
+    opacity: 1;
+}

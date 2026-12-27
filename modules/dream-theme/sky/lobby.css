@@ -1,11 +1,10 @@
 /*
- * The new sky corridor, start screen for now: SillyTavern's recent chats as plain name plates.
- * Its own step (the open window, the name list) comes later: design/sky-redesign/PLAN.md.
+ * The new sky corridor: the start screen (lobby.js draws it, lobby-window.js the window). Imported by style.css.
+ * SillyTavern's own rows and buttons are hidden, not removed: ours press them.
  */
 
-/* hidden, not removed: SillyTavern's logo, links, greeting and shortcut buttons */
 html.mst-sky.mst-lobby.mst-lb-welcome #chat > .mes,
-html.mst-sky.mst-lobby .welcomePanel :is(.welcomeHeaderTitle, .welcomeShortcuts, .recentChatsTitle) {
+html.mst-sky.mst-lobby .welcomePanel > :not(.mst-sk-lb) {
     display: none !important;
 }
 
@@ -14,76 +13,450 @@ html.mst-sky #mst-side.mst-side-me :is(.mst-side-change, button[data-short="char
 }
 
 html.mst-sky.mst-lobby .welcomePanel {
-    padding: 28px 18px 10px;
+    margin: 0;
+    padding: 0;
     border: 0 !important;
     background: none !important;
     box-shadow: none !important;
 }
 
-/* the list always shows here: SillyTavern's own hide button is gone with its header */
-html.mst-sky.mst-lobby .welcomePanel.recentHidden .welcomeRecent {
-    display: block;
+.mst-sk-lb {
+    color: var(--sk-ink);
+    font: 400 15px/1.5 var(--mainFontFamily);
 }
 
-html.mst-sky.mst-lobby .welcomePanel .welcomeHeader {
+.mst-sk-lb button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mst-sk-lb button:focus-visible {
+    outline: 2px solid var(--sk-main);
+    outline-offset: 2px;
+}
+
+.mst-sk-lb small {
+    opacity: 1;
+}
+
+.mst-sk-lb em {
+    display: block;
+    overflow: hidden;
+    font-style: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- pictures ---------- */
+
+.mst-sk-lbface {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(var(--sk-nhi), var(--sk-nlo));
+    color: var(--sk-nink);
+    font-style: normal;
+}
+
+.mst-sk-lbface > b {
+    grid-area: 1 / 1 / -1 / -1;
+    place-self: center;
+    font: 400 30px/1 var(--sk-serif) !important;
+}
+
+.mst-sk-lbface img {
+    z-index: 1;
+    grid-area: 1 / 1 / -1 / -1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 50% 8%;
+    pointer-events: none;
+}
+
+/* a group: its members side by side */
+.mst-sk-lbface:is([data-n="2"], [data-n="3"], [data-n="4"]) {
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    gap: 1px;
+}
+
+.mst-sk-lbface:is([data-n="3"], [data-n="4"]) {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.mst-sk-lbface:is([data-n="2"], [data-n="3"], [data-n="4"]) img {
+    grid-area: auto;
+}
+
+.mst-sk-lbface[data-n="3"] img:last-child {
+    grid-column: 1 / -1;
+}
+
+/* small frames show the face: most cards are a whole person */
+.mst-sk-lb :is(.mst-sk-lbdoors, .mst-sk-lbphoto) [data-n="1"] img {
+    transform: scale(1.5);
+    transform-origin: 50% 14%;
+}
+
+/* ---------- 1. the open window ---------- */
+
+html.mst-sky.mst-sk-lbwindow #chat {
     padding: 0;
 }
 
-html.mst-sky.mst-lobby .welcomeRecent::before {
-    content: "최근 꿈";
-    display: block;
-    margin: 0 0 14px 6px;
-    color: var(--sk-ink);
-    font: 400 26px/1.3 var(--sk-serif);
+/* the sky goes dark below the window; the dark runs on behind the input, in place of the water there */
+.mst-sk-lb[data-shape="window"] {
+    --shade: color-mix(in srgb, var(--sk-nlo) 88%, transparent);
+    --lb-w: min(100vw - 30px, 420px, (var(--lb-h, 660px) - 244px) * 0.8138);
+    --lb-win: calc(var(--lb-w) * 1.2288);
+
+    box-sizing: border-box;
+    min-height: var(--lb-h, 100%);
+    padding: 22px 20px 14px;
+    background: linear-gradient(transparent calc(var(--lb-win) * 0.72), color-mix(in srgb, var(--sk-nlo) 80%, transparent) calc(var(--lb-win) + 24px), var(--shade) calc(var(--lb-win) + 120px));
+    color: var(--sk-nink);
 }
 
-html.mst-sky.mst-lobby .recentChatList {
+html.mst-sky.mst-sk-lbwindow #form_sheld::before {
+    height: 100%;
+    background: color-mix(in srgb, var(--sk-nlo) 88%, transparent);
+    -webkit-mask: none;
+    mask: none;
+}
+
+.mst-sk-lb .mst-sk-lbwin {
+    position: relative;
+    display: block;
+    width: var(--lb-w);
+    height: var(--lb-win);
+    margin: 0 auto;
+}
+
+/* the opening of the drawing: 57, 22, 240 x 378 of 354 x 435 */
+.mst-sk-lbwin > i {
+    position: absolute;
+    left: 16%;
+    top: 4.95%;
+    width: 68%;
+    height: 87.2%;
+    border-radius: 100vw 100vw 0 0;
+}
+
+.mst-sk-lbwin .mst-sk-lbface > b {
+    font-size: 96px !important;
+}
+
+.mst-sk-lbwin .mst-sk-lbface img {
+    object-position: 50% 0;
+}
+
+.mst-sk-lbsky {
+    background: var(--sk-sea) 50% 50% / cover;
+}
+
+.mst-sk-lbsvg {
+    --w0: color-mix(in srgb, var(--sk-print) 25%, white);
+    --w1: color-mix(in srgb, var(--sk-print) 97%, var(--sk-printink));
+    --w2: color-mix(in srgb, var(--sk-print) 90%, var(--sk-printink));
+    --w3: color-mix(in srgb, var(--sk-print) 76%, var(--sk-printink));
+    --w4: color-mix(in srgb, var(--sk-print) 55%, var(--sk-printink));
+    --w5: color-mix(in srgb, var(--sk-print) 84%, var(--sk-printink));
+
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.mst-sk-lbnow {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding-left: 5px;
+}
+
+.mst-sk-lbnow > button {
+    flex: 1;
+    min-width: 0;
+    min-height: 56px;
+}
+
+.mst-sk-lbnow > button > span {
+    display: flex;
+    align-items: baseline;
     gap: 10px;
 }
 
-html.mst-sky.mst-lobby .recentChatList .recentChat {
-    align-items: center;
-    gap: 14px;
-    min-height: 92px;
-    padding: 14px 16px;
-    border: 0;
-    border-radius: 0;
-    border-image: var(--sk-plate) 20 fill / 20px;
-    background: none;
-    box-shadow: none;
-    color: var(--sk-ink);
+.mst-sk-lbnow b {
+    flex: 0 1 auto;
+    min-width: 2.2em;
+    overflow: hidden;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-html.mst-sky.mst-lobby .recentChatList .recentChat .avatar img {
-    width: 54px;
-    height: 68px;
-    border: 0;
-    border-radius: 27px 27px 4px 4px;
-    object-fit: cover;
-}
-
-html.mst-sky.mst-lobby .recentChatList :is(.chatDate, .chatStats, .chatName span) {
-    color: var(--sk-sub);
-    opacity: 1;
-}
-
-html.mst-sky.mst-lobby .recentChatList .chatMessageContainer {
-    color: var(--sk-ink);
+.mst-sk-lbnow small {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
     font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-html.mst-sky.mst-lobby .recentChatList .chatActions button {
-    min-width: 32px;
-    min-height: 32px;
-    border: 0;
-    background: none;
-    box-shadow: none;
+.mst-sk-lbnow em {
+    font-size: 16px;
+}
+
+.mst-sk-lbtools {
+    display: flex;
+    flex: none;
+}
+
+/* 36px apart like the picture, 44px high for the finger */
+.mst-sk-lb .mst-sk-lbtools button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 44px;
+}
+
+.mst-sk-lbtools [aria-pressed="true"] path {
+    fill: currentColor;
+}
+
+.mst-sk-lbnow .mst-sk-lbtools {
+    margin: -6px -9px 0 0;
+}
+
+.mst-sk-lbdoors {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+    padding: 0 2px;
+}
+
+.mst-sk-lb .mst-sk-lbdoors > button {
+    min-width: 0;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.mst-sk-lbdoors .mst-sk-lbface {
+    box-sizing: border-box;
+    height: 106px;
+    margin-bottom: 6px;
+    border: 3px solid color-mix(in srgb, var(--sk-print) 94%, var(--sk-printink));
+    border-radius: 100vw 100vw 3px 3px;
+}
+
+.mst-sk-lbdoors :is(button > b, button > small) {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-sk-lbdoors .mst-sk-lbmore .mst-sk-lbface {
+    place-items: center;
+    background: color-mix(in srgb, var(--sk-print) 20%, transparent);
+}
+
+.mst-sk-lbdoors .mst-sk-lbmore .mst-sk-lbface > svg {
+    grid-area: 1 / 1;
+}
+
+/* ---------- 2. name plates (also what "더 보기" opens under the window) ---------- */
+
+.mst-sk-lb[data-shape="plates"] {
+    padding: 12px 18px 0;
+}
+
+.mst-sk-lb h2 {
+    margin: 0 0 14px 4px;
+    color: inherit;
+    font: 700 17px/1.5 var(--mainFontFamily);
+}
+
+.mst-sk-lblist {
+    display: grid;
+    gap: 10px;
+}
+
+.mst-sk-lb[data-shape="window"] .mst-sk-lblist {
+    margin: 16px -4px 0;
+}
+
+.mst-sk-lbplate {
+    position: relative;
+    height: 112px;
+    border-image: var(--sk-plate) 20 fill / 20px;
+    color: var(--sk-ink);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 112px;
+}
+
+.mst-sk-lb .mst-sk-lbplate > button {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    gap: 16px;
+    padding: 11px 18px 0 16px;
+}
+
+.mst-sk-lbphoto {
+    box-sizing: border-box;
+    flex: none;
+    width: 74px;
+    height: 90px;
+    padding: 5px;
+    background: var(--sk-print);
+    box-shadow: 0 2px 6px rgba(28, 30, 42, 0.25);
+    transform: rotate(-3deg);
+}
+
+.mst-sk-lbplate:nth-child(4n + 2) .mst-sk-lbphoto {
+    transform: rotate(2deg);
+}
+
+.mst-sk-lbplate:nth-child(4n + 3) .mst-sk-lbphoto {
+    transform: rotate(-1.5deg);
+}
+
+.mst-sk-lbplate:nth-child(4n + 4) .mst-sk-lbphoto {
+    transform: rotate(2.5deg);
+}
+
+.mst-sk-lbphoto .mst-sk-lbface {
+    height: 64px;
+}
+
+.mst-sk-lbwords {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.mst-sk-lbwords > span {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+}
+
+.mst-sk-lbwords b {
+    flex: 0 1 auto;
+    min-width: 2.2em;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-sk-lbwords small {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
     color: var(--sk-sub);
-    opacity: 1;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-html.mst-sky.mst-lobby .recentChatList .chatActions button.pinChat.active {
-    color: var(--sk-dlg);
+.mst-sk-lbwords > small {
+    max-width: calc(100% - 118px);
+    margin-top: 5px;
+}
+
+.mst-sk-lbwords em {
+    margin-top: 3px;
+}
+
+.mst-sk-lbplate .mst-sk-lbtools {
+    position: absolute;
+    right: 10px;
+    bottom: 1px;
+    color: var(--sk-sub);
+}
+
+.mst-sk-lbplate .mst-sk-lbtools [aria-pressed="true"] {
+    color: var(--sk-ink);
+}
+
+.mst-sk-lb > .mst-sk-lbmore {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 36px;
+    margin: 16px auto 0;
+    border-radius: 18px;
+    background: var(--sk-bubble);
+    color: var(--sk-ink);
+}
+
+.mst-sk-lb > .mst-sk-lbmore::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+}
+
+.mst-sk-lbextra {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0 0;
+}
+
+.mst-sk-lb .mst-sk-lbextra button,
+.mst-sk-lb .mst-sk-lbnone button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background: var(--sk-paper);
+    color: var(--sk-ink);
+    font-size: 15px;
+    text-align: center;
+}
+
+/* ---------- nothing to go on with yet ---------- */
+
+.mst-sk-lbnone {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+    margin-top: 22px;
+    text-align: center;
+}
+
+.mst-sk-lbnone p {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    font-size: 16px;
+    word-break: keep-all;
+}
+
+.mst-sk-lb .mst-sk-lbnone .main {
+    border-color: transparent;
+    background: var(--sk-main);
+    color: var(--sk-nink);
 }

@@ -31,7 +31,7 @@ const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400
 const THINK = ['plate', 'orbit', 'moonlit'];
 
 // parts that dress what SillyTavern shows: file -> what it exports (each is called with ctx once)
-const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks', settings: 'startSettings' };
+const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks', settings: 'startSettings', editbar: 'startEditBar' };
 
 const picture = (name) => `url("${new URL(`./img/${name}.webp`, import.meta.url).href}")`;
 

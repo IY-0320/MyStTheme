@@ -50,17 +50,21 @@ export function startTools(ctx) {
     function albumItem() {
         const detail = { ask: true, handled: false };
         window.dispatchEvent(new CustomEvent('mst:album-open', { detail }));
-        if (!detail.handled || !ctx.st().getCurrentChatId?.()) return null;
+        if (!detail.handled) return null;
         return { key: 'mst:album', group: 'chat', label: '꿈 앨범', icon: '', run: () => window.dispatchEvent(new CustomEvent('mst:album-open', { detail: { ask: false, handled: false } })) };
     }
 
     function collect() {
         items = collectTools(ctx.st());
-        const album = albumItem();
-        if (album) {
-            const at = items.findIndex((it) => it.key === 'st:option_close_chat');
-            items.splice(at < 0 ? items.length : at, 0, album);
-        }
+        const c = ctx.st();
+        const inChat = !!c.groupId || (c.characterId !== undefined && c.characterId !== null && c.characterId !== '');
+        const album = inChat && albumItem();
+        // after the last of SillyTavern's own chat items, before what extensions added there
+        const last = items.findLastIndex((it) => it.group === 'chat' && ICONS[it.key]) + 1;
+        const add = album ? [album] : [];
+        // SillyTavern has two elements with this id and the first is hidden, so the list misses it
+        if (inChat && !items.some((it) => it.key === 'st:option_close_chat')) add.push({ key: 'st:option_close_chat', group: 'chat', label: '대화 닫기', icon: '', run: () => $('#option_close_chat').trigger('click') });
+        items.splice(last || items.length, 0, ...add);
         pics = new Map(readMenu().filter((r) => r.icon.node).map((r) => [`wand:${r.key}`, r.icon.node]));
     }
 

@@ -1,0 +1,970 @@
+/*
+ * The new sky corridor: the quick replies (quick.js). Loaded when they are first opened.
+ * The layer lies over the chat inside #sheld; .mst-sk-qin is as high as the room above the input.
+ */
+
+html.mst-sky #mst-sk-qr {
+    /* glass, the chosen pill, thin edges */
+    --q-glass: rgba(255, 255, 255, 0.44);
+    --q-edge: rgba(255, 255, 255, 0.72);
+    --q-rule: color-mix(in srgb, var(--sk-ink) 20%, transparent);
+    --q-on: color-mix(in srgb, var(--sk-ink) 90%, transparent);
+    --q-onink: var(--sk-paper);
+    --q-box: color-mix(in srgb, var(--sk-paper) 62%, transparent);
+    --q-out: color-mix(in srgb, var(--sk-ink) 48%, transparent);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 33;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(color-mix(in srgb, var(--sk-main) 20%, transparent) 0 0), var(--sk-glass) 50% 50% / 100% 100%, var(--sk-edge);
+    color: var(--sk-ink);
+    font: 400 15px/1.4 var(--mainFontFamily);
+    text-align: left;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+html.mst-sky.mst-sky-night #mst-sk-qr {
+    --q-glass: color-mix(in srgb, var(--sk-hi) 52%, transparent);
+    --q-edge: rgba(255, 255, 255, 0.2);
+    --q-rule: rgba(255, 255, 255, 0.17);
+    --q-on: color-mix(in srgb, var(--sk-print) 95%, transparent);
+    --q-onink: var(--sk-printink);
+    --q-box: color-mix(in srgb, var(--sk-lo) 62%, transparent);
+    background: linear-gradient(color-mix(in srgb, var(--sk-lo) 44%, transparent) 0 0), var(--sk-glass) 50% 50% / 100% 100%, var(--sk-edge);
+}
+
+html.mst-sky #mst-sk-qr[hidden] {
+    display: none;
+}
+
+/* the moon stands on plain paper */
+html.mst-sky #mst-sk-qr.mst-sk-q-moon {
+    background: var(--sk-paper);
+}
+
+html.mst-sky.mst-sky-night #mst-sk-qr.mst-sk-q-moon {
+    background: var(--sk-edge);
+}
+
+/* the input stays above the layer, and the water behind it makes way for the glass */
+html.mst-sky.mst-qr-open #form_sheld {
+    z-index: 35;
+}
+
+html.mst-sky.mst-qr-open #form_sheld::before {
+    display: none;
+}
+
+/* a true circle inside the 40 x 44 button */
+html.mst-sky.mst-qr-open #mst-dc-row .mst-sk-quick {
+    border-radius: 0;
+    background: radial-gradient(circle, var(--sk-main) 18px, transparent 18.7px);
+}
+
+html.mst-sky.mst-qr-open #mst-side-tab {
+    visibility: hidden;
+}
+
+#mst-sk-qr .mst-sk-qin {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#mst-sk-qr button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+#mst-sk-qr button:focus-visible,
+#mst-sk-qr .mst-sk-qinput:focus-visible {
+    outline: 2px solid var(--sk-main);
+    outline-offset: -2px;
+}
+
+#mst-sk-qr button:active {
+    opacity: 0.62;
+}
+
+#mst-sk-qr p {
+    margin: 0;
+}
+
+/* SillyTavern fades every <small> */
+#mst-sk-qr small {
+    color: inherit;
+    opacity: 1;
+}
+
+#mst-sk-qr .mst-sk-qhint {
+    flex: none;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+#mst-sk-qr .mst-sk-qfaint {
+    color: var(--sk-sub);
+    font-size: 14px;
+}
+
+/* the lists that scroll: the last line fades, and the end of the list stands clear of the fade */
+#mst-sk-qr .mst-sk-qscroll {
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+/* the names of the sets, when there are several */
+#mst-sk-qr .mst-sk-qsets {
+    display: flex;
+    flex: none;
+    gap: 22px;
+    height: 52px;
+    padding: 8px 24px 0;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    white-space: nowrap;
+}
+
+#mst-sk-qr .mst-sk-qsets button {
+    flex: none;
+    max-width: 210px;
+    min-width: 44px;
+    height: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    text-align: center;
+}
+
+#mst-sk-qr .mst-sk-qsets .on {
+    font-weight: 700;
+    box-shadow: inset 0 -5px 0 -3px currentColor;
+}
+
+/* ---------- a button in a list ---------- */
+
+#mst-sk-qr .mst-sk-qb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 15px;
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+}
+
+#mst-sk-qr .mst-sk-qb > span,
+#mst-sk-qr .mst-sk-qout > span {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#mst-sk-qr .mst-sk-qb small {
+    margin-left: 10px;
+    color: var(--sk-sub);
+    font-size: 13px;
+}
+
+#mst-sk-qr .mst-sk-qb > svg:last-child:not(:first-child) {
+    margin-left: auto;
+}
+
+#mst-sk-qr .mst-sk-qe {
+    flex: none;
+    font-size: 21px;
+    font-style: normal;
+    line-height: 1;
+}
+
+#mst-sk-qr .fa-solid {
+    flex: none;
+    font-size: 17px;
+}
+
+#mst-sk-qr .mst-sk-qstar {
+    flex: none;
+}
+
+#mst-sk-qr .mst-sk-qsub {
+    padding: 0 2px;
+    color: var(--sk-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#mst-sk-qr .mst-sk-qnote {
+    padding: 0 2px;
+    font-size: 14px;
+}
+
+#mst-sk-qr .mst-sk-qrun {
+    font-weight: 700;
+}
+
+/* a button outside folders */
+#mst-sk-qr .mst-sk-qout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 23px;
+    background: color-mix(in srgb, var(--sk-paper) 34%, transparent);
+    box-shadow: inset 0 0 0 1px var(--q-out);
+    font-size: 14px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+html.mst-sky-night #mst-sk-qr .mst-sk-qout {
+    background: none;
+}
+
+#mst-sk-qr .mst-sk-qadd {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: 46px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+#mst-sk-qr :is(.mst-sk-qadd, .mst-sk-qbig) > i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--q-glass);
+    box-shadow: inset 0 0 0 1px var(--q-edge);
+}
+
+#mst-sk-qr .mst-sk-qfoot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+}
+
+#mst-sk-qr .mst-sk-qstrip {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+}
+
+#mst-sk-qr .mst-sk-qstrip > button {
+    flex: 1;
+    padding: 0 6px;
+    letter-spacing: -0.4px;
+    word-break: keep-all;
+}
+
+#mst-sk-qr .mst-sk-qstrip.slide {
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    border-radius: 23px;
+}
+
+#mst-sk-qr .mst-sk-qstrip.slide > button {
+    flex: 0 0 auto;
+    max-width: 160px;
+    min-width: 72px;
+}
+
+#mst-sk-qr .mst-sk-qempty {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+    line-height: 1.7;
+}
+
+/* ---------- pills ---------- */
+
+#mst-sk-qr .mst-sk-qpill {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 78px;
+    margin-bottom: 12px;
+    border-radius: 39px;
+    background: var(--q-glass);
+    box-shadow: inset 0 0 0 1px var(--q-edge);
+}
+
+#mst-sk-qr .mst-sk-qpill.on {
+    margin-bottom: 20px;
+    background: var(--q-on);
+    box-shadow: none;
+    color: var(--q-onink);
+}
+
+#mst-sk-qr .mst-sk-qlines {
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    color: var(--sk-star);
+    pointer-events: none;
+}
+
+#mst-sk-qr .mst-sk-qname {
+    display: grid;
+    flex: 1;
+    grid-template: 1fr auto auto 1fr / 70px minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+    height: 100%;
+    text-align: center;
+}
+
+#mst-sk-qr .mst-sk-qname > i {
+    display: grid;
+    grid-area: 1 / 1 / 5 / 2;
+    place-items: center;
+    font-style: normal;
+}
+
+#mst-sk-qr .mst-sk-qname > i .mst-sk-qe {
+    font-size: 24px;
+}
+
+#mst-sk-qr .mst-sk-qname > i .fa-solid {
+    font-size: 21px;
+}
+
+#mst-sk-qr .mst-sk-qname b {
+    grid-area: 2 / 2;
+    overflow: hidden;
+    font: 400 22px/1.25 var(--sk-serif);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-qr .mst-sk-qname > small {
+    grid-area: 3 / 2;
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+
+#mst-sk-qr .mst-sk-qmore {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 70px;
+    height: 100%;
+    text-align: center;
+}
+
+#mst-sk-qr .mst-sk-qlist {
+    flex: 1;
+    min-height: 0;
+    padding: 70px 20px 0;
+}
+
+#mst-sk-qr .mst-sk-qlist.low {
+    padding-top: 22px;
+}
+
+#mst-sk-qr .mst-sk-qouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* the shown folder has more room around it: the outlined buttons are a step larger here */
+#mst-sk-qr .mst-sk-qouts .mst-sk-qout {
+    font-size: 15px;
+}
+
+#mst-sk-qr .mst-sk-qouts .mst-sk-qout:last-child:nth-child(odd):not(:first-child) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 5px);
+}
+
+#mst-sk-qr .mst-sk-qbig {
+    display: block;
+    margin: 20px auto 0;
+    font-size: 15px;
+    text-align: center;
+}
+
+#mst-sk-qr .mst-sk-qbig > i {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 7px;
+}
+
+/* many folders: lower pills in a list that scrolls, the foot stays */
+#mst-sk-qr .mst-sk-qlist.many {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px 8px;
+}
+
+#mst-sk-qr .mst-sk-qlist.many.low {
+    padding-top: 10px;
+}
+
+#mst-sk-qr .many .mst-sk-qscroll {
+    flex: 1;
+    padding-bottom: 18px;
+    -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent);
+    mask: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+
+#mst-sk-qr .many .mst-sk-qpill {
+    height: 66px;
+    margin-bottom: 8px;
+    border-radius: 33px;
+}
+
+#mst-sk-qr .many .mst-sk-qname b {
+    font-size: 20px;
+}
+
+#mst-sk-qr .many .mst-sk-qfoot {
+    justify-content: flex-end;
+    padding-top: 6px;
+}
+
+/* one folder, alone with its buttons */
+#mst-sk-qr .mst-sk-qone {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 70px 20px 8px;
+}
+
+#mst-sk-qr .mst-sk-qone.low {
+    padding-top: 24px;
+}
+
+#mst-sk-qr .mst-sk-qsets + .mst-sk-qone {
+    padding-top: 12px;
+}
+
+#mst-sk-qr .mst-sk-qone .mst-sk-qname {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#mst-sk-qr .mst-sk-qone .mst-sk-qname b {
+    grid-area: 2 / 1;
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+#mst-sk-qr .mst-sk-qone .mst-sk-qname small {
+    grid-area: 3 / 1;
+    line-height: 1.3;
+}
+
+#mst-sk-qr .mst-sk-qname b :is(.mst-sk-qe, .fa-solid) {
+    margin-right: 7px;
+    vertical-align: 2px;
+}
+
+#mst-sk-qr .mst-sk-qbox {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 8px 6px;
+    overflow: hidden;
+    border-radius: 34px;
+    background: var(--q-box);
+    box-shadow: inset 0 0 0 1px var(--q-edge);
+}
+
+#mst-sk-qr .low .mst-sk-qbox .mst-sk-qscroll {
+    padding-bottom: 20px;
+    -webkit-mask: linear-gradient(#000 calc(100% - 40px), transparent);
+    mask: linear-gradient(#000 calc(100% - 40px), transparent);
+}
+
+#mst-sk-qr .mst-sk-qgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    padding: 0 12px;
+}
+
+#mst-sk-qr .mst-sk-qgrid > * {
+    height: 56px;
+}
+
+#mst-sk-qr .mst-sk-qgrid > .wide {
+    grid-column: 1 / -1;
+}
+
+#mst-sk-qr .mst-sk-qgrid > .ruled {
+    border-top: 1px solid var(--q-rule);
+}
+
+#mst-sk-qr .mst-sk-qgrid > .mst-sk-qsub {
+    height: 42px;
+    padding-top: 16px;
+}
+
+#mst-sk-qr .mst-sk-qgrid > .mst-sk-qnote {
+    display: grid;
+    align-items: center;
+}
+
+/* the rule goes under a heading, not over it */
+#mst-sk-qr .mst-sk-qsub.ruled {
+    border-top-color: transparent;
+}
+
+#mst-sk-qr .mst-sk-qone > .mst-sk-qhint {
+    margin-top: 10px;
+    text-align: center;
+}
+
+#mst-sk-qr .plain .mst-sk-qfoot {
+    justify-content: space-between;
+    padding: 6px 6px 0;
+}
+
+/* ---------- the big moon ---------- */
+
+#mst-sk-qr .mst-sk-qtabs {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: 14px;
+    height: 84px;
+    padding: 30px 20px 0;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    white-space: nowrap;
+}
+
+#mst-sk-qr .mst-sk-qsets + .mst-sk-qtabs {
+    height: 60px;
+    padding-top: 4px;
+}
+
+#mst-sk-qr .mst-sk-qtabs button {
+    flex: none;
+    max-width: 180px;
+    min-width: 44px;
+    height: 50px;
+    overflow: hidden;
+    color: var(--sk-sub);
+    font: 400 20px/50px var(--sk-serif);
+    text-align: center;
+    text-overflow: ellipsis;
+}
+
+#mst-sk-qr .mst-sk-qtabs .on {
+    max-width: calc(100% - 20px);
+    color: var(--sk-ink);
+    font-size: 38px;
+    text-align: left;
+}
+
+#mst-sk-qr .mst-sk-qtabs .on.long {
+    font-size: 27px;
+}
+
+#mst-sk-qr .mst-sk-qtabs .on > svg {
+    display: inline-block;
+    margin: 0 6px 0 -4px;
+    vertical-align: -0.08em;
+}
+
+#mst-sk-qr .mst-sk-qsky {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+#mst-sk-qr .mst-sk-qorb {
+    position: absolute;
+    left: 0;
+    top: -20px;
+    width: 100%;
+    height: calc(100% + 40px);
+    overflow: hidden;
+    color: var(--sk-star);
+    pointer-events: none;
+}
+
+#mst-sk-qr .mst-sk-qorb svg {
+    position: absolute;
+    left: 0;
+    top: 20px;
+    overflow: visible;
+}
+
+/* the moon in the colour of the lines: the picture only gives the light and dark */
+#mst-sk-qr .mst-sk-qorb i {
+    position: absolute;
+    margin-top: 20px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.92;
+    -webkit-mask: var(--sk-moon) center / 100% 100%;
+    mask: var(--sk-moon) center / 100% 100%;
+    mask-mode: luminance;
+}
+
+#mst-sk-qr .mst-sk-qnames {
+    position: relative;
+    height: 100%;
+    -webkit-mask: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    mask: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+#mst-sk-qr .mst-sk-qm {
+    width: var(--room, 200px);
+    height: 44px;
+    font-size: 16px;
+}
+
+#mst-sk-qr .mst-sk-qm.mst-sk-qb > span {
+    line-height: 1.25;
+}
+
+#mst-sk-qr :is(.mst-sk-qsub, .mst-sk-qnote).mst-sk-qm {
+    padding-top: 14px;
+}
+
+#mst-sk-qr .mst-sk-qm.mst-sk-qb > svg:last-child:not(:first-child) {
+    margin-left: 0;
+}
+
+#mst-sk-qr.mst-sk-q-moon .mst-sk-qin > .mst-sk-qfoot {
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+/* ---------- two cards ---------- */
+
+#mst-sk-qr .mst-sk-qcard {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin: 18px 24px 10px;
+    border-radius: 44px;
+    background: var(--q-glass);
+    box-shadow: inset 0 0 0 1px var(--q-edge);
+}
+
+#mst-sk-qr .mst-sk-qsets + .mst-sk-qcard {
+    margin-top: 6px;
+}
+
+#mst-sk-qr .mst-sk-qup {
+    flex: none;
+    height: 180px;
+    padding-top: 16px;
+}
+
+#mst-sk-qr .mst-sk-qturn {
+    display: grid;
+    grid-template-columns: 48px 88px 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 23px;
+}
+
+#mst-sk-qr .mst-sk-qturn button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+}
+
+#mst-sk-qr .mst-sk-qmoon {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--sk-star);
+    -webkit-mask: var(--sk-moon) center / 100%;
+    mask: var(--sk-moon) center / 100%;
+    mask-mode: luminance;
+}
+
+#mst-sk-qr .mst-sk-qwho {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    height: 44px;
+    margin-top: 1px;
+    padding: 0 20px;
+}
+
+#mst-sk-qr .mst-sk-qwho button {
+    min-width: 0;
+    height: 44px;
+    padding: 0 6px;
+    overflow: hidden;
+    font-size: 16px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-qr .mst-sk-qwho b {
+    max-width: 190px;
+    padding: 0 8px;
+    overflow: hidden;
+    font: 400 30px/44px var(--sk-serif);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-qr .mst-sk-qwho b.long {
+    font-size: 22px;
+}
+
+#mst-sk-qr .mst-sk-qlow {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px 26px 12px;
+    border-radius: 40px 40px 44px 44px;
+    background: var(--sk-paper);
+    box-shadow: 0 -5px 18px rgba(28, 30, 42, 0.17);
+}
+
+html.mst-sky-night #mst-sk-qr .mst-sk-qlow {
+    background: color-mix(in srgb, var(--sk-lo) 92%, transparent);
+}
+
+#mst-sk-qr .mst-sk-qlow > .mst-sk-qhint {
+    font-size: 13.5px;
+    line-height: 28px;
+}
+
+#mst-sk-qr .mst-sk-qseam {
+    position: absolute;
+    right: 26px;
+    top: -26px;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--q-on);
+    color: var(--q-onink);
+}
+
+#mst-sk-qr .mst-sk-qlow .mst-sk-qscroll {
+    flex: 1;
+    padding-bottom: 16px;
+    -webkit-mask: linear-gradient(#000 calc(100% - 30px), transparent);
+    mask: linear-gradient(#000 calc(100% - 30px), transparent);
+}
+
+#mst-sk-qr .mst-sk-qlow .mst-sk-qscroll > * {
+    width: 100%;
+    min-height: 46px;
+    border-top: 1px solid var(--q-rule);
+}
+
+#mst-sk-qr .mst-sk-qlow :is(.mst-sk-qsub, .mst-sk-qnote) {
+    padding-top: 14px;
+}
+
+#mst-sk-qr .mst-sk-qlow .mst-sk-qfoot {
+    justify-content: flex-end;
+}
+
+/* ---------- the folder form ---------- */
+
+#mst-sk-qr .mst-sk-qform {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 20px 12px;
+}
+
+#mst-sk-qr .mst-sk-qform header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 60px;
+}
+
+#mst-sk-qr .mst-sk-qform header .mst-sk-qmore {
+    width: 48px;
+    height: 48px;
+    margin-left: -8px;
+}
+
+#mst-sk-qr .mst-sk-qform header b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: 400 26px/1.3 var(--sk-serif);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#mst-sk-qr .mst-sk-qform .mst-sk-qbox .mst-sk-qscroll {
+    padding: 10px 14px 14px;
+}
+
+#mst-sk-qr.mst-sk-q-moon .mst-sk-qform .mst-sk-qbox {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--sk-line);
+}
+
+#mst-sk-qr .mst-sk-qfield {
+    display: block;
+    margin: 0 0 14px;
+}
+
+#mst-sk-qr .mst-sk-qfield > span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#mst-sk-qr div.mst-sk-qfield {
+    margin-bottom: 0;
+}
+
+html.mst-sky #mst-sk-qr .mst-sk-qinput {
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--q-out);
+    border-radius: 16px;
+    background-color: var(--sk-paper);
+    box-shadow: none;
+    color: var(--sk-ink);
+    font: 400 16px/1.4 var(--mainFontFamily);
+    user-select: auto;
+    -webkit-user-select: auto;
+}
+
+#mst-sk-qr .mst-sk-qinput::placeholder {
+    color: var(--sk-sub);
+    opacity: 1;
+}
+
+#mst-sk-qr .mst-sk-qwhere {
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+#mst-sk-qr .mst-sk-qcheck {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    border-top: 1px solid var(--q-rule);
+}
+
+#mst-sk-qr .mst-sk-qcheck:first-child {
+    border-top: 0;
+}
+
+#mst-sk-qr .mst-sk-qcheck i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+}
+
+#mst-sk-qr .mst-sk-qcheck svg {
+    visibility: hidden;
+    stroke-width: 2.4;
+}
+
+#mst-sk-qr .mst-sk-qcheck[aria-checked="true"] i {
+    border-color: var(--sk-swon);
+    background: var(--sk-swon);
+    color: var(--sk-swdot);
+}
+
+#mst-sk-qr .mst-sk-qcheck[aria-checked="true"] svg {
+    visibility: visible;
+}
+
+#mst-sk-qr .mst-sk-qcheck span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#mst-sk-qr .mst-sk-qextra {
+    margin-top: 8px;
+    border-top: 1px solid var(--q-rule);
+}
+
+#mst-sk-qr .mst-sk-qextra button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+}
+
+#mst-sk-qr .mst-sk-qextra .bad {
+    color: var(--sk-danger);
+}
+
+#mst-sk-qr .mst-sk-qsave {
+    flex: none;
+    height: 50px;
+    margin-top: 12px;
+    border-radius: 25px;
+    background: var(--q-on);
+    color: var(--q-onink);
+    font-size: 16px;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.mst-sky #mst-sk-qr:not([hidden]) {
+        animation: mst-sk-q-in 0.16s ease-out;
+    }
+
+    @keyframes mst-sk-q-in {
+        from { opacity: 0; }
+    }
+}

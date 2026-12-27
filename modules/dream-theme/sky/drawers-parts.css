@@ -1,0 +1,119 @@
+/*
+ * The new sky corridor: what the shapes on top of SillyTavern's windows share (drawers-*.js).
+ * Loaded when the first of those windows opens.
+ */
+
+.mst-sk-face {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 100%;
+    color: var(--sk-ink);
+    text-align: left;
+}
+
+.mst-sk-face button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.mst-sk-face button:focus-visible,
+.mst-sk-face [role="slider"]:focus-visible {
+    outline: 2px solid var(--sk-main);
+    outline-offset: 2px;
+}
+
+.mst-sk-face .mst-sk-row {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+.mst-sk-face .mst-sk-row > em {
+    font-size: 15px;
+}
+
+.mst-sk-face .mst-sk-row > .mst-sk-i {
+    margin-left: -4px;
+}
+
+.mst-sk-face h6 {
+    margin: 14px 0 4px;
+    color: var(--sk-ink);
+    font: 700 15px/1.5 var(--mainFontFamily);
+}
+
+/* where SillyTavern's own page starts again under the shape */
+html.mst-sky #top-settings-holder .mst-sk-own {
+    margin: 26px 0 10px;
+    color: var(--sk-ink);
+    font: 400 24px/1.4 var(--sk-serif);
+}
+
+.mst-sk-st {
+    display: block;
+    flex: none;
+    overflow: visible;
+}
+
+.mst-sk-st.full {
+    fill: var(--dw-on);
+}
+
+.mst-sk-st.line {
+    fill: var(--dw-page);
+    stroke: var(--sk-star);
+}
+
+/* one of SillyTavern's controls the finger was sent to */
+.mst-sk-hit {
+    outline: 2px solid var(--sk-main) !important;
+    outline-offset: 5px;
+    border-radius: 6px;
+}
+
+/* words that look like a link */
+.mst-sk-link {
+    min-height: 44px;
+}
+
+.mst-sk-link > span {
+    padding-bottom: 3px;
+    border-bottom: 1px solid currentColor;
+}
+
+/* a bar of buttons that stays at the bottom of the window */
+.mst-sk-bar {
+    position: sticky;
+    bottom: -28px;
+    z-index: 20;
+    display: flex;
+    flex: none;
+    justify-content: space-around;
+    margin: 20px -20px -28px;
+    padding: 22px 14px 12px;
+    background: linear-gradient(transparent, var(--dw-foot) 24px);
+}
+
+.mst-sk-bar button {
+    display: grid;
+    flex: 1;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sk-ink);
+    font: 400 14px/1.4 var(--mainFontFamily);
+    cursor: pointer;
+}

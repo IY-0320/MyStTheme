@@ -1,1 +1,480 @@
-/* The new sky corridor: ask */
+/*
+ * The new sky corridor: questions (ask.js chooses the look and adds the classes).
+ *   .mst-sk-ask     a short question: words on a dark veil, the popup is the whole screen
+ *   .mst-sk-ticket  the same question on a ticket with torn sides
+ *   .mst-sk-pop     a popup that holds a whole window: only plain and readable
+ */
+
+html.mst-sky {
+    --sk-askink: color-mix(in srgb, var(--sk-nink) 55%, #FFFFFF);
+    --sk-askrose: #F3B7BD; /* "delete" as words on the dark veil, from the approved picture */
+    --sk-stub: #8C3F50; /* the same on the ticket's stub, under white words */
+    --sk-dusk: color-mix(in srgb, var(--sk-nlo) 61%, transparent);
+}
+
+html.mst-sky.mst-sky-night {
+    --sk-dusk: color-mix(in srgb, color-mix(in srgb, var(--sk-nlo) 45%, #000000) 78%, transparent);
+}
+
+/* ---------- both looks ---------- */
+
+html.mst-sky dialog.popup.mst-sk-ask[class] {
+    box-sizing: border-box;
+    position: fixed;
+    left: 0;
+    top: var(--ask-y, 0px);
+    right: auto;
+    bottom: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    max-width: none;
+    height: var(--ask-h, 100dvh);
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 0;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--sk-askink);
+    font-family: var(--mainFontFamily);
+    text-align: center;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask[class]::backdrop {
+    background: color-mix(in srgb, var(--sk-nlo) 96%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html.mst-sky.mst-sky-night dialog.popup.mst-sk-ask[class]::backdrop {
+    background: color-mix(in srgb, color-mix(in srgb, var(--sk-nlo) 80%, #000000) 96%, transparent);
+}
+
+/* no growing out of the middle: it only fades (SillyTavern waits for the end of this animation) */
+html.mst-sky dialog.popup.mst-sk-ask[opening] { animation-name: mst-sk-win-in; }
+html.mst-sky dialog.popup.mst-sk-ask[closing] { animation-name: mst-sk-win-out; animation-fill-mode: forwards; }
+
+@keyframes mst-sk-win-in {
+    from { opacity: 0; }
+}
+
+@keyframes mst-sk-win-out {
+    to { opacity: 0; }
+}
+
+.popup.mst-sk-ask[class] .popup-body {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(362px, 100% - 28px);
+    height: auto;
+    max-height: 100%;
+    padding: 0;
+    overflow: hidden;
+}
+
+.popup.mst-sk-ask[class] .popup-content {
+    box-sizing: border-box;
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0 24px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: center;
+    text-wrap: pretty;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.popup.mst-sk-ask .popup-content :is(p, h1, h2, h3, h4, h5, h6, ul, ol) {
+    margin: 0;
+}
+
+.popup.mst-sk-ask .popup-content :is(ul, ol) {
+    display: inline-block;
+    text-align: left;
+}
+
+.popup.mst-sk-ask .popup-content :is(var, code) {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 14px;
+    font-style: normal;
+}
+
+.popup.mst-sk-ask .popup-content :is(a, small) {
+    color: inherit;
+}
+
+.popup.mst-sk-ask .popup-content .mst-sk-q {
+    display: block;
+    color: inherit;
+    font: 400 34px/1.4 var(--sk-serif);
+    text-wrap: balance;
+}
+
+.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="1"] { font-size: 28px; }
+.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="2"] { font-size: 23px; line-height: 1.5; }
+.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="3"] { font-size: 19px; line-height: 1.55; }
+
+/* breaks SillyTavern puts between the title and the words would leave a hole beside the line */
+.popup.mst-sk-ask .popup-content .mst-sk-qline + br,
+.popup.mst-sk-ask .popup-content .mst-sk-qline + br + br {
+    display: none;
+}
+
+.popup.mst-sk-ask .popup-content.mst-sk-onlywords {
+    font-size: 17px;
+}
+
+.mst-sk-qline {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: 26px;
+    margin: 25px auto 21px;
+    fill: currentColor;
+    pointer-events: none;
+}
+
+.mst-sk-qline path[fill="none"] {
+    stroke: currentColor;
+}
+
+/* ---------- answers as words ---------- */
+
+.popup.mst-sk-ask[class] .popup-controls {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    align-self: stretch;
+    gap: 2px 0;
+    margin: 22px 0 0;
+}
+
+.popup.mst-sk-ask.mst-sk-two[class] .popup-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.popup.mst-sk-ask.mst-sk-two .popup-controls .mst-sk-no {
+    order: -1;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    max-width: none;
+    min-height: 56px;
+    margin: 0;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    box-shadow: none;
+    color: color-mix(in srgb, var(--sk-main) 32%, var(--sk-askink));
+    font: 400 23px/1.35 var(--sk-serif);
+    filter: none;
+    transform: none;
+    white-space: normal;
+    word-break: keep-all;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask:not(.mst-sk-two) .popup-controls .menu_button[class] {
+    min-height: 50px;
+    font-size: 20px;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button.mst-sk-no[class] {
+    color: var(--sk-askink);
+}
+
+html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button.mst-sk-rose[class] {
+    color: var(--sk-askrose);
+}
+
+html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button:is(:hover, :focus, :focus-visible) {
+    filter: none;
+    outline: 0;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class]:active {
+    background: color-mix(in srgb, #FFFFFF 10%, transparent);
+}
+
+/* SillyTavern puts the focus on an answer by itself: marked only where there is a keyboard to press Enter on */
+@media (hover: hover) {
+    html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class]:focus-visible {
+        background: color-mix(in srgb, #FFFFFF 10%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 45%, transparent);
+    }
+}
+
+/* ---------- a field or a box to tick in the question ---------- */
+
+.popup.mst-sk-ask .popup-inputs {
+    flex: none;
+    width: 100%;
+    margin: 16px 0 0;
+    font-size: 15px;
+}
+
+.popup.mst-sk-ask .popup-inputs label span {
+    opacity: 1;
+}
+
+.popup.mst-sk-ask .checkbox_label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.popup.mst-sk-ask .checkbox_label small {
+    font-size: 15px;
+}
+
+html.mst-sky .popup.mst-sk-ask .checkbox_label input[type="checkbox"] {
+    --SmartThemeCheckboxTickColor: var(--sk-nlo);
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 1.5px solid var(--sk-askink);
+    border-radius: 5px;
+    background-color: transparent;
+}
+
+html.mst-sky .popup.mst-sk-ask .checkbox_label input[type="checkbox"]:checked {
+    background-color: var(--sk-askink);
+}
+
+.popup.mst-sk-ask .text_label {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    margin: 0 16px 10px;
+    text-align: left;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask :is(.popup-input, .text_pole, .popup-content select)[class],
+html.mst-sky dialog.popup.mst-sk-ask .popup-content :is(textarea, select, input[type="text"], input[type="number"]) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: 50px;
+    margin: 0;
+    padding: 12px 18px;
+    border: 1px solid color-mix(in srgb, #FFFFFF 38%, transparent);
+    border-radius: 25px;
+    background-color: color-mix(in srgb, #FFFFFF 9%, var(--sk-nlo));
+    color: var(--sk-askink);
+    font: 400 17px/1.45 var(--mainFontFamily);
+    text-align: left;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask .popup-input[class] {
+    flex: none;
+    width: calc(100% - 32px);
+    max-height: 34vh;
+    margin: 18px 16px 0;
+}
+
+html.mst-sky dialog.popup.mst-sk-ask :is(.popup-input, .text_pole):focus {
+    border-color: var(--sk-askink);
+    outline: 0;
+}
+
+.popup.mst-sk-ask ::placeholder {
+    color: color-mix(in srgb, var(--sk-askink) 72%, var(--sk-nlo));
+    opacity: 1;
+}
+
+@media (max-width: 374px) {
+    .popup.mst-sk-ask .popup-content .mst-sk-q { font-size: 32px; }
+}
+
+/* little height (the keyboard is up): everything closer together */
+@media (max-height: 520px) {
+    .popup.mst-sk-ask .popup-content .mst-sk-q { font-size: 24px; }
+}
+
+.popup.mst-sk-hasfield .mst-sk-qline {
+    margin: 12px auto 8px;
+}
+
+.popup.mst-sk-hasfield[class] .popup-controls {
+    margin-top: 10px;
+}
+
+.popup.mst-sk-hasfield .popup-content .mst-sk-q[data-long="0"] {
+    font-size: 28px;
+}
+
+/* ---------- the ticket ---------- */
+
+html.mst-sky dialog.popup.mst-sk-ticket.mst-sk-ask[class]::backdrop {
+    background: var(--sk-dusk);
+}
+
+html.mst-sky .popup.mst-sk-ticket {
+    --tkh: color-mix(in srgb, var(--sk-paper) 45%, #FFFFFF);
+    --tkl: color-mix(in srgb, var(--sk-paper) 95%, #000000);
+    --tkline: color-mix(in srgb, var(--sk-sub) 78%, #FFFFFF);
+}
+
+html.mst-sky.mst-sky-night .popup.mst-sk-ticket {
+    --tkh: color-mix(in srgb, var(--sk-nhi) 62%, var(--sk-nlo));
+    --tkl: var(--sk-nlo);
+    --tkline: color-mix(in srgb, var(--sk-nink) 88%, var(--sk-nhi));
+}
+
+.popup.mst-sk-ticket[class] .popup-body {
+    justify-content: center;
+    width: var(--tk-w);
+    height: var(--tk-h);
+    max-height: none;
+    overflow: visible;
+    color: var(--sk-ink);
+    filter: drop-shadow(0 6px 16px rgba(21, 23, 34, 0.47));
+}
+
+.mst-sk-tkart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.mst-sk-tkart .a { stop-color: var(--tkh); }
+.mst-sk-tkart .b { stop-color: var(--tkl); }
+.mst-sk-tkart .stub { fill: var(--sk-main); }
+.mst-sk-takes .mst-sk-tkart .stub { fill: var(--sk-stub); }
+.mst-sk-tkart .dl { stroke: var(--tkline); }
+.mst-sk-tkart .dr { stroke: #FFFFFF; }
+.mst-sk-tkart .edge { stroke: var(--tkline); opacity: 0.7; }
+
+.popup.mst-sk-ticket[class] .popup-content {
+    position: relative;
+    width: calc(var(--tk-w) - 2 * var(--tk-s) - 16px);
+    padding: 0;
+    overflow: hidden;
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+.popup.mst-sk-ticket[class] .popup-content .mst-sk-q {
+    font-size: 27px;
+    line-height: 1.35;
+}
+
+.popup.mst-sk-ticket .mst-sk-qline {
+    width: 150px;
+    height: 22px;
+    margin: 8px auto 4px;
+    color: var(--sk-star);
+}
+
+html.mst-sky:not(.mst-sky-night) .popup.mst-sk-ticket .mst-sk-qline {
+    color: var(--sk-main);
+}
+
+.popup.mst-sk-ticket[class] .popup-controls {
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: 0;
+    pointer-events: none;
+}
+
+html.mst-sky dialog.popup.mst-sk-ticket.mst-sk-two .popup-controls .menu_button[class] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--tk-s);
+    height: var(--tk-h);
+    border-radius: 10px;
+    color: #FFFFFF;
+    font: 400 20px/1.2 var(--sk-serif);
+    letter-spacing: 4px;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+
+html.mst-sky dialog.popup.mst-sk-ticket.mst-sk-two .popup-controls .menu_button.mst-sk-no[class] {
+    left: 0;
+    right: auto;
+    color: var(--sk-ink);
+}
+
+html.mst-sky dialog.popup.mst-sk-ticket .popup-controls .menu_button.mst-sk-latin {
+    letter-spacing: 1px;
+    text-orientation: upright;
+}
+
+html.mst-sky dialog.popup.mst-sk-ticket.mst-sk-two .popup-controls .menu_button[class]:active {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* ---------- popups that hold a window ---------- */
+
+html.mst-sky dialog.popup.mst-sk-pop .popup-controls {
+    align-self: stretch;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: 6px;
+}
+
+html.mst-sky dialog.popup.mst-sk-pop .popup-controls .menu_button {
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 20px;
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background: none;
+    box-shadow: none;
+    color: var(--sk-ink);
+    font-size: 15px;
+    filter: none;
+}
+
+html.mst-sky dialog.popup.mst-sk-pop .popup-controls .menu_button.popup-button-ok {
+    border-color: transparent;
+    background: var(--sk-main);
+    color: #FFFFFF;
+}
+
+html.mst-sky dialog.popup.mst-sk-pop .popup-controls .menu_button.mst-sk-rose {
+    color: var(--sk-danger);
+}
+
+/* the very old popup some extensions still use */
+html.mst-sky #dialogue_popup {
+    border: 1px solid var(--sk-line);
+    border-radius: 24px;
+    background-color: var(--sk-paper);
+    box-shadow: 0 10px 34px rgba(28, 30, 42, 0.18);
+    color: var(--sk-ink);
+}

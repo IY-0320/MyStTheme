@@ -1,1 +1,71 @@
-/* The new sky corridor: wait */
+/* The new sky corridor: the butterfly while a reply is on its way (wait.js). */
+
+html.mst-sky #chat > .mst-sk-wait {
+    order: 9999;
+    flex: none;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 100%;
+    padding: 26px 20px 18px;
+    color: var(--sk-sub);
+    text-align: center;
+    pointer-events: none;
+}
+
+html.mst-sky.mst-sky-night #chat > .mst-sk-wait {
+    color: var(--sk-ink);
+}
+
+.mst-sk-wait svg {
+    width: min(320px, 90%);
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--sk-star);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.mst-sk-wait p {
+    display: flex;
+    justify-content: center;
+    max-width: 100%;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre;
+}
+
+/* only the name is shortened */
+.mst-sk-wait p span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.mst-sky #chat .mst-sk-dots .mes_text {
+    display: none !important;
+}
+
+/* little room (the keyboard is up): only the words */
+html.mst-sky[data-mst-kb]:not([data-mst-kb="0"]) .mst-sk-wait svg {
+    display: none;
+}
+
+@media (max-height: 560px) {
+    .mst-sk-wait svg {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mst-sk-wait svg path {
+        stroke-dasharray: 100 100;
+        animation: mst-sk-draw 1.5s ease-in-out both;
+    }
+
+    @keyframes mst-sk-draw {
+        from { stroke-dashoffset: 100; }
+    }
+}
