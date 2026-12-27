@@ -1,7 +1,7 @@
 // MST settings: a strip in SillyTavern's Extensions drawer that opens MST's own window (user 2026-12-19:
 // "too many features": tabs 편의 / 최적화 / 테마 / 도구, and a search over every module).
 
-import { CATEGORIES, MODULES } from '../core/registry.js';
+import { CATEGORIES, MODULES, getModuleMeta } from '../core/registry.js';
 import { getSettings, getModuleRecord, saveSettings, setModuleOption, exportSettings, importSettings } from '../core/settings.js';
 import { DEVICE_KINDS, DEVICE_LABELS } from '../core/device.js';
 import { syncModules, getModuleState, onModuleState, notifyOptionChange, shouldRun } from '../core/loader.js';
@@ -101,10 +101,24 @@ function optionHtml(meta, opt, value) {
     }
 }
 
+/** An option that belongs to another option's value (registry `when`) is hidden while that value is not picked. */
+const optionShown = (opt, options) => !opt.when || options[opt.when.key] === opt.when.value;
+const optionWrap = (opt, options, html) => (opt.when ? `<div data-opt-when="${esc(opt.key)}" ${optionShown(opt, options) ? '' : 'hidden'}>${html}</div>` : html);
+
+/** After a change: show and hide the options that depend on it. */
+function syncWhen(root, id) {
+    const meta = getModuleMeta(id);
+    const { options } = getModuleRecord(id);
+    const body = root.querySelector(`[data-body-for="${id}"]`);
+    for (const opt of meta?.options ?? []) {
+        if (opt.when) body?.querySelector(`[data-opt-when="${opt.key}"]`)?.toggleAttribute('hidden', !optionShown(opt, options));
+    }
+}
+
 function moduleHtml(meta) {
     const record = getModuleRecord(meta.id);
     const devices = DEVICE_KINDS.map((k) => `<button type="button" class="mst-chip" data-module="${esc(meta.id)}" data-device="${k}" aria-pressed="${record.devices[k]}">${DEVICE_LABELS[k]}</button>`).join('');
-    const options = (meta.options ?? []).map((opt) => optionHtml(meta, opt, record.options[opt.key])).join('');
+    const options = (meta.options ?? []).map((opt) => optionWrap(opt, record.options, optionHtml(meta, opt, record.options[opt.key]))).join('');
     const words = [meta.name, meta.desc, ...(meta.options ?? []).flatMap((o) => [o.label, ...(o.choices ?? []).map((c) => c.label)])].join(' ').toLowerCase();
     return `
         <div class="mst-module" data-module-row="${esc(meta.id)}" data-search="${esc(words)}">
@@ -449,6 +463,7 @@ export async function mountPanel(env) {
             const stored = setModuleOption(el.dataset.module, el.dataset.key, value);
             if (el.dataset.type === 'number' && String(stored) !== el.value) el.value = String(stored);
             notifyOptionChange(el.dataset.module, el.dataset.key);
+            syncWhen(root, el.dataset.module);
         }
     });
 

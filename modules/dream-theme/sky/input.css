@@ -1,0 +1,244 @@
+/*
+ * The new sky corridor: the input at the bottom, the water behind it, the keyboard and the tap-to-hide.
+ * Imported by style.css.
+ */
+
+html.mst-sky #form_sheld {
+    position: relative;
+    z-index: 30;
+    padding: 0 14px 14px;
+    overflow: visible;
+}
+
+/* the water: a still picture behind the input, fading up over the last lines of the chat */
+html.mst-sky #form_sheld::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(100% + 58px);
+    background: var(--sk-sea) 50% 0 / cover;
+    -webkit-mask: linear-gradient(transparent, #000 62px);
+    mask: linear-gradient(transparent, #000 62px);
+    pointer-events: none;
+}
+
+html.mst-sky #send_form {
+    min-height: 104px;
+    padding: 8px 9px 8px 10px;
+    border: 1px solid var(--sk-line);
+    border-radius: 24px;
+    background-color: var(--sk-bar);
+    box-shadow: none;
+}
+
+/* Two rows: the words on top, the icons below. ST Tailor's own layout (data-stt-input-layout) wins. */
+html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+}
+
+html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) > #send_textarea {
+    order: -1;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+}
+
+html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) > #leftSendForm {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+html.mst-sky.mst-dream-in1 #send_form {
+    min-height: 60px;
+    border-radius: 30px;
+}
+
+html.mst-sky #send_textarea {
+    padding: 6px 8px;
+    border: 0;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+html.mst-sky #send_textarea::placeholder {
+    color: var(--sk-sub) !important;
+    opacity: 1;
+}
+
+/* moved: ≡ is in the toolbox, continue and impersonate are icons / tools */
+html.mst-sky :is(#options_button, #mes_continue, #mes_impersonate),
+html.mst-sky.mst-dream-nosend #rightSendForm > #send_but {
+    display: none !important;
+}
+
+/* our own icons: chat.js' row (again, continue) plus the quick replies, moved inside the input */
+html.mst-sky #mst-dc-row {
+    display: contents;
+}
+
+html.mst-sky #mst-dc-row .mst-dc-dial {
+    display: none;
+}
+
+html.mst-sky #mst-dc-row .mst-dc-round {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+html.mst-sky #mst-dc-row .mst-dc-round:active {
+    background: var(--sk-soft);
+}
+
+html.mst-sky.mst-qr-open #mst-dc-row .mst-sk-quick {
+    border-radius: 50%;
+    background: var(--sk-main);
+    color: #FFFFFF;
+}
+
+html.mst-sky #rightSendForm {
+    align-items: center;
+    gap: 9px;
+}
+
+html.mst-sky #mst-sk-menu {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+html.mst-sky #rightSendForm > #send_but,
+html.mst-sky #send_form .mes_stop {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--sk-main);
+    color: #FFFFFF;
+    font-size: 16px;
+    opacity: 1;
+}
+
+/* SillyTavern's and other extensions' icons: plain ink, no boxes */
+html.mst-sky :is(#leftSendForm, #rightSendForm) > :not(#send_but, .mes_stop, #mst-sk-menu, #mst-dc-row) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--sk-ink);
+    opacity: 1;
+    filter: none;
+    text-shadow: none;
+}
+
+/* ---------- steady height and the keyboard (kb.js) ---------- */
+
+/* set by kb.js on #form_sheld and #chat only; not inherited, so a change restyles just those two */
+@property --mst-kb {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+html.mst-sky.mst-dream-kb :is(body, #bg1, #bg_custom) {
+    height: var(--mst-app-h) !important;
+}
+
+html.mst-sky.mst-dream-kb:not(.mst-dream-notop) #sheld {
+    height: calc(var(--mst-app-h) - 36px) !important;
+    max-height: calc(var(--mst-app-h) - 36px) !important;
+}
+
+html.mst-sky.mst-dream-kb:not(.mst-dream-notop) .drawer-content {
+    max-height: calc(var(--mst-app-h) - 45px) !important;
+}
+
+html.mst-sky.mst-dream-kb .scrollableInner {
+    max-height: calc(var(--mst-app-h) - 90px) !important;
+}
+
+html.mst-sky.mst-dream-kb #form_sheld {
+    transform: translateY(calc(-1 * var(--mst-kb, 0px)));
+}
+
+html.mst-sky.mst-dream-kb #chat {
+    margin-bottom: var(--mst-kb, 0px);
+}
+
+/* ---------- a tap on the chat hides the input (tuck.js) ---------- */
+
+#mst-tuck-handle {
+    display: none;
+}
+
+/* SillyTavern caps the chat at the screen minus the input: lift the cap while the input is away */
+html.mst-sky.mst-tuck #chat {
+    max-height: none !important;
+}
+
+/* the input that was pushed down still counts in this frame's scroll size */
+html.mst-sky.mst-tuck #sheld {
+    overflow: hidden !important;
+}
+
+html.mst-sky.mst-tuck #form_sheld {
+    margin-bottom: calc(-1 * var(--mst-tuck-h, 0px));
+    animation: mst-sk-tuck-down 0.22s ease-out;
+}
+
+html.mst-sky.mst-untuck #form_sheld {
+    animation: mst-sk-tuck-up 0.22s ease-out;
+}
+
+@keyframes mst-sk-tuck-down {
+    from { transform: translateY(calc(-1 * var(--mst-tuck-h, 0px))); }
+    to { transform: none; }
+}
+
+@keyframes mst-sk-tuck-up {
+    from { transform: translateY(var(--mst-tuck-h, 0px)); }
+    to { transform: none; }
+}
+
+html.mst-sky.mst-tuck #mst-tuck-handle {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -16px;
+    height: 44px;
+    z-index: 32;
+    cursor: pointer;
+}
+
+html.mst-sky.mst-tuck #mst-tuck-handle::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    width: 64px;
+    height: 4px;
+    margin-left: -32px;
+    border-radius: 2px;
+    background: var(--sk-star);
+}

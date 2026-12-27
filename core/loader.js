@@ -61,12 +61,21 @@ export function shouldRun(id, seen = new Set()) {
     return (meta.requires ?? []).every((req) => shouldRun(req, seen));
 }
 
+/**
+ * Folder with the module's index.js and style.css. A module with several designs (registry `variant`)
+ * keeps each in its own subfolder, so only the chosen one is fetched.
+ */
+function folderOf(meta) {
+    const sub = meta.variant?.(getModuleRecord(meta.id).options) || '';
+    return `modules/${meta.id}/${sub ? `${sub}/` : ''}`;
+}
+
 function loadCss(meta) {
     if (!meta.css) return Promise.resolve(null);
     return new Promise((resolve, reject) => {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = new URL(`modules/${meta.id}/style.css`, env.baseUrl).href;
+        link.href = new URL(`${folderOf(meta)}style.css`, env.baseUrl).href;
         link.dataset.mstModule = meta.id;
         link.onload = () => resolve(link);
         link.onerror = () => {
@@ -82,11 +91,12 @@ function loadCss(meta) {
 // The modules still switch on one by one in their usual order.
 const fetched = new Map();
 function fetchModule(meta) {
-    let p = fetched.get(meta.id);
+    const file = `${folderOf(meta)}index.js`;
+    let p = fetched.get(file);
     if (!p) {
-        p = import(new URL(`modules/${meta.id}/index.js`, env.baseUrl).href);
-        p.catch(() => fetched.delete(meta.id)); // start() reports the error; a later try fetches again
-        fetched.set(meta.id, p);
+        p = import(new URL(file, env.baseUrl).href);
+        p.catch(() => fetched.delete(file)); // start() reports the error; a later try fetches again
+        fetched.set(file, p);
     }
     return p;
 }
@@ -195,7 +205,9 @@ export function restartModule(id) {
 export function notifyOptionChange(id, key) {
     const state = states.get(id);
     if (state?.status !== 'on') return;
-    if (typeof state.mod?.onOptionChange === 'function') {
+    if (getModuleMeta(id)?.variantKey === key) {
+        restartModule(id); // another design: other files
+    } else if (typeof state.mod?.onOptionChange === 'function') {
         try {
             state.mod.onOptionChange(state.ctx, key);
         } catch (error) {

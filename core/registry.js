@@ -6,6 +6,9 @@
 //   name, desc  shown in the settings panel (Korean)
 //   category    key of CATEGORIES
 //   css         true: modules/<id>/style.css is loaded with the module
+//   variant     (options) => subfolder ('' for the module folder itself). For a module with several designs:
+//               index.js and style.css come from that subfolder, so the others are never fetched.
+//   variantKey  the option that picks the design; changing it restarts the module
 //   enabled     default on/off
 //   devices     default per-device switches { pc, tablet, phone }
 //   requires    ids of modules that must also be running
@@ -15,6 +18,7 @@
 //   options     settings of the module, drawn by the panel:
 //                 { key, type: 'bool'|'number'|'select'|'checks', label, default, min, max, step, choices: [{value, label}] }
 //                 ('checks': several checkboxes; the value is the list of picked choice values)
+//                 when: { key, value }  only shown while that option has that value (the saved value stays either way)
 //
 // Module file contract (modules/<id>/index.js)
 //   export async function enable(ctx)      required. Start working. Register everything through ctx.
@@ -31,6 +35,10 @@ export const CATEGORIES = [
 
 const ALL_DEVICES = Object.freeze({ pc: true, tablet: true, phone: true });
 
+// The dream theme's two designs: which options belong to which
+const SKY = Object.freeze({ key: 'design', value: 'sky' });
+const CLASSIC = Object.freeze({ key: 'design', value: 'classic' });
+
 export const MODULES = [
     {
         id: 'dream-theme',
@@ -39,19 +47,42 @@ export const MODULES = [
         replaces: ['Performance Optimizer: 🤟 모바일 터치 최적화, 🎬 모바일 렌더링 최적화 (이 테마를 켰을 때만)', 'Performance Optimizer: 📱 모바일 레이아웃 안정화 (이 테마의 "화면 높이 고정" 옵션을 켰을 때만)'],
         category: 'look',
         css: true,
+        variant: (options) => (options.design === 'sky' ? 'sky' : ''),
+        variantKey: 'design',
         enabled: false,
         devices: Object.freeze({ pc: false, tablet: false, phone: true }),
         options: [
             {
-                key: 'background', type: 'select', label: '배경', default: 'sky',
+                key: 'design', type: 'select', label: '디자인', default: 'classic',
+                choices: [{ value: 'classic', label: '지금까지 쓰던 디자인' }, { value: 'sky', label: '새 하늘복도 (만드는 중)' }],
+            },
+            {
+                key: 'skyColor', type: 'select', label: '색', default: 'dawn', when: SKY,
+                choices: [{ value: 'dawn', label: '새벽 복도' }, { value: 'film', label: '바랜 필름' }, { value: 'mist', label: '물안개' }],
+            },
+            { key: 'skyTime', type: 'select', label: '낮과 밤', default: 'day', when: SKY, choices: [{ value: 'day', label: '낮' }, { value: 'night', label: '밤' }] },
+            {
+                key: 'skyThink', type: 'select', label: '추론칸 모양', default: 'plate', when: SKY,
+                choices: [{ value: 'plate', label: '달 이름표' }, { value: 'orbit', label: '달 궤도' }, { value: 'moonlit', label: '색 입힌 달밤' }],
+            },
+            {
+                key: 'skyBreak', type: 'select', label: '장면 나누는 선 (답 안의 ***)', default: 'star', when: SKY,
+                choices: [
+                    { value: 'star', label: '작은 별' }, { value: 'dots', label: '커지는 점' }, { value: 'moon', label: '달빛' }, { value: 'wave', label: '물결과 해' },
+                    { value: 'phase', label: '달의 변화' }, { value: 'ray', label: '긴 빛' }, { value: 'knot', label: '매듭' }, { value: 'compass', label: '나침반' },
+                    { value: 'vine', label: '덩굴' }, { value: 'fall', label: '별똥별' },
+                ],
+            },
+            {
+                key: 'background', type: 'select', label: '배경', default: 'sky', when: CLASSIC,
                 choices: [{ value: 'sky', label: '하늘 복도 (그려진 배경)' }, { value: 'st', label: '실리태번 배경 그림 + 필름 효과' }],
             },
-            { key: 'scene', type: 'bool', label: '바닥·아치 문·무지개·작은 그림 그리기', default: true },
+            { key: 'scene', type: 'bool', label: '바닥·아치 문·무지개·작은 그림 그리기', default: true, when: CLASSIC },
             {
-                key: 'motionMode', type: 'select', label: '꾸밈 움직임 (계속 움직이면 폰이 뜨거워져요)', default: 'gentle',
+                key: 'motionMode', type: 'select', label: '꾸밈 움직임 (계속 움직이면 폰이 뜨거워져요)', default: 'gentle', when: CLASSIC,
                 choices: [{ value: 'gentle', label: '가끔 (10~18초에 한 번 잠깐)' }, { value: 'live', label: '계속 (예전처럼)' }, { value: 'still', label: '없음' }],
             },
-            { key: 'weirdDeco', type: 'bool', label: '위어드코어 꾸미기 (유리 말풍선·구름·캠코더 시간·이상한 문구)', default: true },
+            { key: 'weirdDeco', type: 'bool', label: '위어드코어 꾸미기 (유리 말풍선·구름·캠코더 시간·이상한 문구)', default: true, when: CLASSIC },
             { key: 'swipes', type: 'bool', label: '말풍선 아래 스와이프 표시 (‹ 1/2 ›)', default: true },
             { key: 'kbStable', type: 'bool', label: '화면 높이 고정 + 키보드가 열리면 입력칸만 올리기', default: true },
             { key: 'topBar', type: 'bool', label: '위쪽 아이콘 막대 보이기 (끄면 다이얼 → 도구판에서 열어요)', default: false },

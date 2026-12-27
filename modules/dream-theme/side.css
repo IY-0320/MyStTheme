@@ -22,10 +22,10 @@ html.mst-dream #mst-side {
     flex-direction: column;
     align-items: stretch;
     padding: 8px 8px 10px;
-    background: rgba(255, 255, 255, 0.6);
-    border-right: 1px solid rgba(255, 255, 255, 0.9);
+    background: var(--sk-soft, rgba(255, 255, 255, 0.6));
+    border-right: 1px solid var(--sk-line, rgba(255, 255, 255, 0.9));
     z-index: 32;
-    color: #3A4560;
+    color: var(--sk-ink, #3A4560);
     font-family: var(--mainFontFamily);
 }
 
@@ -40,9 +40,8 @@ html.mst-dream #mst-side .mst-side-photo {
     height: clamp(150px, 38vh, 320px);
     border-radius: 52px 52px 16px 16px;
     overflow: hidden;
-    background:
-        radial-gradient(80% 60% at 30% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 70%),
-        linear-gradient(180deg, #E6EAF0, #F1EEF4);
+    background: var(--sk-soft, radial-gradient(80% 60% at 30% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 70%),
+        linear-gradient(180deg, #E6EAF0, #F1EEF4));
 }
 
 html.mst-dream #mst-side .mst-side-photo::after {
@@ -53,7 +52,7 @@ html.mst-dream #mst-side .mst-side-photo::after {
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 0 0 2px var(--sk-line, rgba(255, 255, 255, 0.9));
     pointer-events: none;
 }
 
@@ -71,7 +70,7 @@ html.mst-dream #mst-side .mst-side-name {
     text-align: center;
     font-size: 15px;
     line-height: 1.15;
-    color: #7C8399;
+    color: var(--sk-sub, #7C8399);
     word-break: keep-all;
     overflow-wrap: anywhere;
     display: -webkit-box;
@@ -92,8 +91,8 @@ html.mst-dream #mst-side .mst-side-change {
     height: 30px;
     border: 0;
     border-radius: 15px;
-    background: #F7F1FA;
-    color: #5B6681;
+    background: var(--sk-soft, #F7F1FA);
+    color: var(--sk-sub, #5B6681);
     font-size: 12px;
 }
 
@@ -112,9 +111,9 @@ html.mst-dream #mst-side .mst-side-short>button {
     height: 58px;
     border: 0;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.75);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95);
-    color: #3A4560;
+    background: var(--sk-soft, rgba(255, 255, 255, 0.75));
+    box-shadow: inset 0 0 0 1px var(--sk-line, rgba(255, 255, 255, 0.95));
+    color: var(--sk-ink, #3A4560);
     font-size: 12px;
     display: flex;
     flex-direction: column;
@@ -124,17 +123,16 @@ html.mst-dream #mst-side .mst-side-short>button {
 }
 
 html.mst-dream #mst-side .mst-side-short>button:active {
-    background:
-        radial-gradient(80% 100% at 20% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 65%),
+    background: var(--sk-soft, radial-gradient(80% 100% at 20% 20%, rgba(244, 232, 238, 0.9), rgba(244, 232, 238, 0) 65%),
         radial-gradient(80% 100% at 85% 80%, rgba(230, 236, 242, 0.9), rgba(230, 236, 242, 0) 65%),
-        linear-gradient(160deg, #F4F0EE, #EEEBF0);
+        linear-gradient(160deg, #F4F0EE, #EEEBF0));
 }
 
 html.mst-dream #mst-side .mst-side-short svg {
     width: 22px;
     height: 22px;
     fill: none;
-    stroke: #3A4560;
+    stroke: var(--sk-ink, #3A4560);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -157,10 +155,10 @@ html.mst-dream #mst-side .mst-side-short>button>span {
 html.mst-dream #mst-side .mst-side-short>.mst-side-more {
     height: 30px;
     border-radius: 15px;
-    border: 1px dashed #C9BEDD;
+    border: 1px dashed var(--sk-line, #C9BEDD);
     background: transparent;
     box-shadow: none;
-    color: #5B6681;
+    color: var(--sk-sub, #5B6681);
 }
 
 /* ‹ handle hanging off the right edge */
@@ -173,8 +171,8 @@ html.mst-dream #mst-side .mst-side-close {
     padding: 0;
     border: 0;
     border-radius: 0 14px 14px 0;
-    background: rgba(255, 255, 255, 0.85);
-    color: #5B6681;
+    background: var(--sk-paper, rgba(255, 255, 255, 0.85));
+    color: var(--sk-sub, #5B6681);
     font-size: 14px;
     box-shadow: 2px 0 8px rgba(58, 69, 96, 0.08);
 }
@@ -200,14 +198,14 @@ html.mst-dream.mst-side-closed #mst-side-tab {
     padding: 0;
     border: 0;
     border-radius: 0 18px 18px 0;
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--sk-paper, rgba(255, 255, 255, 0.88));
     box-shadow: 2px 0 10px rgba(58, 69, 96, 0.1);
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
     z-index: 32;
-    color: #5B6681;
+    color: var(--sk-sub, #5B6681);
     font-size: 14px;
     cursor: pointer;
 }
@@ -231,8 +229,8 @@ html.mst-dream #mst-side-tab .mst-side-face {
     width: 22px;
     height: 22px;
     border-radius: 11px;
-    background: #E6EAF0 center / cover no-repeat;
-    box-shadow: inset 0 0 0 1px #FFFFFF;
+    background: var(--sk-soft, #E6EAF0) center / cover no-repeat;
+    box-shadow: inset 0 0 0 1px var(--sk-line, #FFFFFF);
 }
 
 /* SillyTavern's quick reply bar: the quick reply panel (qr.js) takes its place */
@@ -261,10 +259,10 @@ html.mst-dream #qr--bar {
     overscroll-behavior: contain;
     padding: 14px;
     border-radius: 24px;
-    background: rgba(250, 249, 252, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: var(--sk-paper, rgba(250, 249, 252, 0.98));
+    border: 1px solid var(--sk-line, rgba(255, 255, 255, 0.9));
     box-shadow: 0 10px 40px rgba(58, 69, 96, 0.18);
-    color: #3A4560;
+    color: var(--sk-ink, #3A4560);
     font-family: var(--mainFontFamily);
     font-size: 14px;
 }
@@ -283,7 +281,7 @@ html.mst-dream #qr--bar {
     border: 0;
     border-radius: 16px;
     background: transparent;
-    color: #5B6681;
+    color: var(--sk-sub, #5B6681);
     font-size: 15px;
     cursor: pointer;
 }
@@ -291,7 +289,7 @@ html.mst-dream #qr--bar {
 #mst-side-pick .mst-side-pick-sub {
     margin: 10px 0 6px;
     font-size: 12px;
-    color: #7C8399;
+    color: var(--sk-sub, #7C8399);
 }
 
 #mst-side-pick .mst-side-grid {
@@ -306,7 +304,7 @@ html.mst-dream #qr--bar {
     border: 2px solid transparent;
     border-radius: 12px;
     overflow: hidden;
-    background: #E6EAF0;
+    background: var(--sk-soft, #E6EAF0);
     cursor: pointer;
     -webkit-touch-callout: none;
     -webkit-user-select: none;
@@ -314,7 +312,7 @@ html.mst-dream #qr--bar {
 }
 
 #mst-side-pick .mst-side-cell.on {
-    border-color: #8C78AE;
+    border-color: var(--sk-main, #8C78AE);
 }
 
 #mst-side-pick .mst-side-cell img,
@@ -330,7 +328,7 @@ html.mst-dream #qr--bar {
     grid-column: 1 / -1;
     padding: 10px 4px;
     font-size: 12px;
-    color: #7C8399;
+    color: var(--sk-sub, #7C8399);
     line-height: 1.5;
 }
 
@@ -341,13 +339,13 @@ html.mst-dream #qr--bar {
     margin-top: 14px;
     font-size: 12px;
     line-height: 1.5;
-    color: #5B6681;
+    color: var(--sk-sub, #5B6681);
 }
 
 #mst-side-pick .mst-side-tag {
     font-family: monospace;
     font-size: 11px;
-    color: #8C78AE;
+    color: var(--sk-sub, #8C78AE);
     white-space: nowrap;
 }
 
@@ -362,8 +360,8 @@ html.mst-dream #qr--bar {
     margin: -26px auto 6px;
     padding: 3px 8px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, .85);
-    color: #6B5A8A;
+    background: var(--sk-paper, rgba(255, 255, 255, .85));
+    color: var(--sk-sub, #6B5A8A);
     font-size: 11px;
     line-height: 1.3;
     white-space: nowrap;
@@ -377,18 +375,18 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
 #mst-side-pick .mst-side-nai button {
     padding: 7px 12px;
     border-radius: 14px;
-    border: 1px solid #D9CCEB;
-    background: #fff;
-    color: #5B4A7A;
+    border: 1px solid var(--sk-line, #D9CCEB);
+    background: var(--sk-paper, #fff);
+    color: var(--sk-sub, #5B4A7A);
     font-size: 13px;
 }
-#mst-side-pick .mst-side-draw { background: linear-gradient(135deg, #CDB8F0, #A9C6F2) !important; color: #fff !important; border: 0 !important; }
+#mst-side-pick .mst-side-draw { background: var(--sk-main, linear-gradient(135deg, #CDB8F0, #A9C6F2)) !important; color: #fff !important; border: 0 !important; }
 #mst-side-pick .mst-side-note { font-size: 11px; opacity: .7; margin: 2px 0 8px; }
 
 /* ---------- 꺼내기 window ---------- */
 #mst-side-pick.mst-side-shorts .mst-side-pick-head { justify-content: flex-start; }
 #mst-side-pick.mst-side-shorts .mst-side-pick-head b { flex: 1; font-weight: normal; font-size: 16px; }
-#mst-side-pick .mst-side-count { font-size: 13px; color: #7C8399; }
+#mst-side-pick .mst-side-count { font-size: 13px; color: var(--sk-sub, #7C8399); }
 #mst-side-pick .mst-side-preview {
     display: flex;
     gap: 8px;
@@ -396,20 +394,20 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     margin: 4px 0 6px;
     min-height: 76px;
     border-radius: 18px;
-    background: #F2EEF7;
+    background: var(--sk-soft, #F2EEF7);
 }
 #mst-side-pick .mst-side-preview>span {
     width: 56px;
     height: 56px;
     border-radius: 14px;
-    background: #fff;
+    background: var(--sk-paper, #fff);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     font-size: 10px;
-    color: #3A4560;
+    color: var(--sk-ink, #3A4560);
     overflow: hidden;
 }
 #mst-side-pick .mst-side-preview small { max-width: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -417,7 +415,7 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     width: 18px;
     height: 18px;
     fill: none;
-    stroke: #3A4560;
+    stroke: var(--sk-ink, #3A4560);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -429,15 +427,15 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     width: 100%;
     padding: 9px 2px;
     border: 0;
-    border-bottom: 1px solid #EEE9F3;
+    border-bottom: 1px solid var(--sk-line, #EEE9F3);
     background: transparent;
-    color: #3A4560;
+    color: var(--sk-ink, #3A4560);
     font: inherit;
     font-size: 15px;
     text-align: left;
     cursor: pointer;
 }
-#mst-side-pick .mst-side-sicon { width: 22px; display: flex; justify-content: center; color: #5B6681; }
+#mst-side-pick .mst-side-sicon { width: 22px; display: flex; justify-content: center; color: var(--sk-sub, #5B6681); }
 #mst-side-pick .mst-side-slabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mst-side-sw, .mst-pr-sw {
     position: relative;
@@ -445,7 +443,7 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     width: 44px;
     height: 26px;
     border-radius: 13px;
-    background: #E3DBEC;
+    background: var(--sk-track, #E3DBEC);
     transition: background .15s;
 }
 .mst-side-sw::after, .mst-pr-sw::after {
@@ -460,7 +458,7 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     box-shadow: 0 1px 3px rgba(58, 69, 96, .2);
     transition: left .15s;
 }
-.mst-side-srow.on .mst-side-sw, .mst-pr-row.on .mst-pr-sw { background: linear-gradient(160deg, #CDC3CF, #C4C3CE); }
+.mst-side-srow.on .mst-side-sw, .mst-pr-row.on .mst-pr-sw { background: var(--sk-main, linear-gradient(160deg, #CDC3CF, #C4C3CE)); }
 .mst-side-srow.on .mst-side-sw::after, .mst-pr-row.on .mst-pr-sw::after { left: 20px; }
 
 /* 위치 맞추기 */
@@ -468,10 +466,10 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     display: block;
     margin: 14px 0 4px;
     padding: 8px 14px;
-    border: 1px solid #EEE9F3;
+    border: 1px solid var(--sk-line, #EEE9F3);
     border-radius: 16px;
-    background: #FFFFFF;
-    color: #5B6681;
+    background: var(--sk-paper, #FFFFFF);
+    color: var(--sk-sub, #5B6681);
     font-size: 13px;
 }
 
@@ -483,8 +481,8 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     margin: 10px auto;
     border-radius: 52px 52px 16px 16px;
     overflow: hidden;
-    background: #E6EAF0;
-    box-shadow: inset 0 0 0 2px #FFFFFF, 0 4px 18px rgba(58, 69, 96, 0.12);
+    background: var(--sk-soft, #E6EAF0);
+    box-shadow: inset 0 0 0 2px var(--sk-line, #FFFFFF), 0 4px 18px rgba(58, 69, 96, 0.12);
     touch-action: none;
     cursor: grab;
 }
@@ -506,7 +504,7 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     gap: 10px;
     margin: 4px 0 10px;
     font-size: 13px;
-    color: #5B6681;
+    color: var(--sk-sub, #5B6681);
 }
 
 #mst-side-pick .mst-side-zoom input {
@@ -527,15 +525,15 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
 #mst-side-pick .mst-side-up {
     flex: none;
     padding: 5px 12px;
-    border: 1px solid #EEE9F3;
+    border: 1px solid var(--sk-line, #EEE9F3);
     border-radius: 14px;
-    background: #FFFFFF;
-    color: #5B6681;
+    background: var(--sk-paper, #FFFFFF);
+    color: var(--sk-sub, #5B6681);
     font-size: 12px;
 }
 #mst-side-pick .mst-side-up:disabled { opacity: .6; }
 #mst-side-pick .mst-side-cell { position: relative; }
-#mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell { border-color: #E3DDEC; }
+#mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell { border-color: var(--sk-line, #E3DDEC); }
 #mst-side-pick.mst-side-choosing .mst-side-gallery .mst-side-cell::after {
     content: '';
     position: absolute;
@@ -544,7 +542,7 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    border: 2px solid #FFFFFF;
+    border: 2px solid var(--sk-line, #FFFFFF);
     background: rgba(91, 102, 129, .35);
     box-shadow: 0 0 0 1px rgba(91, 102, 129, .3);
 }
@@ -563,7 +561,7 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     display: flex;
     gap: 8px;
     padding: 10px 0 4px;
-    background: #FAF9FC;
+    background: var(--sk-paper, #FAF9FC);
 }
 #mst-side-pick .mst-side-delbar[hidden] { display: none; }
 #mst-side-pick .mst-side-delbar button {
@@ -571,9 +569,9 @@ html.mst-side-drawing #toast-container > .toast:has(.action-loader-toast[data-sl
     padding: 9px 0;
     border-radius: 16px;
     font-size: 13px;
-    border: 1px solid #EEE9F3;
-    background: #FFFFFF;
-    color: #5B6681;
+    border: 1px solid var(--sk-line, #EEE9F3);
+    background: var(--sk-paper, #FFFFFF);
+    color: var(--sk-sub, #5B6681);
 }
 #mst-side-pick .mst-side-delbar .mst-side-delgo { background: #D9708F; border-color: #D9708F; color: #FFFFFF; }
 #mst-side-pick .mst-side-delbar .mst-side-delgo:disabled { opacity: .5; }

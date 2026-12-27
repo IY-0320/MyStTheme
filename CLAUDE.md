@@ -14,3 +14,4 @@
 - 실리태번 내부 파일은 사용자가 허용한 기능만(`core/internal.js`의 `internal()`을 거쳐서, 레지스트리에 `internal: true`). 나머지는 계속 getContext로.
 - 무엇을 고칠지 먼저 자세히 설명하고 진행해요 (사용자 요청).
 - 디자인 작업 전에는 `design/README.md`를 읽어요 (레퍼 사진·누끼·시안 목록, 사용자가 정한 디자인 규칙, 견본 기록). 새 레퍼·누끼를 받으면 그 파일에 정리해요.
+- 하늘복도 새 디자인(`modules/dream-theme/sky/`)을 이어서 만들 때는 `design/sky-redesign/PLAN.md`를 읽고, 끝낸 단계를 그 표에 표시해요.

@@ -1,0 +1,224 @@
+// Dreamcore theme, the new "sky corridor" design (phone only for now).
+//
+// Same module as the classic design (id dream-theme, so saved settings, side panel and pictures carry
+// over); the option "design" picks the folder (core/registry.js `variant`). It is being built in steps:
+// design/sky-redesign/PLAN.md says what is new, what still borrows the classic parts, and what is next.
+//
+//   - html classes: mst-dream (the theme is on; other modules look for it) and mst-sky (this design).
+//     mst-sky-night while the night colours are used, mst-think-<style> for the reasoning box.
+//   - Colours and line drawings are custom properties (--sk-*) in one <style> made here from palettes.js
+//     and draw.js, so only the chosen colour set and shapes are loaded. sky/*.css only uses the names.
+//   - Everything that DOES something is the classic code: chat.js (message menu, regenerate, continue),
+//     kb.js, tuck.js, side.js, qr.js, preset.js, drawers.js, dial.js (its toolbox only), loading.js.
+
+import { startChat } from '../chat.js';
+import { startKeyboard } from '../kb.js';
+import { startSide } from '../side.js';
+import { startDial } from '../dial.js';
+import { startTuck } from '../tuck.js';
+import { startQuick } from '../qr.js';
+import { startPreset } from '../preset.js';
+import { startDrawers } from '../drawers.js';
+import { startLoading } from '../loading.js';
+import { startMenu } from './menu.js';
+import { PALETTES } from './palettes.js';
+import { icon, mark, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
+
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap';
+const THINK = ['plate', 'orbit', 'moonlit'];
+
+const picture = (name) => `url("${new URL(`./img/${name}.webp`, import.meta.url).href}")`;
+
+/** Every --sk-* value for the chosen colours and shapes. */
+function variables(options) {
+    const set = Object.hasOwn(PALETTES, options.skyColor) ? options.skyColor : 'dawn';
+    const night = options.skyTime === 'night';
+    const p = PALETTES[set];
+    const c = night ? p.night : p.day;
+    const paper = night ? `color-mix(in srgb, ${p.night.lo} 72%, ${p.night.hi})` : p.paper;
+    const line = `${c.sub}${night ? '55' : '66'}`;
+    const starColor = night ? '#FFFFFF' : c.sub;
+    const v = {
+        lo: c.lo, hi: c.hi, ink: c.ink, dlg: c.dlg, th: c.th, quo: c.quo,
+        // small words sit on the lighter night panels too: a step closer to the ink there
+        sub: night ? `color-mix(in srgb, ${c.sub} 60%, ${c.ink})` : c.sub,
+        paper,
+        soft: night ? `color-mix(in srgb, ${p.night.hi} 80%, ${p.night.lo})` : `color-mix(in srgb, ${p.day.lo} 55%, ${p.paper})`,
+        bubble: night ? `${c.lo}E0` : `${p.paper}EE`,
+        bar: night ? `${c.lo}E6` : p.paper,
+        line, star: starColor, track: `${c.sub}66`,
+        main: p.accents[0], danger: night ? '#F6C9CC' : '#8E3B45',
+        edge: c.lo, nlo: p.night.lo, nhi: p.night.hi, nink: p.night.ink,
+        bg: picture(`${set}-${night ? 'night' : 'day'}`),
+        sea: picture(`${set}-sea${night ? '-night' : ''}`),
+        moon: picture('moon'),
+        plate: plate(night ? `${c.lo}E0` : `${p.paper}EE`, line),
+        break: sceneBreak(options.skyBreak),
+        mark: mark(c.dlg), markbad: mark(night ? '#F6C9CC' : '#8E3B45'),
+    };
+    if (options.skyThink === 'orbit') Object.assign(v, { orbit: orbitTop(starColor), orbitend: orbitEnd(starColor) });
+    if (options.skyThink === 'moonlit') Object.assign(v, { night: picture(`${set}-night`), stars: nightStars() });
+    return { v, edge: c.lo, night };
+}
+
+let paint = null; // set by enable: writes the variables again after an option change
+let chatApi = null;
+let kbPart = null;
+
+function applyOptions(ctx) {
+    const root = document.documentElement.classList;
+    const o = ctx.options;
+    root.toggle('mst-sky-night', o.skyTime === 'night');
+    for (const t of THINK) root.toggle(`mst-think-${t}`, (THINK.includes(o.skyThink) ? o.skyThink : 'plate') === t);
+    root.toggle('mst-dream-noswipe', o.swipes === false);
+    root.toggle('mst-dream-notop', !o.topBar);
+    root.toggle('mst-dream-in1', o.inputRows === 'single');
+    root.toggle('mst-dream-nosend', o.sendBtn === false);
+    root.toggle('mst-dc-gap', o.dcPlace !== 'inside');
+    // how many buttons sit beside the ⋯: the time under the person's bubble makes room for them
+    document.documentElement.style.setProperty('--sk-pins', String(Array.isArray(o.dcPins) ? o.dcPins.length : 0));
+    paint?.();
+}
+
+/** The keyboard part has its own cleanup list, so its option can switch it alone. */
+function syncKeyboard(ctx) {
+    if (ctx.options.kbStable && !kbPart) {
+        const undo = [];
+        const sub = Object.create(ctx);
+        sub.cleanup = (fn) => (undo.push(fn), fn);
+        sub.listen = (target, type, handler, options) => {
+            target.addEventListener(type, handler, options);
+            return sub.cleanup(() => target.removeEventListener(type, handler, options));
+        };
+        sub.rootClass = (name) => {
+            document.documentElement.classList.add(name);
+            return sub.cleanup(() => document.documentElement.classList.remove(name));
+        };
+        startKeyboard(sub);
+        kbPart = () => { while (undo.length) undo.pop()(); };
+    } else if (!ctx.options.kbStable && kbPart) {
+        kbPart();
+        kbPart = null;
+    }
+}
+
+/** The phone's own bars take the page's theme colour: keep ours there, give SillyTavern's back at the end. */
+function keepThemeColor(ctx) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return () => {};
+    let ours = '';
+    let theirs = meta.getAttribute('content');
+    const keep = new MutationObserver(() => {
+        const now = meta.getAttribute('content');
+        if (now === ours) return;
+        theirs = now;
+        meta.setAttribute('content', ours);
+    });
+    keep.observe(meta, { attributes: true, attributeFilter: ['content'] });
+    ctx.cleanup(() => { keep.disconnect(); meta.setAttribute('content', theirs ?? ''); });
+    return (color) => { ours = color; meta.setAttribute('content', color); };
+}
+
+/** The icons inside the input: again and continue (chat.js' own row), quick replies, and the black menu button. */
+function dressInput(ctx, onMenu, onQuick) {
+    const row = document.getElementById('mst-dc-row'); // made by chat.js, which also listens to it and removes it
+    const left = document.getElementById('leftSendForm');
+    const send = document.getElementById('send_but');
+    if (!row || !left || !send) return null;
+    left.prepend(row);
+    const quick = document.createElement('button');
+    quick.type = 'button';
+    quick.className = 'mst-dc-round mst-sk-quick';
+    quick.title = '퀵리플';
+    quick.innerHTML = icon('bolt', 21);
+    row.append(quick);
+    const menu = document.createElement('button');
+    menu.type = 'button';
+    menu.id = 'mst-sk-menu';
+    menu.title = '메뉴';
+    menu.setAttribute('aria-label', '메뉴');
+    menu.innerHTML = icon('menu', 20);
+    send.before(menu);
+    ctx.listen(quick, 'click', (e) => { e.stopPropagation(); onQuick(); });
+    ctx.listen(menu, 'click', (e) => { e.stopPropagation(); onMenu(menu); });
+    ctx.cleanup(() => { quick.remove(); menu.remove(); });
+    return menu;
+}
+
+/** html classes for SillyTavern's start screen (style.css hides its greeting and keeps the recent chats). */
+function watchLobby(ctx) {
+    const root = document.documentElement.classList;
+    const chat = document.getElementById('chat');
+    const update = () => {
+        const c = ctx.st();
+        root.toggle('mst-lobby', !c.groupId && (c.characterId === undefined || c.characterId === null || c.characterId === ''));
+        root.toggle('mst-lb-welcome', !!chat?.querySelector(':scope > .welcomePanel'));
+    };
+    update();
+    if (chat) ctx.observe(chat, update, { childList: true });
+    const ev = ctx.st().eventTypes;
+    ctx.on(ev.CHAT_CHANGED, update);
+    if (ev.APP_READY) ctx.on(ev.APP_READY, update);
+    ctx.cleanup(() => root.remove('mst-lobby', 'mst-lb-welcome'));
+}
+
+export async function enable(ctx) {
+    ctx.rootClass('mst-dream');
+    ctx.rootClass('mst-sky');
+    ctx.rootClass('mst-dream-still'); // nothing moves on its own (the status board follows this class too)
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-sky-night', ...THINK.map((t) => `mst-think-${t}`),
+        'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nosend', 'mst-dc-gap'));
+
+    const sheet = ctx.addStyle('');
+    const themeColor = keepThemeColor(ctx);
+    let last = '';
+    paint = () => {
+        const { v, edge, night } = variables(ctx.options);
+        const css = `html.mst-sky{color-scheme:${night ? 'dark' : 'light'};${Object.entries(v).map(([k, x]) => `--sk-${k}:${x}`).join(';')}}`;
+        if (css === last) return;
+        last = css;
+        sheet.textContent = css;
+        themeColor(edge);
+    };
+    ctx.cleanup(() => { paint = null; document.documentElement.style.removeProperty('--sk-pins'); });
+    applyOptions(ctx);
+
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = FONT_URL;
+    font.dataset.mstModule = 'dream-theme';
+    document.head.append(font);
+    ctx.cleanup(() => font.remove());
+    import('../fontwarm.js').then((m) => m.warmFonts(ctx, ['Gowun Dodum', 'Gowun Batang'])).catch(() => {});
+
+    chatApi = startChat(ctx);
+    ctx.cleanup(() => { chatApi = null; });
+    startTuck(ctx);
+    const side = startSide(ctx);
+    const quick = startQuick(ctx);
+    const preset = startPreset(ctx);
+    startDrawers(ctx);
+    startLoading(ctx);
+    watchLobby(ctx);
+    const dial = startDial(ctx, side);
+    const showQuick = () => { preset?.close(); quick?.toggle(); };
+    const showPreset = () => { quick?.close(); preset?.toggle(); };
+    if (side?.hooks) Object.assign(side.hooks, { menu: () => dial.openTools(), quick: showQuick, preset: showPreset });
+    const menu = startMenu(ctx, { tools: () => dial.openTools(), quick: showQuick, preset: showPreset });
+    dressInput(ctx, menu.toggle, showQuick);
+
+    syncKeyboard(ctx);
+    ctx.cleanup(() => { kbPart?.(); kbPart = null; });
+}
+
+export async function disable() {
+    // Everything registered through ctx is removed by the loader.
+}
+
+export function onOptionChange(ctx, key) {
+    if (key === 'loading') import('../../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
+    if (key === 'tapHide' && ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck', 'mst-untuck');
+    if (key === 'dcPins') chatApi?.hooks?.syncPins?.();
+    if (key === 'kbStable') syncKeyboard(ctx);
+    else applyOptions(ctx);
+}

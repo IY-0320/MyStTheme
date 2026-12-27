@@ -18,10 +18,10 @@ html.mst-dream #mst-preset:not([hidden]) {
     z-index: 36;
     padding: 14px 12px 12px;
     border-radius: 26px;
-    background: rgba(250, 249, 252, 0.97);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: var(--sk-paper, rgba(250, 249, 252, 0.97));
+    border: 1px solid var(--sk-line, rgba(255, 255, 255, 0.95));
     box-shadow: 0 10px 40px rgba(58, 69, 96, 0.14);
-    color: #3A4560;
+    color: var(--sk-ink, #3A4560);
     font-family: var(--mainFontFamily);
 }
 
@@ -56,16 +56,16 @@ html.mst-dream #mst-preset button {
     padding: 14px 16px;
     border: 1px solid transparent;
     border-radius: 18px;
-    background: #fff;
-    color: #3A4560;
+    background: var(--sk-paper, #fff);
+    color: var(--sk-ink, #3A4560);
     text-align: left;
 }
 #mst-preset .mst-pr-item b { font-size: 16px; }
-#mst-preset .mst-pr-item small { font-size: 12px; color: #5B6681; overflow-wrap: anywhere; }
-#mst-preset .mst-pr-item.on { background: rgba(238, 228, 238, 0.62); border-color: rgba(255, 255, 255, 0.85); }
+#mst-preset .mst-pr-item small { font-size: 12px; color: var(--sk-sub, #5B6681); overflow-wrap: anywhere; }
+#mst-preset .mst-pr-item.on { background: var(--sk-soft, rgba(238, 228, 238, 0.62)); border-color: rgba(255, 255, 255, 0.85); }
 #mst-preset .mst-pr-item:disabled { opacity: .6; }
 
-#mst-preset .mst-pr-sub { margin: 14px 4px 4px; font-size: 13px; color: #5B6681; }
+#mst-preset .mst-pr-sub { margin: 14px 4px 4px; font-size: 13px; color: var(--sk-sub, #5B6681); }
 #mst-preset .mst-pr-row {
     display: flex;
     align-items: center;
@@ -73,15 +73,15 @@ html.mst-dream #mst-preset button {
     width: 100%;
     padding: 10px 4px;
     border: 0;
-    border-bottom: 1px solid #EEE9F3;
+    border-bottom: 1px solid var(--sk-line, #EEE9F3);
     background: transparent;
-    color: #5B6681;
+    color: var(--sk-sub, #5B6681);
     font-size: 14px;
     text-align: left;
 }
 #mst-preset .mst-pr-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-#mst-preset .mst-pr-row.on { color: #3A4560; }
-#mst-preset .mst-pr-note { padding: 10px 4px; font-size: 13px; color: #7C8399; line-height: 1.5; }
+#mst-preset .mst-pr-row.on { color: var(--sk-ink, #3A4560); }
+#mst-preset .mst-pr-note { padding: 10px 4px; font-size: 13px; color: var(--sk-sub, #7C8399); line-height: 1.5; }
 
 #mst-preset .mst-pr-btns {
     display: grid;
@@ -92,10 +92,10 @@ html.mst-dream #mst-preset button {
 }
 #mst-preset .mst-pr-btns button {
     height: 46px;
-    border: 1px solid #ECE4F2;
+    border: 1px solid var(--sk-line, #ECE4F2);
     border-radius: 23px;
-    background: #fff;
-    color: #3A4560;
+    background: var(--sk-paper, #fff);
+    color: var(--sk-ink, #3A4560);
     font-size: 14px;
 }
 
@@ -104,20 +104,20 @@ html.mst-dream #mst-preset button {
  * toggle icon with a black drop shadow at 40%, which looked smeared. Rows become soft cards, the
  * toggle a drawn pill switch, the small icons plain lavender. */
 html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt {
-    border: 1px solid rgba(176, 164, 214, 0.7);
+    border: 1px solid var(--sk-line, rgba(176, 164, 214, 0.7));
     border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.7);
+    background-color: var(--sk-soft, rgba(255, 255, 255, 0.7));
     margin-bottom: 6px;
 }
 
 html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled {
-    border: 1px solid rgba(176, 164, 214, 0.3);
-    background-color: rgba(246, 244, 250, 0.5);
+    border: 1px solid var(--sk-line, rgba(176, 164, 214, 0.3));
+    background-color: var(--sk-soft, rgba(246, 244, 250, 0.5));
 }
 
 html.mst-dream #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name,
 html.mst-dream #completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name .prompt-manager-inspect-action {
-    color: #9C95B4;
+    color: var(--sk-sub, #9C95B4);
 }
 
 html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt .fa-solid {
@@ -126,12 +126,12 @@ html.mst-dream #completion_prompt_manager_list .completion_prompt_manager_prompt
 }
 
 html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-detach-action {
-    color: #E3A3BE;
+    color: var(--sk-danger, #E3A3BE);
 }
 
 html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-edit-action,
 html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt-manager-inspect-action.fa-solid {
-    color: #A598CC;
+    color: var(--sk-sub, #A598CC);
     opacity: 0.9;
 }
 
@@ -146,7 +146,7 @@ html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.com
     height: 20px;
     margin: 0 4px;
     border-radius: 999px;
-    border: 1px solid #D6D0E3;
+    border: 1px solid var(--sk-line, #D6D0E3);
     background-color: #ECE9F2;
     color: transparent;
     opacity: 1;
@@ -172,8 +172,8 @@ html.mst-dream #completion_prompt_manager_list .prompt-manager-toggle-action::af
 }
 
 html.mst-dream #completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt:not(.completion_prompt_manager_prompt_disabled) .prompt-manager-toggle-action {
-    border-color: #A898DA;
-    background-color: #BBA9E6;
+    border-color: var(--sk-main, #A898DA);
+    background-color: var(--sk-main, #BBA9E6);
     box-shadow: 1.5px 1px 0 rgba(235, 140, 195, 0.35), -1.5px -1px 0 rgba(95, 200, 210, 0.3);
     color: transparent;
 }

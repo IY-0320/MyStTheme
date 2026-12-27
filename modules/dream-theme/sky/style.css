@@ -1,0 +1,306 @@
+/*
+ * Dreamcore theme, the new "sky corridor" design. Loaded instead of ../style.css when the option
+ * "design" is sky. Everything sits under html.mst-dream.mst-sky.
+ *
+ * Colours are names only (--sk-*): index.js writes their values for the chosen colour set and time of day.
+ * Still borrowed from the classic design until their own step is done (design/sky-redesign/PLAN.md):
+ * the side panel, toolbox, quick replies, presets, MST windows, SillyTavern drawers and the loading screens.
+ * Those files name their colours var(--sk-…, classic colour), so they already take this design's colours.
+ */
+
+@import url('../side.css');
+@import url('../dial.css');
+@import url('../qr.css');
+@import url('../preset.css');
+@import url('../windows.css');
+@import url('../st.css');
+@import url('../loading.css');
+@import url('../icons.css');
+@import url('chat.css');
+@import url('input.css');
+@import url('lobby.css');
+
+html.mst-sky,
+html.mst-sky * {
+    scrollbar-width: none !important;
+}
+
+html.mst-sky ::-webkit-scrollbar {
+    display: none !important;
+}
+
+/* ---------- colours ---------- */
+
+/* SillyTavern writes its theme colours on <html> itself: !important wins, and they come back when this is off. */
+html.mst-dream.mst-sky {
+    --SmartThemeBodyColor: var(--sk-ink) !important;
+    --SmartThemeEmColor: var(--sk-th) !important;
+    --SmartThemeUnderlineColor: var(--sk-th) !important;
+    --SmartThemeQuoteColor: var(--sk-dlg) !important;
+    --SmartThemeBlurTintColor: var(--sk-paper) !important;
+    --SmartThemeChatTintColor: transparent !important;
+    --SmartThemeUserMesBlurTintColor: var(--sk-bubble) !important;
+    --SmartThemeBotMesBlurTintColor: transparent !important;
+    --SmartThemeShadowColor: rgba(28, 30, 42, 0.12) !important;
+    --SmartThemeBorderColor: var(--sk-line) !important;
+    --SmartThemeBlurStrength: 0px !important;
+    --shadowWidth: 0 !important;
+    --interactable-outline-color: var(--sk-main) !important;
+    --mainFontFamily: 'Gowun Dodum', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans', sans-serif !important;
+    --sk-serif: 'Gowun Batang', 'Noto Serif KR', 'Noto Serif', serif;
+
+    --mst-text-dim: var(--sk-sub);
+    --mst-surface: var(--sk-paper);
+    --mst-surface-alt: var(--sk-soft);
+    --mst-line: var(--sk-line);
+    --mst-accent: var(--sk-dlg);
+    --mst-danger: var(--sk-danger);
+    --mst-r-s: 10px;
+    --mst-r-m: 16px;
+    --mst-r-l: 22px;
+    --mst-shadow: 0 6px 22px rgba(28, 30, 42, 0.14);
+
+    /* the MST windows' own names (windows.css, st.css) */
+    --mst-w-ink: var(--sk-ink);
+    --mst-w-sub: var(--sk-sub);
+    --mst-w-dim: var(--sk-sub);
+    --mst-w-bg: var(--sk-paper);
+    --mst-w-card: var(--sk-paper);
+    --mst-w-soft: var(--sk-soft);
+    --mst-w-on: var(--sk-soft);
+    --mst-w-pick: var(--sk-soft);
+    --mst-w-line: var(--sk-line);
+    --mst-w-accent: var(--sk-dlg);
+    --mst-w-field: var(--sk-soft);
+    --mst-w-main: linear-gradient(var(--sk-main), var(--sk-main));
+    --mst-w-danger: var(--sk-danger);
+    --mst-w-shadow: 0 10px 34px rgba(28, 30, 42, 0.18);
+
+    background-color: var(--sk-edge);
+}
+
+/* by day SillyTavern's dark see-through fills must be light; at night its own values fit */
+html.mst-dream.mst-sky:not(.mst-sky-night) {
+    --black30a: rgba(255, 255, 255, 0.45) !important;
+    --black50a: rgba(255, 255, 255, 0.55) !important;
+    --black60a: rgba(255, 255, 255, 0.65) !important;
+    --black70a: rgba(255, 255, 255, 0.75) !important;
+    --black90a: var(--sk-paper) !important;
+    --grey30a: rgba(55, 58, 69, 0.08) !important;
+}
+
+html.mst-sky body {
+    background-color: var(--sk-edge) !important;
+    color: var(--sk-ink);
+}
+
+/* ---------- background: one still picture ---------- */
+
+html.mst-sky #bg1 {
+    background: var(--sk-bg) 50% 50% / cover no-repeat !important;
+    filter: none !important;
+    transition: none !important;
+}
+
+html.mst-sky #bg_custom {
+    filter: none !important;
+}
+
+/* ---------- SillyTavern's boxes ---------- */
+
+/* blur behind panels repaints on every scroll: none */
+html.mst-sky :is(#top-bar, #send_form, #chat, #left-nav-panel, #right-nav-panel, #character_popup, #dialogue_popup, #shadow_popup, #shadow_select_chat_popup),
+html.mst-sky :where(.drawer-content, .popup, .mes, .inline-drawer):not(#mst-x) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html.mst-sky .popup {
+    background-color: var(--sk-paper);
+    border: 1px solid var(--sk-line);
+    color: var(--sk-ink);
+}
+
+html.mst-sky .text_pole,
+html.mst-sky textarea,
+html.mst-sky select,
+html.mst-sky input:is([type="text"], [type="search"], [type="number"]) {
+    background-color: var(--sk-soft);
+    border-color: var(--sk-line);
+    border-radius: 10px;
+    color: var(--sk-ink);
+}
+
+html.mst-sky .menu_button {
+    background-color: var(--sk-soft);
+    border: 1px solid var(--sk-line);
+    border-radius: 12px;
+    color: var(--sk-ink);
+    box-shadow: none;
+}
+
+html.mst-sky #toast-container > .toast {
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background-color: var(--sk-paper);
+    color: var(--sk-ink);
+    box-shadow: 0 6px 20px rgba(28, 30, 42, 0.18);
+    opacity: 1;
+    word-break: keep-all;
+}
+
+/* toastr's own pictures are white: a star in our colours instead */
+html.mst-sky #toast-container > :is(.toast-info, .toast-success, .toast-warning) {
+    background-image: var(--sk-mark) !important;
+}
+
+html.mst-sky #toast-container > .toast-error {
+    border-color: var(--sk-danger);
+    background-image: var(--sk-markbad) !important;
+}
+
+html.mst-sky #toast-container :is(.toast-title, .toast-message, .toast-message a, .toast-message label, .toast-close-button) {
+    color: inherit;
+    text-shadow: none;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--sk-main) 38%, transparent);
+}
+
+/* ---------- phone feel ---------- */
+
+html.mst-sky,
+html.mst-sky body {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html.mst-sky :is(#chat, #rm_print_characters_block),
+html.mst-sky :where(.drawer-content, .popup-content, .scrollableInner):not(#mst-x) {
+    overscroll-behavior: contain;
+}
+
+html.mst-sky #send_form,
+html.mst-sky :where(.mes, .mes_block, .mes_buttons, .extraMesButtons, .mes_button, .swipe_left, .swipe_right, .drawer-icon):not(#mst-x) {
+    transition: none !important;
+}
+
+.mst-sk-i {
+    display: block;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- the toolbox: only the box of dial.js, not its half moon ---------- */
+
+html.mst-sky #mst-dial .mst-dial-shade {
+    background: var(--sk-bg) 50% 50% / cover;
+    opacity: 0.86;
+}
+
+html.mst-sky #mst-dial :is(.mst-dial-moon, .mst-dial-b, .mst-dial-write) {
+    display: none;
+}
+
+html.mst-sky #mst-dial .mst-dial-tools {
+    max-height: calc(100% - 80px);
+}
+
+/* ---------- glass pill menu (menu.js) ---------- */
+
+#mst-sk-pills:not([hidden]) {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: var(--mst-app-h, 100dvh);
+    z-index: 4000;
+    overflow: hidden;
+    color: var(--sk-ink);
+    font-family: var(--mainFontFamily);
+}
+
+#mst-sk-pills .mst-sk-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--sk-bg) 50% 50% / cover;
+    opacity: 0.9;
+}
+
+#mst-sk-pills .mst-sk-list {
+    position: absolute;
+    right: 20px;
+    width: 158px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+#mst-sk-pills button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+#mst-sk-pills .mst-sk-list button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 50px;
+    margin-top: 8px;
+    padding-left: 24px;
+    border-radius: 25px;
+    background: color-mix(in srgb, #FFFFFF 58%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 80%, transparent);
+    font-size: 16px;
+}
+
+html.mst-sky-night #mst-sk-pills .mst-sk-list button {
+    background: color-mix(in srgb, #FFFFFF 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 30%, transparent);
+}
+
+#mst-sk-pills .mst-sk-list button:active {
+    background: var(--sk-main);
+    color: #FFFFFF;
+}
+
+#mst-sk-pills .mst-sk-close,
+html.mst-sky #mst-sk-menu {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(var(--sk-nlo) 46%, #ECE9E6 47% 51%, var(--sk-nlo) 52% 60%, var(--sk-nhi));
+    color: #FFFFFF;
+}
+
+#mst-sk-pills .mst-sk-close {
+    position: absolute;
+}
+
+/* the side panel's handle is as dark as the night behind it: one step lighter */
+html.mst-sky.mst-sky-night :is(#mst-side .mst-side-close, #mst-side-tab) {
+    background: var(--sk-soft);
+}
+
+/* the words start 20px from the edge: the shut panel's tab stays inside that */
+html.mst-sky.mst-side-closed #mst-side-tab {
+    width: 17px;
+}
+
+html.mst-sky.mst-side-closed #mst-side-tab .mst-side-face {
+    width: 15px;
+    height: 24px;
+}

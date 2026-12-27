@@ -18,8 +18,11 @@ function charsOf(text, into) {
     for (const ch of text) if (ch.charCodeAt(0) > 0x7f) into.add(ch);
 }
 
-/** @param {any} ctx */
-export function warmFonts(ctx) {
+/**
+ * @param {any} ctx
+ * @param {string[]} [families] the design's own fonts
+ */
+export function warmFonts(ctx, families = THEME_FAMILIES) {
     let stopped = false;
     ctx.cleanup(() => { stopped = true; });
 
@@ -52,7 +55,7 @@ export function warmFonts(ctx) {
             await nextIdle();
         }
         const text = [...chars].join('') + 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        for (const family of THEME_FAMILIES) {
+        for (const family of families) {
             if (stopped) return;
             try { await document.fonts.load(`16px "${family}"`, text); } catch { /* skip */ }
             await nextIdle();

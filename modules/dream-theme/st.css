@@ -18,7 +18,7 @@ html.mst-dream #right-nav-panel {
     width: calc(100dvw - 16px) !important;
     min-width: 0 !important;
     max-width: calc(100dvw - 16px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid var(--sk-line, rgba(255, 255, 255, 0.95)) !important;
     border-radius: 24px !important;
     background-color: var(--mst-w-bg) !important;
     box-shadow: var(--mst-w-shadow) !important;
@@ -58,7 +58,7 @@ html.mst-dream .standoutHeader {
 html.mst-dream :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header:hover,
 html.mst-dream .standoutHeader.inline-drawer-header:hover {
     filter: none;
-    background-color: #FBF9FD;
+    background-color: var(--sk-paper, #FBF9FD);
 }
 
 html.mst-dream .standoutHeader ~ .inline-drawer-content {
@@ -89,7 +89,7 @@ html.mst-dream .drawer-content .toggle-description {
 
 html.mst-dream .drawer-content .menu_button:not(.fa-solid),
 html.mst-dream :is(#left-nav-panel, #right-nav-panel) .menu_button:not(.fa-solid) {
-    border: 1px solid #E6DEEF;
+    border: 1px solid var(--sk-line, #E6DEEF);
     border-radius: 16px;
     background-color: var(--mst-w-card);
     color: var(--mst-w-ink);
@@ -111,8 +111,8 @@ html.mst-dream :is(.drawer-content, #left-nav-panel, #right-nav-panel) input[typ
 
 html.mst-dream input[type="checkbox"] {
     --SmartThemeCheckboxTickColor: #FFFFFF;
-    background-color: #FFFFFF;
-    border: 1px solid #D3C8E3;
+    background-color: var(--sk-paper, #FFFFFF);
+    border: 1px solid var(--sk-line, #D3C8E3);
     outline: 0;
     border-radius: 6px;
     box-shadow: none;
@@ -120,8 +120,8 @@ html.mst-dream input[type="checkbox"] {
 }
 
 html.mst-dream input[type="checkbox"]:checked {
-    background-color: #A99BC8;
-    border-color: #A99BC8;
+    background-color: var(--sk-main, #A99BC8);
+    border-color: var(--sk-main, #A99BC8);
 }
 
 html.mst-dream input[type="checkbox"]:disabled {
@@ -131,7 +131,7 @@ html.mst-dream input[type="checkbox"]:disabled {
 /* ---------- sliders ---------- */
 
 html.mst-dream input[type="range"] {
-    background-color: #E3DBEC;
+    background-color: var(--sk-track, #E3DBEC);
     box-shadow: none;
     filter: none;
 }
@@ -186,7 +186,7 @@ html.mst-dream #right-nav-panel #avatar_load_preview {
 
 html.mst-dream dialog.popup {
     border-radius: 24px !important;
-    border: 1px solid #FFFFFF;
+    border: 1px solid var(--sk-line, #FFFFFF);
     background-color: var(--mst-w-bg) !important;
     box-shadow: var(--mst-w-shadow);
     color: var(--mst-w-ink);
@@ -200,7 +200,7 @@ html.mst-dream dialog.popup .popup-controls .menu_button {
     border-radius: 16px;
     padding: 8px 18px;
     border: 1px solid var(--mst-w-line);
-    background-color: #FFFFFF;
+    background-color: var(--sk-paper, #FFFFFF);
     color: var(--mst-w-sub);
     filter: none;
 }
@@ -215,7 +215,7 @@ html.mst-dream dialog.popup .popup-controls .menu_button.popup-button-ok {
 html.mst-dream dialog.popup .popup-input {
     border-radius: 12px;
     border: 1px solid var(--mst-w-line);
-    background-color: #FFFFFF;
+    background-color: var(--sk-paper, #FFFFFF);
     font-size: 16px;
 }
 
@@ -244,7 +244,7 @@ html.mst-dream .mst-dx-b {
     margin: 0;
     border: 1px solid var(--mst-w-line);
     border-radius: 17px;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--sk-paper, rgba(255, 255, 255, 0.92));
     color: var(--mst-w-sub);
     font-size: 15px;
     line-height: 1;

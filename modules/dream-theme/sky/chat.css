@@ -1,0 +1,741 @@
+/*
+ * The new sky corridor, chat screen. Imported by style.css.
+ *
+ * The character's words lie straight on the background, the person's in a small paper bubble on the right.
+ * A message is a full-width row; the bubble is its .mes_block, so nothing sticks out of the row
+ * (long-chat's content-visibility would cut it).
+ */
+
+/* ---------- messages ---------- */
+
+html.mst-sky #chat {
+    padding: 14px 0 64px;
+    border: 0;
+    background: none;
+}
+
+html.mst-sky #chat .mes {
+    align-self: stretch;
+    width: auto;
+    margin: 0;
+    padding: 4px 20px 18px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--sk-ink);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+html.mst-sky #chat .last_mes {
+    margin-bottom: 0 !important;
+}
+
+html.mst-sky #chat .mes_block {
+    padding: 0;
+    overflow: visible;
+}
+
+html.mst-sky #chat .mes_text {
+    padding: 0;
+    line-height: inherit;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+html.mst-sky #chat .mes_text p {
+    margin: 0 0 11px;
+}
+
+html.mst-sky #chat .mes_text > p:last-child {
+    margin-bottom: 0;
+}
+
+/* the first line: name, time, and the ⋯ at its right end */
+html.mst-sky #chat .ch_name {
+    min-height: 30px;
+    align-items: center;
+}
+
+/* the edit buttons go under the name when there is no room beside it */
+html.mst-sky #chat .mes.mst-dc-editing .ch_name {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+/* name, time and marks stay on one line: the time gives way first */
+html.mst-sky #chat .ch_name > .flex-container {
+    flex-wrap: nowrap;
+    min-width: 0;
+    padding-right: calc(34px + var(--sk-pins, 0) * 32px);
+}
+
+html.mst-sky #chat .mes[is_user="true"] .ch_name > .flex-container,
+html.mst-sky #chat .mes.mst-dc-editing .ch_name > .flex-container {
+    padding-right: 0;
+}
+
+html.mst-sky #chat .ch_name .name_text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* which AI wrote it: a small mark after the time */
+html.mst-sky #chat .timestamp-icon {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    margin: 0 0 0 6px;
+    color: var(--sk-sub);
+    fill: currentColor;
+}
+
+html.mst-sky #chat .ch_name .name_text {
+    color: var(--sk-ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+html.mst-sky #chat .mes .timestamp {
+    overflow: hidden;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 170px;
+    color: var(--sk-sub);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 1;
+}
+
+/* the person's own words */
+html.mst-sky #chat .mes[is_user="true"] {
+    justify-content: flex-end;
+    padding-bottom: 46px;
+}
+
+html.mst-sky #chat .mes[is_user="true"] .mes_block {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: min(300px, 86%);
+    padding: 6px 16px 9px;
+    border: 1px solid var(--sk-line);
+    border-radius: 18px 18px 4px;
+    background: var(--sk-bubble);
+}
+
+html.mst-sky #chat .mes[is_user="true"] .mes_text {
+    line-height: 1.65;
+}
+
+html.mst-sky #chat .mes[is_user="true"] .ch_name {
+    min-height: 0;
+}
+
+html.mst-sky #chat .mes[is_user="true"] .name_text {
+    color: var(--sk-sub);
+    font-size: 13px;
+}
+
+html.mst-sky #chat .mes[is_user="true"] .timestamp {
+    position: absolute;
+    right: calc(62px + var(--sk-pins, 0) * 32px);
+    bottom: 22px;
+}
+
+/* being edited: the box takes the whole width */
+html.mst-sky #chat .mes.mst-dc-editing .mes_block {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* notes from SillyTavern, and messages left out of the prompt */
+html.mst-sky #chat .mes[is_system="true"] .mes_block {
+    opacity: 0.72;
+}
+
+/* ---------- inside a message ---------- */
+
+html.mst-sky #chat .mes_text q,
+html.mst-sky #chat .mes_text q :is(em, i) {
+    color: var(--sk-dlg);
+}
+
+html.mst-sky #chat .mes_text :is(em, i) {
+    color: var(--sk-th);
+    font-style: normal;
+}
+
+html.mst-sky #chat .mes_text blockquote {
+    margin: 12px 0;
+    padding: 9px 4px;
+    border: solid var(--sk-line);
+    border-width: 1px 0;
+    border-radius: 0;
+    background: none;
+    color: var(--sk-quo);
+}
+
+html.mst-sky #chat .mes_text hr {
+    width: min(300px, 100%);
+    height: 48px;
+    margin: 14px auto;
+    border: 0;
+    background: var(--sk-star);
+    -webkit-mask: var(--sk-break) center / contain no-repeat;
+    mask: var(--sk-break) center / contain no-repeat;
+    opacity: 1;
+}
+
+html.mst-sky #chat .mes_text :is(h1, h2, h3) {
+    font-family: var(--sk-serif);
+    color: var(--sk-ink);
+}
+
+html.mst-sky #chat .mes_text pre,
+html.mst-sky #chat .mes_text :not(pre) > code {
+    border: 1px solid var(--sk-line);
+    background: var(--sk-soft);
+    color: var(--sk-ink);
+}
+
+html.mst-sky #chat .mes_text pre {
+    border-radius: 10px;
+}
+
+html.mst-sky #chat .mes_text :is(th, td) {
+    border-color: var(--sk-line);
+}
+
+/* ---------- faces: only in a group, small, by the name ---------- */
+
+html.mst-sky #chat .mesAvatarWrapper {
+    display: none;
+}
+
+html.mst-sky.mst-dream-group #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
+    display: block;
+    position: absolute;
+    left: 20px;
+    top: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+html.mst-sky.mst-dream-group #chat .mes:not([is_user="true"]) .mesAvatarWrapper > :not(.avatar) {
+    display: none;
+}
+
+html.mst-sky.mst-dream-group #chat .mes:not([is_user="true"]) .avatar,
+html.mst-sky.mst-dream-group #chat .mes:not([is_user="true"]) .avatar img {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+html.mst-sky.mst-dream-group #chat .mes:not([is_user="true"]) .ch_name {
+    padding-left: 34px;
+}
+
+/* ---------- swipes: under the last reply ---------- */
+
+html.mst-sky #chat .last_mes:not([is_user="true"]) {
+    padding-bottom: 46px;
+}
+
+html.mst-sky #chat .mes :is(.swipe_left, .swipe_right) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 36px;
+    color: var(--sk-sub);
+    font-size: 13px;
+    line-height: 36px;
+    opacity: 1;
+}
+
+html.mst-sky #chat .mes .swipe_left {
+    position: absolute;
+    left: auto;
+    right: 94px;
+    top: auto;
+    bottom: 4px;
+}
+
+html.mst-sky #chat .mes .swipeRightBlock {
+    position: absolute;
+    right: 10px;
+    bottom: 4px;
+    flex-direction: row-reverse;
+    align-items: center;
+}
+
+html.mst-sky #chat .mes .swipes-counter {
+    align-items: center;
+    width: 44px;
+    min-width: 0;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    color: var(--sk-sub);
+    font-size: 13px;
+    opacity: 1;
+}
+
+html.mst-sky.mst-dream-noswipe #chat .mes :is(.swipe_left, .swipeRightBlock) {
+    display: none !important;
+}
+
+/* ---------- ⋯ and the buttons taken out of it (chat.js) ---------- */
+
+/* SillyTavern's own icons are reached through the ⋯; chat.js shows them for a moment to see which apply */
+html.mst-sky #chat .mes .mes_buttons {
+    display: none;
+}
+
+html.mst-sky #chat .mes.mst-dc-probe :is(.mes_buttons, .extraMesButtons) {
+    display: flex !important;
+}
+
+html.mst-sky :is(.mst-dc-more, .mst-dc-pins) {
+    position: absolute;
+    top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.mst-sky .mst-dc-more {
+    right: 12px;
+}
+
+html.mst-sky .mst-dc-pins {
+    right: 48px;
+}
+
+html.mst-sky :is(.mst-dc-more, .mst-dc-pin) {
+    width: 36px;
+    height: 34px;
+    border-radius: 17px;
+    color: var(--sk-sub);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+html.mst-sky .mst-dc-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+}
+
+html.mst-sky #chat .mes[is_user="true"] :is(.mst-dc-more, .mst-dc-pins) {
+    top: auto;
+    bottom: 10px;
+}
+
+/* always shown (option "메시지 사이"), or after a tap on the message */
+html.mst-sky.mst-dc-gap #chat .mes :is(.mst-dc-more, .mst-dc-pins),
+html.mst-sky #chat .mes.mst-dc-show :is(.mst-dc-more, .mst-dc-pins) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+html.mst-sky #chat .mes.mst-dc-editing :is(.mst-dc-more, .mst-dc-pins) {
+    display: none;
+}
+
+html.mst-sky :is(.mst-dc-more, .mst-dc-pin):active {
+    background: var(--sk-soft);
+}
+
+html.mst-sky #chat .mes[is_system="true"] .mst-dc-pin[data-pin="hide"]::before {
+    content: "\f070";
+}
+
+html.mst-sky .mst-dc-danger {
+    color: var(--sk-danger);
+}
+
+/* the edit row */
+html.mst-sky #chat .mes .mes_edit_buttons {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+    max-width: 100%;
+}
+
+html.mst-sky #chat .mes .mes_edit_buttons .menu_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--sk-line);
+    border-radius: 50%;
+    background: var(--sk-paper);
+    box-shadow: none;
+    color: var(--sk-sub);
+    font-size: 13px;
+    opacity: 1;
+    filter: none;
+}
+
+html.mst-sky #chat .mes .mes_edit_buttons .mes_edit_done {
+    border-color: transparent;
+    background: var(--sk-main);
+    color: #FFFFFF;
+}
+
+html.mst-sky #chat .mes .mes_edit_buttons :is(.mes_edit_cancel, .mes_edit_delete) {
+    color: var(--sk-danger);
+}
+
+/* the menu that opens from the ⋯ */
+#mst-dc-menu {
+    position: fixed;
+    z-index: 10050;
+    min-width: 200px;
+    max-width: calc(100vw - 24px);
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 14px 12px;
+    border: 1px solid var(--sk-line);
+    background: var(--sk-paper);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(28, 30, 42, 0.24);
+    color: var(--sk-ink);
+    font-family: var(--mainFontFamily);
+    font-size: 15px;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+#mst-dc-menu .mst-dc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#mst-dc-menu .mst-dc-item:active {
+    background: var(--sk-soft);
+}
+
+#mst-dc-menu .mst-dc-item i {
+    width: 20px;
+    color: var(--sk-sub);
+    text-align: center;
+}
+
+#mst-dc-menu .mst-dc-item.mst-dc-danger,
+#mst-dc-menu .mst-dc-item.mst-dc-danger i {
+    color: var(--sk-danger);
+}
+
+#mst-dc-menu hr {
+    margin: 6px 10px;
+    border: 0;
+    border-top: 1px solid var(--sk-line);
+}
+
+/* inset: 0 would give no height (html is transformed) */
+#mst-dc-menu-shade {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10049;
+    background: rgba(28, 30, 42, 0.3);
+}
+
+/* ---------- marks in the chat ---------- */
+
+/* the oldest message still sent to the AI (.lastInContext) */
+html.mst-sky #chat .mes.lastInContext {
+    border-top: 0 !important;
+    padding-top: 26px;
+}
+
+html.mst-sky #chat .mes.lastInContext > .mes_block::before {
+    content: "여기부터 AI에게 보내요";
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 0;
+    border-bottom: 1px dashed var(--sk-line);
+    color: var(--sk-sub);
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    pointer-events: none;
+}
+
+html.mst-sky.mst-dream-group #chat .mes.lastInContext:not([is_user="true"]) .mesAvatarWrapper,
+html.mst-sky #chat .mes.lastInContext:not([is_user="true"]) > :is(.mst-dc-more, .mst-dc-pins) {
+    margin-top: 22px;
+}
+
+html.mst-sky #chat #show_more_messages {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 auto 10px;
+    padding: 0 20px;
+    border: 0;
+    outline: none;
+    background: none;
+    box-shadow: none;
+    font-size: 0;
+    filter: none;
+}
+
+html.mst-sky #chat #show_more_messages::after {
+    content: "지난 이야기 더 보기";
+    color: var(--sk-ink);
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-color: var(--sk-line);
+    text-underline-offset: 6px;
+}
+
+/* ---------- reasoning ---------- */
+
+html.mst-sky #chat .mes_reasoning_details {
+    position: relative;
+    width: 100%;
+    margin: 6px 0 16px;
+    color: var(--sk-ink);
+}
+
+html.mst-sky #chat .mes_reasoning_summary {
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 54px;
+    margin: 0;
+    padding: 0 48px 0 66px;
+    border: 0;
+    background: none;
+}
+
+html.mst-sky #chat .mes_reasoning_header_block {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html.mst-sky #chat .mes_reasoning_header {
+    flex-wrap: nowrap;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: 15px;
+}
+
+/* SillyTavern's "Thought for …" is replaced by a short label (its time stays in the tooltip) */
+html.mst-sky #chat .mes_reasoning_header_title {
+    overflow: hidden;
+    font-size: 0;
+    white-space: nowrap;
+}
+
+html.mst-sky #chat .mes_reasoning_header_title::before {
+    content: "생각한 내용";
+    font-size: 15px;
+}
+
+html.mst-sky #chat .mes_reasoning_details[data-state="thinking"] .mes_reasoning_header_title::before {
+    content: "생각하는 중";
+}
+
+html.mst-sky #chat .mes_reasoning_arrow {
+    display: none !important;
+}
+
+/* moon in front, chevron at the end */
+html.mst-sky #chat .mes_reasoning_summary::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 10px;
+    width: 34px;
+    height: 34px;
+    background: var(--sk-moon) center / contain no-repeat;
+}
+
+html.mst-sky #chat .mes_reasoning_summary::after {
+    content: "";
+    position: absolute;
+    right: 22px;
+    top: 22px;
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translate(-2px, -2px);
+}
+
+html.mst-sky #chat .mes_reasoning_details[open] .mes_reasoning_summary::after {
+    transform: rotate(225deg) translate(-3px, -3px);
+}
+
+/* nothing to open (hidden reasoning): no chevron */
+html.mst-sky #chat .mes_reasoning_details:not([data-has-content="true"]) .mes_reasoning_summary::after {
+    content: none;
+}
+
+/* never set display here: SillyTavern shows and hides these */
+html.mst-sky #chat .mes_reasoning_actions {
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
+    margin: 0;
+}
+
+html.mst-sky #chat .mes_reasoning_actions :is(.mes_button, .menu_button) {
+    width: 32px;
+    height: 36px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: 12px;
+    line-height: 36px;
+    text-align: center;
+    opacity: 0.8;
+    filter: none;
+}
+
+html.mst-sky #chat .mes_reasoning {
+    margin: 0;
+    padding: 2px 24px 18px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+html.mst-sky #chat .mes_reasoning :is(em, i, q, u) {
+    color: inherit;
+}
+
+html.mst-sky #chat .mes_reasoning p {
+    margin: 0 0 8px;
+}
+
+/* open: SillyTavern's small buttons (close all, copy, edit) go to the bottom, so the title stays whole */
+html.mst-sky #chat .mes_reasoning_details[open] .mes_reasoning_summary {
+    position: static;
+}
+
+html.mst-sky #chat .mes_reasoning_details[open] .mes_reasoning_actions {
+    position: absolute;
+    right: 16px;
+    bottom: 8px;
+}
+
+html.mst-sky #chat .mes_reasoning_details[open] .mes_reasoning {
+    padding-bottom: 46px;
+}
+
+/* 1. name plate */
+html.mst-sky.mst-think-plate #chat .mes_reasoning_details {
+    border-image: var(--sk-plate) 20 fill / 20px;
+}
+
+/* 2. the moon on its path, no box */
+html.mst-sky.mst-think-orbit #chat .mes_reasoning_details {
+    width: auto;
+    margin: 0 -20px 14px;
+}
+
+html.mst-sky.mst-think-orbit #chat .mes_reasoning_summary {
+    min-height: 64px;
+    padding: 26px 60px 0 104px;
+    background: var(--sk-orbit) 0 0 / 100% 56px no-repeat;
+}
+
+html.mst-sky.mst-think-orbit #chat .mes_reasoning_summary::before {
+    left: 52px;
+    top: 0;
+    width: 38px;
+    height: 38px;
+}
+
+html.mst-sky.mst-think-orbit #chat .mes_reasoning_summary::after {
+    right: 36px;
+    top: 38px;
+}
+
+html.mst-sky.mst-think-orbit #chat .mes_reasoning {
+    padding: 8px 26px 66px;
+    background: var(--sk-orbitend) 0 100% / 100% 34px no-repeat;
+}
+
+html.mst-sky.mst-think-orbit #chat .mes_reasoning_details[open] .mes_reasoning_actions {
+    right: 24px;
+    bottom: 28px;
+}
+
+/* 3. a strip of the night in the chosen colour */
+html.mst-sky.mst-think-moonlit #chat .mes_reasoning_details {
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--sk-night) 50% 0 / 390px 800px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sk-nink) 22%, transparent);
+    color: var(--sk-nink);
+}
+
+html.mst-sky.mst-think-moonlit #chat .mes_reasoning_summary {
+    padding: 0 100px 0 20px;
+    background: var(--sk-stars) right 92px top 0 no-repeat;
+}
+
+html.mst-sky.mst-think-moonlit #chat .mes_reasoning_details[open] .mes_reasoning_summary {
+    background: none;
+}
+
+html.mst-sky.mst-think-moonlit #chat .mes_reasoning_summary::before {
+    left: auto;
+    right: 52px;
+}
+
+html.mst-sky.mst-think-moonlit #chat .mes_reasoning {
+    padding: 4px 20px 46px;
+}
