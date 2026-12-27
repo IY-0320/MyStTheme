@@ -1,9 +1,9 @@
 /*
  * The new sky corridor: what the shapes on top of SillyTavern's windows share (drawers-*.js).
- * Loaded when the first of those windows opens.
+ * The small common rules also apply to the editor lent to the shelf.
  */
 
-.mst-sk-face {
+.mst-sk-face:where(section,div) {
     position: relative;
     display: block;
     flex: none;
@@ -12,7 +12,7 @@
     text-align: left;
 }
 
-.mst-sk-face button {
+.mst-sk-face:where(section,div) button {
     margin: 0;
     padding: 0;
     border: 0;
@@ -24,26 +24,26 @@
     cursor: pointer;
 }
 
-.mst-sk-face button:focus-visible,
-.mst-sk-face [role="slider"]:focus-visible {
+.mst-sk-face:where(section,div) button:focus-visible,
+.mst-sk-face:where(section,div) [role="slider"]:focus-visible {
     outline: 2px solid var(--sk-main);
     outline-offset: 2px;
 }
 
-.mst-sk-face .mst-sk-row {
+.mst-sk-face:where(section,div) .mst-sk-row {
     min-height: 48px;
     font-size: 16px;
 }
 
-.mst-sk-face .mst-sk-row > em {
+.mst-sk-face:where(section,div) .mst-sk-row > em {
     font-size: 15px;
 }
 
-.mst-sk-face .mst-sk-row > .mst-sk-i {
+.mst-sk-face:where(section,div) .mst-sk-row > .mst-sk-i {
     margin-left: -4px;
 }
 
-.mst-sk-face h6 {
+.mst-sk-face:where(section,div) h6 {
     margin: 14px 0 4px;
     color: var(--sk-ink);
     font: 700 15px/1.5 var(--mainFontFamily);
@@ -117,3 +117,121 @@ html.mst-sky #top-settings-holder .mst-sk-own {
     font: 400 14px/1.4 var(--mainFontFamily);
     cursor: pointer;
 }
+
+html.mst-sky .mst-sk-face .mst-sk-all {
+    display: block;
+    margin: 16px auto;
+    color: var(--sk-sub);
+    font-size: 15px;
+}
+html.mst-sky .mst-sk-face .mst-sk-link { padding: 0 6px; }
+.mst-sk-art { display: block; width: 100%; color: var(--sk-star); pointer-events: none; }
+.mst-sk-centerline { display:flex; align-items:center; justify-content:space-around; gap:6px; }
+.mst-sk-centerline button { min-height:44px; text-align:center; }
+.mst-sk-centerline svg { vertical-align:middle; margin-right:5px; }
+.mst-sk-bigword {
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    max-width:100%; overflow:hidden; overflow-wrap:anywhere;
+    font:400 32px/1.35 var(--sk-serif);
+}
+html.mst-sky section.mst-sk-face small { font-size:14px; line-height:1.5; color:var(--sk-ink); opacity:1; }
+.mst-sk-orb {
+    display:grid; place-items:center; width:min(232px,80vw); aspect-ratio:1;
+    margin:12px auto 22px; position:relative; text-align:center;
+}
+.mst-sk-orb > svg { position:absolute; inset:0; }
+.mst-sk-orb > div { width:76%; }
+.mst-sk-orb small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.mst-sk-orb .mst-sk-bigword { margin:4px auto; }
+.mst-sk-phase {
+    display:inline-block; flex:none; width:var(--size,26px); height:var(--size,26px);
+    border:1px solid currentColor; border-radius:50%; color:var(--sk-sub);
+    background:radial-gradient(ellipse at 20% 30%,transparent, currentColor 115%),var(--sk-soft);
+    position:relative; overflow:hidden; vertical-align:middle;
+}
+.mst-sk-phase::before {
+    content:""; position:absolute; inset:0; opacity:.65;
+    background:radial-gradient(ellipse at 40% 55%,currentColor 11%,transparent 38%),
+        radial-gradient(circle at 20% 25%,currentColor 10%,transparent 28%),
+        radial-gradient(circle at 70% 30%,currentColor 15%,transparent 35%),
+        radial-gradient(circle at 60% 80%,currentColor 9%,transparent 23%);
+}
+.mst-sk-phase::after {
+    content:""; position:absolute; inset:-1px; border-radius:50%;
+    background:var(--dw-page); transform:translateX(var(--phase,100%));
+}
+.mst-sk-phase.normal::after { transform:none; border-radius:0; left:50%; }
+.mst-sk-phase.vectorized { --phase:24%; }
+.mst-sk-phase.off { --phase:0%; }
+.mst-sk-door {
+    position:relative; padding:70px 22px 56px; margin:0 6px 22px; text-align:center;
+    border:1px solid var(--sk-star); border-radius:50% 50% 0 0 / 166px 166px 0 0;
+}
+.mst-sk-door::before {
+    content:""; position:absolute; inset:10px -9px -10px; border:1px solid var(--sk-star);
+    border-radius:inherit; opacity:.75; pointer-events:none;
+    clip-path:polygon(0 45%,0 0,100% 0,100% 40%,98% 40%,98% 51%,100% 51%,100% 100%,0 100%,0 58%,2% 58%,2% 45%);
+}
+.mst-sk-door small { display:block; margin:0 auto 32px; }
+.mst-sk-door .mst-sk-row { min-height:56px; }
+.mst-sk-door .mst-sk-centerline { margin-top:18px; }
+.mst-sk-door > svg { position:absolute; left:calc(50% - 24px); bottom:-17px; background:var(--dw-page); color:var(--sk-star); }
+.mst-sk-clock { position:relative; margin:-30px -20px 12px; }
+.mst-sk-clock .mst-sk-phase {
+    --size:18%; position:absolute; top:13%; left:21%; width:var(--size); height:auto; aspect-ratio:1;
+}
+.mst-sk-clock .mst-sk-phase:nth-child(3) { left:41%; top:30%; }
+.mst-sk-clock .mst-sk-phase:nth-child(4) { left:61%; }
+.mst-sk-lore .mst-sk-centerline button:first-child { flex:1; min-width:0; }
+.mst-sk-lore .mst-sk-bigword { text-align:left; font-size:28px; }
+.mst-sk-lore .mst-sk-row[data-entry] { min-height:56px; content-visibility:auto; contain-intrinsic-size:auto 56px; }
+.mst-sk-lore [data-entry] span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mst-sk-legend { display:flex; justify-content:space-around; border-bottom:1px solid var(--sk-line); }
+.mst-sk-legend small { display:grid; justify-items:center; gap:6px; padding:12px 0; }
+.mst-sk-legend i { --size:36px; }
+.mst-sk-cardframe {
+    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:min(94%,330px); aspect-ratio:300/480; margin:6px auto 18px; padding:42px 26px;
+    text-align:center; background:color-mix(in srgb,var(--sk-paper) 25%,transparent);
+}
+.mst-sk-cardframe .mst-sk-art { position:absolute; inset:0; height:100%; }
+.mst-sk-cardframe::before,.mst-sk-cardframe::after {
+    content:""; position:absolute; top:3%; height:94%; width:100%; left:104%; border:4px double var(--sk-star); opacity:.5;
+}
+.mst-sk-cardframe::before { left:auto; right:104%; }
+.mst-sk-cardframe img {
+    width:clamp(100px,33vw,146px); aspect-ratio:1; object-fit:cover; border-radius:50%;
+    padding:4px; border:1px solid var(--sk-star); outline:1px solid var(--sk-star); outline-offset:4px;
+}
+.mst-sk-cardframe .mst-sk-bigword { margin:12px 0 6px; }
+.mst-sk-tarot .mst-sk-cardframe .mst-sk-bio {
+    min-height:44px; max-width:100%; max-height:4.6em; overflow:hidden; overflow-wrap:anywhere;
+    font-size:15px; line-height:1.5; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+}
+.mst-sk-cardframe .mst-sk-centerline { width:100%; margin-top:22px; font-size:14px; }
+.mst-sk-cardframe button[aria-pressed]::before { content:"✧"; display:block; font-size:20px; }
+.mst-sk-cardframe button[aria-pressed=true]::before { content:"✦"; }
+html.mst-sky #Backgrounds.openDrawer { overflow-y:auto!important; display:block!important; }
+.mst-sk-horizon {
+    isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end;
+    height:clamp(560px,calc(var(--dw-h) - 65px),960px); text-align:center;
+}
+.mst-sk-scenery {
+    position:absolute; inset:0 -20px; width:calc(100% + 40px); height:85%; object-fit:cover; opacity:.75; z-index:-2;
+    mask-image:linear-gradient(transparent,black 14%,black 75%,transparent);
+}
+.mst-sk-hill {
+    position:relative; height:65px; margin:40px 0 12px;
+}
+.mst-sk-hill::before {
+    content:""; position:absolute; top:0; left:-45%; width:190%; height:320px; z-index:-1;
+    border-radius:50% 50% 0 0; background:var(--dw-page); border-top:1px solid var(--sk-star);
+}
+.mst-sk-hill button[data-bg] {
+    width:54px; height:54px; transform:translate(-50%,-50%); border-radius:50%; border:1px solid var(--sk-ink);
+    padding:4px; position:absolute; background:var(--dw-page); left:calc(50% + var(--offset)*22%); top:calc(var(--offset)*var(--offset)*10px);
+}
+.mst-sk-hill button[aria-pressed=true] { width:78px; height:78px; outline:1px solid var(--sk-star); outline-offset:4px; }
+.mst-sk-clear-bg { display:block; background:var(--sk-bg) center / cover no-repeat; }
+.mst-sk-hill :is(img,.mst-sk-clear-bg) { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.mst-sk-horizon .mst-sk-bigword { font-size:28px; }

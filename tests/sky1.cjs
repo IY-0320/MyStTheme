@@ -133,12 +133,12 @@ const contrast = (page) => page.evaluate(async () => {
         await go('settings'); check('설정 opens', await drawer('user-settings-button')); await page.screenshot({ path: path.join(SHOTS, 'sky1-settings.png') }); await shut();
         check('the ✕ on a drawer closes it', !(await drawer('user-settings-button')));
         await go('persona'); check('페르소나 opens', await drawer('persona-management-button')); await shut();
-        await go('library'); check('서재 opens', await drawer('rightNavHolder')); await shut();
-        await go('tools'); check('도구판 opens, without the half moon', await page.evaluate(() => !!document.querySelector('.mst-dial-tools').getClientRects().length && !document.querySelector('.mst-dial-moon').getClientRects().length));
+        await go('library'); check('서재 opens', await page.isVisible('#mst-sk-library')); await page.click('#mst-sk-library .mst-sk-x');
+        await go('tools'); check('도구판 opens, without the half moon', await page.evaluate(() => !!document.querySelector('#mst-sk-tools')?.getClientRects().length && !document.querySelector('.mst-dial-moon')));
         await page.screenshot({ path: path.join(SHOTS, 'sky1-tools.png') });
-        await page.mouse.click(12, 770); await page.waitForTimeout(300);
+        await page.click('#mst-sk-tools .mst-sk-x'); await page.waitForTimeout(300);
         await go('preset'); check('프리셋 opens', await page.evaluate(() => document.documentElement.classList.contains('mst-preset-open'))); await page.screenshot({ path: path.join(SHOTS, 'sky1-preset.png') });
-        await page.evaluate(() => document.querySelector('#mst-preset [data-act="close"]')?.click());
+        await page.evaluate(() => document.querySelector('#mst-sk-preset .mst-sk-x')?.click());
         await go('quick'); check('퀵리플 opens', await page.evaluate(() => document.documentElement.classList.contains('mst-qr-open'))); await page.screenshot({ path: path.join(SHOTS, 'sky1-quick.png') });
         await page.click('.mst-sk-quick'); check('the bolt closes it again', await page.evaluate(() => !document.documentElement.classList.contains('mst-qr-open')));
 

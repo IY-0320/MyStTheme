@@ -1,8 +1,9 @@
 # 퀵리플, 프리셋
 
 - [x] 퀵리플 자료 읽기·실행 (`sky/quick-model.js`)
-- [x] 퀵리플 화면 세 가지 첫 판 (`sky/quick.js`, `quick.css`), 아직 실제로 안 돌려 봄
-- [x] 프리셋 두 가지 첫 판 (`sky/preset.js`, `preset.css`), 아직 실제로 안 돌려 봄
-- [ ] 시험 (`tests/sky-quick.cjs`)
-- [ ] 그림과 나란히 비교 (낮/밤, 색 두 가지, 360·430 폭, 긴 이름, 많은 폴더)
-- [ ] 끝나면 style.css에서 예전 `qr.css`·`preset.css` import 빼기 (맡은 파일이 아님). 이때 `#qr--bar` 숨기는 규칙이 남아 있는지 확인
+- [x] 퀵리플 화면 세 가지 (`sky/quick.js`, `quick.css`)
+- [x] 프리셋 두 가지 (`sky/preset.js`, `preset.css`)
+- [x] 시험 (`tests/sky-quick.cjs`)
+- [x] 그림과 나란히 비교 (낮/밤, 색 두 가지, 360·430 폭, 긴 이름, 많은 폴더)
+- [x] 예전 두 스타일 불러오기 제거. 실리태번 빠른 답장 줄을 숨기는 규칙은 `side.css`에 유지.
+- 보내지 않는 답장, 폴더 이동, 긴 이름의 프리셋 전환, 프롬프트 스위치가 실제 설정에 반영되는지 확인했어요.

@@ -30,6 +30,23 @@ export function startWait(ctx) {
     let watching = null;
     let roomy = null; // the message that keeps the butterfly's room
 
+    // A fast stream can grow between ST scheduling and receiving its scroll event.
+    // Restore the end once, only if the reader stayed with this response.
+    let follow = false;
+    let finishFrame = 0;
+    function release() {
+        follow = false;
+        cancelAnimationFrame(finishFrame);
+        finishFrame = 0;
+    }
+    for (const type of ['pointerdown', 'wheel', 'touchmove']) ctx.listen(chat, type, release, { passive: true });
+    ctx.listen(document, 'keydown', e => {
+        if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) release();
+    });
+    const canFollow = () => {
+        const settings = ctx.st().powerUserSettings;
+        return !!settings?.auto_scroll_chat_to_bottom && !settings.waifuMode;
+    };
     const atEnd = () => chat.scrollHeight - chat.scrollTop - chat.clientHeight < 100;
     const busy = () => document.body.dataset.generating === 'true';
 
@@ -48,7 +65,8 @@ export function startWait(ctx) {
             box.querySelector('p').innerHTML = words;
             return;
         }
-        const stick = atEnd();
+        const stick = canFollow() && atEnd();
+        follow = stick;
         giveBackRoom();
         box = document.createElement('div');
         box.className = 'mst-sk-wait';
@@ -92,6 +110,7 @@ export function startWait(ctx) {
     // after the commands: a line that was only a command never asks for a reply
     ctx.on(ev.GENERATION_AFTER_COMMANDS ?? 'GENERATION_AFTER_COMMANDS', (type, opts, dry) => {
         if (dry) return;
+        release();
         if (NOT_FOR.has(type) || opts?.quiet_prompt) { asked = null; hide(false); return; }
         const c = ctx.st();
         const id = opts?.force_chid ?? (c.groupId ? undefined : c.characterId);
@@ -103,6 +122,15 @@ export function startWait(ctx) {
 
     ctx.on(ev.STREAM_TOKEN_RECEIVED, () => { if (box) { asked = null; hide(true); } });
     for (const e of [ev.MESSAGE_RECEIVED, ev.CHARACTER_MESSAGE_RENDERED]) ctx.on(e, () => { asked = null; hide(false); });
-    for (const e of [ev.GENERATION_ENDED, ev.GENERATION_STOPPED, ev.CHAT_CHANGED]) ctx.on(e, end);
-    ctx.cleanup(() => { state.disconnect(); end(); });
+    ctx.on(ev.GENERATION_ENDED, () => {
+        end();
+        if (!follow) return;
+        follow = false;
+        finishFrame = requestAnimationFrame(() => {
+            finishFrame = 0;
+            if (canFollow()) chat.scrollTop = chat.scrollHeight;
+        });
+    });
+    for (const e of [ev.GENERATION_STOPPED, ev.CHAT_CHANGED]) ctx.on(e, () => { release(); end(); });
+    ctx.cleanup(() => { state.disconnect(); release(); end(); });
 }

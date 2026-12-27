@@ -287,6 +287,8 @@ html.mst-sky.mst-sk-lbwindow #form_sheld::before {
 /* ---------- 2. name plates (also what "더 보기" opens under the window) ---------- */
 
 .mst-sk-lb[data-shape="plates"] {
+    box-sizing: border-box;
+    max-width: 100%;
     padding: 12px 18px 0;
 }
 
@@ -297,6 +299,7 @@ html.mst-sky.mst-sk-lbwindow #form_sheld::before {
 }
 
 .mst-sk-lblist {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: 10px;
 }
@@ -306,6 +309,7 @@ html.mst-sky.mst-sk-lbwindow #form_sheld::before {
 }
 
 .mst-sk-lbplate {
+    min-width: 0;
     position: relative;
     height: 112px;
     border-image: var(--sk-plate) 20 fill / 20px;
@@ -460,3 +464,7 @@ html.mst-sky.mst-sk-lbwindow #form_sheld::before {
     background: var(--sk-main);
     color: var(--sk-nink);
 }
+
+/* The glass menu also reaches personas. The old lobby rail must not narrow the open window. */
+html.mst-sky.mst-lobby :is(#mst-side, #mst-side-tab) { display:none!important; }
+html.mst-sky.mst-lobby.mst-side-open #sheld { padding-left:0!important; }

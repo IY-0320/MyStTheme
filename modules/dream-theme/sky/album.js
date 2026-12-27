@@ -123,5 +123,10 @@ export function startAlbum(ctx, { portraits, openPicker, runShortcut, shortLabel
         win.append(tools);
         show(ch.name + ' 그림');
     }
+    ctx.listen(window, "mst:album-open", ({ detail }) => {
+        if (!detail) return;
+        detail.handled = true;
+        if (!detail.ask) open();
+    });
     return { open, close, view, entries };
 }

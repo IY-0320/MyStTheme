@@ -8,12 +8,12 @@
 
 import { icon } from './icons.js';
 import { loadSheet } from './shell.js';
-import { LOOKS_2 } from './drawers-2.js';
+import { LOOKS_2, startEditors } from './drawers-2.js';
 
 /** Load the window's own sheet and code together, then draw. */
-const from = (file, name) => async (ctx, content) => {
-    const [m] = await Promise.all([import(`./drawers-${file}.js`), loadSheet(ctx, 'drawers-parts'), loadSheet(ctx, `drawers-${file}`)]);
-    return m[name](ctx, content);
+const from = (file, name) => async (ctx, content, isActive) => {
+    const [m] = await Promise.all([import(`./drawers-${file}.js`), file === 'ai' && loadSheet(ctx, 'drawers-ai')]);
+    if (isActive()) return m[name](ctx, content);
 };
 
 const LOOKS = {
@@ -64,6 +64,7 @@ function lineIcons(ctx) {
 
 export function startDrawerLooks(ctx) {
     lineIcons(ctx);
+    startEditors(ctx);
     let on = true;
     ctx.cleanup(() => { on = false; });
     for (const [id, dress] of Object.entries(LOOKS)) {
@@ -75,7 +76,7 @@ export function startDrawerLooks(ctx) {
             if (done || !on || !content.classList.contains('openDrawer')) return;
             done = true;
             watch.disconnect();
-            Promise.resolve().then(() => dress(ctx, content)).catch((err) => ctx.log.error(`The shape of #${id} did not load`, err));
+            Promise.resolve().then(() => on && dress(ctx, content, () => on)).catch((err) => ctx.log.error(`The shape of #${id} did not load`, err));
         };
         const watch = new MutationObserver(look);
         watch.observe(content, { attributes: true, attributeFilter: ['class'] });

@@ -118,3 +118,48 @@ export function hearAll(ctx, names, fn) {
     const types = ctx.st().eventTypes;
     for (const name of names) if (types[name]) ctx.on(types[name], fn);
 }
+
+/** A summary at the head of a drawer. Keep the original controls alive below it. */
+export function overview(ctx, content, kind, render, extra = {}) {
+    const box = document.createElement('section');
+    box.className = 'mst-sk-face mst-sk-' + kind;
+    content.querySelector(':scope > .mst-dx').after(box);
+    const at = id => document.getElementById(id);
+    const { later } = keepDrawn(ctx, content, box, draw);
+    function draw() {
+        put(box, render(at) + '<button type="button" class="mst-sk-link mst-sk-all" data-act="all"><span>세부 설정 모두 보기</span></button>');
+    }
+    ctx.listen(box, 'click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const act = b.dataset.act;
+        if (act === 'all') {
+            let el = box.nextElementSibling;
+            while (el && !el.getClientRects().length) el = el.nextElementSibling;
+            jump(el);
+        }
+        else if (extra.click?.(b, at, later)) return;
+        else {
+            const target = at(act);
+            if (!target) return;
+            if (b.matches('[role=switch],[data-press]')) target.click();
+            else if (target.matches('select') && !target.multiple) pick(target);
+            else jump(target, { focus: target.matches('input,textarea') });
+        }
+        later();
+    });
+    hear(ctx, content, 'change input', 'input,select,textarea', later);
+    hearAll(ctx, ['CHAT_CHANGED', 'CONNECTION_PROFILE_LOADED', 'ONLINE_STATUS_CHANGED', 'WORLDINFO_UPDATED', 'PERSONA_CHANGED'], later);
+    for (const selector of extra.watch ?? []) {
+        const el = content.querySelector(selector);
+        if (el) ctx.observe(el, later, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'src'] });
+    }
+    ctx.cleanup(() => box.remove());
+    draw();
+    return box;
+}
+
+export const action = (id, label, pic = '') => `<button type="button" class="mst-sk-link" data-act="${id}" data-press>${pic ? icon(pic, 20) : ''}<span>${esc(label)}</span></button>`;
+export const toggle = (id, label) => row(id, label, '', 'sw', document.getElementById(id)?.checked);
+export const edgeStar = (x, y, r) => star(x, y, r, 'fill="var(--dw-page)" stroke="currentColor"');
+export const art = (w, h, svg, cls = '') => `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" class="mst-sk-art ${cls}">${svg}</svg>`;

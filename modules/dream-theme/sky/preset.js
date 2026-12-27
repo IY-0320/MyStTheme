@@ -8,6 +8,7 @@
 //   - The switches are read from the preset's data, because SillyTavern redraws its own list a second late.
 //   - Nothing is redrawn under a finger, and only what changed is written.
 
+import { flowers } from './flowers.js';
 import { openDrawer } from '../tools.js';
 import { esc, loadSheet, makeWindow } from './shell.js';
 import { icon } from './icons.js';
@@ -209,7 +210,7 @@ export function startPreset(ctx) {
             const note = noteFor(d.pm, d.api, name);
             const on = i === d.at;
             return `<button type="button" class="mst-sk-pitem ${on ? 'on' : ''}" data-pick="${i}" ${on ? 'aria-current="true"' : ''}><i>${on ? starAt(9, FULL) : ''}</i><span><b>${esc(name)}</b><small>${esc([note.model, note.heat].filter(Boolean).join(' · '))}</small></span></button>`;
-        }).join('') || '<div class="mst-sk-note">그런 이름의 프리셋이 없어요.</div>');
+        }).join('') || flowers() + '<div class="mst-sk-note">그런 이름의 프리셋이 없어요.</div>');
     }
 
     function render() {

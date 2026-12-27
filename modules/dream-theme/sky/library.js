@@ -7,6 +7,7 @@
 // 300 and more characters: the list is drawn a piece at a time as it is scrolled, and pictures, chat counts and
 // sharp pictures are only asked for rows on the screen.
 
+import { flowers } from './flowers.js';
 import { searchHit, searchText } from '../../../core/search.js';
 import { openDrawer } from '../tools.js';
 import { star } from './draw.js';
@@ -144,7 +145,7 @@ export function startLibrary(ctx) {
         const box = body.querySelector('.mst-sk-shelfbox');
         box.innerHTML = shown.length
             ? `<div class="mst-sk-shelf" data-shape="${v}">${v === 'strip' ? '<div></div><div></div><div></div>' : ''}</div><div class="mst-sk-shmore"></div>`
-            : `<p class="mst-sk-note">${emptyWord()}</p>`;
+            : `<p class="mst-sk-note">${flowers()}${emptyWord()}</p>`;
         list = box.querySelector('.mst-sk-shelf');
         more = box.querySelector('.mst-sk-shmore');
         drawn = 0;

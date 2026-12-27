@@ -59,9 +59,13 @@ async function connect(page) {
         const one = await shown();
         if (!process.env.CLASSIC) await page.selectOption('#mst-settings select[data-module="dream-theme"][data-key="design"]', 'sky');
         await page.waitForTimeout(2500);
+        // The new picker exposes colour swatches and shape rows instead of the classic selects.
+        await page.waitForSelector('#mst-settings.mst-sk-set [data-shape="skyBreak"]');
         const two = await shown();
+        const palette = await page.locator('#mst-settings [data-color]:visible').count();
+        const breaks = await page.isVisible('#mst-settings [data-shape="skyBreak"]');
         check('the classic design shows no new options', one.includes('design') && one.includes('weirdDeco') && !one.includes('skyColor'), one.join());
-        check('the new design shows its own, not the classic ones', two.includes('skyColor') && two.includes('skyBreak') && !two.includes('weirdDeco') && !two.includes('scene'), two.join());
+        check('the new design shows its own, not the classic ones', palette === 3 && breaks && !two.includes('weirdDeco') && !two.includes('scene'), two.join());
         check('picking it in the window switches the look', await page.evaluate(() => document.documentElement.classList.contains('mst-sky')));
         await page.screenshot({ path: path.join(SHOTS, 'sky2-panel.png') });
         await page.evaluate(() => { document.querySelector('#mst-settings .mst-win-close, #mst-settings [data-action="close"], #mst-settings button[title="닫기"], #mst-settings button[aria-label="닫기"]').click(); document.querySelectorAll('.drawer-content.openDrawer .mst-dx-b').forEach((b) => b.click()); });

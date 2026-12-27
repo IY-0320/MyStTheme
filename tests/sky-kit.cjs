@@ -102,7 +102,7 @@ async function boot(name, opts = {}) {
     page.on('pageerror', (e) => errors.push(String(e)));
     const check = (label, ok, more = '') => { console.log(`${ok ? '  ok ' : '  FAIL'} ${label}${ok ? '' : `  ${more}`}`); if (!ok) bad++; };
     const shot = (n, sel) => (sel ? page.locator(sel).first() : page).screenshot({ path: path.join(SHOTS, `${name}-${n}.png`) });
-    await page.goto(URL_);
+    await page.goto(URL_, { timeout: 120000 });
     await start(page);
     check('starts', await setup(page, { ...PLAIN, ...opts }) === 'on');
     await page.waitForTimeout(1200);

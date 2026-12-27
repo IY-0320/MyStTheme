@@ -34,6 +34,23 @@ const { boot, option } = require('./sky-kit.cjs');
 
     await page.click('.mst-tab[data-tab="look"]');
     await page.waitForTimeout(100);
+    // Check every choice, including those not visible until a picker opens.
+    const previews = await page.evaluate(async () => {
+        const menu = document.getElementById('mst-settings');
+        const keys = [...menu.querySelectorAll('[data-shape]')].map(el => el.dataset.shape).filter(k => k.startsWith('sky') && k !== 'skyBreak');
+        const cover = menu.querySelector('.mst-sk-look .mst-sk-pv');
+        const url = cover.style.getPropertyValue('--pv').match(/url\(["']?([^"')]+)/)[1];
+        const files = keys.flatMap(key => [...menu.querySelector(`select[data-key="${key}"][data-module="dream-theme"]`).options]
+            .map(o => key + '-' + o.value + '.webp'));
+        const missing = [];
+        await Promise.all(files.map(async file => {
+            const image = new Image();
+            image.src = new URL(file, url).href;
+            try { await image.decode(); } catch { missing.push(file); }
+        }));
+        return { count: new Set(files).size, missing };
+    });
+    check('all shape previews load', previews.count === 24 && !previews.missing.length, JSON.stringify(previews));
     await shot('look');
     await page.click('[data-color="mist"]');
     await page.click('[data-time="night"]');

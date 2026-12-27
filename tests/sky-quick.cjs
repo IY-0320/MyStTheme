@@ -48,3 +48,60 @@ const presets = (page, more = 0) => page.evaluate(async ({ NAMES, more }) => {
 }, { NAMES, more });
 
 module.exports = { fill, presets, NAMES };
+
+if (require.main === module) (async () => {
+    const { page: p, openChat, option, check, shot, finish } = await boot('quick');
+    await openChat();
+    await fill(p, { folders: 8, many: true });
+    const pause = () => p.waitForTimeout(360);
+    async function look(name, sel) {
+        await p.waitForSelector(sel);
+        await pause();
+        await shot(name);
+        check(name + ' fits', await p.locator(sel).evaluate(x => x.scrollWidth <= x.clientWidth + 2 && x.getBoundingClientRect().left >= -1));
+    }
+    for (const [width, time, color] of [[360, 'day', 'dawn'], [430, 'night', 'mist']]) {
+        await p.setViewportSize({ width, height: 790 });
+        await option('skyColor', color);
+        await option('skyTime', time);
+        for (const kind of ['pills', 'moon', 'cards']) {
+            await option('skyQuick', kind);
+            await p.click('.mst-sk-quick');
+            await look(kind + width, '#mst-sk-qr');
+            if (kind === 'pills') {
+                await p.locator('.mst-sk-qname').first().click();
+                await look('folder' + width, '.mst-sk-qone');
+            }
+            const q = p.locator('#mst-sk-qr button[title="오후"]');
+            if (await q.count()) {
+                await q.first().click();
+                await pause();
+                check('a send-disabled reply fills the input', (await p.inputValue('#send_textarea')).trim().endsWith('오후'));
+                await p.fill('#send_textarea', '');
+            } else check(kind + ' lists replies', false);
+            await p.keyboard.press('Escape');
+            await pause();
+        }
+        if (time === 'day') await presets(p);
+        for (const kind of ['title', 'stars']) {
+            await option('skyPreset', kind);
+            await p.click('#mst-sk-menu');
+            await p.click('[data-go="preset"]');
+            await look(kind + width, '#mst-sk-preset');
+            const sw = p.locator('#mst-sk-preset [data-pm]').first();
+            const before = await sw.getAttribute('aria-checked');
+            await sw.click();
+            await pause();
+            check('prompt switched', await sw.getAttribute('aria-checked') !== before);
+            await sw.click();
+            await p.click('#mst-sk-preset [data-act="more"]:visible');
+            await p.locator('.mst-sk-pitem').filter({ hasText: NAMES[4] }).first().click();
+            await pause();
+            check('long preset selected', await p.evaluate(n => SillyTavern.getContext().getPresetManager('openai').getSelectedPresetName() === n, NAMES[4]));
+            await shot('long-' + kind + width);
+            await p.click('#mst-sk-preset .mst-sk-x');
+            await pause();
+        }
+    }
+    await finish();
+})().catch(e => { console.error(e); process.exit(1); });

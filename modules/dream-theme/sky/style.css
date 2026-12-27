@@ -10,9 +10,6 @@
 
 @import url('../side.css');
 @import url('../loading.css');
-@import url('../dial.css');
-@import url('../qr.css');
-@import url('../preset.css');
 @import url('../icons.css');
 @import url('chat.css');
 @import url('pictures.css');
@@ -25,6 +22,8 @@
 @import url('ask.css');
 @import url('wait.css');
 @import url('drawers.css');
+@import url('drawers-parts.css');
+@import url('drawers-2.css');
 @import url('mst-windows.css');
 @import url('settings.css');
 
@@ -218,3 +217,18 @@ html.mst-sky.mst-side-closed #mst-side-tab .mst-side-face {
     width: 15px;
     height: 24px;
 }
+
+/* Hide the bar without taking the drawers and their shortcut targets off the page. */
+html.mst-sky.mst-dream-notop :is(#top-bar,#extensionsMenuButton),
+html.mst-sky.mst-dream-notop #top-settings-holder > .drawer > .drawer-toggle { display:none!important; }
+html.mst-sky.mst-dream-notop #top-settings-holder {
+    height:0!important;
+    overflow:visible;
+    background:var(--sk-edge)!important;
+}
+html.mst-sky.mst-dream-notop #sheld {
+    top:0!important;
+    height:var(--mst-app-h,100dvh)!important;
+    max-height:var(--mst-app-h,100dvh)!important;
+}
+html.mst-sky .mst-sk-flowers { display:block; margin:20px auto; color:var(--sk-star); }

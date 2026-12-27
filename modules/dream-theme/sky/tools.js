@@ -4,6 +4,7 @@
 // The list comes from ../tools.js; each item presses the original control. The window closes first and the
 // item is pressed one frame later, so SillyTavern does not take the same tap as a tap outside its drawer.
 
+import { flowers } from './flowers.js';
 import { collectTools } from '../tools.js';
 import { readMenu } from '../wand-menu.js';
 import { searchHit, searchText } from '../../../core/search.js';
@@ -101,7 +102,7 @@ export function startTools(ctx) {
         if (q) {
             const names = Object.fromEntries(GROUPS);
             const hits = items.filter((it) => searchHit(searchText(it.label), q));
-            area.innerHTML = `<div class="mst-sk-toollist" data-shape="${orbit ? 'grid' : 'lines'}">${hits.map((it) => cell(it, `<small>${names[it.group]}</small>`)).join('')}</div>${hits.length ? '' : '<p class="mst-sk-note">찾는 이름의 기능이 없어요. 짧게 적어 보세요.</p>'}`;
+            area.innerHTML = `<div class="mst-sk-toollist" data-shape="${orbit ? 'grid' : 'lines'}">${hits.map((it) => cell(it, `<small>${names[it.group]}</small>`)).join('')}</div>${hits.length ? '' : flowers() + '<p class="mst-sk-note">찾는 이름의 기능이 없어요. 짧게 적어 보세요.</p>'}`;
         } else if (orbit) {
             area.innerHTML = `${arc()}<div class="mst-sk-toollist" data-shape="grid">${list()}</div>`;
         } else {

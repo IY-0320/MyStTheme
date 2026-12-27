@@ -10,7 +10,7 @@ const LEAF = 'fill="var(--sk-paper)" stroke="currentColor"';
 const leaf = (x, y, a, L, W) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"><path d="M0 0C${f1(L * 0.28)} ${-W} ${f1(L * 0.7)} ${f1(-W * 0.8)} ${L} 0C${f1(L * 0.66)} ${f1(W * 0.7)} ${f1(L * 0.3)} ${W} 0 0Z" ${LEAF}/><path d="M0 0Q${f1(L * 0.45)} ${f1(-W * 0.18)} ${f1(L * 0.8)} 0" ${LINE} stroke-width=".7"/></g>`;
 
 /** A bent twig from A over B to C with n leaves; `berry` makes every third one a berry. */
-function twig(A, B, C, n, L, W, berry) {
+export function twig(A, B, C, n, L, W, berry) {
     const at = (t) => [0, 1].map((i) => (1 - t) ** 2 * A[i] + 2 * t * (1 - t) * B[i] + t * t * C[i]);
     const turn = (t) => deg(Math.atan2(2 * (1 - t) * (B[1] - A[1]) + 2 * t * (C[1] - B[1]), 2 * (1 - t) * (B[0] - A[0]) + 2 * t * (C[0] - B[0])));
     let out = `<path d="M${A}Q${B} ${C}" ${LINE}/>`;

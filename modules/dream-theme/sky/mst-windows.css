@@ -1,10 +1,9 @@
 /*
  * The new sky corridor: MST's own windows (floor manager, preset folders, connection list, character list,
- * paragraph rewrite, reply info, world info finder). ../windows.css still says which part is which and takes
- * its colours from this theme; here the shapes change: the sky behind, thin lines instead of boxes, words
+ * paragraph rewrite, reply info, world info finder). The base modules keep their own layout and take
+ * their colours from this theme; here the shapes change: the sky behind, thin lines instead of boxes, words
  * that grow when chosen. The settings screen is in settings.css, the chat list window in drawers-2.
  */
-@import url('../windows.css');
 
 /* ---------- windows ---------- */
 
@@ -155,7 +154,63 @@ html.mst-sky.mst-dream .mst-pfw-title {
 }
 
 /* quiet words: a quiet colour, not see-through on top of it */
-html.mst-sky.mst-dream :is(.mst-pf-count, .mst-pf-fmemo, .mst-pf-hint, .mst-pf-older, .mst-pf-memo, .mst-pf-empty, .mst-pfw-chip small, .mst-pfw-n, .mst-pfw-count, .mst-pfw-add, .mst-pfw-prow small, .mst-pfw-psub, .mst-pfw-cap, .mst-pfw-hint) {
+html.mst-sky.mst-dream :is(.mst-pf-count, .mst-pf-fmemo, .mst-pf-hint, .mst-pf-older, .mst-pf-memo, .mst-pf-empty, .mst-pfw-chip small, .mst-pfw-n, .mst-pfw-count, .mst-pfw-add, .mst-pfw-prow small, .mst-pfw-d, .mst-pfw-psub, .mst-pfw-cap, .mst-pfw-hint) {
     color: var(--sk-sub);
     opacity: 1;
+}
+
+/* Share the theme variables even when the editor is lent to the character shelf. */
+html.mst-sky.mst-dream .mst-cs {
+    --cs-ink: var(--sk-ink);
+    --cs-base: var(--dw-page);
+    --cs-solid: var(--dw-page);
+    --cs-accent: var(--sk-main);
+    --cs-soft: var(--sk-soft);
+    --cs-line: var(--sk-line);
+    --cs-dim: var(--sk-sub);
+}
+html.mst-sky.mst-dream .mst-fm {
+    --fm-ink: var(--sk-ink);
+    --fm-base: var(--dw-page);
+    --fm-accent: var(--sk-th);
+    --fm-soft: var(--sk-soft);
+    --fm-line: var(--sk-line);
+    --fm-dim: var(--sk-sub);
+}
+html.mst-sky.mst-dream .mst-cs .tag[style*="background-color"] {
+    opacity: 1;
+    background-image: linear-gradient(rgb(0 0 0 / .62), rgb(0 0 0 / .62));
+}
+html.mst-sky.mst-dream .mst-cs .tag .tag_name { opacity: 1; color: inherit; }
+html.mst-sky.mst-dream :is(.mst-pfw,.mst-fm,.mst-cs,.mst-cl-pop,.mst-wi-pop,.mst-pf-pop,.mst-pr,.mst-stamp-panel,.mst-wr) {
+    color: var(--sk-ink);
+    text-shadow: none;
+}
+html.mst-sky .mst-fm .mst-fm-chip { color:var(--sk-ink); background:var(--sk-paper); }
+html.mst-sky .mst-fm .mst-fm-chip.on { color:var(--sk-ink)!important; background:var(--sk-soft); border-color:var(--sk-star); }
+html.mst-sky.mst-dream .mst-cs #tagList .tag {
+    background-image:linear-gradient(rgb(0 0 0 / .72),rgb(0 0 0 / .72))!important;
+    opacity:1!important;
+}
+html.mst-sky.mst-dream .mst-cs #tagList .tag_name { color:white; opacity:1!important; }
+
+/* STATUS.exe shares this header with the built-in board. Its cards keep their own styles. */
+html.mst-sky .mst-sb-float.folded { width:max-content; max-width:calc(100vw - 8px); }
+html.mst-sky .mst-sb-float :is(.mst-sb-head,.mst-sb-empty) {
+    background:var(--dw-page);
+    color:var(--sk-ink);
+    border-color:var(--sk-line);
+}
+html.mst-sky .mst-sb-head .mst-sb-name { white-space:nowrap; }
+html.mst-sky :is(.mst-sb-set,.mst-sb-edit) {
+    color:var(--sk-ink);
+    --m:var(--sk-sub);
+    --l:var(--sk-line);
+    --f:var(--sk-soft);
+}
+html.mst-sky .mst-sb-set .mst-sb-sec {
+    padding:14px 2px;
+    border:0;
+    border-top:1px solid var(--sk-line);
+    border-radius:0;
 }
