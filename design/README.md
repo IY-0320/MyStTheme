@@ -192,7 +192,7 @@ AS-Chat, AS-ChatClosed, AS-Lobby, AS-Presets, AS-QuickReply, AS-Shortcuts, AS-To
 
 ## 하늘복도 리디자인 (2026-12-25 ~, **지금 하는 일**)
 
-정한 것, 고칠 곳, 견본 소스는 `sky-redesign/README.md`에 있어요. 새 레퍼(45~119)는 저장소가 공개라서 넣지 않았어요. 위의 Y2K 시안은 킵해 둔 상태예요.
+정한 것, 고칠 곳, 견본 소스는 `sky-redesign/README.md`에 있어요. 새 레퍼(45~150)는 저장소가 공개라서 비공개 저장소의 장면별 폴더에 있어요. 위의 Y2K 시안은 킵해 둔 상태예요.
 
 ## 새 자료를 받으면
 
