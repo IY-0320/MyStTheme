@@ -64,18 +64,4 @@ const BREAKS = {
 
 export const sceneBreak = (kind) => svgUrl(300, 48, (BREAKS[kind] ?? BREAKS.star)());
 
-/* ---------- small line icons (24 x 24, stroke follows the text colour) ---------- */
-
-const ICONS = {
-    home: '<path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4Z"/>',
-    book: '<path d="M5 4h4v16H5ZM9 4h4v16H9ZM14 5l3.8-.8L21 19.6l-3.8.8Z"/>',
-    bolt: '<path d="M13 3L6 13.500h5L10 21l7.500-11H12Z"/>',
-    again: '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>',
-    list: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.700" fill="currentColor"/><circle cx="15" cy="12" r="1.700" fill="currentColor"/><circle cx="8" cy="17" r="1.700" fill="currentColor"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>',
-    me: '<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500c.600-4.500 3.600-6.500 7.500-6.500s6.900 2 7.500 6.500"/>',
-    star: '<path d="M12 3Q13 11 21 12Q13 13 12 21Q11 13 3 12Q11 11 12 3Z"/>',
-    menu: '<path d="M5 8h14M5 12h14M5 16h9"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18"/>',
-};
-export const icon = (name, size = 22) => `<svg class="mst-sk-i" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${ICONS[name]}</svg>`;
+export { icon } from './icons.js';

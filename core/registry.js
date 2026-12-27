@@ -73,6 +73,16 @@ export const MODULES = [
                     { value: 'vine', label: '덩굴' }, { value: 'fall', label: '별똥별' },
                 ],
             },
+            { key: 'skyLobby', type: 'select', label: '로비', default: 'window', when: SKY, choices: [{ value: 'window', label: '열린 창문' }, { value: 'plates', label: '이름표 목록' }] },
+            { key: 'skyQuick', type: 'select', label: '퀵리플 창', default: 'pills', when: SKY, choices: [{ value: 'pills', label: '유리 알약' }, { value: 'moon', label: '큰 달' }, { value: 'cards', label: '겹친 카드' }] },
+            { key: 'skyPreset', type: 'select', label: '프리셋 창', default: 'title', when: SKY, choices: [{ value: 'title', label: '큰 제목' }, { value: 'stars', label: '별자리' }] },
+            { key: 'skyTools', type: 'select', label: '도구판', default: 'orbit', when: SKY, choices: [{ value: 'orbit', label: '별 궤도' }, { value: 'index', label: '책 차례' }] },
+            {
+                key: 'skyShelf', type: 'select', label: '서재 보기 (서재 위쪽 그림 버튼으로도 바꿔요)', default: 'photo', when: SKY,
+                choices: [{ value: 'photo', label: '사진 목록' }, { value: 'names', label: '이름 목록' }, { value: 'window', label: '창문' }, { value: 'strip', label: '네 컷 사진' }],
+            },
+            { key: 'skyAsk', type: 'select', label: '확인창', default: 'text', when: SKY, choices: [{ value: 'text', label: '글씨만' }, { value: 'ticket', label: '양옆을 뜯는 표 (글이 길면 글씨만)' }] },
+            { key: 'skyGauge', type: 'select', label: 'AI 응답 값', default: 'stars', when: SKY, choices: [{ value: 'stars', label: '별자리 눈금' }, { value: 'ruler', label: '별빛 눈금자' }] },
             {
                 key: 'background', type: 'select', label: '배경', default: 'sky', when: CLASSIC,
                 choices: [{ value: 'sky', label: '하늘 복도 (그려진 배경)' }, { value: 'st', label: '실리태번 배경 그림 + 필름 효과' }],

@@ -1,0 +1,209 @@
+/*
+ * The new sky corridor: the full-screen window of shell.js and the small parts every window shares
+ * (search box, line rows, switch, bottom bar). A window's own shape goes in its own file.
+ */
+
+html.mst-sky .mst-sk-win:not([hidden]) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 3500;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: var(--mst-app-h, 100dvh);
+    overflow: hidden;
+    background: var(--sk-edge) var(--sk-bg) 50% 50% / cover no-repeat;
+    color: var(--sk-ink);
+    font: 400 15px/1.5 var(--mainFontFamily);
+    text-align: left;
+    animation: none;
+}
+
+.mst-sk-win button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mst-sk-win button:focus-visible,
+.mst-sk-win input:focus-visible {
+    outline: 2px solid var(--sk-main);
+    outline-offset: 2px;
+}
+
+.mst-sk-win .mst-sk-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 60px;
+    padding: 0 8px 0 20px;
+}
+
+.mst-sk-win .mst-sk-head b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-sk-win .mst-sk-headtools {
+    display: flex;
+    flex: none;
+}
+
+.mst-sk-win .mst-sk-x,
+.mst-sk-win .mst-sk-headtools button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+.mst-sk-win .mst-sk-body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 20px 28px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+.mst-sk-win .mst-sk-foot:not([hidden]) {
+    display: flex;
+    flex: none;
+    justify-content: space-around;
+    padding: 8px 12px 12px;
+    background: var(--sk-paper);
+}
+
+/* icon over a word, in the bottom bar */
+.mst-sk-win .mst-sk-foot button {
+    display: grid;
+    flex: 1;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 48px;
+    font-size: 13px;
+}
+
+/* the search box */
+.mst-sk-find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background: var(--sk-paper);
+    color: var(--sk-sub);
+}
+
+html.mst-sky .mst-sk-find input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--sk-ink);
+    font: 400 16px/1.4 var(--mainFontFamily);
+}
+
+.mst-sk-find input::placeholder {
+    color: var(--sk-sub);
+    opacity: 1;
+}
+
+/* a row between thin lines: words left, a value and a chevron or a switch right */
+.mst-sk-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    border-bottom: 1px solid var(--sk-line) !important;
+    text-align: left;
+}
+
+.mst-sk-row > span:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.mst-sk-row > em {
+    flex: none;
+    max-width: 55%;
+    overflow: hidden;
+    color: var(--sk-sub);
+    font-size: 14px;
+    font-style: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* the switch: a filled pill with a round knob when on, only outlines when off (no moon) */
+.mst-sk-sw {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 26px;
+    border: 1px solid var(--sk-sub);
+    border-radius: 13px;
+}
+
+.mst-sk-sw::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+}
+
+:is(.on, [aria-checked="true"], [aria-pressed="true"]) > .mst-sk-sw,
+.mst-sk-sw.on {
+    border-color: var(--sk-swon);
+    background: var(--sk-swon);
+}
+
+:is(.on, [aria-checked="true"], [aria-pressed="true"]) > .mst-sk-sw::after,
+.mst-sk-sw.on::after {
+    left: 23px;
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    background: var(--sk-swdot);
+}
+
+.mst-sk-note {
+    padding: 18px 2px;
+    color: var(--sk-sub);
+    font-size: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.mst-sky .mst-sk-win:not([hidden]) {
+        animation: mst-sk-win-in 0.16s ease-out;
+    }
+
+    @keyframes mst-sk-win-in {
+        from { opacity: 0; }
+    }
+}

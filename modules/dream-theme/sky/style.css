@@ -4,21 +4,24 @@
  *
  * Colours are names only (--sk-*): index.js writes their values for the chosen colour set and time of day.
  * Still borrowed from the classic design until their own step is done (design/sky-redesign/PLAN.md):
- * the side panel, toolbox, quick replies, presets, MST windows, SillyTavern drawers and the loading screens.
+ * the side panel and the loading screens.
  * Those files name their colours var(--sk-…, classic colour), so they already take this design's colours.
  */
 
 @import url('../side.css');
-@import url('../dial.css');
-@import url('../qr.css');
-@import url('../preset.css');
-@import url('../windows.css');
-@import url('../st.css');
 @import url('../loading.css');
 @import url('../icons.css');
 @import url('chat.css');
 @import url('input.css');
+@import url('window.css');
+@import url('menu.css');
 @import url('lobby.css');
+@import url('message.css');
+@import url('toasts.css');
+@import url('ask.css');
+@import url('wait.css');
+@import url('drawers.css');
+@import url('mst-windows.css');
 
 html.mst-sky,
 html.mst-sky * {
@@ -194,100 +197,6 @@ html.mst-sky :where(.mes, .mes_block, .mes_buttons, .extraMesButtons, .mes_butto
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-/* ---------- the toolbox: only the box of dial.js, not its half moon ---------- */
-
-html.mst-sky #mst-dial .mst-dial-shade {
-    background: var(--sk-bg) 50% 50% / cover;
-    opacity: 0.86;
-}
-
-html.mst-sky #mst-dial :is(.mst-dial-moon, .mst-dial-b, .mst-dial-write) {
-    display: none;
-}
-
-html.mst-sky #mst-dial .mst-dial-tools {
-    max-height: calc(100% - 80px);
-}
-
-/* ---------- glass pill menu (menu.js) ---------- */
-
-#mst-sk-pills:not([hidden]) {
-    display: block;
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: var(--mst-app-h, 100dvh);
-    z-index: 4000;
-    overflow: hidden;
-    color: var(--sk-ink);
-    font-family: var(--mainFontFamily);
-}
-
-#mst-sk-pills .mst-sk-veil {
-    position: absolute;
-    inset: 0;
-    background: var(--sk-bg) 50% 50% / cover;
-    opacity: 0.9;
-}
-
-#mst-sk-pills .mst-sk-list {
-    position: absolute;
-    right: 20px;
-    width: 158px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-#mst-sk-pills button {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-}
-
-#mst-sk-pills .mst-sk-list button {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    height: 50px;
-    margin-top: 8px;
-    padding-left: 24px;
-    border-radius: 25px;
-    background: color-mix(in srgb, #FFFFFF 58%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 80%, transparent);
-    font-size: 16px;
-}
-
-html.mst-sky-night #mst-sk-pills .mst-sk-list button {
-    background: color-mix(in srgb, #FFFFFF 12%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, #FFFFFF 30%, transparent);
-}
-
-#mst-sk-pills .mst-sk-list button:active {
-    background: var(--sk-main);
-    color: #FFFFFF;
-}
-
-#mst-sk-pills .mst-sk-close,
-html.mst-sky #mst-sk-menu {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: radial-gradient(var(--sk-nlo) 46%, #ECE9E6 47% 51%, var(--sk-nlo) 52% 60%, var(--sk-nhi));
-    color: #FFFFFF;
-}
-
-#mst-sk-pills .mst-sk-close {
-    position: absolute;
 }
 
 /* the side panel's handle is as dark as the night behind it: one step lighter */

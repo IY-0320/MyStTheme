@@ -5,7 +5,7 @@
 // be placed from the bottom. The root class mst-dial-open tells tuck.js that something is open.
 
 import { openDrawer } from '../tools.js';
-import { icon } from './draw.js';
+import { icon } from './icons.js';
 
 const ITEMS = [
     ['lobby', '로비', 'home'], ['library', '서재', 'book'], ['preset', '프리셋', 'list'], ['quick', '퀵리플', 'bolt'],
@@ -14,7 +14,7 @@ const ITEMS = [
 
 /**
  * @param {any} ctx
- * @param {{ tools: () => void, quick: () => void, preset: () => void }} go panels of the theme
+ * @param {Record<'tools'|'quick'|'preset'|'library', () => void>} go panels of the theme
  */
 export function startMenu(ctx, go) {
     const root = document.documentElement;
@@ -64,13 +64,7 @@ export function startMenu(ctx, go) {
 
     const actions = {
         lobby: () => $('#option_close_chat').trigger('click'),
-        library() {
-            const ask = new CustomEvent('mst:char-shelf-open', { detail: { handled: false } }); // the MST list, when it is on
-            window.dispatchEvent(ask);
-            if (ask.detail.handled) return;
-            openDrawer('rightNavHolder');
-            $('#rm_button_characters').trigger('click');
-        },
+        library: go.library,
         preset: go.preset,
         quick: go.quick,
         again: () => $('#option_regenerate').trigger('click'),

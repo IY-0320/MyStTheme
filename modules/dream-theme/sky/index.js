@@ -8,24 +8,29 @@
 //     mst-sky-night while the night colours are used, mst-think-<style> for the reasoning box.
 //   - Colours and line drawings are custom properties (--sk-*) in one <style> made here from palettes.js
 //     and draw.js, so only the chosen colour set and shapes are loaded. sky/*.css only uses the names.
-//   - Everything that DOES something is the classic code: chat.js (message menu, regenerate, continue),
-//     kb.js, tuck.js, side.js, qr.js, preset.js, drawers.js, dial.js (its toolbox only), loading.js.
+//   - Parts that must work from the start are plain imports; the windows (quick replies, presets, toolbox,
+//     library) are fetched when they are first opened (`lazy`), the rest just after (`PARTS`). A part that
+//     fails to load is logged and the others go on.
+//   - Classic code still in use: chat.js (message menu, regenerate, continue), kb.js, tuck.js, side.js,
+//     drawers.js, loading.js, and the plain logic of tools.js.
 
 import { startChat } from '../chat.js';
 import { startKeyboard } from '../kb.js';
 import { startSide } from '../side.js';
-import { startDial } from '../dial.js';
 import { startTuck } from '../tuck.js';
-import { startQuick } from '../qr.js';
-import { startPreset } from '../preset.js';
 import { startDrawers } from '../drawers.js';
 import { startLoading } from '../loading.js';
 import { startMenu } from './menu.js';
+import { startLobby } from './lobby.js';
+import { clearGlass, makeGlass } from './glass.js';
 import { PALETTES } from './palettes.js';
 import { icon, mark, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap';
 const THINK = ['plate', 'orbit', 'moonlit'];
+
+// parts that dress what SillyTavern shows: file -> what it exports (each is called with ctx once)
+const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks' };
 
 const picture = (name) => `url("${new URL(`./img/${name}.webp`, import.meta.url).href}")`;
 
@@ -48,6 +53,7 @@ function variables(options) {
         bar: night ? `${c.lo}E6` : p.paper,
         line, star: starColor, track: `${c.sub}66`,
         main: p.accents[0], danger: night ? '#F6C9CC' : '#8E3B45',
+        swon: night ? c.sub : p.accents[0], swdot: night ? p.night.lo : '#FBF9F6', // a switch that is on
         edge: c.lo, nlo: p.night.lo, nhi: p.night.hi, nink: p.night.ink,
         bg: picture(`${set}-${night ? 'night' : 'day'}`),
         sea: picture(`${set}-sea${night ? '-night' : ''}`),
@@ -162,6 +168,32 @@ function watchLobby(ctx) {
     ctx.cleanup(() => root.remove('mst-lobby', 'mst-lb-welcome'));
 }
 
+/**
+ * A window fetched when it is first opened.
+ * @returns {{ open: Function, close: Function, toggle: Function, isOpen: () => boolean }}
+ */
+function lazy(ctx, load, make) {
+    let made = null;
+    let coming = null;
+    let gone = false;
+    ctx.cleanup(() => { gone = true; });
+    const get = () => (coming ??= load().then((m) => (gone ? null : (made = make(m)))).catch((err) => {
+        coming = null; // the next tap tries again
+        ctx.log.error('A window of the theme did not load', err);
+        toastr.warning('창을 불러오지 못했어요. 다시 눌러 주세요.');
+        return null;
+    }));
+    return {
+        open: () => get().then((w) => w?.open()),
+        toggle: () => get().then((w) => w?.toggle()),
+        close: () => made?.close(),
+        isOpen: () => !!made?.isOpen(),
+    };
+}
+
+/** @type {Set<(key: string) => void>} parts that want to know about a changed option */
+const optionWatchers = new Set();
+
 export async function enable(ctx) {
     ctx.rootClass('mst-dream');
     ctx.rootClass('mst-sky');
@@ -195,17 +227,34 @@ export async function enable(ctx) {
     ctx.cleanup(() => { chatApi = null; });
     startTuck(ctx);
     const side = startSide(ctx);
-    const quick = startQuick(ctx);
-    const preset = startPreset(ctx);
     startDrawers(ctx);
     startLoading(ctx);
     watchLobby(ctx);
-    const dial = startDial(ctx, side);
-    const showQuick = () => { preset?.close(); quick?.toggle(); };
-    const showPreset = () => { quick?.close(); preset?.toggle(); };
-    if (side?.hooks) Object.assign(side.hooks, { menu: () => dial.openTools(), quick: showQuick, preset: showPreset });
-    const menu = startMenu(ctx, { tools: () => dial.openTools(), quick: showQuick, preset: showPreset });
-    dressInput(ctx, menu.toggle, showQuick);
+
+    const windows = {
+        quick: lazy(ctx, () => import('./quick.js'), (m) => m.startQuick(ctx)),
+        preset: lazy(ctx, () => import('./preset.js'), (m) => m.startPreset(ctx)),
+        tools: lazy(ctx, () => import('./tools.js'), (m) => m.startTools(ctx)),
+        library: lazy(ctx, () => import('./library.js'), (m) => m.startLibrary(ctx)),
+    };
+    /** One window at a time: opening one closes the others. */
+    const show = (name) => () => {
+        for (const [k, w] of Object.entries(windows)) if (k !== name) w.close();
+        return windows[name].toggle();
+    };
+    const go = Object.fromEntries(Object.keys(windows).map((k) => [k, show(k)]));
+    if (side?.hooks) Object.assign(side.hooks, { menu: go.tools, quick: go.quick, preset: go.preset });
+    startLobby(ctx, go);
+    const menu = startMenu(ctx, go);
+    dressInput(ctx, menu.toggle, go.quick);
+
+    makeGlass(ctx);
+    ctx.cleanup(clearGlass);
+    ctx.cleanup(() => optionWatchers.clear());
+    ctx.watchOption = (fn) => optionWatchers.add(fn);
+    for (const [file, start] of Object.entries(PARTS)) {
+        import(`./${file}.js`).then((m) => { if (paint) m[start](ctx); }).catch((err) => ctx.log.error(`Part "${file}" did not start`, err));
+    }
 
     syncKeyboard(ctx);
     ctx.cleanup(() => { kbPart?.(); kbPart = null; });
@@ -221,4 +270,8 @@ export function onOptionChange(ctx, key) {
     if (key === 'dcPins') chatApi?.hooks?.syncPins?.();
     if (key === 'kbStable') syncKeyboard(ctx);
     else applyOptions(ctx);
+    if (key === 'skyColor' || key === 'skyTime') makeGlass(ctx);
+    for (const fn of optionWatchers) {
+        try { fn(key); } catch (err) { ctx.log.error('An option change failed', err); }
+    }
 }
