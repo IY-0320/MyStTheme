@@ -64,14 +64,14 @@ function statusInfo(id, deviceKind, safe) {
     const state = getModuleState(id);
     const record = getModuleRecord(id);
     switch (state?.status) {
-        case 'on': return { cls: 'on', text: '켜짐' };
+        case 'on': return { cls: 'on', text: '켜짐', plain: true };
         case 'loading': return { cls: 'loading', text: '불러오는 중' };
         case 'error': return { cls: 'error', text: '오류' };
         case 'needs-reload': return { cls: 'reload', text: '새로고침하면 꺼져요' };
         default:
             if (record.enabled && !record.devices[deviceKind]) return { cls: 'off', text: `${DEVICE_LABELS[deviceKind]}에서는 꺼짐` };
             if (record.enabled && !shouldRun(id)) return { cls: 'off', text: '필요한 모듈이 꺼져 있음' };
-            return { cls: 'off', text: '꺼짐' };
+            return { cls: 'off', text: '꺼짐', plain: true };
     }
 }
 
@@ -132,6 +132,7 @@ function moduleHtml(meta) {
                     <i class="fa-solid fa-chevron-down"></i>
                 </button>
             </div>
+            <div class="mst-module-short">${esc(meta.short ?? meta.desc)}</div>
             <div class="mst-module-desc">${esc(meta.desc)}</div>
             <div class="mst-error" data-error-for="${esc(meta.id)}" hidden></div>
             <div class="mst-module-body" data-body-for="${esc(meta.id)}" hidden>
@@ -321,6 +322,7 @@ export async function mountPanel(env) {
         if (badge) {
             badge.textContent = info.text;
             badge.dataset.state = info.cls;
+            badge.toggleAttribute('data-plain', !!info.plain); // says no more than the switch does
         }
         const errorBox = root.querySelector(`[data-error-for="${CSS.escape(id)}"]`);
         const state = getModuleState(id);
@@ -375,10 +377,11 @@ export async function mountPanel(env) {
     function place() {
         const vw = window.innerWidth;
         const vh = window.visualViewport?.height ?? window.innerHeight;
-        const w = Math.min(560, vw - 16);
-        const h = Math.min(820, vh - 16);
+        const full = document.documentElement.classList.contains('mst-sky'); // the new theme fills the screen (its sky/settings.js)
+        const w = full ? vw : Math.min(560, vw - 16);
+        const h = full ? vh : Math.min(820, vh - 16);
         const left = Math.round((vw - w) / 2);
-        const top = Math.round(Math.max(8, (vh - h) / 2));
+        const top = full ? 0 : Math.round(Math.max(8, (vh - h) / 2));
         root.style.width = `${w}px`;
         root.style.height = `${h}px`;
         for (const [el, x, y] of [[root, left, top], [shade, 0, 0]]) {

@@ -1,1 +1,177 @@
-/* The new sky corridor: message */
+/*
+ * The new sky corridor: the menu of one message (message.js sets chat.js' buttons out on this plate).
+ */
+
+html.mst-sky #mst-dc-menu.mst-sk-mmenu {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: none;
+    padding: 0 0 14px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.27));
+    text-align: left;
+}
+
+.mst-sk-mframe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.mst-sk-mframe path {
+    fill: none;
+    stroke: var(--sk-line);
+}
+
+.mst-sk-mframe .out {
+    fill: var(--sk-paper);
+}
+
+html.mst-sky-night .mst-sk-mframe .out {
+    fill: color-mix(in srgb, var(--sk-nlo) 86%, #FFFFFF);
+    stroke: var(--sk-sub);
+}
+
+/* the name stands in the bump: only the name is shortened, never "의 답" */
+.mst-sk-mtitle {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-self: center;
+    max-width: calc(100% - 132px);
+    padding-top: 22px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.mst-sk-mtitle span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mst-sk-mtitle i {
+    flex: none;
+    font-style: normal;
+}
+
+.mst-sk-mbody {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 6px 7px 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+.mst-sk-mtop:not([hidden]) {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 6px 11px 0;
+}
+
+html.mst-sky #mst-dc-menu .mst-sk-mtop .mst-dc-item {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 66px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.mst-sk-mrule {
+    display: block;
+    width: calc(100% - 26px);
+    margin: 7px 13px 5px;
+    overflow: hidden;
+    fill: none;
+    stroke: var(--sk-line);
+}
+
+.mst-sk-mrule .s {
+    stroke: var(--sk-sub);
+}
+
+.mst-sk-mlist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6px;
+    padding: 0 9px 0 13px;
+}
+
+html.mst-sky #mst-dc-menu .mst-sk-mlist .mst-dc-item {
+    gap: 9px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 0 0 0 4px;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+html.mst-sky #mst-dc-menu .mst-dc-item span {
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    word-break: keep-all;
+}
+
+/* a picture font of another extension: as wide as our own pictures */
+html.mst-sky #mst-dc-menu .mst-dc-item > i {
+    flex: none;
+    width: 20px;
+    color: inherit;
+    font-size: 16px;
+}
+
+html.mst-sky #mst-dc-menu .mst-dc-item.mst-dc-danger {
+    color: var(--sk-danger);
+}
+
+/* the shade: dark above and below, open between --lit-a and --lit-b with soft edges */
+html.mst-sky #mst-dc-menu-shade.mst-sk-mshade {
+    --dark: color-mix(in srgb, var(--sk-nlo) 61%, transparent);
+    height: var(--mst-app-h, 100dvh);
+    background: linear-gradient(var(--dark) calc(var(--lit-a) - 2px), transparent calc(var(--lit-a) + 12px), transparent calc(var(--lit-b) - 12px), var(--dark) calc(var(--lit-b) + 2px));
+}
+
+html.mst-sky.mst-sky-night #mst-dc-menu-shade.mst-sk-mshade {
+    --dark: color-mix(in srgb, color-mix(in srgb, var(--sk-nlo) 45%, #000000) 78%, transparent);
+}
+
+html.mst-sky #mst-dc-menu-shade.mst-sk-mdark {
+    background: var(--dark);
+}
+
+@media (max-width: 374px) {
+    .mst-sk-mlist {
+        column-gap: 2px;
+        padding: 0 6px 0 9px;
+    }
+
+    html.mst-sky #mst-dc-menu .mst-sk-mlist .mst-dc-item {
+        gap: 7px;
+        font-size: 14.5px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.mst-sky :is(#mst-dc-menu.mst-sk-mmenu, #mst-dc-menu-shade.mst-sk-mshade) {
+        animation: mst-sk-win-in 0.14s ease-out;
+    }
+}

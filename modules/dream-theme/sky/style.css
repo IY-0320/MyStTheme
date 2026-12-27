@@ -26,6 +26,7 @@
 @import url('wait.css');
 @import url('drawers.css');
 @import url('mst-windows.css');
+@import url('settings.css');
 
 html.mst-sky,
 html.mst-sky * {

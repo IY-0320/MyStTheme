@@ -1,2 +1,593 @@
-/* The new sky corridor: SillyTavern's own windows (drawers and side panels). */
-@import url('../st.css');
+/*
+ * The new sky corridor: SillyTavern's own windows (the top bar drawers and the two side panels).
+ *
+ * This file is the common look every window shares. The shape on top of a window (star gauges, ring, door,
+ * moon clock, card, hill) is made by drawers.js when that window is first opened and has its own file,
+ * loaded then. SillyTavern's page is never rebuilt: its controls are only dressed.
+ *
+ * SillyTavern's phone layout places the drawers with !important, so the place rules here need it too.
+ * Selectors stay light, so that an extension's own colours (usually an #id rule) win over ours.
+ */
+
+html.mst-sky {
+    /* the sky behind a window, written out so that a sticky strip can show the very same piece of it
+       (the pictures are 500 x 1026: "cover" without asking the browser to work it out per box) */
+    --dw-h: var(--mst-app-h, 100dvh);
+    --dw-bw: max(100vw, calc(var(--dw-h) * 0.4874));
+    --dw-by: calc((var(--dw-h) - var(--dw-bw) * 2.052) / 2);
+    --dw-on: var(--sk-main); /* filled stars and thick marks */
+    --dw-tick: color-mix(in srgb, var(--sk-star) 55%, transparent);
+    /* a four-pointed star, and one standing on a stem: used as masks, so the theme paints them */
+    --dw-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0Q13.7 10.3 24 12Q13.7 13.7 12 24Q10.3 13.7 0 12Q10.3 10.3 12 0Z'/%3E%3C/svg%3E");
+    --dw-needle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cpath d='M12 0Q13.4 8.6 22 10Q13.4 11.4 12 20Q10.6 11.4 2 10Q10.6 8.6 12 0ZM11 14H13V33H11Z'/%3E%3C/svg%3E");
+    --dw-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+    --dw-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+}
+
+html.mst-sky-night {
+    --dw-on: var(--sk-star);
+}
+
+/* ---------- the window: the whole screen, the theme's sky behind ---------- */
+
+html.mst-sky #top-settings-holder .drawer > .drawer-content {
+    box-sizing: border-box;
+    left: 0 !important;
+    right: auto !important;
+    width: 100vw !important;
+    width: 100dvw !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 20px 28px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0;
+    background: var(--sk-edge) var(--sk-bg) 50% var(--dw-by) / var(--dw-bw) auto no-repeat !important;
+    box-shadow: none !important;
+    color: var(--sk-ink);
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+/* top bar hidden: from the very top of the screen */
+html.mst-sky.mst-dream-notop #top-settings-holder .drawer > .drawer-content {
+    top: 0 !important;
+    height: var(--dw-h) !important;
+    max-height: none !important;
+}
+
+html.mst-sky:not(.mst-dream-notop) #top-settings-holder .drawer > .drawer-content {
+    height: calc(var(--dw-h) - var(--topBarBlockSize, 40px)) !important;
+    max-height: none !important;
+}
+
+/* the side panels scroll in a box of their own */
+html.mst-sky #top-settings-holder :is(#left-nav-panel, #right-nav-panel).openDrawer {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+}
+
+html.mst-sky #top-settings-holder :is(#left-nav-panel, #right-nav-panel) > .scrollableInner {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 20px 28px;
+}
+
+/* things of the PC layout */
+html.mst-sky #top-settings-holder .drag-grabber {
+    display: none !important;
+}
+
+/* small windows that float over the chat (author's note, CFG, token odds) stay cards */
+html.mst-sky :is(#floatingPrompt, #cfgConfig, #logprobsViewer) {
+    left: 8px !important;
+    right: auto !important;
+    width: calc(100dvw - 16px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: calc(var(--dw-h) - 16px) !important;
+    border: 1px solid var(--sk-line) !important;
+    border-radius: 22px !important;
+    background-color: var(--sk-paper) !important;
+    box-shadow: 0 10px 34px rgba(28, 30, 42, 0.18) !important;
+    color: var(--sk-ink);
+}
+
+html.mst-sky.mst-dream-notop :is(#floatingPrompt, #cfgConfig, #logprobsViewer) {
+    top: 8px !important;
+}
+
+/* ---------- the title row with the ✕ (made by ../drawers.js) ---------- */
+
+.mst-dx {
+    display: none;
+}
+
+html.mst-sky .mst-dx {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 60px;
+    margin: 0 -20px 4px;
+    padding: 0 8px 0 20px;
+    pointer-events: none;
+}
+
+html.mst-sky :is(#left-nav-panel, #right-nav-panel) > .mst-dx {
+    margin: 0;
+}
+
+/* the same sky as behind it, so what scrolls under the row disappears into it */
+html.mst-sky .mst-dx::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -10px;
+    z-index: -1;
+    background: var(--sk-edge) var(--sk-bg) 50% var(--dw-by) / var(--dw-bw) auto no-repeat;
+    -webkit-mask: linear-gradient(#000 calc(100% - 14px), transparent);
+    mask: linear-gradient(#000 calc(100% - 14px), transparent);
+}
+
+html.mst-sky .mst-dx::before {
+    content: var(--dw-title, "");
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sk-ink);
+    font: 700 18px/1.4 var(--mainFontFamily);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.mst-sky #left-nav-panel { --dw-title: "AI 응답"; }
+html.mst-sky #rm_api_block { --dw-title: "연결"; }
+html.mst-sky #AdvancedFormatting { --dw-title: "서식"; }
+html.mst-sky #WorldInfo { --dw-title: "로어북"; }
+html.mst-sky #user-settings-block { --dw-title: "사용자 설정"; }
+html.mst-sky #Backgrounds { --dw-title: "배경"; }
+html.mst-sky #rm_extensions_block { --dw-title: "확장"; }
+html.mst-sky #PersonaManagement { --dw-title: "페르소나"; }
+html.mst-sky #right-nav-panel { --dw-title: "캐릭터"; }
+
+html.mst-sky .mst-dx-b {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 0;
+    box-shadow: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+html.mst-sky .mst-dx-b::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: auto;
+    background: currentColor;
+    -webkit-mask: var(--dw-x) center / contain no-repeat;
+    mask: var(--dw-x) center / contain no-repeat;
+}
+
+/* SillyTavern's own title says the same again; its help link stays */
+html.mst-sky :is(#title_api, #WorldInfo > div > h3 > span, #AdvancedFormatting > div > h3 > span, #PersonaManagement h3.margin0 > span, #bg-header-fixed h3) {
+    display: none;
+}
+
+/* ---------- words ---------- */
+
+html.mst-sky #top-settings-holder .drawer-content :is(h3, h4, h5) {
+    color: var(--sk-ink);
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(h3, h4) {
+    margin: 18px 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(h5) {
+    font-weight: 400;
+}
+
+html.mst-sky .drawer-content :where(small, .toggle-description, .notes-link, .text_muted, .neutral_warning) {
+    color: var(--sk-sub);
+}
+
+html.mst-sky .drawer-content :where(a:not(.menu_button)) {
+    color: var(--sk-dlg);
+}
+
+html.mst-sky .drawer-content :where(hr) {
+    height: 0;
+    margin: 14px 0;
+    border: 0;
+    border-top: 1px solid var(--sk-line);
+    background: none;
+}
+
+/* SillyTavern greys the help marks with opacity on top of a pale colour */
+html.mst-sky .drawer-content :where(.note-link-span, .opacity50p) {
+    opacity: 0.75;
+}
+
+/* section names: bold words on a thin line instead of a filled bar */
+html.mst-sky #top-settings-holder .drawer-content :where(.standoutHeader):not(#mst-x) {
+    min-height: 44px;
+    margin: 14px 0 4px;
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 15px;
+    font-weight: 700;
+    filter: none;
+    text-align: left;
+}
+
+/* ---------- folding rows ---------- */
+
+html.mst-sky .inline-drawer-toggle.inline-drawer-header {
+    min-height: 48px;
+    margin: 0;
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 16px;
+    filter: none;
+}
+
+html.mst-sky :where(.inline-drawer-toggle.inline-drawer-header) :where(b, strong) {
+    font-weight: 400;
+}
+
+html.mst-sky .inline-drawer-toggle.inline-drawer-header:hover {
+    background: none;
+    filter: none;
+}
+
+/* the round arrow at the end: a thin one, turned over when open */
+html.mst-sky .inline-drawer-toggle > .inline-drawer-icon,
+html.mst-sky .inline-drawer-icon.inline-drawer-toggle {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--sk-sub);
+    font-size: 0;
+}
+
+html.mst-sky .inline-drawer-toggle > .inline-drawer-icon::before,
+html.mst-sky .inline-drawer-icon.inline-drawer-toggle::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: var(--dw-down) center / contain no-repeat;
+    mask: var(--dw-down) center / contain no-repeat;
+}
+
+html.mst-sky .inline-drawer-icon.up::before {
+    rotate: 180deg;
+}
+
+html.mst-sky #top-settings-holder .inline-drawer-content,
+html.mst-sky #top-settings-holder .standoutHeader ~ .inline-drawer-content {
+    padding: 10px 0 14px;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(details) {
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(summary) {
+    min-height: 44px;
+    padding: 10px 0;
+    background: none;
+    font-size: 16px;
+}
+
+/* ---------- buttons ---------- */
+
+/* a button with words: a pale pill */
+html.mst-sky .drawer-content :where(.menu_button) {
+    min-height: 40px;
+    border: 1px solid var(--sk-line);
+    border-radius: 20px;
+    background-color: var(--sk-paper);
+    box-shadow: none;
+    color: var(--sk-ink);
+    filter: none;
+    font-size: 15px;
+}
+
+html.mst-sky #top-settings-holder .drawer-content .menu_button_icon {
+    padding: 0 14px;
+}
+
+html.mst-sky .drawer-content .menu_button:not(.disabled):not([disabled]):hover {
+    border-color: var(--sk-sub);
+    background-color: var(--sk-soft);
+    filter: none;
+}
+
+/* a button that is only a picture: just the picture, in a box a finger can hit */
+html.mst-sky #top-settings-holder .drawer-content .menu_button.fa-solid,
+html.mst-sky #top-settings-holder .drawer-content .menu_button_icon:not(:has(span, div)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 40px;
+    height: 44px;
+    margin: 0;
+    padding: 0 8px;
+    border-color: transparent;
+    border-radius: 12px;
+    background-color: transparent;
+    font-size: 17px;
+}
+
+html.mst-sky #top-settings-holder .drawer-content .displayNone,
+html.mst-sky #top-settings-holder .drawer-content .hidden {
+    display: none !important;
+}
+
+html.mst-sky .drawer-content :is(.redWarningBG, .red_button) {
+    background-color: transparent;
+    color: var(--sk-danger);
+}
+
+html.mst-sky .drawer-content .menu_button.togglable.toggleEnabled {
+    color: var(--dw-on);
+}
+
+/* ---------- fields ---------- */
+
+/* 16px: an iPhone zooms the page into any smaller field */
+html.mst-sky .drawer-content :where(.text_pole, textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"], input[type="date"], input[type="time"]):not(#mst-x) {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--sk-line);
+    border-radius: 14px;
+    background-color: var(--sk-paper);
+    box-shadow: none;
+    color: var(--sk-ink);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+html.mst-sky .drawer-content ::placeholder {
+    color: var(--sk-sub);
+    opacity: 0.85;
+}
+
+html.mst-sky .drawer-content :where(input, textarea, select):focus-visible {
+    outline: 2px solid var(--sk-main);
+    outline-offset: 1px;
+}
+
+/* a select is a line of words with a small arrow */
+html.mst-sky .drawer-content :where(select:not([multiple]):not([size])):not(#mst-x) {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 26px 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background:
+        linear-gradient(45deg, transparent 43%, var(--sk-sub) 44% 56%, transparent 57%) calc(100% - 11px) 53% / 7px 7px no-repeat,
+        linear-gradient(-45deg, transparent 43%, var(--sk-sub) 44% 56%, transparent 57%) calc(100% - 5px) 53% / 7px 7px no-repeat;
+    box-shadow: none;
+    color: var(--sk-ink);
+    font-size: 16px;
+    text-overflow: ellipsis;
+}
+
+html.mst-sky .drawer-content select :is(option, optgroup) {
+    background-color: var(--sk-paper);
+    color: var(--sk-ink);
+}
+
+/* select2 draws its own box in place of the select */
+html.mst-sky :is(.drawer-content, .popup) .select2-container .select2-selection {
+    min-height: 44px;
+    border: 1px solid var(--sk-line);
+    border-radius: 14px;
+    background: var(--sk-paper);
+    box-shadow: none;
+    color: var(--sk-ink);
+}
+
+html.mst-sky .select2-container .select2-selection--single .select2-selection__rendered {
+    color: var(--sk-ink);
+    font-size: 16px;
+    line-height: 42px;
+}
+
+html.mst-sky .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 42px;
+}
+
+html.mst-sky .select2-container .select2-selection__choice {
+    border: 1px solid var(--sk-line) !important;
+    border-radius: 12px !important;
+    background-color: var(--sk-soft) !important;
+    color: var(--sk-ink) !important;
+}
+
+html.mst-sky .select2-dropdown {
+    border: 1px solid var(--sk-line);
+    border-radius: 14px;
+    background-color: var(--sk-paper);
+    color: var(--sk-ink);
+}
+
+html.mst-sky .select2-search__field {
+    font-size: 16px !important;
+}
+
+/* ---------- checkboxes ---------- */
+
+html.mst-sky input[type="checkbox"] {
+    --SmartThemeCheckboxTickColor: var(--sk-paper);
+    border: 1.5px solid var(--sk-sub);
+    outline: 0;
+    border-radius: 5px;
+    background-color: transparent;
+    box-shadow: none;
+    filter: none;
+}
+
+html.mst-sky input[type="checkbox"]:checked {
+    border-color: var(--sk-ink);
+    background-color: var(--sk-ink);
+}
+
+html.mst-sky input[type="checkbox"]:disabled {
+    opacity: 0.5;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(.checkbox_label) {
+    min-height: 40px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 15px;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(.checkbox_label > small) {
+    color: var(--sk-ink);
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: normal;
+}
+
+html.mst-sky #top-settings-holder .drawer-content :where(.checkbox_label > input[type="checkbox"]) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+/* ---------- sliders: a ruler with a star on a needle ---------- */
+
+html.mst-sky input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    height: 34px;
+    border: 0;
+    border-radius: 0;
+    background:
+        linear-gradient(90deg, var(--sk-star) 1px, transparent 1px) 11px 100% / calc((100% - 23px) / 5) 18px repeat-x,
+        linear-gradient(90deg, var(--dw-tick) 1px, transparent 1px) 11px 100% / calc((100% - 23px) / 50) 12px repeat-x;
+    background-clip: content-box;
+    background-origin: border-box;
+    padding: 0 11px 6px;
+    box-shadow: none;
+    filter: none;
+    outline-offset: 2px;
+}
+
+html.mst-sky input[type="range"]::-webkit-slider-runnable-track {
+    height: 34px;
+    margin: 0 -11px;
+    border: 0;
+    background: none;
+}
+
+html.mst-sky input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 23px;
+    height: 34px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--dw-on);
+    box-shadow: none;
+    -webkit-mask: var(--dw-needle) center / contain no-repeat;
+    mask: var(--dw-needle) center / contain no-repeat;
+}
+
+html.mst-sky input[type="range"]::-moz-range-thumb {
+    width: 23px;
+    height: 34px;
+    border: 0;
+    border-radius: 0;
+    background: var(--dw-on);
+    box-shadow: none;
+    mask: var(--dw-needle) center / contain no-repeat;
+}
+
+/* ---------- SillyTavern's popups (ask.css shapes the questions) ---------- */
+
+html.mst-sky :where(dialog.popup) {
+    border-radius: 24px;
+    box-shadow: 0 10px 34px rgba(28, 30, 42, 0.18);
+}
+
+html.mst-sky :where(dialog.popup)::backdrop {
+    background-color: color-mix(in srgb, var(--sk-nlo) 55%, transparent);
+}
+
+html.mst-sky :where(dialog.popup) .popup-input {
+    font-size: 16px;
+}
+
+/* ---------- characters ---------- */
+
+html.mst-sky #right-nav-panel .tag:not(.actionable) {
+    border-color: transparent;
+    border-radius: 999px;
+    padding: 2px 10px;
+}
+
+/* A tag with its own colour (SillyTavern's are made for its dark theme) under the theme's dark words could
+   not be read. White words with a soft shadow; a tag with its own text colour keeps it (set inline). */
+html.mst-sky .tag[style*="background-color"] {
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(20, 22, 32, 0.75);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.mst-sky #top-settings-holder .drawer > .drawer-content.openDrawer {
+        animation: mst-sk-win-in 0.16s ease-out;
+    }
+}

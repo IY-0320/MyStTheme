@@ -4,6 +4,7 @@
 // Fields
 //   id          folder name under modules/
 //   name, desc  shown in the settings panel (Korean)
+//   short       one short line for the new theme's settings screen (falls back to desc)
 //   category    key of CATEGORIES
 //   css         true: modules/<id>/style.css is loaded with the module
 //   variant     (options) => subfolder ('' for the module folder itself). For a module with several designs:
@@ -43,6 +44,7 @@ export const MODULES = [
     {
         id: 'dream-theme',
         name: '드림코어 테마 (하늘 복도)',
+        short: '화면 전체를 하늘 복도로 바꾸기',
         desc: '실리태번 화면을 하늘 복도 드림코어 테마로 바꿔요. 지금은 폰에서만 켜져요. 끄면 쓰시던 실리태번 테마로 그대로 돌아가요. MST 창들도 이 테마 색을 따라가요. 지금 판: 색·글꼴·배경·기본 창 모양·폰 터치 다듬기, 채팅 화면(말풍선, 아래 줄 ↻·다이얼·→, 입력칸, 말풍선을 누르면 위에 ⋯ → 메뉴). 다이얼을 누르면 반달 메뉴(로비·서재·프리셋·퀵리플·다시·도구판·설정)와 전체 도구판(찾기, 이 답변·이 대화·마법봉·설정)이 열려요. 위쪽 아이콘 막대는 숨겨요(옵션으로 다시 보이게). 왼쪽 세로창: 캐릭터 그림(카드 사진·갤러리 그림·움짤, 답에 {{img::…}} 표정 태그가 있으면 그 표정 에셋), 이름, 바꾸기, 바로가기(＋ 꺼내기로 다섯 개까지 고름), ‹로 닫기. 퀵리플 판(입력칸 아래, 세트 탭, 컨텍스트 메뉴로 묶은 퀵리플은 📁 폴더, 폴더 만들기)과 프리셋 판(프리셋 바꾸기, 함께 보낼 프롬프트 켜고 끄기). 실리태번 퀵리플 줄은 숨겨요. NAI 그림: 답이 올 때마다(또는 바꾸기 창 "지금 그리기") 씬북+ 그림체·인물 외형으로 실리태번 이미지 생성(NovelAI)을 불러 세로창 그림을 그려요 — 실리태번 이미지 생성 소스를 NovelAI로 골라 두세요.',
         replaces: ['Performance Optimizer: 🤟 모바일 터치 최적화, 🎬 모바일 렌더링 최적화 (이 테마를 켰을 때만)', 'Performance Optimizer: 📱 모바일 레이아웃 안정화 (이 테마의 "화면 높이 고정" 옵션을 켰을 때만)'],
         category: 'look',
@@ -131,6 +133,7 @@ export const MODULES = [
     {
         id: 'long-chat',
         name: '긴 채팅 가볍게',
+        short: '먼 메시지는 그리지 않고 긴 답은 접기',
         desc: '화면에서 먼 메시지는 브라우저가 그리지 않게 하고, 긴 답은 접어 둬요. 처음 불러올 메시지 수도 줄일 수 있어요.',
         replaces: ['바이바이 보물상자: 长聊天渲染优化 (긴 채팅 렌더링 최적화), 减少加载楼层数 (불러올 메시지 수 줄이기)', 'Performance Optimizer: 💬 채팅 가상화, 📄 DOM 최적화, 📦 메시지 콘텐츠 최적화, 🎬 프레임 최적화', 'breeze: 보이는 메시지만 그리기'],
         category: 'speed',
@@ -147,6 +150,7 @@ export const MODULES = [
     {
         id: 'light-ui',
         name: '가벼운 화면',
+        short: '흐림과 그림자를 줄이고 스크롤 다듬기',
         desc: '폰·태블릿에서 화면을 덜 무겁게 그려요. 흐림·그림자 줄이기, 실리태번 빠른 화면 켜기, 스크롤·터치·높이 안정, 짧은 움직임. 드림 테마의 꾸밈은 건드리지 않아요.',
         replaces: ['Performance Optimizer: CSS 최적화(블러·그림자·애니메이션·텍스트 효과), 설정 자동 최적화, 스크롤 최적화, 모바일 레이아웃 안정화, 모바일 터치 최적화, 모바일 렌더링 최적화'],
         category: 'speed',
@@ -165,6 +169,7 @@ export const MODULES = [
     {
         id: 'paint-first',
         name: '메시지 먼저 그리기',
+        short: '새 글을 먼저 띄우고 확장은 그다음에',
         desc: '새 메시지·스와이프·고친 글이 화면에 먼저 뜨고, 그다음에 다른 확장들이 움직여요. 확장이 많을 때 답이 뜨는 순간 버벅임이 줄어요.',
         replaces: ['breeze: 메시지를 먼저 그리기 (서버 기능)'],
         category: 'speed',
@@ -175,6 +180,7 @@ export const MODULES = [
     {
         id: 'frame-pause',
         name: '안 보이는 상태창 쉬게 하기',
+        short: '화면 밖 상태창의 움직임 멈추기',
         desc: '안 보이는 상태창(메시지 안 카드)의 움직임을 멈췄다가 다시 보이면 이어서 움직여요.',
         replaces: ['breeze: 화면 밖 상태창 멈추기'],
         category: 'speed',
@@ -185,6 +191,7 @@ export const MODULES = [
     {
         id: 'lazy-media',
         name: '프로필 사진·그림 늦게 불러오기',
+        short: '사진은 가까워질 때 불러오기',
         desc: '캐릭터·페르소나 목록과 채팅의 사진을 화면에 가까워질 때 불러와요. 목록이 길어도 빨리 열려요.',
         replaces: ['바이바이 보물상자: 头像缩略图懒加载 (프로필 사진 늦게 불러오기)', 'Performance Optimizer: 👤 아바타 로딩 최적화', 'breeze: 보이는 프로필 사진만 불러오기'],
         category: 'speed',
@@ -195,6 +202,7 @@ export const MODULES = [
     {
         id: 'search-ime',
         name: '캐릭터 검색 입력 다듬기',
+        short: '글자가 완성된 뒤에 한 번만 찾기',
         desc: '한글·일본어를 입력하는 도중에는 검색하지 않고, 글자가 완성되면 한 번만 찾아요.',
         replaces: ['바이바이 보물상자: 角色搜索输入框优化 (캐릭터 검색창 최적화)'],
         category: 'speed',
@@ -205,6 +213,7 @@ export const MODULES = [
     {
         id: 'bg-shrink',
         name: '배경 이미지 줄이기',
+        short: '큰 배경 그림을 화면 크기로 줄이기',
         desc: '화면보다 훨씬 큰 배경 그림을 화면 크기로 줄여서 보여 줘요. 원래 파일은 그대로예요. 움직이는 배경은 건드리지 않아요.',
         replaces: ['Performance Optimizer: 🖼️ 배경 이미지 최적화'],
         category: 'speed',
@@ -215,6 +224,7 @@ export const MODULES = [
     {
         id: 'mobile-input',
         name: '폰 입력 다듬기',
+        short: '자판이 저절로 뜨지 않게 하기',
         desc: '채팅을 열거나 연필을 눌렀을 때 키보드가 저절로 뜨지 않게 해요. 입력칸을 직접 누르면 그대로 떠요. 고치는 메시지가 화면 밖으로 밀려나지 않게 잡아 줘요.',
         replaces: ['Performance Optimizer: ✏️ 모바일 입력 최적화, 📱 모바일 키보드 최적화', '바이바이 보물상자: 禁止输入法自动弹出 (키보드 자동으로 안 뜨게), 编辑楼层时禁用自动滚动 (고칠 때 자동 스크롤 끄기), 输入框响应优化 (입력창 반응 빠르게)', 'breeze: 키보드는 누를 때만, 고칠 때 화면 고정'],
         category: 'speed',
@@ -230,6 +240,7 @@ export const MODULES = [
     {
         id: 'chat-guard',
         name: '채팅 지킴이',
+        short: '다시 불러오다 실패해도 채팅 지키기',
         desc: '정규식·페르소나를 바꾼 뒤처럼 채팅을 다시 불러올 때 실패하면, 인사말 하나로 덮어써지지 않게 보던 채팅을 그대로 지켜요.',
         replaces: ['바이바이 보물상자: 缓解酒馆丢失聊天问题 (채팅 날아감 완화)', 'breeze: 채팅 날아감 방지'],
         category: 'speed',
@@ -241,6 +252,7 @@ export const MODULES = [
         id: 'request-diet',
         first: true, // before Quick Reply asks for all the settings again (12MB)
         name: '요청 줄이기',
+        short: '같은 파일을 여러 번 받지 않기',
         desc: '같은 파일을 동시에 여러 번 받으면 한 번만 받아요. 밖에서(인터넷으로) 접속할 때는 채팅 저장을 압축해서 보내요. 기본 번역 확장의 헛저장을 막아요. QR·월드인포 목록만 필요할 때 설정 전체를 다시 받지 않아요. 실리태번 버전 확인은 기억해 둔 답으로 바로 줘요.',
         replaces: ['Performance Optimizer: 🌐 네트워크 최적화', '바이바이 보물상자: 聊天保存请求 Gzip 压缩 (채팅 저장 Gzip 압축), 翻译更新事件保存优化 (번역 헛저장 막기)'],
         category: 'speed',
@@ -260,6 +272,7 @@ export const MODULES = [
     {
         id: 'chat-files-lite',
         name: '채팅 파일 창 가볍게',
+        short: '파일이 많아도 창이 바로 열리기',
         desc: '채팅 파일이 많아도 "채팅 파일 관리" 창이 버벅이지 않게, 안 보이는 줄은 그리지 않아요. 창을 닫으면 목록을 비워서 페이지를 가볍게 해요. 창을 열면 지난번 목록을 먼저 바로 보여 줘요.',
         replaces: ['바이바이 보물상자: 管理聊天文件滚动优化 (채팅 파일 창 스크롤 최적화), 管理聊天文件关闭清理 (채팅 파일 창 닫을 때 정리), 管理聊天文件请求加速 (채팅 파일 목록 빨리 열기)', 'breeze: 보이는 채팅 파일만 그리기'],
         category: 'speed',
@@ -273,6 +286,7 @@ export const MODULES = [
     {
         id: 'recent-direct',
         name: '최근 채팅 한 번에 열기',
+        short: '누른 채팅을 바로 열기',
         desc: '홈 화면의 최근 채팅을 누르면 그 캐릭터의 다른 채팅을 먼저 그리지 않고 누른 채팅을 바로 열어요. 지난번 최근 채팅 목록을 먼저 보여 주고, 바뀐 게 있으면 한 번 다시 그려요.',
         replaces: ['바이바이 보물상자: 主页进入聊天优化 (홈에서 채팅 들어가기 최적화)', 'breeze: 최근 채팅 목록 먼저 띄우기, 최근 채팅 바로 열기'],
         category: 'speed',
@@ -288,6 +302,7 @@ export const MODULES = [
     {
         id: 'prompt-list-lite',
         name: '프롬프트 목록 가볍게',
+        short: '프롬프트를 켜고 끌 때 그 줄만 바꾸기',
         desc: '프리셋의 프롬프트 목록을 가볍게 해요. 목록이 닫혀 있으면 다시 그리기를 열 때까지 미루고, 켜고 끌 때 그 줄만 바꿔요. 끌 때는 다른 줄이 밀려나지 않고 놓일 자리에 선만 보여요. 폰에서는 줄을 꾹 눌러 끌 수 있어요.',
         replaces: ['바이바이 보물상자: 预设界面滚动优化 (프리셋 화면 스크롤), 预设快速操作 (프리셋 빠른 조작), 预设条目拖拽优化 (프리셋 항목 끌기), 手机预设条目整条拖拽 (폰 항목 통째로 끌기)', 'Performance Optimizer: 📋 프롬프트 매니저 최적화', 'breeze: 프롬프트 목록 나중에 그리기'],
         category: 'speed',
@@ -307,6 +322,7 @@ export const MODULES = [
     {
         id: 'regex-lite',
         name: '정규식 켜고 끄기 가볍게',
+        short: '켜고 끌 때마다 채팅을 다시 읽지 않기',
         desc: '정규식을 켜고 끌 때마다 채팅 전체를 다시 불러오지 않고, 정규식 칸을 닫을 때 한 번만 다시 불러와요. AI에게 보내는 글에는 바로 반영돼요.',
         replaces: ['바이바이 보물상자: 正则快速操作 (정규식 빠른 조작)', 'breeze: 정규식 칸 닫을 때 한 번에 반영'],
         category: 'speed',
@@ -317,6 +333,7 @@ export const MODULES = [
     {
         id: 'worldinfo-lite',
         name: '월드인포 화면 가볍게',
+        short: '항목이 많아도 가볍게 열기',
         desc: '항목이 많은 월드인포 편집 창에서 안 보이는 항목은 그리지 않아요. 고치는 항목은 그대로 그려요. 굴릴 때마다 모든 항목의 자동완성 메뉴를 닫던 일을, 지금 쓰는 칸 하나만 닫게 바꿔요.',
         replaces: ['breeze: 보이는 월드인포 항목만 그리기', '바이바이 보물상자: 原版世界书优化 (기본 월드인포 최적화) — 이건 무거운 칸을 늦게 만드는 일도 해서, 꺼 보고 월드인포 창이 느려지면 다시 켜 주세요'],
         category: 'speed',
@@ -331,6 +348,7 @@ export const MODULES = [
     {
         id: 'edit-helper',
         name: '메시지 수정 도우미',
+        short: '글을 여러 번 눌러 바로 고치기',
         desc: '메시지 글을 빠르게 여러 번 눌러 고치기를 열고, 고치는 칸 아래에도 확인·취소 버튼을 둬요. 지운 직후 누른 연필도 먹고, 고치는 중에 보내기를 누르면 고친 글을 먼저 넣어요.',
         replaces: ['바이바이 보물상자: 三击编辑楼层 (세 번 눌러 고치기), 双击编辑楼层 (두 번 눌러 고치기), 编辑楼层下方增加按钮 (고치는 칸 아래 버튼), 删楼后快速编辑 (지운 뒤 바로 고치기)', 'breeze: 세 번 눌러 고치기, 메시지 삭제 직후 바로 수정 가능'],
         category: 'convenience',
@@ -357,6 +375,7 @@ export const MODULES = [
     {
         id: 'reply-focus',
         name: '답 끝나면 새 메시지 보기',
+        short: '새 답의 첫머리로 옮겨 주기',
         desc: '답이 다 오면 새 메시지의 첫머리가 화면에 오게 옮겨요. 답을 받기 시작할 때 맨 아래에 있었을 때만 하고, 받는 동안 직접 스크롤했으면 그대로 둬요.',
         replaces: ['바이바이 보물상자: 生成完成后定位新消息 (생성이 끝나면 새 메시지로)', 'breeze: 답 끝나면 첫 줄로'],
         category: 'convenience',
@@ -379,6 +398,7 @@ export const MODULES = [
     {
         id: 'preset-stamp',
         name: '답 정보 도장',
+        short: '어떤 모델과 프리셋인지 적기',
         desc: '답마다 어떤 모델·프리셋으로 만들었는지 적어 둬요. AI 이름을 누르면 알림으로, 메시지 버튼(도장)을 누르면 자세히 보여요. 이 기능을 켜기 전에 breeze로 받은 답의 기록도 그대로 보여요.',
         replaces: ['breeze: 프리셋 스탬프'],
         category: 'convenience',
@@ -435,6 +455,7 @@ export const MODULES = [
     {
         id: 'wi-fired',
         name: '답에 쓰인 월드인포',
+        short: '들어간 항목을 이름 줄에 보기',
         desc: '답 이름 줄에 "월드인포 n"을 띄워요. 누르면 그 답을 만들 때 들어간 항목이 보이고, 항목을 누르면 월드인포 창에서 열어요. breeze로 받은 답의 기록도 보여요.',
         replaces: ['breeze: 들어간 월드인포'],
         category: 'convenience',
@@ -446,6 +467,7 @@ export const MODULES = [
     {
         id: 'connection-list',
         name: '연결 프로필 퀵스왑',
+        short: '프로필을 목록에서 바로 바꾸기',
         desc: '연결 프로필 칸을 누르면 기본 선택 창 대신 목록이 펼쳐져요. "편집"에서 끌어서 순서를 바꾸고, 구분선을 넣고, 이름 바꾸기·복사·지우기를 해요. 입력창 옆 버튼으로도 열어요. breeze에서 정한 순서는 처음 켤 때 한 번 가져와요.',
         replaces: ['breeze: 연결 프로필 목록'],
         category: 'convenience',
@@ -475,6 +497,7 @@ export const MODULES = [
     {
         id: 'preset-collapse',
         name: '프리셋 화면 접기',
+        short: '온도, 길이 칸을 한곳에 모으기',
         desc: '프리셋 화면에서 온도·길이·여러 옵션 칸을 "프리셋 설정" 접이식 칸 하나에 모아 두고, 프롬프트 목록만 바로 보이게 해요. 끄면 원래 자리로 돌아가요.',
         replaces: ['바이바이 보물상자: 预设界面折叠 (프리셋 화면 접기)'],
         category: 'convenience',
@@ -485,6 +508,7 @@ export const MODULES = [
     {
         id: 'css-editor',
         name: '사용자 CSS 편집기',
+        short: '줄 번호와 색이 있는 편집 칸',
         desc: '사용자 설정의 "사용자 CSS" 칸을 색이 들어간 코드 편집기로 바꿔요(줄 번호·괄호 짝·찾기). 테마(美化)를 바꿀 때 긴 CSS를 칸에 넣느라 버벅이던 것도 없애요. 끄면 원래 칸으로 돌아가요.',
         replaces: ['바이바이 보물상자: 自定义CSS CodeMirror 编辑器 (사용자 CSS 편집기), 切换美化优化 (테마 바꿀 때 최적화)'],
         category: 'convenience',
@@ -498,6 +522,7 @@ export const MODULES = [
     {
         id: 'wi-phone',
         name: '월드북 폰 화면',
+        short: '항목을 두 줄로 줄여 보기',
         desc: '폰에서 월드북 항목을 두 줄로 줄여 보여 줘요(1줄: 열기·켜기·제목·상태, 2줄: 위치·깊이·순서·확률과 옮기기·복사·지우기). 연 항목의 칸들도 촘촘하게 놓아요.',
         replaces: ['바이바이 보물상자: 世界书新布局 (월드북 새 화면)'],
         category: 'convenience',
@@ -508,6 +533,7 @@ export const MODULES = [
     {
         id: 'preset-folders',
         name: '프리셋 정리함',
+        short: '폴더, 즐겨찾기, 찾기',
         desc: '채팅 완성 프리셋 칸을 누르면 폴더로 묶인 목록이 펼쳐져요. 내 폴더·이름별 보기, 즐겨찾기, 찾기(초성도 돼요), 지난 버전 접기가 있어요. 입력창 버튼으로 채팅에서 바로 바꿔요. breeze에서 만든 폴더는 처음 켤 때 한 번 가져와요.',
         replaces: ['breeze: 프리셋 폴더'],
         category: 'convenience',
@@ -586,6 +612,7 @@ export const MODULES = [
     {
         id: 'chat-files',
         name: '채팅 파일 관리',
+        short: '미리 보기, 한꺼번에 지우기, 되돌리기',
         desc: '채팅 파일 창에서 열지 않고 처음·끝 마디를 보고, 여러 개를 한 번에 내보내거나 지울 수 있어요. 지운 채팅과 메시지가 빠지기 전 채팅은 보관함에 남아서 되돌릴 수 있어요.',
         replaces: ['breeze: 채팅 파일 창 정리'],
         category: 'convenience',
@@ -622,6 +649,7 @@ export const MODULES = [
     {
         id: 'char-shelf',
         name: '캐릭터 서재',
+        short: '선반, 태그 폴더, 여러 명 고르기',
         desc: '맨 위 캐릭터 버튼을 누르면 오른쪽 서랍 대신 캐릭터 서재 창이 떠요. 선반·목록·격자 보기, 이름 찾기(초성도 돼요), 정렬, 즐겨찾기·그룹·태그로 거르기, 태그 폴더를 써요. 실리태번 원래 화면은 창 위쪽 카드 버튼으로 열어요.',
         replaces: ['breeze: 캐릭터 목록 창'],
         category: 'convenience',
@@ -632,6 +660,7 @@ export const MODULES = [
     {
         id: 'para-regen',
         name: '문단 재생성',
+        short: '고른 문단만 다시 쓰기',
         desc: '마지막 답에서 고른 문단만 다시 써서 새 스와이프로 넣어요. 원래 답은 그대로 남아서 왼쪽으로 넘기면 돌아가요. 답의 "…" 버튼 줄의 ↻ 버튼이나, 답의 글을 드래그하면 뜨는 버튼으로 열어요. 프롬프트는 지금 프리셋으로 짜고, 연결은 지금 연결이나 연결 프로필 중에 골라요 (채팅 완성 연결만).',
         replaces: ['breeze: 문단 재생성'],
         category: 'convenience',
@@ -645,6 +674,7 @@ export const MODULES = [
     {
         id: 'wi-replace',
         name: '월드인포 찾아 바꾸기',
+        short: '낱말을 세고 한 번에 바꾸기',
         desc: '월드인포 창의 항목 목록 위에 접히는 "찾아 바꾸기" 줄을 둬요. 고른 월드인포에서 낱말이 몇 군데 있는지 세고 (누르면 그 항목이 열려요), 한 번 물어본 뒤 모두 바꿔요. 바꾼 뒤 "되돌리기"로 한 번 되돌릴 수 있어요 (새로고침 전까지).',
         replaces: ['바이바이 보물상자: 世界书查找替换 (월드인포 찾아 바꾸기)'],
         category: 'convenience',
@@ -655,6 +685,7 @@ export const MODULES = [
     {
         id: 'floor-manager',
         name: '층 관리기',
+        short: '메시지를 모아 보고 고르기',
         desc: '채팅의 메시지(층)를 모아 보는 창이에요. 요술봉 메뉴의 "층 관리기"로 열어요 (떠 있는 버튼은 설정 탭에서 켜요). 목록 탭: 전부·캐릭터·유저·숨김 거르기, 층 번호나 낱말(초성)로 찾기, 층마다 스크린샷·숨기기·그 층부터 끝까지 지우기. 고치기 탭: 문단마다 바꿀 점을 표시하고 전체 요구를 적어 AI에게 보낸 뒤, 문단마다 넣을지 고르고 그 층 글을 바꿔요 (한 번 되돌리기). 찾아 바꾸기(정규식도)와 저장해 둔 규칙 한 번에 돌리기, 여러 문단에 같은 요구 넣기, AI 없이 직접 고치기도 돼요. 설정 탭: 기본 연결, 문맥 턴 수, 빠른 문구·바꾸기 규칙(바이바이 것은 처음 켤 때 가져와요), 내 추가 지시.',
         replaces: ['바이바이 보물상자: 新版楼层管理器 (새 층 관리기, 柏宝砚)'],
         category: 'convenience',
@@ -665,6 +696,7 @@ export const MODULES = [
     {
         id: 'status-board',
         name: '상태창',
+        short: '날짜, 장소, 옷차림, 속마음 보기',
         desc: 'AI 답이 끝나면 상태창 전용 연결 프로필로 한 번 더 요청해서 날짜(날씨 아이콘)·장소·옷차림·몸상태·속마음을 채워요. 롤플레이 답에는 섞이지 않아요. 상태창은 그 답(스와이프마다 따로)에 붙고, 떠 있는 창에는 가장 최근 것이 보여요. 항목·연결 프로필·모양(은박 터미널, 음악 재생, Y2K 창, 내 HTML·CSS 틀)은 떠 있는 창의 ⚙ 버튼이나 요술봉 메뉴의 "상태창"에서 정해요.',
         category: 'convenience',
         css: true,
@@ -683,6 +715,7 @@ export const MODULES = [
     {
         id: 'device-badge',
         name: '기기 표시',
+        short: '지금 기기 종류를 구석에 띄우기',
         desc: '화면 구석에 지금 인식된 기기 종류와 화면 너비를 띄워요. 기기 감지와 켜고 끄기를 시험할 때 써요.',
         category: 'test',
         css: true,

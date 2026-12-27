@@ -1,0 +1,795 @@
+/*
+ * The new sky corridor: MST's settings screen (settings.js adds #mst-settings.mst-sk-set to the panel's window).
+ * Big words as tabs, thin lines instead of cards, one page per feature.
+ */
+
+html.mst-sky #mst-settings.mst-sk-set {
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--sk-edge) var(--sk-bg) 50% 50% / cover no-repeat;
+    box-shadow: none;
+    color: var(--sk-ink);
+    font: 400 15px/1.5 var(--mainFontFamily);
+}
+
+html.mst-sky #mst-settings.mst-sk-set button {
+    font-family: inherit;
+}
+
+html.mst-sky #mst-settings.mst-sk-set :is(.mst-sk-look, .mst-sk-pick, .mst-sk-set-back, .mst-sk-set-find) button,
+html.mst-sky #mst-settings.mst-sk-set :is(.mst-sk-set-back, .mst-sk-set-find) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* ---------- title row ---------- */
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-head {
+    height: 60px;
+    padding: 0 8px 0 20px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-head b {
+    font-size: 18px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-head .mst-head-ver {
+    color: var(--sk-sub);
+    font-size: 12px;
+    opacity: 1;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-x {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-set-back {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -14px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set:is(.mst-sk-one-open, .mst-sk-pick-open) .mst-sk-set-back {
+    display: grid;
+}
+
+/* ---------- tabs: words, the chosen one big ---------- */
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-tabs {
+    align-items: baseline;
+    gap: 0;
+    height: 58px;
+    margin: 0;
+    padding: 0 8px 0 12px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tab {
+    flex: none;
+    min-width: 44px;
+    height: 58px;
+    padding: 0 8px;
+    border-radius: 0;
+    background: none;
+    color: var(--sk-sub);
+    font: 400 19px/58px var(--sk-serif);
+    white-space: nowrap;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tab[aria-selected="true"] {
+    background: none;
+    color: var(--sk-ink);
+    font-size: 34px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tab[data-tab="look"] {
+    order: -1;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tab i {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-set-find {
+    display: grid;
+    place-items: center;
+    flex: none;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-search {
+    display: none;
+    height: 44px;
+    margin: 0 20px 6px;
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+    background: var(--sk-paper);
+}
+
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-finding .mst-win-search {
+    display: flex;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-search input {
+    border: 0;
+    background: none;
+    color: var(--sk-ink);
+}
+
+/* the find button stays usable while a word is typed */
+html.mst-sky #mst-settings.mst-sk-set.mst-searching .mst-win-tabs {
+    opacity: 1;
+}
+
+html.mst-sky #mst-settings.mst-sk-set.mst-searching .mst-tab {
+    opacity: 0.55;
+}
+
+html.mst-sky #mst-settings.mst-sk-set.mst-searching .mst-sk-set-find {
+    pointer-events: auto;
+}
+
+html.mst-sky #mst-settings.mst-sk-set:is(.mst-sk-one-open, .mst-sk-pick-open) :is(.mst-win-tabs, .mst-win-search, .mst-head-ver) {
+    display: none;
+}
+
+/* ---------- the body ---------- */
+
+html.mst-sky #mst-settings.mst-sk-set .mst-win-body {
+    padding: 4px 20px 40px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-set-sum {
+    margin: 4px 0 8px;
+    color: var(--sk-sub);
+    font-size: 14px;
+    word-break: keep-all;
+    text-wrap: balance;
+}
+
+html.mst-sky #mst-settings.mst-sk-set:is(.mst-searching, .mst-sk-one-open, .mst-sk-pick-open) .mst-sk-set-sum,
+html.mst-sky #mst-settings.mst-sk-set:not([data-tab="look"]) .mst-sk-look,
+html.mst-sky #mst-settings.mst-sk-set:is(.mst-searching, .mst-sk-one-open, .mst-sk-pick-open) .mst-sk-look,
+html.mst-sky #mst-settings.mst-sk-set:not(.mst-sk-pick-open) .mst-sk-pick,
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-pick-open :is(.mst-modules, .mst-safe) {
+    display: none;
+}
+
+/* the 모양 tab shows the front; its one feature is reached from the list there (and by searching) */
+html.mst-sky #mst-settings.mst-sk-set:not(.mst-searching):not(.mst-sk-one-open)[data-tab="look"] .mst-category[data-tab-of="look"] {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-category {
+    gap: 0;
+    margin: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-category-title {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set.mst-searching .mst-category-title {
+    display: block;
+    padding: 14px 0 4px;
+    border: 0;
+    color: var(--sk-sub);
+    font-weight: 700;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-category-title i {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module {
+    position: relative;
+    gap: 0;
+    min-height: 64px;
+    padding: 9px 62px 9px 0;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module-head {
+    min-height: 0;
+    gap: 8px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module-short {
+    display: block;
+    overflow: hidden;
+    color: var(--sk-sub);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module:not(.mst-sk-one) .mst-module-desc,
+html.mst-sky #mst-settings.mst-sk-set .mst-more,
+html.mst-sky #mst-settings.mst-sk-set .mst-status[data-plain] {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-status {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sk-sub);
+    font-size: 13px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set :is(.mst-status[data-state="error"], .mst-error) {
+    color: var(--sk-danger);
+}
+
+/* ---------- switches ---------- */
+
+html.mst-sky #mst-settings.mst-sk-set input[type="checkbox"]:not([data-type="checks"]) {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 26px;
+    margin: 0;
+    border: 1px solid var(--sk-sub);
+    border-radius: 13px;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    filter: none;
+    cursor: pointer;
+}
+
+html.mst-sky #mst-settings.mst-sk-set input[type="checkbox"]:not([data-type="checks"])::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+    transform: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set input[type="checkbox"]:not([data-type="checks"]):checked {
+    border-color: var(--sk-swon);
+    background: var(--sk-swon);
+}
+
+html.mst-sky #mst-settings.mst-sk-set input[type="checkbox"]:not([data-type="checks"]):checked::before {
+    left: 23px;
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    background: var(--sk-swdot);
+}
+
+/* a finger's worth of room around it */
+html.mst-sky #mst-settings.mst-sk-set input[type="checkbox"]:not([data-type="checks"])::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: -11px;
+    width: 66px;
+    height: 46px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module-name input[data-role="enabled"] {
+    position: absolute;
+    right: 0;
+    top: 19px;
+}
+
+/* ---------- one feature's page ---------- */
+
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-one-open .mst-category,
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-one-open .mst-module,
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-one-open .mst-tools-tab {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-one-open :is(.mst-category[data-tab-of], .mst-module.mst-sk-one) {
+    display: block;
+}
+
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-one-open .mst-category-title,
+html.mst-sky #mst-settings.mst-sk-set.mst-sk-one-open .mst-category-title {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module.mst-sk-one {
+    padding: 6px 0 0;
+    border: 0;
+    cursor: auto;
+}
+
+html.mst-sky #mst-settings .mst-sk-one .mst-module-name {
+    padding-right: 62px;
+    font: 400 30px/1.35 var(--sk-serif);
+}
+
+html.mst-sky #mst-settings .mst-sk-one .mst-module-name > span {
+    pointer-events: none;
+    word-break: keep-all;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-one .mst-module-name input[data-role="enabled"] {
+    top: 14px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-one .mst-module-short {
+    display: none;
+}
+
+html.mst-sky #mst-settings .mst-sk-one .mst-module-desc {
+    display: block;
+    margin: 6px 0 12px;
+    color: var(--sk-ink);
+    font-size: 15px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-module-body {
+    gap: 0;
+    padding: 0;
+    border: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt,
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 52px;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--sk-line);
+    font-size: 15px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt > span {
+    flex: 1;
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+html.mst-sky #mst-settings.mst-sk-set label.checkbox_label.mst-opt {
+    flex-direction: row-reverse;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-row :is(select, input) {
+    flex: none;
+    width: auto;
+    min-width: 84px;
+    max-width: 52%;
+    height: 40px;
+    border: 1px solid var(--sk-line);
+    border-radius: 20px;
+    background-color: var(--sk-paper);
+    color: var(--sk-ink);
+    font: 400 16px/1.3 var(--mainFontFamily);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-row input[type="number"] {
+    width: 84px;
+    text-align: center;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-row select {
+    padding: 0 30px 0 14px;
+    text-overflow: ellipsis;
+}
+
+/* devices and "several of these": pills */
+html.mst-sky #mst-settings.mst-sk-set :is(.mst-devices, .mst-opt-checks) {
+    display: block;
+    min-height: 0;
+    padding: 12px 0;
+    border: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set :is(.mst-devices, .mst-opt-checks) > span {
+    display: block;
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-devices .mst-chip,
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-checks-list label > span {
+    display: inline-block;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0 8px 8px 0;
+    padding: 0 16px;
+    border: 1px solid var(--sk-line);
+    border-radius: 21px;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 40px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-devices .mst-chip[aria-pressed="true"],
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-checks-list input:checked + span {
+    border-color: var(--sk-pick);
+    background: var(--sk-pick);
+    color: var(--sk-pickink);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-devices .mst-chip[aria-pressed="true"]::before,
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-checks-list input:checked + span::before {
+    content: "✓ ";
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-checks-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-opt-checks-list label {
+    position: relative;
+    margin: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set input[data-type="checks"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set input[data-type="checks"]:focus-visible + span {
+    outline: 2px solid var(--sk-main);
+    outline-offset: 2px;
+}
+
+/* "the same job elsewhere": folded, at the end */
+html.mst-sky #mst-settings.mst-sk-set .mst-replaces {
+    order: 9;
+    padding: 10px 0;
+    color: var(--sk-sub);
+    font-size: 14px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-replaces > b {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-replaces > b::after,
+html.mst-sky #mst-settings.mst-sk-set .mst-tools > summary::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 5px 4px 8px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-replaces.mst-sk-shown > b::after,
+html.mst-sky #mst-settings.mst-sk-set .mst-tools[open] > summary::after {
+    transform: translateY(4px) rotate(-135deg);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-replaces:not(.mst-sk-shown) ul {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-internal {
+    order: 8;
+    margin: 10px 0 0;
+    color: var(--sk-sub);
+    font-size: 14px;
+    opacity: 1;
+}
+
+/* ---------- tools tab ---------- */
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tools {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tools-tab > * + * {
+    margin-top: 0;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tools > summary {
+    justify-content: space-between;
+    min-height: 54px;
+    font-size: 16px;
+    list-style: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tools > summary::-webkit-details-marker {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tools > summary .mst-log-count {
+    margin-right: auto;
+    color: var(--sk-danger);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-tools-body {
+    gap: 10px;
+    padding: 0 0 16px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set :is(.mst-hint, .mst-summary, .mst-diag, .mst-version, .mst-later-note, .mst-search-empty) {
+    color: var(--sk-sub);
+    font-size: 14px;
+    opacity: 1;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-buttons .menu_button,
+html.mst-sky #mst-settings.mst-sk-set .mst-safe .menu_button,
+html.mst-sky #mst-settings.mst-sk-set .mst-stash-row .menu_button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--sk-line);
+    border-radius: 21px;
+    background: var(--sk-paper);
+    color: var(--sk-ink);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-safe {
+    margin-bottom: 10px;
+    padding: 12px 0;
+    border: solid var(--sk-danger);
+    border-width: 1px 0;
+    border-radius: 0;
+    background: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-stash-row {
+    border-color: var(--sk-line);
+}
+
+/* ---------- 모양: the colour now ---------- */
+
+html.mst-sky #mst-settings .mst-sk-look-top {
+    display: flex;
+    gap: 20px;
+    margin: 4px 0 14px;
+}
+
+/* a small phone: the theme's background with the window's lines over it, in the colours of now */
+html.mst-sky #mst-settings .mst-sk-pv {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 112px;
+    aspect-ratio: 384 / 740;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--sk-bg) 50% 50% / cover;
+    box-shadow: 0 0 0 1px var(--sk-line), 0 4px 14px rgba(28, 30, 42, 0.14);
+}
+
+html.mst-sky #mst-settings .mst-sk-pv::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--sk-ink);
+    -webkit-mask: var(--pv) 0 0 / 100% 100% no-repeat;
+    mask: var(--pv) 0 0 / 100% 100% no-repeat;
+}
+
+html.mst-sky #mst-settings .mst-sk-look-top > div {
+    flex: 1;
+    min-width: 0;
+}
+
+html.mst-sky #mst-settings .mst-sk-look-top small {
+    color: var(--sk-sub);
+    font-size: 14px;
+}
+
+html.mst-sky #mst-settings .mst-sk-look-top b {
+    display: block;
+    font: 400 30px/1.35 var(--sk-serif);
+}
+
+html.mst-sky #mst-settings .mst-sk-colors {
+    display: flex;
+    gap: 10px;
+    margin: 12px 0 14px -4px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-look .mst-sk-colors button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+html.mst-sky #mst-settings .mst-sk-colors i {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+html.mst-sky #mst-settings .mst-sk-colors [aria-checked="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--sk-ink);
+}
+
+html.mst-sky #mst-settings .mst-sk-time {
+    display: flex;
+    height: 44px;
+    padding: 3px;
+    border: 1px solid var(--sk-line);
+    border-radius: 22px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-look .mst-sk-time button {
+    flex: 1;
+    border-radius: 19px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-look .mst-sk-time [aria-checked="true"] {
+    background: var(--sk-main);
+    color: #FFFFFF;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-look .mst-sk-row {
+    min-height: 50px;
+    font-size: 16px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-look .mst-sk-row .mst-sk-i {
+    color: var(--sk-sub);
+}
+
+/* ---------- choosing one shape ---------- */
+
+html.mst-sky #mst-settings .mst-sk-pick h3 {
+    margin: 4px 0;
+    color: var(--sk-ink);
+    font: 400 32px/1.35 var(--sk-serif);
+}
+
+html.mst-sky #mst-settings .mst-sk-pick p {
+    margin: 0 0 18px;
+    font-size: 15px;
+}
+
+html.mst-sky #mst-settings .mst-sk-shots {
+    position: relative;
+    display: flex;
+    gap: 22px;
+    margin: 0 -20px;
+    padding: 6px calc(50% - 116px + 10px) 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+}
+
+html.mst-sky #mst-settings .mst-sk-shots button {
+    flex: none;
+    scroll-snap-align: center;
+}
+
+html.mst-sky #mst-settings .mst-sk-shots .mst-sk-pv {
+    width: 212px;
+    border-radius: 20px;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-names {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 14px;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-names button {
+    min-height: 48px;
+    padding: 0 6px;
+    color: var(--sk-sub);
+    font: 400 18px/48px var(--sk-serif);
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-names [aria-checked="true"] {
+    color: var(--sk-ink);
+    font-size: 26px;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-hint {
+    margin: 4px 0 0;
+    color: var(--sk-sub);
+    text-align: center;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-breaks button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--sk-line);
+    text-align: left;
+}
+
+html.mst-sky #mst-settings .mst-sk-breaks span {
+    flex: none;
+    width: 92px;
+}
+
+html.mst-sky #mst-settings .mst-sk-breaks i {
+    flex: 1;
+    height: 34px;
+    background: currentColor;
+    -webkit-mask: var(--line) 50% 50% / contain no-repeat;
+    mask: var(--line) 50% 50% / contain no-repeat;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-breaks [aria-checked="true"] {
+    background: var(--sk-soft);
+}
+
+/* the theme's own page: its long description is about the older design, the short line is enough */
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-one[data-module-row="dream-theme"] .mst-module-desc {
+    display: none;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-one[data-module-row="dream-theme"] .mst-module-short {
+    display: block;
+    margin: 6px 0 12px;
+    font-size: 15px;
+}

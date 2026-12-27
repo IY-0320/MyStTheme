@@ -162,6 +162,9 @@
     color: var(--mst-text-dim);
 }
 
+/* one short line instead of the description: only the new theme's settings screen */
+#mst-settings .mst-module-short { display: none; }
+
 /* folded modules show two lines of their description; ⌄ shows it all */
 #mst-settings .mst-module:not(.mst-open) .mst-module-desc {
     display: -webkit-box;

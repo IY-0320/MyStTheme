@@ -31,7 +31,7 @@ const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400
 const THINK = ['plate', 'orbit', 'moonlit'];
 
 // parts that dress what SillyTavern shows: file -> what it exports (each is called with ctx once)
-const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks' };
+const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks', settings: 'startSettings' };
 
 const picture = (name) => `url("${new URL(`./img/${name}.webp`, import.meta.url).href}")`;
 
@@ -56,6 +56,7 @@ function variables(options) {
         line, star: starColor, track: `${c.sub}66`,
         main: p.accents[0], danger: night ? '#F6C9CC' : '#8E3B45',
         swon: night ? c.sub : p.accents[0], swdot: night ? p.night.lo : '#FBF9F6', // a switch that is on
+        pick: night ? p.paper : c.ink, pickink: night ? p.day.ink : p.paper, // a chosen pill
         edge: c.lo, nlo: p.night.lo, nhi: p.night.hi, nink: p.night.ink,
         bg: picture(`${set}-${night ? 'night' : 'day'}`),
         sea: picture(`${set}-sea${night ? '-night' : ''}`),
