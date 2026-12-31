@@ -45,7 +45,7 @@ const openChat = (page) => page.evaluate(async ({ FILE }) => {
 /** Every sky option at its default, so one test's leftovers never decide another's result. */
 const PLAIN = {
     design: 'sky', skyColor: 'dawn', skyTime: 'day', skyThink: 'plate', skyBreak: 'star', skyLobby: 'window', skyQuick: 'pills', skyPreset: 'title', skyTools: 'orbit',
-    skyShelf: 'photo', skyReply: 'bubble', skyPut: null, skyInk: null, skyAsk: 'text', skyGauge: 'stars', tapHide: true, dcPlace: 'gap', dcPins: [], topBar: false, inputRows: 'double', sendBtn: true, swipes: true, kbStable: true,
+    skyShelf: 'photo', skyReply: 'bubble', skyPut: null, skyMenu: null, skyInk: null, skyAsk: 'text', skyGauge: 'stars', tapHide: true, dcPlace: 'gap', dcPins: [], topBar: false, inputRows: 'double', sendBtn: true, swipes: true, kbStable: true,
 };
 
 /** Smallest contrast of the visible words in a box, measured on the pixels behind them. Slow: use on one box at a time. */

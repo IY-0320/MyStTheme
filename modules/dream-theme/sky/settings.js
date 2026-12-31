@@ -25,7 +25,7 @@ const SHAPES = [
     ['skyGauge', 'AI 응답', '온도와 길이를 맞추는 모양이에요.'],
 ];
 // pages of their own (settings-pages.js): what, name, the words at the right end
-const PAGES = [['put', '입력칸 버튼', '고르기'], ['ink', '글자와 말풍선 색', '고르기']];
+const PAGES = [['put', '입력칸 버튼', '고르기'], ['menu', '메뉴 버튼', '고르기'], ['ink', '글자와 말풍선 색', '고르기']];
 const previewUrl = (key, value) => new URL(`./img/preview/${key}-${value}.webp`, import.meta.url).href;
 
 export function startSettings(ctx) {
@@ -160,6 +160,16 @@ function dress(ctx, root) {
         choose(picking, v);
         page.querySelectorAll('[aria-checked]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.pick === v)));
     }
+
+    // asked for from elsewhere in the theme (menu.js): the window, or one of its pages at once
+    ctx.listen(window, 'mst:settings-page', ({ detail }) => {
+        if (!root.isConnected) return;
+        if (root.hidden) document.querySelector('.mst-entry-head')?.click();
+        if (one || picking) goBack();
+        if (!detail) return;
+        $('.mst-tab[data-tab="look"]').click();
+        openOwn(detail);
+    });
 
     /* ---------- one feature's page ---------- */
 

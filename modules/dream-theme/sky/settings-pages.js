@@ -1,11 +1,13 @@
-// The new sky corridor: two pages of MST's settings that hold more than one choice (settings.js opens them).
+// The new sky corridor: the pages of MST's settings that hold more than one choice (settings.js opens them).
 //   put   which buttons stand in the input's icon row, and their order (option skyPut, inputrow.js)
+//   menu  which pills stand in the menu beside "send", and their order (option skyMenu, menu.js)
 //   ink   the colours of the chat's words and bubbles, for day and for night (option skyInk)
 // Each page draws itself into `page` and saves at once; the chat under the window follows.
 
 import { notifyOptionChange } from '../../../core/loader.js';
 import { collectTools } from '../tools.js';
 import { OURS, PLACES, foreignIcons, keyOf, readPut } from './inputrow.js';
+import { OWN, SAME, readPills } from './menu.js';
 import { PALETTES } from './palettes.js';
 import { icon } from './icons.js';
 import { esc } from './shell.js';
@@ -16,29 +18,53 @@ function save(ctx, key, value) {
     notifyOptionChange(ctx.id, key);
 }
 
-/* ---------- the input's buttons ---------- */
+/* ---------- lists of buttons: the input's row, the menu ---------- */
 
 const GROUPS = [['go', '화면'], ['reply', '이 답'], ['chat', '이 대화'], ['wand', '마법봉'], ['settings', '설정 창']];
 
-function drawPut(ctx, page) {
+const put = {
+    option: 'skyPut',
+    title: '입력칸 버튼',
+    note: '입력칸 아랫줄에 꺼내 둘 버튼과 순서를 골라요. 바로 바뀌어요.',
+    many: [6, '지금은 많아서 두 줄이 될 수 있어요.'],
+    read: readPut,
+    foreign: foreignIcons,
+    // key -> [name, icon]; saved as a word
+    plain: Object.fromEntries(Object.entries(OURS).map(([k, [name, , line]]) => [k, [name, line]])),
+    places: PLACES,
+    same: {},
+};
+const pills = {
+    option: 'skyMenu',
+    title: '메뉴 버튼',
+    note: '보내기 옆 동그란 버튼을 누르면 나오는 메뉴예요. 넣을 것과 순서를 골라요. 바로 바뀌어요.',
+    many: [9, '지금은 많아서 메뉴를 위아래로 밀어야 다 보일 수 있어요.'],
+    read: (options) => ({ ...readPills(options), off: [] }),
+    foreign: () => [],
+    plain: OWN,
+    places: {},
+    same: SAME,
+};
+
+function drawPut(ctx, page, kind) {
     let words = '';
     const face = (key, fa) => {
-        const line = OURS[key]?.[2] ?? PLACES[key]?.[1] ?? TOOL_ICONS[key];
+        const line = kind.plain[key]?.[1] ?? kind.places[key]?.[1] ?? TOOL_ICONS[key];
         if (key === 'st') return '<i class="fa-solid fa-bars"></i>';
         if (key === 'wand') return '<i class="fa-solid fa-magic-wand-sparkles"></i>';
         return line ? icon(line, 20) : `<i class="${esc(fa || 'fa-solid fa-cube')}"></i>`;
     };
-    const nameOf = (it) => OURS[keyOf(it)]?.[0] ?? PLACES[keyOf(it)]?.[0] ?? it.label ?? keyOf(it);
+    const nameOf = (it) => kind.plain[keyOf(it)]?.[0] ?? kind.places[keyOf(it)]?.[0] ?? it.label ?? keyOf(it);
 
     /** Everything that can still be put out: [{ key, label, fa, group }] */
     function rest(list) {
         const used = new Set(list.map(keyOf));
         const all = [
-            ...Object.keys(OURS).map((key) => ({ key, label: OURS[key][0], group: 'go', plain: true })),
-            ...Object.keys(PLACES).map((key) => ({ key, label: PLACES[key][0], group: 'go' })),
+            ...Object.keys(kind.plain).map((key) => ({ key, label: kind.plain[key][0], group: 'go', plain: true })),
+            ...Object.keys(kind.places).map((key) => ({ key, label: kind.places[key][0], group: 'go' })),
             ...collectTools(ctx.st(), { all: true }).map((it) => ({ key: it.key, label: it.label, fa: it.icon, group: it.group })),
         ];
-        return all.filter((it) => !used.has(it.key));
+        return all.filter((it) => !used.has(it.key) && !Object.hasOwn(kind.same, it.key));
     }
 
     function more(list) {
@@ -51,10 +77,10 @@ function drawPut(ctx, page) {
     }
 
     function draw() {
-        const { list, off } = readPut(ctx.options);
-        const others = foreignIcons();
+        const { list, off } = kind.read(ctx.options);
+        const others = kind.foreign();
         const count = list.length + others.filter((o) => !off.includes(o.key)).length;
-        page.innerHTML = `<h3>입력칸 버튼</h3><p>입력칸 아랫줄에 꺼내 둘 버튼과 순서를 골라요. 바로 바뀌어요.${count > 6 ? ' <b>지금은 많아서 두 줄이 될 수 있어요.</b>' : ''}</p>
+        page.innerHTML = `<h3>${kind.title}</h3><p>${kind.note}${count > kind.many[0] ? ` <b>${kind.many[1]}</b>` : ''}</p>
             <div class="mst-sk-putlist">${list.map((it, i) => `<div>${face(keyOf(it), it.fa)}<span>${esc(nameOf(it))}</span>
                 <button type="button" data-up="${i}" aria-label="앞으로" ${i ? '' : 'disabled'}>${icon('up', 19)}</button><button type="button" data-down="${i}" aria-label="뒤로" ${i < list.length - 1 ? '' : 'disabled'}>${icon('down', 19)}</button><button type="button" data-out="${i}" aria-label="빼기">${icon('x', 18)}</button></div>`).join('') || '<p>꺼내 둔 버튼이 없어요.</p>'}</div>
             ${others.length ? `<h4>다른 확장이 넣은 버튼</h4>${others.map((o) => `<button type="button" class="mst-sk-row" role="switch" aria-checked="${!off.includes(o.key)}" data-ext="${esc(o.key)}"><span>${esc(o.label)}</span><i class="mst-sk-sw"></i></button>`).join('')}` : ''}
@@ -70,14 +96,14 @@ function drawPut(ctx, page) {
     function onInput(e) {
         if (!e.target.matches('.mst-sk-find input')) return;
         words = e.target.value;
-        page.querySelector('.mst-sk-putmore').innerHTML = more(readPut(ctx.options).list);
+        page.querySelector('.mst-sk-putmore').innerHTML = more(kind.read(ctx.options).list);
     }
     function onClick(e) {
         const b = e.target.closest('button');
         if (!b) return;
-        const { list, off } = readPut(ctx.options);
+        const { list, off } = kind.read(ctx.options);
         const { up, down, out, add, ext, reset } = b.dataset;
-        if (reset !== undefined) save(ctx, 'skyPut', null);
+        if (reset !== undefined) save(ctx, kind.option, null);
         else {
             if (up !== undefined) list.splice(up - 1, 0, ...list.splice(up, 1));
             else if (down !== undefined) list.splice(Number(down) + 1, 0, ...list.splice(down, 1));
@@ -89,7 +115,7 @@ function drawPut(ctx, page) {
             } else if (ext !== undefined) {
                 if (off.includes(ext)) off.splice(off.indexOf(ext), 1); else off.push(ext);
             } else return;
-            save(ctx, 'skyPut', { list, off });
+            save(ctx, kind.option, kind === put ? { list, off } : { list });
         }
         draw();
     }
@@ -187,5 +213,5 @@ function drawInk(ctx, page) {
 
 /** @returns {() => void} stop: call it before the page is emptied */
 export function openPage(ctx, kind, page) {
-    return kind === 'put' ? drawPut(ctx, page) : drawInk(ctx, page);
+    return kind === 'ink' ? drawInk(ctx, page) : drawPut(ctx, page, kind === 'menu' ? pills : put);
 }

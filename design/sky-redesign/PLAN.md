@@ -39,7 +39,7 @@
 | `index.js` | 켜기, 옵션, 색 쓰기, 입력칸 단추 |
 | `palettes.js` | 색 3벌 × 낮/밤 |
 | `draw.js` | 별, 이름표 틀, 달 궤도, 구분선 10가지, 작은 아이콘 |
-| `menu.js` | 세로 유리 알약 메뉴 |
+| `menu.js` | 세로 유리 알약 메뉴. 넣을 것은 옵션 `skyMenu`(설정의 '메뉴 버튼') |
 | `style.css` | 색 이름 연결, 배경, 실리태번 기본 상자, 메뉴 |
 | `chat.css` / `input.css` / `lobby.css` | 채팅 / 입력칸·자판·숨기기 / 로비 |
 | `pictures.js` / `pictures.css` | 답에 붙는 앨범·옆 사람·녹아듦과 채팅 위의 무대. `skyPortrait` 값은 album, beside, melt, stage |
