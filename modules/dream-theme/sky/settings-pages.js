@@ -6,7 +6,7 @@
 
 import { notifyOptionChange } from '../../../core/loader.js';
 import { collectTools } from '../tools.js';
-import { OURS, PLACES, foreignIcons, keyOf, readPut } from './inputrow.js';
+import { OURS, PLACES, foreignIcons, keyOf, orderedByOthers, readPut } from './inputrow.js';
 import { OWN, SAME, readPills } from './menu.js';
 import { PALETTES } from './palettes.js';
 import { icon } from './icons.js';
@@ -80,7 +80,7 @@ function drawPut(ctx, page, kind) {
         const { list, off } = kind.read(ctx.options);
         const others = kind.foreign();
         const count = list.length + others.filter((o) => !off.includes(o.key)).length;
-        page.innerHTML = `<h3>${kind.title}</h3><p>${kind.note}${count > kind.many[0] ? ` <b>${kind.many[1]}</b>` : ''}</p>
+        page.innerHTML = `<h3>${kind.title}</h3><p>${kind.note}${count > kind.many[0] ? ` <b>${kind.many[1]}</b>` : ''}${kind === put && orderedByOthers() ? ' <b>지금은 입력창을 배치하는 다른 확장이 순서를 정하고 있어서, 순서는 그 확장에서 바꿔 주세요.</b>' : ''}</p>
             <div class="mst-sk-putlist">${list.map((it, i) => `<div>${face(keyOf(it), it.fa)}<span>${esc(nameOf(it))}</span>
                 <button type="button" data-up="${i}" aria-label="앞으로" ${i ? '' : 'disabled'}>${icon('up', 19)}</button><button type="button" data-down="${i}" aria-label="뒤로" ${i < list.length - 1 ? '' : 'disabled'}>${icon('down', 19)}</button><button type="button" data-out="${i}" aria-label="빼기">${icon('x', 18)}</button></div>`).join('') || '<p>꺼내 둔 버튼이 없어요.</p>'}</div>
             ${others.length ? `<h4>다른 확장이 넣은 버튼</h4>${others.map((o) => `<button type="button" class="mst-sk-row" role="switch" aria-checked="${!off.includes(o.key)}" data-ext="${esc(o.key)}"><span>${esc(o.label)}</span><i class="mst-sk-sw"></i></button>`).join('')}` : ''}

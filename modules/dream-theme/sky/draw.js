@@ -69,4 +69,4 @@ export const meltOrbit = (c) => svgUrl(390, 452,
     `<path d="M240 -6C266 66 318 98 396 114M-6 352C90 338 200 356 396 452" stroke="${c}" stroke-width="1.8" fill="none"/>`
     + [[302, 70, 24], [334, 93, 14], [96, 348, 20], [124, 362, 11]].map(([x, y, r]) => star(x, y, r, `fill="${c}"`)).join(''));
 
-export { icon } from './icons.js';
+export { icon, labelled } from './icons.js';

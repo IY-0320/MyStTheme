@@ -6,25 +6,26 @@
 //   tools         { key, label, fa }: anything ../tools.js can press, or a window of the theme ("go:<name>");
 //                 these get a button of ours that presses the original
 // Icons that other extensions put beside the input are always there unless the person takes them out
-// (skyPut.off). Nothing is moved in the page: the places are CSS `order`. When another extension orders
-// the input itself, its order is kept.
+// (skyPut.off). The places are CSS `order`. When another extension orders the input itself, its order is kept.
+// Our own buttons (class mst-sk-ib, id mst-in-*) are direct children of #leftSendForm, and also stand there in the
+// chosen order: that is the order such an extension starts from.
 
 import { runTool } from '../tools.js';
-import { icon } from './icons.js';
+import { labelled } from './icons.js';
 import { esc } from './shell.js';
 import { TOOL_ICONS } from './tool-icons.js';
 
 const START = ['regen', 'cont', 'quick', 'st', 'wand'];
 const START_ONE = ['quick', 'wand']; // option inputRows "single": the words need the room
 export const OURS = {
-    regen: ['다시 생성', '#mst-dc-row [data-act="regen"]', 'again'],
-    cont: ['이어 쓰기', '#mst-dc-row [data-act="cont"]', 'go'],
-    quick: ['퀵리플', '#mst-dc-row .mst-sk-quick', 'bolt'],
+    regen: ['다시 생성', '#mst-in-regen', 'again'],
+    cont: ['이어 쓰기', '#mst-in-cont', 'go'],
+    quick: ['퀵리플', '#mst-in-quick', 'bolt'],
     st: ['실리태번 메뉴 (≡)', '#options_button', 'menu'],
     wand: ['마법봉 (확장 기능)', '#extensionsMenuButton', 'star'],
 };
-export const PLACES = { 'go:lobby': ['로비', 'home'], 'go:library': ['서재', 'book'], 'go:preset': ['프리셋', 'list'], 'go:tools': ['도구판', 'star'] };
-const KNOWN = '#options_button, #extensionsMenuButton, #mst-dc-row, #mst-sk-menu, #send_but, .mes_stop, .stscript_btn, #mes_continue, #mes_impersonate, #dialogue_del_mes';
+export const PLACES = { 'go:lobby': ['로비', 'home', 'fa-house'], 'go:library': ['서재', 'book', 'fa-book'], 'go:preset': ['프리셋', 'list', 'fa-list'], 'go:tools': ['도구판', 'star', 'fa-star'] };
+const KNOWN = '#options_button, #extensionsMenuButton, .mst-sk-ib, #mst-sk-menu, #send_but, .mes_stop, .stscript_btn, #mes_continue, #mes_impersonate, #dialogue_del_mes';
 
 export const keyOf = (it) => (typeof it === 'string' ? it : it?.key);
 
@@ -50,19 +51,21 @@ export function foreignIcons() {
     return out;
 }
 
+/** True while another extension lays the input out and decides its order. */
+export const orderedByOthers = () => [...(document.getElementById('nonQRFormItems')?.attributes ?? [])].some((a) => /-input-layout$/.test(a.name) && a.value && a.value !== 'default');
+
 export function startInputRow(ctx, go) {
-    const row = document.getElementById('mst-dc-row');
     const holder = document.getElementById('nonQRFormItems');
     const forms = ['leftSendForm', 'rightSendForm'].map((id) => document.getElementById(id));
+    const left = forms[0];
     const touched = new Map(); // element -> the order written on it
     let made = [];
 
-    const byOthers = () => !!holder && [...holder.attributes].some((a) => /-input-layout$/.test(a.name) && a.value && a.value !== 'default');
     function put(el, at, off) {
         if (!el) return;
         el.classList.toggle('mst-sk-put-off', off);
         const now = touched.get(el);
-        if (!byOthers()) {
+        if (!orderedByOthers()) {
             el.style.order = String(at);
             touched.set(el, String(at));
         } else if (now !== undefined) { // give the place back, unless it was set by someone else since
@@ -75,12 +78,14 @@ export function startInputRow(ctx, go) {
         const place = PLACES[it.key];
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'mst-dc-round mst-sk-tool';
+        b.className = 'mst-dc-round mst-sk-ib mst-sk-tool';
+        b.id = `mst-in-${it.key.replace(/[^\w-]+/g, '-')}`;
         b.dataset.put = it.key;
         b.title = place?.[0] ?? it.label ?? it.key;
         b.setAttribute('aria-label', b.title);
         const line = place?.[1] ?? TOOL_ICONS[it.key];
-        b.innerHTML = line ? icon(line, 21) : `<i class="${esc(it.fa || 'fa-solid fa-cube')}" aria-hidden="true"></i>`;
+        const fa = esc(place ? `fa-solid ${place[2]}` : it.fa || 'fa-solid fa-cube');
+        b.innerHTML = line ? labelled(line, 21, fa) : `<i class="${fa}" aria-hidden="true"></i>`;
         return b;
     }
 
@@ -88,7 +93,9 @@ export function startInputRow(ctx, go) {
         const { list, off } = readPut(ctx.options);
         made.forEach((b) => b.remove());
         made = [];
-        const at = new Map(list.map((it, i) => [keyOf(it), i + 1]));
+        // far below zero: an extension that lays both groups out as one row starts from these numbers, and
+        // SillyTavern's own (2, 4) and the other icons' (0, 60) must come after ours there
+        const at = new Map(list.map((it, i) => [keyOf(it), i - 100]));
         for (const [key, [, sel]] of Object.entries(OURS)) put(document.querySelector(sel), at.get(key) ?? 0, !at.has(key));
         for (const it of list) {
             if (typeof it === 'string') continue;
@@ -96,7 +103,11 @@ export function startInputRow(ctx, go) {
             b.style.order = String(at.get(it.key));
             made.push(b);
         }
-        row?.append(...made);
+        // and in the page in the same order (moved only when it is not so already: others watch this group)
+        const byKey = new Map([...['regen', 'cont', 'quick'].map((k) => [k, document.querySelector(OURS[k][1])]), ...made.map((b) => [b.dataset.put, b])]);
+        const want = [...new Set([...list.map((it) => byKey.get(keyOf(it))), ...byKey.values()])].filter(Boolean);
+        const now = [...(left?.children ?? [])].filter((el) => el.matches('.mst-sk-ib'));
+        if (want.some((el, i) => el !== now[i])) left?.prepend(...want);
         for (const { key, el } of foreignIcons()) {
             // on the right they stay before the menu button (order 1 in input.css)
             put(el, el.parentElement.id === 'rightSendForm' ? 0 : 60, off.includes(key));
@@ -114,7 +125,7 @@ export function startInputRow(ctx, go) {
         if (!form || !words || !room) return; // put away (a message is being edited): keep what fitted
         form.classList.remove('mst-sk-tight', 'mst-sk-busy');
         if (words.offsetWidth < room * 0.9) return; // the words share the line: it is not ours to fill
-        const icons = () => forms.flatMap((f) => (f ? [...f.children].flatMap((el) => (el === row ? [...row.children] : [el])) : [])).filter((el) => el.getClientRects().length);
+        const icons = () => forms.flatMap((f) => (f ? [...f.children] : [])).filter((el) => el.getClientRects().length);
         /** Measured, not added up: gaps and margins belong to whoever laid the line out. */
         const over = () => {
             const at = icons().map((el) => el.getBoundingClientRect()).filter((r) => r.width);
@@ -149,7 +160,11 @@ export function startInputRow(ctx, go) {
     const seen = { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true };
     // these already run once a frame, before it is painted: fit at once, so two lines are never seen
     for (const f of forms) if (f) ctx.observe(f, fit, seen);
-    if (holder) ctx.observe(holder, fit, { attributes: true });
+    let others = orderedByOthers();
+    if (holder) ctx.observe(holder, () => {
+        if (others !== orderedByOthers()) { others = !others; draw(); } // an extension took the order over, or gave it back
+        fit();
+    }, { attributes: true });
     ctx.observe(document.body, fit, { attributes: true, attributeFilter: ['data-generating'] });
     ctx.cleanup(() => {
         cancelAnimationFrame(wait);
@@ -162,8 +177,8 @@ export function startInputRow(ctx, go) {
     draw();
     fitSoon();
 
-    if (row) {
-        ctx.listen(row, 'click', (e) => {
+    if (left) {
+        ctx.listen(left, 'click', (e) => {
             const key = e.target.closest('[data-put]')?.dataset.put;
             if (!key) return;
             e.stopPropagation();
@@ -179,7 +194,7 @@ export function startInputRow(ctx, go) {
     for (const side of forms) {
         if (!side) continue;
         ctx.observe(side, (records) => {
-            if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches('[data-put]')))) draw();
+            if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches('.mst-sk-ib')))) draw();
         }, { childList: true });
     }
     ctx.watchOption((key) => { if (key === 'skyPut' || key === 'inputRows' || key === 'sendBtn') { draw(); fitSoon(); } });

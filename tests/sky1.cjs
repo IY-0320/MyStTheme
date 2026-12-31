@@ -101,7 +101,7 @@ const contrast = (page) => page.evaluate(async () => {
                 root: document.documentElement.className, side: document.documentElement.classList.contains('mst-side-open'),
                 user: box('#chat .mes[is_user="true"] .mes_block'), bot: box('#chat .last_mes .mes_text'), chat: box('#chat'), form: box('#send_form'),
                 think: box('#chat .last_mes .mes_reasoning_details'), menu: box('#mst-sk-menu'), send: box('#send_but'), quick: box('.mst-sk-quick'),
-                hit: ['#mst-sk-menu', '#send_but', '.mst-sk-quick', '#mst-dc-row [data-act="regen"]', '#mst-dc-row [data-act="cont"]', '.last_mes .mst-dc-more'].filter((s) => !tip(s)),
+                hit: ['#mst-sk-menu', '#send_but', '.mst-sk-quick', '#mst-in-regen', '#mst-in-cont', '.last_mes .mst-dc-more'].filter((s) => !tip(s)),
                 q: css('.last_mes .mes_text q', 'color'), em: css('.last_mes .mes_text em', 'color'), ink: css('.last_mes .mes_text p', 'color'), hr: css('.last_mes .mes_text hr', 'maskImage').slice(0, 30),
                 wide: document.querySelector('#chat').scrollWidth - document.querySelector('#chat').clientWidth, w: innerWidth, h: innerHeight,
                 stick: [...document.querySelectorAll('#chat .mes')].filter((x) => { const a = x.getBoundingClientRect(); return [...x.children].some((k) => { const b = k.getBoundingClientRect(); return b.width && (b.top < a.top - 1 || b.bottom > a.bottom + 1); }); }).length,
@@ -195,7 +195,7 @@ const contrast = (page) => page.evaluate(async () => {
         await option(page, 'design', 'sky'); await page.waitForTimeout(2500);
         check('and to the new one again', await page.evaluate(() => { const c = document.documentElement.classList; return c.contains('mst-sky') && !document.getElementById('mst-dream-scene') && document.querySelectorAll('#mst-sk-menu').length === 1; }));
         await setup(page, null); await page.waitForTimeout(800);
-        const left = await page.evaluate(() => [document.documentElement.className.match(/mst-(sky|dream|think|dc|tuck|lobby|lb)\S*/g), document.querySelectorAll('[id^="mst-sk"], #mst-dc-row, .mst-sk-quick, [data-mst-module="dream-theme"]').length, getComputedStyle(document.documentElement).getPropertyValue('--sk-ink')]);
+        const left = await page.evaluate(() => [document.documentElement.className.match(/mst-(sky|dream|think|dc|tuck|lobby|lb)\S*/g), document.querySelectorAll('[id^="mst-sk"], [id^="mst-in-"], #mst-dc-row, .mst-sk-quick, [data-mst-module="dream-theme"]').length, getComputedStyle(document.documentElement).getPropertyValue('--sk-ink')]);
         check('off leaves nothing', !left[0] && left[1] === 0 && !left[2], JSON.stringify(left));
         check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
     } catch (e) { bad++; console.log('Error', e); }

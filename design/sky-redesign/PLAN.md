@@ -36,7 +36,7 @@
 
 | 파일 (`modules/dream-theme/sky/`) | 하는 일 |
 |---|---|
-| `index.js` | 켜기, 옵션, 색 쓰기, 입력칸 단추 |
+| `index.js` | 켜기, 옵션, 색 쓰기, 입력칸 단추(`mst-in-*`, `#leftSendForm`의 바로 아래 자식) |
 | `palettes.js` | 색 3벌 × 낮/밤 |
 | `draw.js` | 별, 이름표 틀, 달 궤도, 구분선 10가지, 작은 아이콘 |
 | `menu.js` | 세로 유리 알약 메뉴. 넣을 것은 옵션 `skyMenu`(설정의 '메뉴 버튼') |

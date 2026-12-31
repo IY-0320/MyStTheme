@@ -54,7 +54,7 @@ const part = (n) => !process.env.PART || process.env.PART === n;
     await page.waitForTimeout(700);
 
     if (part('input')) {
-        const row = () => page.evaluate(() => [...document.querySelectorAll('#leftSendForm > *, #rightSendForm > *, #mst-dc-row > *')].filter((e) => e.id !== 'mst-dc-row' && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return { n: e.id || e.dataset.act || e.className.split(' ').pop(), x: Math.round(r.x), mid: Math.round(r.y + r.height / 2), w: Math.round(r.width) }; }));
+        const row = () => page.evaluate(() => [...document.querySelectorAll('#leftSendForm > *, #rightSendForm > *')].filter((e) => e.id !== 'mst-dc-row' && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return { n: e.id || e.dataset.act || e.className.split(' ').pop(), x: Math.round(r.x), mid: Math.round(r.y + r.height / 2), w: Math.round(r.width) }; }));
         const line = (r, width) => new Set(r.map((x) => Math.round(x.mid / 6))).size === 1 && r.every((x) => x.x >= 0 && x.x + x.w <= width);
         const alone = await row();
         check('alone the icons keep their size', alone.filter((x) => x.w === 38).length >= 4, JSON.stringify(alone));
@@ -72,7 +72,7 @@ const part = (n) => !process.env.PART || process.env.PART === n;
                 h.style.setProperty('flex-wrap', 'wrap', 'important');
                 h.style.setProperty('column-gap', '0px', 'important');
                 for (const f of ['leftSendForm', 'rightSendForm']) document.getElementById(f).style.setProperty('display', 'contents', 'important');
-                for (const b of document.querySelectorAll('#leftSendForm > *, #rightSendForm > *, #mst-dc-row > *')) if (b.id !== 'mst-dc-row') { b.style.setProperty('margin', '0 2px', 'important'); b.style.setProperty('flex-shrink', '0', 'important'); }
+                for (const b of document.querySelectorAll('#leftSendForm > *, #rightSendForm > *')) if (b.id !== 'mst-dc-row') { b.style.setProperty('margin', '0 2px', 'important'); b.style.setProperty('flex-shrink', '0', 'important'); }
             }, flat);
             for (const width of [360, 384, 430]) {
                 await page.setViewportSize({ width, height: 790 });
@@ -90,6 +90,24 @@ const part = (n) => !process.env.PART || process.env.PART === n;
                 check('afterwards all are back', (await row()).length === 10);
             }
         }
+        // each of our buttons is one direct child with an id and a name, so such an extension can list, order and hide it
+        const own = await page.evaluate(() => ['mst-in-regen', 'mst-in-cont', 'mst-in-quick'].map((id) => { const b = document.getElementById(id); return [b?.parentElement.id, b?.title]; }));
+        check('our buttons stand by themselves, with names', JSON.stringify(own) === JSON.stringify([['leftSendForm', '다시 생성'], ['leftSendForm', '이어 쓰기'], ['leftSendForm', '퀵리플']]), JSON.stringify(own));
+        await page.evaluate(() => ['extensionsMenuButton', 'mst-in-quick', 'options_button', 'mst-in-regen', 'mst-in-cont'].forEach((id, i) => document.getElementById(id).style.setProperty('order', String(i - 200), 'important')));
+        await settle();
+        const inRow = async () => (await row()).sort((a, b) => Math.round(a.mid / 20) - Math.round(b.mid / 20) || a.x - b.x);
+        const placed = (await inRow()).slice(0, 5).map((x) => x.n).join();
+        check('an order made by another extension counts for ours too', placed === 'extensionsMenuButton,mst-in-quick,options_button,mst-in-regen,mst-in-cont', JSON.stringify(await inRow()));
+        await t.option('skyPut', { list: ['quick', 'regen', { key: 'go:library', label: '서재' }], off: [] });
+        await settle();
+        check('and is kept when the person puts another button out', await page.evaluate(() => document.getElementById('mst-in-regen').style.order === '-197' && !!document.getElementById('mst-in-go-library')));
+        await page.evaluate(() => { for (const id of ['extensionsMenuButton', 'mst-in-quick', 'options_button', 'mst-in-regen', 'mst-in-cont']) document.getElementById(id).style.removeProperty('order'); document.getElementById('nonQRFormItems').removeAttribute('data-x-input-layout'); });
+        await settle();
+        const back = (await inRow()).slice(0, 3).map((x) => x.n).join();
+        check('without that extension our own order is back', back === 'mst-in-quick,mst-in-regen,mst-in-go-library', back);
+        await t.option('skyPut', null);
+        await page.evaluate(() => document.getElementById('nonQRFormItems').setAttribute('data-x-input-layout', 'double-top'));
+        await settle();
         // the frame a reply starts in: never two lines, the bolt stays round, a box of buttons keeps its width
         await page.setViewportSize({ width: 384, height: 790 });
         await settle();

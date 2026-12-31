@@ -69,3 +69,9 @@ const ICONS = {
 };
 
 export const icon = (name, size = 22) => `<svg class="mst-sk-i" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
+
+/**
+ * One of our drawings inside a font icon element that draws nothing itself (input.css): extensions that list the
+ * input's buttons know a picture by its font icon class, and hide, colour or replace that element.
+ */
+export const labelled = (name, size, fa) => `<i class="mst-sk-fi ${fa}" aria-hidden="true">${icon(name, size)}</i>`;

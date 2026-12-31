@@ -92,7 +92,7 @@ async function connect(page) {
         const end = await page.evaluate(() => { const c = document.getElementById('chat'); return { rest: Math.round(c.scrollHeight - c.scrollTop - c.clientHeight), len: document.querySelector('#chat .last_mes .mes_text').textContent.length, user: document.querySelectorAll('#chat .mes[is_user="true"]').length }; });
         check('the reply arrived and the chat is at its end', end.len > 1000 && end.rest < 4 && end.user === 1, JSON.stringify(end));
         await page.screenshot({ path: path.join(SHOTS, 'sky2-end.png') });
-        await page.click('#mst-dc-row [data-act="regen"]');
+        await page.click('#mst-in-regen');
         await page.waitForSelector('#send_form .mes_stop', { state: 'visible' });
         await page.click('#send_form .mes_stop');
         await page.waitForSelector('#send_form .mes_stop', { state: 'hidden' });

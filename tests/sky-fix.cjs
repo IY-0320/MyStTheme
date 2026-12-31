@@ -98,7 +98,7 @@ const part = (name) => !only || only === name;
     }
 
     if (part('input')) {
-        const row = () => page.evaluate(() => [...document.querySelectorAll('#leftSendForm > *, #mst-dc-row > *, #rightSendForm > *')].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'contents').map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.put || e.dataset.act || e.id || e.className.toString().slice(0, 24), x: Math.round(r.x), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; }).sort((a, b) => a.x - b.x));
+        const row = () => page.evaluate(() => [...document.querySelectorAll('#leftSendForm > *, #rightSendForm > *')].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'contents').map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.put || e.dataset.act || e.id || e.className.toString().slice(0, 24), x: Math.round(r.x), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; }).sort((a, b) => a.x - b.x));
         const names = (list) => list.map((x) => x.n);
         let now = await row();
         check('≡ and the wand stand in the input', names(now).includes('options_button') && names(now).includes('extensionsMenuButton'), JSON.stringify(now));
@@ -341,7 +341,7 @@ const part = (name) => !only || only === name;
         await page.waitForTimeout(200);
         check('the search finds one', await page.evaluate(() => document.querySelectorAll('#mst-settings .mst-sk-putadd').length === 1));
         await page.evaluate(() => document.querySelector('#mst-settings .mst-sk-putadd').click());
-        check('and it goes in', (await order()).at(-1) === 'go:library' && !!await page.$('#mst-dc-row [data-put="go:library"]'));
+        check('and it goes in', (await order()).at(-1) === 'go:library' && !!await page.$('#leftSendForm [data-put="go:library"]'));
         await page.evaluate(() => document.querySelector('#mst-settings [data-reset]').click());
         check('back to the start', await page.evaluate(() => SillyTavern.getContext().extensionSettings.MyStTheme.modules['dream-theme'].options.skyPut === null));
         await page.evaluate(() => document.querySelector('#mst-settings .mst-sk-set-back').click());

@@ -28,7 +28,7 @@ import { keepDrawers } from '../../drawer-keep/index.js';
 import { startLobby } from './lobby.js';
 import { clearGlass, makeGlass } from './glass.js';
 import { PALETTES } from './palettes.js';
-import { icon, mark, meltOrbit, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
+import { labelled, mark, meltOrbit, nightStars, orbitEnd, orbitTop, plate, sceneBreak } from './draw.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap';
 const THINK = ['plate', 'orbit', 'moonlit'];
@@ -142,29 +142,38 @@ function keepThemeColor(ctx) {
     return (color) => { ours = color; meta.setAttribute('content', color); };
 }
 
-/** The icons inside the input: again and continue (chat.js' own row), quick replies, and the black menu button. */
-function dressInput(ctx, onMenu, onQuick) {
-    const row = document.getElementById('mst-dc-row'); // made by chat.js, which also listens to it and removes it
+/**
+ * The icons inside the input: again and continue (made by chat.js), quick replies, and the black menu button.
+ * Each stands by itself in SillyTavern's own group, with an id and a short name: extensions that arrange the
+ * input see, name, order and hide its direct children only (a box around ours was one nameless item to them).
+ */
+function dressInput(ctx, onMenu, onQuick, press) {
+    const row = document.getElementById('mst-dc-row');
     const left = document.getElementById('leftSendForm');
     const send = document.getElementById('send_but');
     if (!row || !left || !send) return null;
-    left.prepend(row);
+    const [again, on] = ['regen', 'cont'].map((act) => row.querySelector(`[data-act="${act}"]`));
     const quick = document.createElement('button');
     quick.type = 'button';
-    quick.className = 'mst-dc-round mst-sk-quick';
-    quick.title = '퀵리플';
-    quick.innerHTML = icon('bolt', 21);
-    row.append(quick);
+    quick.className = 'mst-sk-quick';
+    quick.innerHTML = labelled('bolt', 21, 'fa-solid fa-bolt');
+    for (const [b, id, name] of [[again, 'regen', '다시 생성'], [on, 'cont', '이어 쓰기'], [quick, 'quick', '퀵리플']]) {
+        b.id = `mst-in-${id}`;
+        b.title = name;
+        b.classList.add('mst-dc-round', 'mst-sk-ib');
+    }
+    left.prepend(again, on, quick);
     const menu = document.createElement('button');
     menu.type = 'button';
     menu.id = 'mst-sk-menu';
-    menu.title = '메뉴';
+    menu.title = 'MST 메뉴';
     menu.setAttribute('aria-label', '메뉴');
-    menu.innerHTML = icon('menu', 20);
+    menu.innerHTML = labelled('menu', 20, 'fa-solid fa-bars-staggered');
     send.before(menu);
+    for (const b of [again, on]) ctx.listen(b, 'click', (e) => { e.stopPropagation(); press(b); });
     ctx.listen(quick, 'click', (e) => { e.stopPropagation(); onQuick(); });
     ctx.listen(menu, 'click', (e) => { e.stopPropagation(); onMenu(menu); });
-    ctx.cleanup(() => { quick.remove(); menu.remove(); });
+    ctx.cleanup(() => { for (const b of [again, on, quick, menu]) b.remove(); });
     return menu;
 }
 
@@ -270,7 +279,7 @@ export async function enable(ctx) {
     if (side?.hooks) Object.assign(side.hooks, { menu: go.tools, quick: go.quick, preset: go.preset });
     startLobby(ctx, go);
     const menu = startMenu(ctx, go, trail.clear);
-    if (dressInput(ctx, menu.toggle, go.quick)) startInputRow(ctx, go);
+    if (dressInput(ctx, menu.toggle, go.quick, (b) => chatApi?.hooks?.press?.(b))) startInputRow(ctx, go);
 
     makeGlass(ctx);
     ctx.cleanup(clearGlass);

@@ -44,7 +44,7 @@ S = structural, keep. D = decorative, replace.
 
 **Input and bottom row**
 - S (chat.css):
-  - `#form_sheld` position relative, overflow visible (:329); `#mst-dc-row` absolute at `bottom: 100%`, 64px, `pointer-events: none` with `auto` on buttons, z 31 (:339)
+  - `#form_sheld` position relative, overflow visible (:329); `#mst-dc-row` (classic look; the sky look empties it, its buttons stand in `#leftSendForm` as `#mst-in-*`) absolute at `bottom: 100%`, 64px, `pointer-events: none` with `auto` on buttons, z 31 (:339)
   - two-row layout yields to ST Tailor's `data-stt-input-layout` (:429-450)
   - textarea 16px; `#options_button`, `#mes_continue`, `#mes_impersonate` hidden (:464)
   - `.mst-dc-nohint` (:694)

@@ -121,7 +121,7 @@ export function startChat(ctx) {
     ctx.cleanup(() => root.classList.remove('mst-dream-group'));
 
     /** Set by index.js: what the dial opens (the half moon, stage 3). */
-    const hooks = { onDial: null };
+    const hooks = { onDial: null, press: null };
 
     /* ---------- bottom row ---------- */
 
@@ -136,14 +136,17 @@ export function startChat(ctx) {
         formSheld.prepend(row);
         ctx.cleanup(() => row.remove());
 
-        ctx.listen(row, 'click', (e) => {
-            const btn = e.target.closest('button[data-act]');
-            if (!btn) return;
-            e.stopPropagation();
+        hooks.press = (btn) => {
             const act = btn.dataset.act;
             if (act === 'regen') $('#option_regenerate').trigger('click');
             else if (act === 'cont') continueOrSend();
             else if (act === 'dial') (hooks.onDial ? hooks.onDial(btn) : openStMenu(btn));
+        };
+        ctx.listen(row, 'click', (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            e.stopPropagation();
+            hooks.press(btn);
         });
     }
 

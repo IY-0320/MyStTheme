@@ -61,7 +61,7 @@ html.mst-sky.mst-qr-open #form_sheld::before {
 }
 
 /* a true circle inside the 40 x 44 button */
-html.mst-sky.mst-qr-open #mst-dc-row .mst-sk-quick {
+html.mst-sky.mst-qr-open #leftSendForm > .mst-sk-quick {
     border-radius: 0;
     background: radial-gradient(circle, var(--sk-main) 18px, transparent 18.7px);
 }
