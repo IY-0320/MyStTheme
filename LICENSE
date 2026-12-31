@@ -18,8 +18,10 @@ Copyright (c) 2026 iy-0320. All rights reserved.
 - CodeMirror: modules/css-editor/vendor/LICENSE
 - snapdom: modules/floor-manager/vendor/LICENSE-snapdom.txt
 - Lucide 아이콘: modules/dream-theme/img/LUCIDE-LICENSE
+- Gowun Dodum 글꼴 일부: modules/dream-theme/sky/img/load/words.woff2 (SIL OFL 1.1,
+  https://github.com/yangheeryu/Gowun-Dodum)
 
-그림 가운데 다른 자료에서 오려 온 것의 권리는 원래 권리자에게 있습니다.
+그림 가운데 다른 자료에서 오려 온 것(modules/dream-theme/sky/img/load/의 장면 그림 포함)의 권리는 원래 권리자에게 있습니다.
 이 라이선스는 그 그림을 쓸 권리를 주지 않습니다.
 
 [보증 없음]

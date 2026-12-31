@@ -29,7 +29,11 @@ const SCENES = {
 const OPENERS = '.recentChat, .select_chat_block, #rm_print_characters_block .character_select, #rm_print_characters_block .group_select, .mst-cs [data-act="openchat"]';
 const NOT_OPENERS = 'button, .menu_button, .recentChatPinned, [class*="fa-"], input, textarea';
 
-export function startLoading(ctx) {
+/**
+ * @param {any} ctx
+ * @param {{ prepare: (hit: Element) => void, html: () => string }} [look] another design's screen instead of the town
+ */
+export function startLoading(ctx, look) {
     const st = () => ctx.st();
     const el = document.createElement('div');
     el.id = 'mst-loading';
@@ -48,8 +52,9 @@ export function startLoading(ctx) {
     ctx.cleanup(clearTimers);
 
     const paint = (kind) => {
+        el.dataset.scene = look ? 'sky' : kind;
+        if (look) { el.innerHTML = look.html(); return; }
         const s = SCENES[kind];
-        el.dataset.scene = kind;
         el.innerHTML = `<div class="mst-ld-stage">${s.html}
             <div class="mst-ld-kao">${lastKao = pickKaomoji(lastKao)}</div>
             <div class="mst-ld-title">${s.title}</div>
@@ -91,7 +96,7 @@ export function startLoading(ctx) {
     // The start pool is no longer drawn here: the extension starts too late, so it only flashed for a
     // moment just before entering. The MST server plugin paints it from SillyTavern's first frame instead,
     // and holdStartCover keeps it up until the first screen is drawn.
-    holdStartCover(ctx);
+    holdStartCover(ctx, !look);
 
     // another chat: wait for the chat to change and its messages to be drawn
     ctx.on(st().eventTypes.CHAT_CHANGED, () => requestAnimationFrame(() => requestAnimationFrame(hide)));
@@ -101,8 +106,10 @@ export function startLoading(ctx) {
         const hit = t?.closest(OPENERS);
         if (!hit || t.closest(NOT_OPENERS) && !t.closest('.mst-cs [data-act="openchat"]')) return;
         if (isCurrent(hit, st())) return;
+        if (look && el.hidden && !showTimer && ctx.options.loading !== false) look.prepare(hit);
         schedule('town');
     }, true);
+    return { schedule: () => { if (ctx.options.loading !== false) schedule('town'); } };
 }
 
 /** The tap is on the chat that is already open: nothing will load. */
@@ -127,18 +134,22 @@ const QUIET_MAX = 1500;
  * before the next paint, so no frame goes without it), with the loader's words and bar, and fade it out
  * once the first screen is drawn (at most HOLD_MAX ms). A tap lets go at once.
  */
-function holdStartCover(ctx) {
+function holdStartCover(ctx, water) {
     const pre = document.getElementById('preloader');
     if (!pre || ctx.options.loading === false) return;
     if (!/arch|data:image/.test(getComputedStyle(pre).backgroundImage)) return; // plugin start screen off
     const parent = pre.parentNode;
     const next = pre.nextSibling;
     const loader = document.querySelector('#loader.splash-screen');
-    const barStart = loader?.querySelector('#load-spinner')?.getAnimations({ subtree: true })[0]?.startTime ?? null;
+    // the bar may be drawn by two pseudo elements: each goes on from where it was
+    const moving = () => loader?.querySelector('#load-spinner')?.getAnimations({ subtree: true }) ?? [];
+    const began = new Map(moving().map((a) => [a.animationName, a.startTime]));
 
-    const glint = document.createElement('div');
-    glint.className = 'mst-glint mst-pre-glint';
-    pre.append(glint);
+    if (water) {
+        const glint = document.createElement('div');
+        glint.className = 'mst-glint mst-pre-glint';
+        pre.append(glint);
+    }
 
     let held = false;
     let done = false;
@@ -190,8 +201,7 @@ function holdStartCover(ctx) {
             loader.style.filter = '';
             loader.style.opacity = '';
             pre.append(loader);
-            const a = loader.querySelector('#load-spinner')?.getAnimations({ subtree: true })[0];
-            if (a && barStart != null) a.startTime = barStart;
+            for (const a of moving()) if (began.get(a.animationName) != null) a.startTime = began.get(a.animationName);
         }
         capTimer = setTimeout(release, HOLD_MAX);
         pre.addEventListener('click', release, { once: true });

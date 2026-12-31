@@ -1,0 +1,118 @@
+/*
+ * The new sky corridor: the screen between two chats (loading.js), and the end of the start screen,
+ * whose own look comes from cover.css through the MST server plugin.
+ * Fixed with top/left and a height: SillyTavern's html transform breaks `bottom` on fixed elements.
+ */
+
+#mst-loading[hidden] {
+    display: none !important;
+}
+
+html.mst-sky #mst-loading {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--sk-nlo);
+    color: var(--sk-nink);
+    font-family: var(--mainFontFamily);
+    line-height: 1.5;
+    transition: opacity 0.35s ease;
+}
+
+html.mst-sky #mst-loading.mst-ld-out {
+    opacity: 0;
+}
+
+.mst-sk-cover {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 74%, color-mix(in srgb, var(--sk-nlo) 82%, transparent) 87%), var(--pic) 50% 40% / cover no-repeat;
+}
+
+/* a daylight picture is easier on the eyes at night */
+html.mst-sky-night .mst-sk-cover[data-time="day"] {
+    background: linear-gradient(transparent 74%, color-mix(in srgb, var(--sk-nlo) 82%, transparent) 87%),
+        linear-gradient(color-mix(in srgb, var(--sk-nlo) 26%, transparent) 0 100%), var(--pic) 50% 40% / cover no-repeat;
+}
+
+.mst-sk-cover > p {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 68px;
+    margin: 0;
+    font-size: 15px;
+}
+
+.mst-sk-cover b {
+    display: block;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.mst-sk-cover span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mst-sk-cover > i {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 40px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.27);
+}
+
+.mst-sk-cover > i::before,
+.mst-sk-cover > i::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+}
+
+.mst-sk-cover > i::before {
+    height: 3px;
+    border-radius: 2px;
+    background: #fff;
+    transform-origin: 0 50%;
+    animation: mst-walk-line 5s cubic-bezier(0.12, 0.62, 0.32, 1) both;
+}
+
+.mst-sk-cover > i::after {
+    top: -12.5px;
+    left: -14px;
+    height: 28px;
+    background: var(--sk-moon) 0 50% / 28px 28px no-repeat, radial-gradient(circle at 14px 50%, var(--sk-print) 13.4px, transparent 13.9px);
+    animation: mst-walk-moon 5s cubic-bezier(0.12, 0.62, 0.32, 1) both;
+}
+
+@keyframes mst-walk-line {
+    from { transform: scaleX(0.03); }
+    to { transform: scaleX(0.94); }
+}
+
+@keyframes mst-walk-moon {
+    from { transform: translateX(3%); }
+    to { transform: translateX(94%); }
+}
+
+/* holding the start screen until the lobby is drawn, then a soft fade */
+#preloader.mst-pre-held {
+    will-change: opacity;
+}
+
+#preloader.mst-pre-out {
+    opacity: 0 !important;
+    transition: opacity 0.45s ease !important;
+    pointer-events: none;
+}

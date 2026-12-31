@@ -12,7 +12,7 @@
 //     library) are fetched when they are first opened (`lazy`), the rest just after (`PARTS`). A part that
 //     fails to load is logged and the others go on.
 //   - Classic code still in use: chat.js (message menu, regenerate, continue), kb.js, tuck.js, side.js
-//     (picker, shortcuts, lobby), portrait.js, drawers.js, loading.js, and the plain logic of tools.js.
+//     (picker, shortcuts, lobby), portrait.js, drawers.js, the timing in loading.js, and the plain logic of tools.js.
 
 import { startChat } from '../chat.js';
 import { startKeyboard } from '../kb.js';
@@ -20,7 +20,7 @@ import { startPictures } from './pictures.js';
 import { startSide } from '../side.js';
 import { startTuck } from '../tuck.js';
 import { startDrawers } from '../drawers.js';
-import { startLoading } from '../loading.js';
+import { startSkyLoading } from './loading.js';
 import { startMenu } from './menu.js';
 import { startLobby } from './lobby.js';
 import { clearGlass, makeGlass } from './glass.js';
@@ -235,7 +235,7 @@ export async function enable(ctx) {
     pictureApi = side;
     ctx.cleanup(() => { pictureApi = null; });
     startDrawers(ctx);
-    startLoading(ctx);
+    startSkyLoading(ctx);
     watchLobby(ctx);
 
     const windows = {
@@ -272,7 +272,7 @@ export async function disable() {
 }
 
 export function onOptionChange(ctx, key) {
-    if (key === 'loading') import('../../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
+    if (key === 'loading' || key === 'skyColor' || key === 'skyTime') import('../../../core/plugin.js').then((m) => m.refreshSplash()).catch(() => {});
     if (key === 'tapHide' && ctx.options.tapHide === false) document.documentElement.classList.remove('mst-tuck', 'mst-untuck');
     if (key === 'skyPortrait') pictureApi?.refresh();
     if (key === 'dcPins') chatApi?.hooks?.syncPins?.();

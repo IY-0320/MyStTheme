@@ -117,7 +117,8 @@ async function watchStart(page, tag) {
         page.on('pageerror', (e) => errors.push(String(e) + ' @ ' + String(e.stack).split('\n').slice(1, 3).join(' ')));
         await phoneCpu(page, 4);
         const { log, shots } = await watchStart(page, 'on');
-        const withPre = log.filter((x) => x.pre);
+        // no background at all: the style sheets are still on their way and nothing is painted yet
+        const withPre = log.filter((x) => x.pre && !x.bg.startsWith('rgba(0, 0, 0, 0)'));
         console.log('  samples:', log.length, 'with cover:', withPre.length, 'shots:', shots.length);
         const first = withPre[0];
         check('cover is the dream pool from the first sample', !!first && first.bg.startsWith('rgb(226, 229, 236)|true|none'), JSON.stringify(first));

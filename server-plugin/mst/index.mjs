@@ -7,6 +7,9 @@
 // "Initializing…" window on top of it and its full-screen blur on the way out.
 // The extension tells this plugin whether the dream theme (and its loading
 // screens) is on; when it is off, splash.css is empty.
+// The sky corridor design has its own start screen: ten scenes, one picked at random each time. Its look
+// (cover.css), words (cover.json) and pictures are read from the extension's folder, so an update of the
+// extension changes them without installing this plugin again.
 // Nothing in SillyTavern's own request handling is changed.
 //
 // Step 2: the stash (user 2026-12-20: start-up was slow because SillyTavern sends every chat
@@ -31,7 +34,7 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen, preset and theme stash, lighter settings reads.',
 };
 
-const VERSION = '0.1.7';
+const VERSION = '0.1.8';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -53,18 +56,56 @@ const pick = () => KAOMOJI[Math.floor(Math.random() * KAOMOJI.length)];
 const IMG_URL = /url\("\/scripts\/extensions\/third-party\/MyStTheme\/modules\/dream-theme\/img\/([\w-]+)\.webp"\)/g;
 const pictureCache = new Map();
 
-function extensionImgDirs() {
+function extensionDirs() {
     const root = process.cwd();
     const data = path.resolve(globalThis.DATA_ROOT || './data');
     const dirs = [path.join(root, 'public', 'scripts', 'extensions', 'third-party', 'MyStTheme')];
     try {
         for (const user of fs.readdirSync(data)) dirs.push(path.join(data, user, 'extensions', 'MyStTheme'));
     } catch { /* no data folder */ }
-    return dirs.map((d) => path.join(d, 'modules', 'dream-theme', 'img'));
+    return dirs.map((d) => path.join(d, 'modules', 'dream-theme'));
+}
+
+/* ---------- the sky corridor's start screen ---------- */
+
+const COLORS = ['dawn', 'film', 'mist'];
+let lastScene = '';
+
+/** { color, night } from the extension, or null for the classic design. */
+function cleanLook(look) {
+    return look && COLORS.includes(look.color) ? { color: look.color, night: look.night === true } : null;
+}
+
+const cssText = (t) => String(t).replace(/[\\"\n\r<]/g, '');
+
+/** The filled in cover.css, or '' when the extension or a file of it is missing (the pool is used then). */
+function skyCover({ color, night }) {
+    for (const dir of extensionDirs()) {
+        const sky = path.join(dir, 'sky');
+        try {
+            const { scenes, colors } = JSON.parse(fs.readFileSync(path.join(sky, 'cover.json'), 'utf8'));
+            const css = fs.readFileSync(path.join(sky, 'cover.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+            const rest = scenes.filter((s) => s.id !== lastScene);
+            const scene = rest[Math.floor(Math.random() * rest.length)];
+            const c = colors[color];
+            const data = (file, type) => `url("data:${type};base64,${fs.readFileSync(path.join(sky, 'img', file)).toString('base64')}")`;
+            const values = {
+                PICTURE: data(`load/${color}-${scene.id}.webp`, 'image/webp'),
+                MOON: data('moon.webp', 'image/webp'),
+                FONT: data('load/words.woff2', 'font/woff2'),
+                TITLE: cssText(scene.title), SUB: cssText(scene.sub),
+                VEIL: c.veil, WORDS: c.words, MOONBACK: c.moon,
+                DIM: night && scene.time === 'day' ? `color-mix(in srgb, ${c.veil} 26%, transparent)` : 'transparent',
+            };
+            lastScene = scene.id;
+            return css.replace(/__([A-Z]+)__/g, (whole, name) => values[name] ?? whole);
+        } catch { /* not in this folder */ }
+    }
+    return '';
 }
 
 function inlinePictures(css) {
-    const dirs = extensionImgDirs();
+    const dirs = extensionDirs().map((d) => path.join(d, 'img'));
     return css.replace(IMG_URL, (whole, name) => {
         for (const dir of dirs) {
             const file = path.join(dir, `${name}.webp`);
@@ -84,9 +125,9 @@ function inlinePictures(css) {
 function readState() {
     try {
         const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-        return { splash: s?.splash !== false, plainLocal: s?.plainLocal !== false };
+        return { splash: s?.splash !== false, plainLocal: s?.plainLocal !== false, look: cleanLook(s?.look) };
     } catch {
-        return { splash: true, plainLocal: true };
+        return { splash: true, plainLocal: true, look: null };
     }
 }
 
@@ -242,19 +283,20 @@ export async function init(router) {
 
     router.get('/ping', (_req, res) => {
         res.set('Cache-Control', 'no-store');
-        res.json({ version: VERSION, splash: state.splash, plainLocal });
+        res.json({ version: VERSION, splash: state.splash, look: state.look, plainLocal });
     });
 
     router.get('/splash.css', (_req, res) => {
         res.set('Cache-Control', 'no-store');
-        res.type('text/css').send(state.splash ? inlinePictures(splashCss).replace('__MST_KAOMOJI__', pick()) : '/* MyStTheme start screen: off */\n');
+        if (!state.splash) return res.type('text/css').send('/* MyStTheme start screen: off */\n');
+        res.type('text/css').send((state.look && skyCover(state.look)) || inlinePictures(splashCss).replace('__MST_KAOMOJI__', pick()));
     });
 
     router.post('/splash', async (req, res) => {
         const body = await readJson(req);
-        state = { ...state, splash: body?.on !== false };
+        state = { ...state, splash: body?.on !== false, look: cleanLook(body?.look) };
         writeState(state);
-        res.json({ splash: state.splash });
+        res.json({ splash: state.splash, look: state.look });
     });
 
     router.get('/stash', (req, res) => {

@@ -7,8 +7,8 @@ import { getModuleRecord } from './settings.js';
 
 const BASE = '/api/plugins/mst';
 // The plugin version this extension version ships with (server-plugin/mst/index.mjs VERSION).
-const PLUGIN_LATEST = '0.1.7';
-let info;       // undefined: not asked yet, null: no plugin, object: { version, splash }
+const PLUGIN_LATEST = '0.1.8';
+let info;       // undefined: not asked yet, null: no plugin, object: { version, splash, look }
 let timer = 0;
 
 /** @returns {Promise<{version: string, splash: boolean} | null>} */
@@ -33,18 +33,28 @@ function wantSplash() {
     return getModuleState('dream-theme')?.status === 'on' ? true : null;
 }
 
+/** Which start screen: the sky corridor's colours, or null for the classic pool. */
+function wantLook() {
+    const o = getModuleRecord('dream-theme')?.options;
+    return o?.design === 'sky' ? { color: o.skyColor || 'dawn', night: o.skyTime === 'night' } : null;
+}
+
 async function syncSplash() {
     const now = await pluginInfo();
     if (!now) return;
     const on = wantSplash();
-    if (on === null || now.splash === on) return;
+    if (on === null) return;
+    const look = wantLook();
+    // a plugin before 0.1.8 does not know looks and says nothing about them
+    const sameLook = !('look' in now) || JSON.stringify(now.look) === JSON.stringify(look);
+    if (now.splash === on && (sameLook || !on)) return;
     try {
         const res = await fetch(`${BASE}/splash`, {
             method: 'POST',
             headers: SillyTavern.getContext().getRequestHeaders(),
-            body: JSON.stringify({ on }),
+            body: JSON.stringify({ on, look }),
         });
-        if (res.ok) info = { ...now, splash: on };
+        if (res.ok) info = { ...now, splash: on, ...('look' in now ? { look } : {}) };
     } catch { /* plugin gone: nothing to do */ }
 }
 

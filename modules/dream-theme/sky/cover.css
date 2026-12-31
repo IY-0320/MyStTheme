@@ -1,0 +1,129 @@
+/*
+ * The start screen of the sky corridor design. Read and filled in by the MST server plugin
+ * (server-plugin/mst/index.mjs), which sends it as splash.css before any script runs:
+ *   __PICTURE__ __MOON__ __FONT__   data addresses, so everything is there from the first frame
+ *   __TITLE__ __SUB__               the scene's words
+ *   __VEIL__ __WORDS__ __MOONBACK__ colours;  __DIM__ how much a day picture is darkened at night
+ * The same look for "another chat is opening" is in loading.css.
+ */
+
+@font-face {
+    font-family: 'MST Cover';
+    src: __FONT__ format('woff2');
+}
+
+#preloader {
+    background: linear-gradient(transparent 74%, color-mix(in srgb, __VEIL__ 82%, transparent) 87%),
+        linear-gradient(__DIM__, __DIM__),
+        __PICTURE__ 50% 40% / cover no-repeat __VEIL__ !important;
+    color: __WORDS__ !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+#preloader::before,
+#preloader::after {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    font-family: 'MST Cover', 'Gowun Dodum', sans-serif;
+    line-height: 1.5;
+    pointer-events: none;
+}
+
+#preloader::before {
+    content: "__TITLE__";
+    bottom: 91px;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+#preloader::after {
+    content: "__SUB__";
+    bottom: 68px;
+    font-size: 15px;
+}
+
+/* SillyTavern's "Initializing…" window: see-through, only its spinner stays, as the moon on its way */
+dialog:has(#loader.splash-screen),
+dialog:has(#loader.splash-screen) .popup-body,
+dialog:has(#loader.splash-screen) .popup-content {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+dialog:has(#loader.splash-screen)::backdrop {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+#loader.splash-screen > .splash-logo,
+#loader.splash-screen > .splash-message {
+    display: none !important;
+}
+
+#loader.splash-screen {
+    transition: none !important;
+    filter: none !important;
+}
+
+#loader.splash-screen #load-spinner {
+    position: fixed !important;
+    top: calc(100vh - 43px) !important;
+    top: calc(100dvh - 43px) !important;
+    left: 26px !important;
+    width: calc(100vw - 52px) !important;
+    height: 3px !important;
+    margin: 0 !important;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.27);
+    font-size: 0 !important;
+    transition: none !important;
+    filter: none !important;
+    animation: none !important;
+    transform: none !important;
+}
+
+#loader.splash-screen #load-spinner > * {
+    display: none !important;
+}
+
+#loader.splash-screen #load-spinner::before,
+#loader.splash-screen #load-spinner::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute;
+    left: 0;
+    width: 100%;
+}
+
+#loader.splash-screen #load-spinner::before {
+    top: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: #fff;
+    transform-origin: 0 50%;
+    animation: mst-walk-line 16s cubic-bezier(0.12, 0.62, 0.32, 1) both;
+}
+
+#loader.splash-screen #load-spinner::after {
+    top: -12.5px;
+    left: -14px;
+    height: 28px;
+    background: __MOON__ 0 50% / 28px 28px no-repeat, radial-gradient(circle at 14px 50%, __MOONBACK__ 13.4px, transparent 13.9px);
+    animation: mst-walk-moon 16s cubic-bezier(0.12, 0.62, 0.32, 1) both;
+}
+
+@keyframes mst-walk-line {
+    from { transform: scaleX(0.03); }
+    to { transform: scaleX(0.94); }
+}
+
+@keyframes mst-walk-moon {
+    from { transform: translateX(3%); }
+    to { transform: translateX(94%); }
+}

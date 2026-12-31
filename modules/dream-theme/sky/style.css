@@ -4,12 +4,12 @@
  *
  * Colours are names only (--sk-*): index.js writes their values for the chosen colour set and time of day.
  * Still borrowed from the classic design until their own step is done (design/sky-redesign/PLAN.md):
- * the side panel and the loading screens.
+ * the side panel.
  * Those files name their colours var(--sk-…, classic colour), so they already take this design's colours.
  */
 
 @import url('../side.css');
-@import url('../loading.css');
+@import url('loading.css');
 @import url('../icons.css');
 @import url('chat.css');
 @import url('pictures.css');
