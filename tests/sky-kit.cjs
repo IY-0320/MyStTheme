@@ -8,19 +8,27 @@ const SHOTS = process.env.SHOT_DIR || '.';
 const BASE = '/scripts/extensions/third-party/MyStTheme';
 const FILE = 'MST sky';
 
+// PHONE=1: the user's own setup (their extensions and MST modules are on, see notes section 5). Nothing of it is
+// switched off here. This is the run that counts; without it only the theme is on, for finding a cause.
+const PHONE = !!process.env.PHONE;
 const start = (page) => page.waitForFunction(() => { try { return !!SillyTavern.getContext().extensionSettings.MyStTheme && !document.getElementById('preloader'); } catch { return false; } }, null, { timeout: 120000 });
-const setup = (page, opts) => page.evaluate(async ({ BASE, opts }) => {
+const setup = (page, opts) => page.evaluate(async ({ BASE, opts, PHONE }) => {
     const c = SillyTavern.getContext();
     const mods = c.extensionSettings.MyStTheme.modules;
     const l = await import(`${BASE}/core/loader.js`);
-    for (const r of Object.values(mods)) r.enabled = false;
+    if (PHONE) {
+        const { laterRuns } = await import(`${BASE}/core/ext-later.js`);
+        const all = c.extensionSettings.MyStTheme.later?.length ?? 0;
+        for (let i = 0; i < 100 && (laterRuns.length < all || laterRuns.some((x) => !x.end)); i++) await new Promise((ok) => setTimeout(ok, 200));
+        mods['dream-theme'].enabled = false;
+    } else for (const r of Object.values(mods)) r.enabled = false;
     await l.syncModules(); // it may be running with the other design
     mods['dream-theme'].enabled = opts !== null;
     Object.assign(mods['dream-theme'].options ??= {}, opts ?? {});
     c.saveSettingsDebounced();
     await l.syncModules();
     return l.getModuleState('dream-theme')?.status;
-}, { BASE, opts });
+}, { BASE, opts, PHONE });
 const option = (page, key, value) => page.evaluate(async ({ BASE, key, value }) => {
     SillyTavern.getContext().extensionSettings.MyStTheme.modules['dream-theme'].options[key] = value;
     (await import(`${BASE}/core/loader.js`)).notifyOptionChange('dream-theme', key);
