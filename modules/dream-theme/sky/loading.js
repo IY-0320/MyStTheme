@@ -64,4 +64,5 @@ export function startSkyLoading(ctx) {
     });
     // the library opens a chat by itself, not by a tap on SillyTavern's lists
     ctx.listen(window, 'mst:chat-opening', ({ detail }) => { words = [detail?.name ?? '', '']; choose(); screen.schedule(); });
+    ctx.listen(window, 'mst:chat-not-opened', screen.hide);
 }

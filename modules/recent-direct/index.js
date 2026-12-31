@@ -6,8 +6,9 @@
 // chats that is two full loads.
 // Right before SillyTavern handles the press, the character's "last opened
 // chat" is set to the pressed one, so selecting the character opens it at
-// once. SillyTavern writes the same value itself when a chat is opened, so
-// the end result is the same, only one load shorter.
+// once. SillyTavern then finds the chat open already and skips its own step of
+// writing that name to the character's file, so it is written here a moment
+// after the chat is up; without it the older chat would open next time.
 // - Group chats are left alone.
 // - With lazy-loaded characters (server setting), a character is only a
 //   summary until it is opened and the full load would overwrite the value,
@@ -26,6 +27,10 @@ import { internal, expectFunctions } from '../../core/internal.js';
 
 const RECENT = '/api/chats/recent';
 const STORE = 'mst:recent-chats';
+
+/** Opened here, but not yet in the character's file. @type {null | { avatar: string, name: string }} */
+let unwritten = null;
+const WRITE_AFTER = 1500; // the chat is being drawn now
 
 /** @type {null | { ctx: any, replaying: Element | null, fresh: string | null }} */
 let s = null;
@@ -142,12 +147,30 @@ async function onClick(event) {
         }
         if (!s) return;
         const full = s.ctx.st().characters.find((x) => x.avatar === avatar);
-        if (full) full.chat = name;
+        if (full) point(full, name);
         s.replaying = item;
         item.click();
         return;
     }
+    point(ch, name);
+}
+
+function point(ch, name) {
+    if (ch.chat === name) return;
     ch.chat = name;
+    unwritten = { avatar: ch.avatar, name };
+}
+
+/** As SillyTavern does when a chat is opened: the character's file remembers which one. */
+async function writeName({ avatar, name }) {
+    const c = s?.ctx.st();
+    if (!c || c.groupId || c.characters[c.characterId]?.avatar !== avatar || c.getCurrentChatId?.() !== name) return;
+    try {
+        const res = await fetch('/api/characters/merge-attributes', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ avatar, chat: name }) });
+        if (!res.ok) throw new Error(String(res.status));
+    } catch (err) {
+        s?.ctx.log.warn(`the last chat's name was not written: ${err.message}`);
+    }
 }
 
 export async function enable(ctx) {
@@ -155,10 +178,16 @@ export async function enable(ctx) {
     ctx.wrap(window, 'fetch', makeFetch, 'window.fetch');
     // Window capture: runs before SillyTavern's own listener on the row.
     ctx.listen(window, 'click', onClick, true);
+    ctx.on(ctx.st().eventTypes.CHAT_CHANGED, () => {
+        const w = unwritten;
+        unwritten = null;
+        if (w) ctx.timeout(() => writeName(w), WRITE_AFTER);
+    });
 }
 
 export async function disable() {
     s = null;
+    unwritten = null;
 }
 
 export function onOptionChange() {

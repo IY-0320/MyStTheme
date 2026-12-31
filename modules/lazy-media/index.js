@@ -19,9 +19,6 @@ const TEMPLATE_IMAGES = [
 const HINTS = [['loading', 'lazy'], ['decoding', 'async']];
 const MARK = 'data-mst-lazy';
 
-/** @type {Set<HTMLImageElement>} */
-let touched = new Set();
-
 function hint(img) {
     const added = [];
     for (const [name, value] of HINTS) {
@@ -30,10 +27,7 @@ function hint(img) {
             added.push(name);
         }
     }
-    if (added.length) {
-        img.setAttribute(MARK, added.join(' '));
-        touched.add(img);
-    }
+    if (added.length) img.setAttribute(MARK, added.join(' '));
 }
 
 function unhint(img) {
@@ -50,7 +44,6 @@ function hintTree(node) {
 }
 
 export async function enable(ctx) {
-    touched = new Set();
     for (const sel of TEMPLATE_IMAGES) document.querySelectorAll(sel).forEach(hint);
 
     const chat = document.getElementById('chat');
@@ -65,5 +58,4 @@ export async function enable(ctx) {
 export async function disable() {
     // Templates are restored; already-built rows keep the harmless hint until they are rebuilt.
     for (const sel of TEMPLATE_IMAGES) document.querySelectorAll(sel).forEach(unhint);
-    touched = new Set();
 }

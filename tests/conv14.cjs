@@ -84,7 +84,7 @@ async function run(browser, kase) {
         $(sel).val(String(idx)).trigger('change');
     }, BOOK);
     await page.waitForSelector('#world_popup_entries_list .world_entry', { timeout: 10000 });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1500);
     check('bar above entry list', await page.evaluate(() => {
         const b = document.querySelector('.mst-wr');
         return !!b && !b.hidden && b.nextElementSibling?.id === 'world_popup_entries_list';
@@ -97,7 +97,7 @@ async function run(browser, kase) {
     // Count, case-insensitive: entries 3 and 35, "유지" x2 each... count "yuji".
     await page.fill('.mst-wr [data-f="find"]', 'yuji');
     await page.locator('.mst-wr [data-act="count"]').click();
-    await page.waitForTimeout(400);
+    await page.waitForSelector('.mst-wr-hit', { timeout: 4000 }).catch(() => {}); // the first count reads the file
     const hits = await page.$$eval('.mst-wr-hit', (l) => l.map((e) => [e.dataset.uid, e.querySelector('b').textContent]));
     check('count ignores case: 2 entries x 2', JSON.stringify(hits) === JSON.stringify([['3', '2'], ['115', '2']]), JSON.stringify(hits));
 
@@ -136,7 +136,14 @@ async function run(browser, kase) {
     check('file: content replaced', f[3].content === '이타도리는 웃었다. YUJI and yuji. 이타도리가 돌아봤다.', f[3].content);
     check('file: name replaced', f[7].comment === '이타도리 노트 Yuji', f[7].comment);
     check('file: others untouched', f[4].content === '평범한 내용 4' && f[8].comment === '항목 08');
+    check('the list is not left empty', await page.$$eval('#world_popup_entries_list .world_entry', (l) => l.length) > 1);
+    await page.evaluate(() => { const b = document.getElementById('world_info_search'); b.value = '이타도리'; b.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector('#world_popup_entries_list .world_entry[uid="115"] .inline-drawer-toggle').click()); // its boxes are made when it opens
+    await page.waitForTimeout(700);
     check('screen: open entry text updated', await page.$eval('#world_popup_entries_list .world_entry[uid="115"] textarea[name="content"]', (e) => e.value).catch(() => '') === f[115].content);
+    await page.evaluate(() => { const b = document.getElementById('world_info_search'); b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(800);
     check('undo button shown', await page.$eval('.mst-wr [data-act="undo"]', (e) => !e.hidden));
 
     // Undo.

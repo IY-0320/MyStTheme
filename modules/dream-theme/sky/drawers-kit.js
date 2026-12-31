@@ -33,6 +33,14 @@ export function shown(el, root = document.body) {
     return !!el;
 }
 
+/** Does it belong to the chosen API? The same, but a box the person can unfold counts as open (jump() unfolds it). */
+export function offered(el, root = document.body) {
+    for (let n = el; n && n !== root; n = n.parentElement) {
+        if (n.hidden || (!n.matches('.inline-drawer-content') && getComputedStyle(n).display === 'none')) return false;
+    }
+    return !!el;
+}
+
 /** Scroll to one of SillyTavern's own controls and mark it for a moment. */
 export function jump(el, { focus = false } = {}) {
     if (!el) return;

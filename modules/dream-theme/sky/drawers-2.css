@@ -123,6 +123,8 @@ html.mst-sky #select_chat_popup:is(.mst-cf-selecting,.mst-cf-trash-open) .mst-sk
 html.mst-sky #select_chat_popup :is(.mst-cf-btn,.mst-cf-sort,.mst-cf-note,.mst-cf-now) {
     color:var(--sk-ink); background:var(--sk-soft); border-color:var(--sk-line); min-height:36px;
 }
+html.mst-sky #select_chat_popup :is(.mst-cf-info,.mst-cf-info i,.mst-cf-now) { opacity:1; }
+html.mst-sky #select_chat_popup .mst-cf-info { color:var(--sk-sub); }
 html.mst-sky #select_chat_popup.mst-cf-selecting .select_chat_block::before { position:absolute; right:4px; top:8px; margin:0; }
 html.mst-sky #select_chat_popup.mst-cf-on :is(.renameChatButton) { height:30px; width:36px; }
 html.mst-sky #select_chat_popup:not(.mst-cf-selecting) .mst-cf-bar [data-cf="select"] { display:none; }

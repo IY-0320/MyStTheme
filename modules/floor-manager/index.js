@@ -25,7 +25,7 @@ import { shoot } from './shot.js';
 import * as RW from './rewrite.js';
 import * as E from './edit.js';
 import * as RP from './replace.js';
-import { guardChatSaves, saveChatFor } from '../../core/chat-save.js';
+import { createChatSaver } from '../../core/chat-save.js';
 
 /** @type {null | any} */
 let s = null;
@@ -306,15 +306,20 @@ function editingFloor(n) {
     return !!box && box.closest('.mes')?.getAttribute('mesid') === String(n);
 }
 
+/** Resolves to false when the chat was changed in the meantime. The save is tried again when another one is in its way. */
 async function writeFloor(n, text) {
     const c = st();
     const m = c.chat[n];
     m.mes = text;
     if (Array.isArray(m.swipes) && Number.isInteger(m.swipe_id) && m.swipe_id >= 0 && m.swipe_id < m.swipes.length) m.swipes[m.swipe_id] = text;
+    s.save(m); // before the others are told: they may take long, and the chat may be left meanwhile
     await c.eventSource.emit(c.eventTypes.MESSAGE_EDITED, n);
+    if (!s || st().chat[n] !== m) return false;
     c.updateMessageBlock(n, m);
     await c.eventSource.emit(c.eventTypes.MESSAGE_UPDATED, n);
-    await saveChatFor(m);
+    if (!s || st().chat[n] !== m) return false;
+    s.save(m); // what they added to it
+    return true;
 }
 
 /** Write new text into the edited floor (checks first), keep the old text for one undo. */
@@ -331,7 +336,7 @@ async function applyText(next, done) {
     if (editingFloor(ed.n)) return toast()?.warning('채팅에서 이 층을 고치는 중이에요. 먼저 끝내 주세요.');
     if (next === ed.snap) return toast()?.info('바뀐 게 없어요.');
     try {
-        await writeFloor(ed.n, next);
+        if (!await writeFloor(ed.n, next)) return;
     } catch (error) {
         s.ctx.log.error('write failed', error);
         return toast()?.error('층에 넣지 못했어요.');
@@ -378,7 +383,8 @@ async function undoPut() {
         return toast()?.warning('그 뒤에 글이 바뀌어서 되돌릴 수 없어요.');
     }
     if (generating()) return toast()?.warning('답을 받는 중에는 되돌릴 수 없어요.');
-    await writeFloor(u.n, u.before);
+    if (editingFloor(u.n)) return toast()?.warning('채팅에서 이 층을 고치는 중이에요. 먼저 끝내 주세요.');
+    if (!await writeFloor(u.n, u.before)) return;
     s.undo = null;
     const prev = s.ed?.n === u.n ? s.ed : null;
     s.ed = Object.assign(newEdit(u.n), prev ? keepView(prev) : {});
@@ -975,8 +981,8 @@ function orbPointer(e) {
 // ------------------------------------------------------------ module
 
 export async function enable(ctx) {
-    guardChatSaves();
     s = {
+        save: createChatSaver(300),
         ctx, win: null, orb: null, ed: null, undo: null, focusNote: null, orbMoved: false, list: [], cache: new Map(), shooting: null, painted: null,
         ui: { tab: 'list', query: '', shown: L.PAGE, floor: null, phraseEdit: null, phraseQuery: '' },
     };

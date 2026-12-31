@@ -107,7 +107,7 @@ export function startTuck(ctx) {
     // Bring it back whenever it is needed: typing (in the input or in a message editor), a new chat.
     ctx.listen(document, 'focusin', (e) => {
         const t = e.target;
-        if (form.contains(t)) { set(false); return; }
+        if (form.contains(t)) { clearTimeout(tapTimer); set(false); return; }
         if (t instanceof Element && chat.contains(t) && t.matches('textarea, input, [contenteditable="true"]')) {
             clearTimeout(tapTimer);
             set(false);

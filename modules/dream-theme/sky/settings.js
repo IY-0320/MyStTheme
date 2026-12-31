@@ -134,7 +134,7 @@ function dress(ctx, root) {
         const go = (i, smooth) => shots.scrollTo({ left: shots.children[i].offsetLeft - (shots.clientWidth - shots.children[i].offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
         go(Math.max(0, at), false);
         page.goTo = (v) => go(choices.findIndex(([x]) => x === v), true);
-        let first = true; // the scroll made just above
+        let first = shots.scrollLeft > 0; // the scroll made just above; at the first picture there was none
         shots.addEventListener('scroll', () => {
             clearTimeout(settle);
             settle = setTimeout(() => {

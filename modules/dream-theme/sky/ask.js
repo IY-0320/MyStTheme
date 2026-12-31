@@ -219,7 +219,6 @@ export function startAsk(ctx) {
             dlg.style.setProperty('--ask-y', `${Math.round(vv?.offsetTop ?? 0)}px`);
         };
         place();
-        open.add({ dlg, place });
         // a popup that is filled after it opened may turn out to be a whole window
         const later = new MutationObserver(() => {
             if (!q.content.querySelector(HEAVY) && q.content.textContent.length < 900) return;
@@ -228,17 +227,20 @@ export function startAsk(ctx) {
             dlg.classList.add('mst-sk-pop');
         });
         later.observe(q.content, { childList: true, subtree: true });
-        ctx.cleanup(() => later.disconnect());
+        open.add({ dlg, place, later });
     }
 
+    // a closed popup is let go of at once, watcher and all
+    const drop = (o) => { o.later.disconnect(); open.delete(o); };
+
     function undress(dlg) {
-        for (const o of open) if (o.dlg === dlg) open.delete(o);
+        for (const o of open) if (o.dlg === dlg) drop(o);
         dlg.classList.remove('mst-sk-ask', 'mst-sk-pop', 'mst-sk-ticket', 'mst-sk-two', 'mst-sk-takes', 'mst-sk-hasfield');
         for (const k of ['--ask-h', '--ask-y', '--tk-w', '--tk-h', '--tk-s']) dlg.style.removeProperty(k);
         dlg.querySelectorAll('.mst-sk-tkart, .mst-sk-qline').forEach((el) => el.remove());
     }
     const placeAll = () => {
-        for (const o of open) if (o.dlg.isConnected) o.place(); else open.delete(o);
+        for (const o of open) if (o.dlg.isConnected) o.place(); else drop(o);
     };
     ctx.listen(window, 'resize', placeAll);
     if (window.visualViewport) {
@@ -263,7 +265,7 @@ export function startAsk(ctx) {
     seen.observe(document.body, { childList: true });
     ctx.cleanup(() => {
         seen.disconnect();
-        open.clear();
+        for (const o of open) drop(o);
         for (const d of document.querySelectorAll('dialog.popup')) {
             undress(d);
             delete d.dataset.mstAsk;

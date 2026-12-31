@@ -1,5 +1,5 @@
 // Connection profiles are switched by the connection manager's own select.
-import { art, bar, chosen, edgeStar, esc, fill, fullStar, lineStar, overview, row, shown, toggle } from './drawers-kit.js';
+import { art, bar, chosen, edgeStar, esc, fill, fullStar, lineStar, overview, row, offered, toggle } from './drawers-kit.js';
 
 const halo = art(220, 220, `<circle cx="110" cy="110" r="97"/>
     <path d="M110 13a97 97 0 1 0 0 194A92 97 0 0 1 110 13" fill="currentColor"/>
@@ -7,7 +7,7 @@ const halo = art(220, 220, `<circle cx="110" cy="110" r="97"/>
     ${edgeStar(124, 7, 7)}${edgeStar(98, 213, 7)}<circle cx="138" cy="9" r="2"/> `);
 
 export function dressLink(ctx, content) {
-    const active = s => [...content.querySelectorAll(s)].find(el => shown(el, content));
+    const active = s => [...content.querySelectorAll(s)].find(el => offered(el, content));
     overview(ctx, content, 'connect', at => {
         const profiles = at('connection_profiles');
         const label = profiles?.value ? chosen(profiles) : chosen(at('main_api'));

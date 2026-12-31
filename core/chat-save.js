@@ -23,6 +23,9 @@ const st = () => SillyTavern.getContext();
 const LOADS = new Set(['/api/chats/get', '/api/chats/group/get']);
 const SAVES = new Set(['/api/chats/save', '/api/chats/group/save']);
 
+/** Buttons in the input row that leave the chat. */
+const LEAVES = '[data-put="go:lobby"], [data-put="st:option_close_chat"]';
+
 let guarded = false;
 /** Files being fetched right now. @type {Map<string, number>} */
 const loading = new Map();
@@ -155,7 +158,8 @@ export function guardChatSaves() {
     // message that is no longer in the open chat cannot be saved): nothing is left waiting.
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
     document.addEventListener('pointerdown', (e) => {
-        if (waiting.size && !e.target.closest?.('#chat, #form_sheld, .mst-sb-float')) flush();
+        const t = e.target;
+        if (waiting.size && (!t.closest?.('#chat, #form_sheld, .mst-sb-float') || t.closest(LEAVES))) flush();
     }, { capture: true, passive: true });
 }
 

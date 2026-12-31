@@ -11,9 +11,9 @@
 //   - A tap on a number lets one type it.
 //   - Token counts move over fixed steps (512, 1,024, 2,048 …); typing can give any number.
 
-import { esc, fill, fullStar, hear, hearAll, icon, jump, keepDrawn, put, forget, row, shown } from './drawers-kit.js';
+import { esc, fill, fullStar, hear, hearAll, icon, jump, keepDrawn, put, forget, row, offered } from './drawers-kit.js';
 
-// name on the page, and SillyTavern's slider for it under each kind of API (first one shown wins)
+// name on the page, and SillyTavern's slider for it under each kind of API (first one offered wins)
 const VALUES = {
     temp: ['온도', '#temp_openai, #temp_textgenerationwebui, #temp, #temp_novel'],
     len: ['답 길이', '#openai_max_tokens, #amount_gen'],
@@ -40,7 +40,7 @@ const between = (v, a, b) => Math.min(b, Math.max(a, v));
 /** One value: where it is, how far along its scale, and back. */
 function read(content, key) {
     const [label, ids] = VALUES[key];
-    const el = [...content.querySelectorAll(ids)].find((x) => shown(x, content));
+    const el = [...content.querySelectorAll(ids)].find((x) => offered(x, content));
     if (!el) return null;
     const min = Number(el.min) || 0;
     const max = Number(el.max) || 1;
@@ -127,16 +127,16 @@ export function dressAi(ctx, content) {
         const c = has.has('ctx') ? null : read(content, 'ctx');
         const stream = streamBox();
         const n = content.querySelector('#n_openai, #n_textgenerationwebui');
-        const many = [...content.querySelectorAll('#n_openai, #n_textgenerationwebui')].find((x) => shown(x, content)) ?? null;
+        const many = [...content.querySelectorAll('#n_openai, #n_textgenerationwebui')].find((x) => offered(x, content)) ?? null;
         put(rows, [
             c ? row('type:ctx', '문맥 길이', `${c.show(c.value)}토큰`) : '',
             stream ? row('stream', '답을 써지는 대로 보기', '', 'sw', stream.checked) : '',
             n && many ? row('type:n', '한 번에 받을 답', `${many.value || 1}개`) : '',
             row('more', '더 많은 값', rest.slice(0, 3).join(', ')),
-            shown(content.querySelector('#completion_prompt_manager'), content) ? row('list', '프롬프트 목록', '고치기, 순서') : '',
+            offered(content.querySelector('#completion_prompt_manager'), content) ? row('list', '프롬프트 목록', '고치기, 순서') : '',
         ].join(''));
     }
-    const streamBox = () => [...content.querySelectorAll(STREAM)].find((x) => shown(x, content)) ?? null;
+    const streamBox = () => [...content.querySelectorAll(STREAM)].find((x) => offered(x, content)) ?? null;
 
     /* ---------- dragging a star ---------- */
 
@@ -268,7 +268,7 @@ export function dressAi(ctx, content) {
         else if (act === 'list') jump(content.querySelector('#completion_prompt_manager'));
         else if (act === 'type:ctx') type(e.target.closest('button').querySelector('em'), read(content, 'ctx'), true);
         else if (act === 'type:n') {
-            const el = [...content.querySelectorAll('#n_openai, #n_textgenerationwebui')].find((x) => shown(x, content));
+            const el = [...content.querySelectorAll('#n_openai, #n_textgenerationwebui')].find((x) => offered(x, content));
             if (el) type(e.target.closest('button').querySelector('em'), { key: 'n', el, label: '한 번에 받을 답', min: 1, max: Number(el.max) || 0, step: 1, value: Number(el.value) || 1, show: String }, true);
         }
         later();

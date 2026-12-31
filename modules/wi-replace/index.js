@@ -8,10 +8,9 @@
 // Before a replace, the fields it changes are kept in memory, so the last
 // replace of each book can be undone until the page is reloaded.
 //
-// Reads and saves through getContext (loadWorldInfo / saveWorldInfo). The
-// book object from loadWorldInfo is the one the editor holds, so the editor's
-// own unsaved typing is part of it. Open entries get their text boxes set so
-// the screen matches without redrawing the list.
+// Reads and saves through getContext (loadWorldInfo / saveWorldInfo).
+// loadWorldInfo hands out a copy, not the book the editor holds: after a write
+// the editor is loaded again, or its next edit would save the old text back.
 
 /** @type {null | any} */
 let s = null;
@@ -91,6 +90,27 @@ function showOnScreen(uid, key, value) {
     if (box instanceof HTMLTextAreaElement) box.value = value;
 }
 
+const isOpen = (row) => { const b = row.querySelector('.inline-drawer-content'); return !!b && getComputedStyle(b).display !== 'none'; };
+
+/** The editor takes the saved book; the entries that were open on this page are opened again. */
+async function reload(name) {
+    // openHit() searched for the old word: nothing has it any more, the list would be empty
+    const search = /** @type {HTMLInputElement | null} */ (document.getElementById('world_info_search'));
+    if (search?.value && search.value === s?.searched) {
+        search.value = '';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const list = document.getElementById(LIST);
+    const first = list?.querySelector('.world_entry');
+    const open = [...list?.querySelectorAll('.world_entry') ?? []].filter(isOpen).map((r) => r.getAttribute('uid'));
+    s?.ctx.st().reloadWorldInfoEditor?.(name);
+    if (!open.length || !await wait(() => !first.isConnected && list.querySelector('.world_entry'), 4000)) return;
+    for (const uid of open) {
+        const row = list.querySelector(`.world_entry[uid="${uid}"]`);
+        if (row && !isOpen(row)) row.querySelector('.inline-drawer-toggle')?.click();
+    }
+}
+
 // ------------------------------------------------------------ actions
 
 async function load() {
@@ -163,6 +183,7 @@ async function replaceAll() {
     }
     try {
         await s.ctx.st().saveWorldInfo(name, data, true);
+        reload(name);
         s.undo.set(name, backup);
         s.result = null;
         say(`항목 ${hits.length}개에서 ${total}군데를 바꿨어요.`);
@@ -199,6 +220,7 @@ async function undo() {
             n++;
         }
         await s.ctx.st().saveWorldInfo(name, data, true);
+        reload(name);
         s.undo.delete(name);
         s.result = null;
         say(`항목 ${n}개를 바꾸기 전으로 되돌렸어요.`);
@@ -233,7 +255,7 @@ async function openHit(uid) {
     if (!el && s.result?.q?.find) {
         const box = /** @type {HTMLInputElement | null} */ (document.getElementById('world_info_search'));
         if (box) {
-            box.value = s.result.q.find;
+            box.value = s.searched = s.result.q.find;
             box.dispatchEvent(new Event('input', { bubbles: true }));
             el = await wait(() => document.querySelector(sel), 3000);
         }

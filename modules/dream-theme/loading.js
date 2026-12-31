@@ -106,10 +106,11 @@ export function startLoading(ctx, look) {
         const hit = t?.closest(OPENERS);
         if (!hit || t.closest(NOT_OPENERS) && !t.closest('.mst-cs [data-act="openchat"]')) return;
         if (isCurrent(hit, st())) return;
+        if (document.body.dataset.generating === 'true') return; // SillyTavern does not change the chat now
         if (look && el.hidden && !showTimer && ctx.options.loading !== false) look.prepare(hit);
         schedule('town');
     }, true);
-    return { schedule: () => { if (ctx.options.loading !== false) schedule('town'); } };
+    return { schedule: () => { if (ctx.options.loading !== false) schedule('town'); }, hide };
 }
 
 /** The tap is on the chat that is already open: nothing will load. */
@@ -117,6 +118,8 @@ function isCurrent(hit, c) {
     const chatId = String(c.getCurrentChatId?.() ?? '');
     const file = (hit.getAttribute('file_name') || hit.dataset.file || '').replace(/\.jsonl$/, '');
     if (file) return file === chatId;
+    const group = hit.dataset.grid || hit.dataset.group; // the open group's own row shows its settings
+    if (group) return String(c.groupId ?? '') === group;
     const chid = hit.getAttribute('chid') ?? hit.getAttribute('data-chid');
     if (chid != null && c.characterId != null) return String(c.characterId) === String(chid);
     return false;

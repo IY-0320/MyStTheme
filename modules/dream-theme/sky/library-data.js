@@ -73,6 +73,16 @@ export function withParticle(name) {
 /** Open the entry's chat, as a tap in SillyTavern's list does. Resolves to whether it is the open one now. */
 export async function openEntry(getSt, e) {
     if (isCurrent(getSt(), e)) return true;
+    let there = false;
+    try {
+        there = await open(getSt, e);
+    } finally { // refused (a reply is coming, a save is running): the loading screen must not come up
+        if (!there) window.dispatchEvent(new CustomEvent('mst:chat-not-opened'));
+    }
+    return there;
+}
+
+async function open(getSt, e) {
     window.dispatchEvent(new CustomEvent('mst:chat-opening', { detail: { name: e.name } })); // loading.js
     if (!e.group) {
         await getSt().selectCharacterById(e.index);

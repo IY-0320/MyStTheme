@@ -33,12 +33,14 @@ const { boot } = require('./sky-kit.cjs');
             const chat = document.querySelector('#chat');
             chat.dispatchEvent(new Event('touchmove'));
             chat.scrollTop = 0;
+            const edge = chat.offsetHeight;
             document.body.dataset.generating = 'false';
             await c.eventSource.emit(c.eventTypes.GENERATION_ENDED, c.chat.length);
-            return chat.scrollTop;
+            return edge;
         });
         await pause();
-        check('finishing does not pull a reader down', await p.evaluate(t => Math.abs(document.querySelector('#chat').scrollTop - t) < 3, oldTop));
+        // SillyTavern keeps the lower edge in place when the input takes another height (its buttons come back)
+        check('finishing does not pull a reader down', await p.evaluate(t => { const el = document.querySelector('#chat'); return Math.abs(el.scrollTop + el.offsetHeight - t) < 3; }, oldTop));
         await p.evaluate(() => { const el = document.querySelector('#chat'); el.scrollTop = el.scrollHeight; });
         await pause();
         check('stop clears the butterfly', !await p.isVisible('.mst-sk-wait'));

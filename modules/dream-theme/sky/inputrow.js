@@ -169,6 +169,7 @@ export function startInputRow(ctx, go) {
         if (more.parentElement === cont.parentElement && more.compareDocumentPosition(cont) & Node.DOCUMENT_POSITION_PRECEDING) { moved.add(more); cont.before(more); }
     }
 
+    let orders = ''; // the numbers that extension gave last: they are in its style sheet, not on the buttons
     function share() {
         if (!forms[0] || !forms[1] || moves > 6 || !orderedByOthers() || document.body.dataset.generating === 'true') return;
         beside();
@@ -178,6 +179,7 @@ export function startInputRow(ctx, go) {
             // a side chosen for this very button in that extension stays as chosen
             return { el, side, right, at: right ? n - HALF : n - 10, home: el.matches(LEFT) ? 0 : el.matches(RIGHT) ? 1 : -1, free: right === side && el.matches(`${LEFT}, ${RIGHT}`) };
         })).sort((a, b) => a.at - b.at);
+        orders = all.map((x) => x.at).join();
         if (!all.some((x) => x.right)) return; // it gives no order
         for (const x of all) if (x.right === x.side) waiting.delete(x.el);
         if (waiting.size) return;
@@ -209,13 +211,45 @@ export function startInputRow(ctx, go) {
     // ---------- all icons on one line ----------
     const words = document.getElementById('send_textarea');
     const SMALLEST = 24;
+    const WORDS = 130; // option inputRows "single": less than this is no place to type in, the words get their own line
     let wait = 0;
+    const LOOKS = ['mst-sk-tight', 'mst-sk-busy', 'mst-sk-two', 'mst-sk-lines', 'mst-sk-words'];
+    // Finding the size takes about ten layouts of the page, and other extensions' rules can make each one
+    // expensive (seconds in all on a slow phone, just as a reply starts). The row only knows a few states
+    // (idle, a reply coming ...), so each is measured once and then put back from here.
+    /** @type {Map<string, { looks: string[], iw: string, order: string, basis: string }>} */
+    const known = new Map();
+    const forget = () => { known.clear(); shown = ''; fitSoon(); };
+    /** All that decides the outcome, without asking for a layout. */
+    const state = (room) => [room, document.body.dataset.generating, document.documentElement.classList.contains('mst-dream-in1'), form.style.getPropertyValue('--sk-beside'), orders,
+        ...[...holder.attributes].map((a) => `${a.name}=${a.value}`), ...forms.map((f) => f?.outerHTML)].join('\n').replace(/ ?mst-sk-wide/g, '');
+    let lastWidth = holder?.clientWidth ?? 0;
+    let shown = ''; // the state on the screen
 
     function fit() {
         wait = 0;
-        const room = holder?.clientWidth;
+        const room = lastWidth; // known from the observer below: asking would be a layout
         if (!form || !words || !room) return; // put away (a message is being edited): keep what fitted
-        form.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two', 'mst-sk-lines');
+        const now = state(room);
+        if (now === shown) return;
+        const old = known.get(now);
+        if (old) {
+            for (const k of LOOKS) if (form.classList.contains(k) !== old.looks.includes(k)) form.classList.toggle(k, old.looks.includes(k));
+            if (form.style.getPropertyValue('--sk-iw') !== old.iw) form.style.setProperty('--sk-iw', old.iw);
+            gap.style.order = old.order;
+            gap.style.flexBasis = old.basis;
+        } else {
+            measure(room);
+            if (known.size > 20) known.clear();
+            known.set(now, { looks: LOOKS.filter((k) => form.classList.contains(k)), iw: form.style.getPropertyValue('--sk-iw'), order: gap.style.order, basis: gap.style.flexBasis });
+        }
+        shown = now;
+    }
+
+    function measure(room) {
+        form.classList.remove(...LOOKS);
+        // a class on the box, never on <html>: that would restyle the whole page
+        if (words.offsetWidth < WORDS && !orderedByOthers()) form.classList.add('mst-sk-words');
         if (words.offsetWidth < room * 0.9) return; // the words share the line: it is not ours to fill
         const icons = () => forms.flatMap((f) => (f ? [...f.children] : [])).filter((el) => el.getClientRects().length);
         /** Measured, not added up: gaps and margins belong to whoever laid the line out. */
@@ -269,7 +303,6 @@ export function startInputRow(ctx, go) {
         form.classList.add('mst-sk-two');
     }
     const fitSoon = () => { wait ||= requestAnimationFrame(fit); };
-    let lastWidth = 0;
     const size = new ResizeObserver(() => { if (holder.clientWidth !== lastWidth) { lastWidth = holder.clientWidth; fitSoon(); } });
     if (holder) size.observe(holder);
     const seen = { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true };
@@ -284,7 +317,7 @@ export function startInputRow(ctx, go) {
     ctx.cleanup(() => {
         cancelAnimationFrame(wait);
         size.disconnect();
-        form?.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two', 'mst-sk-lines');
+        form?.classList.remove(...LOOKS);
         form?.style.removeProperty('--sk-iw');
         form?.style.removeProperty('--sk-beside');
         gap.remove();
@@ -294,6 +327,9 @@ export function startInputRow(ctx, go) {
     draw();
     share();
     fitSoon();
+    // style sheets and fonts of other extensions that arrive after the first look
+    ctx.timeout(forget, 5000);
+    ctx.timeout(forget, 20000);
 
     for (const form of forms) {
         if (form) ctx.listen(form, 'click', (e) => {
@@ -315,7 +351,7 @@ export function startInputRow(ctx, go) {
             if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches(LEFT) && !moved.delete(n)))) draw();
         }, { childList: true });
     }
-    ctx.watchOption((key) => { if (key === 'skyPut' || key === 'skyStMenu' || key === 'inputRows' || key === 'sendBtn') { draw(); fitSoon(); } });
+    ctx.watchOption((key) => { if (key === 'skyPut' || key === 'skyStMenu' || key === 'inputRows' || key === 'sendBtn') { draw(); forget(); } });
     ctx.cleanup(() => {
         made.forEach((b) => b.remove());
         goHome();

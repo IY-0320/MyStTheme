@@ -159,7 +159,8 @@ export function startQuick(ctx) {
     function bolt(on) {
         const b = document.querySelector('.mst-sk-quick');
         if (!b) return;
-        b.innerHTML = icon(on && shape() !== 'moon' ? 'x' : 'bolt', 21);
+        // only the drawing: the <i> around it is what other extensions dress (icons.js labelled())
+        (b.querySelector('.mst-sk-fi') ?? b).innerHTML = icon(on && shape() !== 'moon' ? 'x' : 'bolt', 21);
         b.setAttribute('aria-expanded', String(on));
     }
     ctx.cleanup(() => bolt(false));

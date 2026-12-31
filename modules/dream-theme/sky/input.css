@@ -34,14 +34,14 @@ html.mst-sky #send_form {
     box-shadow: none;
 }
 
-/* Two rows: the words on top, the icons below. A layout another extension set (its data attribute) wins. */
-html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) {
+/* Two rows: the words on top, the icons below (also when "one line" leaves no room to type: .mst-sk-words, inputrow.js). A layout another extension set (its data attribute) wins. */
+:is(html.mst-sky:not(.mst-dream-in1), html.mst-sky #send_form.mst-sk-words) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) {
     flex-wrap: wrap;
     align-items: center;
     row-gap: 4px;
 }
 
-html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) > #send_textarea {
+:is(html.mst-sky:not(.mst-dream-in1), html.mst-sky #send_form.mst-sk-words) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) > #send_textarea {
     order: -1;
     flex: 0 0 100%;
     width: 100%;
@@ -49,7 +49,7 @@ html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="sin
     min-height: 40px;
 }
 
-html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) > #leftSendForm {
+:is(html.mst-sky:not(.mst-dream-in1), html.mst-sky #send_form.mst-sk-words) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) > #leftSendForm {
     flex: 1 1 0;
     flex-wrap: wrap;
     min-width: 0;
