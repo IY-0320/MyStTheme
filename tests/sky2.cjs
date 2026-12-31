@@ -87,6 +87,18 @@ async function connect(page) {
         await page.waitForTimeout(900);
         check('while it writes: a round stop button, no send button', await box('#send_form .mes_stop') === '44x44' && await box('#send_but') === '0x0', `${await box('#send_form .mes_stop')} ${await box('#send_but')}`);
         await page.screenshot({ path: path.join(SHOTS, 'sky2-writing.png') });
+        const grows = await page.evaluate(async () => {
+            let worst = 0; let n = 0;
+            for (let i = 0; i < 15; i++) {
+                const m = document.querySelector('#chat .last_mes');
+                const at = (e) => e.getBoundingClientRect();
+                worst = Math.max(worst, at(m.querySelector('.mes_text')).bottom - at(m).bottom, at(m.querySelector('.mes_text')).bottom - at(m.querySelector('.timestamp')).top);
+                n += 1;
+                await new Promise((r) => setTimeout(r, 100));
+            }
+            return { worst: Math.round(worst), n };
+        });
+        check('while it writes: the bubble grows with its words, the date stays under them', grows.worst <= 0, JSON.stringify(grows));
         await page.waitForSelector('#send_form .mes_stop', { state: 'hidden', timeout: 60000 });
         await page.waitForTimeout(600);
         const end = await page.evaluate(() => { const c = document.getElementById('chat'); return { rest: Math.round(c.scrollHeight - c.scrollTop - c.clientHeight), len: document.querySelector('#chat .last_mes .mes_text').textContent.length, user: document.querySelectorAll('#chat .mes[is_user="true"]').length }; });

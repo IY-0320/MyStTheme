@@ -88,6 +88,7 @@ export function startWait(ctx) {
             if (last?.classList.contains('mst-sk-dots')) {
                 roomy = last;
                 last.style.minHeight = `${Math.round(last.offsetHeight + box.offsetHeight)}px`;
+                last.style.flexShrink = '0'; // #chat is a flex column: with a set min-height the message would stop growing with its words
             }
         }
         box.remove();
@@ -98,6 +99,7 @@ export function startWait(ctx) {
     function giveBackRoom() {
         if (!roomy) return;
         roomy.style.minHeight = '';
+        roomy.style.flexShrink = '';
         roomy = null;
     }
 
