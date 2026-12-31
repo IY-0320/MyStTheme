@@ -7,22 +7,23 @@ html.mst-sky #rm_extensions_block .extensions_block > div:first-child { flex-wra
 html.mst-sky #rm_extensions_block .extensions_block > div:first-child h3 { display:none; }
 html.mst-sky #rm_extensions_block .extensions_block > div:first-child label { order:3; width:100%; }
 html.mst-sky #top-settings-holder #rm_extensions_block :is(#extensions_settings,#extensions_settings2) .mst-sk-eclipse {
-    position:relative; padding:8px 6px 8px 60px; min-height:62px; border:0;
-    /* the moon's room: other styles set this padding too, and the moon then lay over the name */
-    padding-left:60px!important; margin-left:0!important; text-indent:0; box-sizing:border-box;
-    border-bottom:1px solid var(--sk-line); background:none; border-radius:0;
+    position:relative; padding:8px 6px 9px 10px; min-height:62px; border:0;
+    /* the moon's room is a clear border: other styles and extensions set the padding (also inline and
+       !important), and the moon then lay over the name */
+    border-left:50px solid transparent; margin-left:0!important; text-indent:0; box-sizing:border-box;
+    background:linear-gradient(var(--sk-line) 0 0) 0 100%/100% 1px no-repeat border-box; border-radius:0;
     font:400 20px/1.4 var(--sk-serif); overflow-wrap:anywhere;
 }
 html.mst-sky #rm_extensions_block .mst-sk-eclipse b { font:inherit; }
 html.mst-sky #rm_extensions_block .mst-sk-eclipse::before {
-    content:""; position:absolute; pointer-events:none; left:9px; top:calc(50% - 18px);
+    content:""; position:absolute; pointer-events:none; left:-41px; top:calc(50% - 18px);
     width:36px; height:36px; border-radius:50%; border:1px solid var(--sk-sub);
     background:radial-gradient(circle at calc(50% + var(--phase)) 50%,var(--dw-page) 17px,transparent 18px),var(--sk-moon) center/106%,var(--dw-moon);
     background-blend-mode:normal,multiply,normal;
     box-shadow:0 0 0 4px var(--dw-page); z-index:1;
 }
 html.mst-sky #rm_extensions_block .mst-sk-eclipse::after {
-    content:""; position:absolute; left:27px; top:-3px; height:calc(100% + 6px); width:1px;
+    content:""; position:absolute; left:-23px; top:-3px; height:calc(100% + 6px); width:1px;
     background:var(--sk-star); pointer-events:none;
 }
 html.mst-sky #rm_extensions_block .inline-drawer-content { overflow-wrap:anywhere; min-width:0; }

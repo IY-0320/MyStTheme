@@ -35,7 +35,7 @@ const THINK = ['plate', 'orbit', 'moonlit'];
 const REPLY = ['bubble', 'band', 'open'];
 
 // parts that dress what SillyTavern shows: file -> what it exports (each is called with ctx once)
-const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks', settings: 'startSettings', editbar: 'startEditBar' };
+const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', stamp: 'startStamp', ask: 'startAsk', drawers: 'startDrawerLooks', settings: 'startSettings', editbar: 'startEditBar' };
 
 const picture = (name) => `url("${new URL(`./img/${name}.webp`, import.meta.url).href}")`;
 

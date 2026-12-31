@@ -6,7 +6,7 @@
 // the menu is safe, and a button another extension put on the message keeps its own words and picture.
 // The shade stays open over the message itself: one gradient, measured once when the menu opens.
 
-import { EXTRA, foreignButton } from '../chat.js';
+import { EXTRA, inShownOrder, foreignButton } from '../chat.js';
 import { icon } from './icons.js';
 import { star } from './draw.js';
 import { esc, pin } from './shell.js';
@@ -78,9 +78,10 @@ export function startMessage(ctx) {
         return [String(msg.name ?? '').trim(), '의 답'];
     }
 
-    /** Which of the message's own buttons does each item press? Both lists are in the page's order. */
+    /** Which of the message's own buttons does each item press? Both lists are in the shown order. */
     function kinds(mes, items) {
-        const real = mes ? [...mes.querySelectorAll(EXTRA)] : [];
+        const plain = mes ? [...mes.querySelectorAll(EXTRA)] : [];
+        const real = inShownOrder(plain);
         const own = { mes_translate: foreignButton(real, 'translate'), sd_message_gen: foreignButton(real, 'image') };
         let at = 0;
         const out = new Map();
@@ -94,6 +95,7 @@ export function startMessage(ctx) {
             // both are on the message: SillyTavern's own says so and stands in the list
             if (cls) out.set(it, { cls, spare: !took && !!own[cls] });
         }
+        out.ordered = real !== plain;
         return out;
     }
 
@@ -122,7 +124,7 @@ export function startMessage(ctx) {
             (up ? top : list).push(it);
         }
         const place = (it) => { const i = ORDER.indexOf(kind.get(it)?.cls); return i < 0 ? ORDER.length : i; };
-        list.sort((a, b) => place(a) - place(b));
+        if (!kind.ordered) list.sort((a, b) => place(a) - place(b)); // an order the person made elsewhere stays
         for (const it of del) { set(it, '지우기', 'bin', false); list.push(it); }
 
         const [name, tail] = titleOf(mes);

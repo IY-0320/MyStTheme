@@ -11,6 +11,12 @@
 //   - Group chats: a class on <html> so the CSS can show a small face by the name.
 
 /** The message buttons that go into the ⋯ menu. */
+/** Buttons in the order they are shown: an extension may have set CSS `order` on them. Without that, as they are. */
+export function inShownOrder(list) {
+    const at = new Map(list.map((b) => [b, b.closest('.extraMesButtons') ? parseInt(getComputedStyle(b).order, 10) || 0 : Infinity]));
+    if (![...at.values()].some((n) => n && n !== Infinity)) return list;
+    return [...list].sort((a, b) => (at.get(a) === at.get(b) ? 0 : at.get(a) - at.get(b)));
+}
 export const EXTRA = '.extraMesButtons > *, .mes_buttons > .mes_bookmark, .mes_buttons > :not(.extraMesButtonsHint):not(.extraMesButtons):not(.mes_edit):not(.mes_bookmark)';
 
 // Parts of a bubble that keep their own tap (the ⋯ does not show for them).
@@ -347,7 +353,7 @@ export function startChat(ctx) {
         if (edit) items.push({ icon: 'fa-solid fa-pencil', label: '고치기', run: () => edit.click() });
         const copy = mes.querySelector('.mes_copy');
         if (copy) items.push({ icon: 'fa-solid fa-copy', label: '복사', run: () => press(copy) });
-        const extras = extraButtons(mes);
+        const extras = inShownOrder(extraButtons(mes));
         if (extras.length) items.push('hr');
         for (const b of extras) {
             const label = labelOf(b);

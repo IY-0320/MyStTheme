@@ -98,11 +98,69 @@ export function startInputRow(ctx, go) {
         }
         row?.append(...made);
         for (const { key, el } of foreignIcons()) {
-            // on the right they stay before the menu button, which has no order of its own
+            // on the right they stay before the menu button (order 1 in input.css)
             put(el, el.parentElement.id === 'rightSendForm' ? 0 : 60, off.includes(key));
         }
     }
+    // ---------- all icons on one line ----------
+    const form = document.getElementById('send_form');
+    const words = document.getElementById('send_textarea');
+    const SMALLEST = 24;
+    let wait = 0;
+
+    function fit() {
+        wait = 0;
+        const room = holder?.clientWidth;
+        if (!form || !words || !room) return; // put away (a message is being edited): keep what fitted
+        form.classList.remove('mst-sk-tight', 'mst-sk-busy');
+        if (words.offsetWidth < room * 0.9) return; // the words share the line: it is not ours to fill
+        const icons = () => forms.flatMap((f) => (f ? [...f.children].flatMap((el) => (el === row ? [...row.children] : [el])) : [])).filter((el) => el.getClientRects().length);
+        /** Measured, not added up: gaps and margins belong to whoever laid the line out. */
+        const over = () => {
+            const at = icons().map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+            const end = holder.getBoundingClientRect().right + 1;
+            const mid = at.map((r) => r.top + r.height / 2);
+            return Math.max(...mid) - Math.min(...mid) > 14 || at.some((r) => r.right > end);
+        };
+        if (!over()) return;
+        // while a reply comes there is a stop button too, and "again" and "continue" cannot be used
+        if (document.body.dataset.generating === 'true') { form.classList.add('mst-sk-busy'); if (!over()) return; }
+        // a box with several buttons in it keeps its width; written only on a change (the row is being watched)
+        for (const el of icons()) {
+            const wide = el.getBoundingClientRect().width > 50;
+            if (el.classList.contains('mst-sk-wide') !== wide) el.classList.toggle('mst-sk-wide', wide);
+        }
+        form.classList.add('mst-sk-tight');
+        let low = SMALLEST;
+        let high = 38;
+        const set = (w) => form.style.setProperty('--sk-iw', `${w}px`);
+        while (high - low > 1) { // the widest that still fits
+            const w = (low + high) / 2;
+            set(w);
+            if (over()) high = w; else low = w;
+        }
+        set(low);
+        if (over()) form.classList.remove('mst-sk-tight'); // no use: two lines, but in full size
+    }
+    const fitSoon = () => { wait ||= requestAnimationFrame(fit); };
+    let lastWidth = 0;
+    const size = new ResizeObserver(() => { if (holder.clientWidth !== lastWidth) { lastWidth = holder.clientWidth; fitSoon(); } });
+    if (holder) size.observe(holder);
+    const seen = { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true };
+    // these already run once a frame, before it is painted: fit at once, so two lines are never seen
+    for (const f of forms) if (f) ctx.observe(f, fit, seen);
+    if (holder) ctx.observe(holder, fit, { attributes: true });
+    ctx.observe(document.body, fit, { attributes: true, attributeFilter: ['data-generating'] });
+    ctx.cleanup(() => {
+        cancelAnimationFrame(wait);
+        size.disconnect();
+        form?.classList.remove('mst-sk-tight', 'mst-sk-busy');
+        form?.style.removeProperty('--sk-iw');
+        for (const el of document.querySelectorAll('.mst-sk-wide')) el.classList.remove('mst-sk-wide');
+    });
+
     draw();
+    fitSoon();
 
     if (row) {
         ctx.listen(row, 'click', (e) => {
@@ -118,13 +176,13 @@ export function startInputRow(ctx, go) {
         });
     }
     // icons that arrive later
-    for (const form of forms) {
-        if (!form) continue;
-        ctx.observe(form, (records) => {
+    for (const side of forms) {
+        if (!side) continue;
+        ctx.observe(side, (records) => {
             if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches('[data-put]')))) draw();
         }, { childList: true });
     }
-    ctx.watchOption((key) => { if (key === 'skyPut' || key === 'inputRows') draw(); });
+    ctx.watchOption((key) => { if (key === 'skyPut' || key === 'inputRows' || key === 'sendBtn') { draw(); fitSoon(); } });
     ctx.cleanup(() => {
         made.forEach((b) => b.remove());
         for (const [el, at] of touched) if (el.style.order === at) el.style.order = '';

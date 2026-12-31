@@ -116,7 +116,7 @@ html.mst-sky.mst-sk-lbwindow #chat {
 /* the sky goes dark below the window; the dark runs on behind the input, in place of the water there */
 .mst-sk-lb[data-shape="window"] {
     --shade: color-mix(in srgb, var(--sk-nlo) 88%, transparent);
-    --lb-w: min(100vw - 30px, 420px, (var(--lb-h, 660px) - 244px) * 0.8138);
+    --lb-w: min(100vw - 30px, 420px, (var(--lb-h, 660px) - 270px) * 0.8138);
     --lb-win: calc(var(--lb-w) * 1.2288);
 
     box-sizing: border-box;
@@ -124,6 +124,17 @@ html.mst-sky.mst-sk-lbwindow #chat {
     padding: 22px 20px 14px;
     background: linear-gradient(transparent calc(var(--lb-win) * 0.72), color-mix(in srgb, var(--sk-nlo) 80%, transparent) calc(var(--lb-win) + 24px), var(--shade) calc(var(--lb-win) + 120px));
     color: var(--sk-nink);
+}
+
+/* under a clock: closer to it, and without the line some clocks end with */
+.mst-sk-lb.mst-sk-lbunder[data-shape="window"] {
+    padding-top: 4px;
+    --lb-w: max(210px, min(100vw - 30px, 420px, (var(--lb-h, 660px) - 252px) * 0.8138));
+}
+
+html.mst-sky.mst-sk-lbwindow #chat > :not(.mes, .welcomePanel) hr,
+html.mst-sky.mst-sk-lbwindow .welcomePanel > :not(.mst-sk-lb) hr {
+    display: none !important;
 }
 
 html.mst-sky.mst-sk-lbwindow #form_sheld::before {

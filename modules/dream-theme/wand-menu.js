@@ -20,6 +20,23 @@ function hiddenIn(el, root) {
     return false;
 }
 
+/** The places CSS `order` gives a row and the boxes around it, outermost first. */
+function placeIn(el, root) {
+    const out = [];
+    for (let n = el; n && n !== root; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.display !== 'contents') out.unshift(parseInt(cs.order, 10) || 0);
+    }
+    return out;
+}
+function byPlace(a, b) {
+    for (let i = 0; i < Math.max(a.at.length, b.at.length); i++) {
+        const d = (a.at[i] ?? 0) - (b.at[i] ?? 0);
+        if (d) return d;
+    }
+    return 0;
+}
+
 // "(on)" / "(off)" alone is a state, not a name
 const nameLike = (t) => !!t && !/^\(.*\)$/.test(t);
 function labelOf(el) {
@@ -73,9 +90,9 @@ export function readMenu() {
         const key = keyOf(el, label);
         if (!key || seen.has(key)) continue;
         seen.add(key);
-        out.push({ key, label: label || key, icon: iconOf(el), on: isOn(el), el });
+        out.push({ key, label: label || key, icon: iconOf(el), on: isOn(el), el, at: placeIn(el, root) });
     }
-    return out;
+    return out.sort(byPlace); // the menu's own order, also when an extension arranged it
 }
 
 /** Click the original row. */

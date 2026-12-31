@@ -72,7 +72,8 @@ export function startLobby(ctx, go) {
     }
 
     function platesHtml(list) {
-        const room = Math.max(3, Math.min(6, Math.floor((chat.clientHeight - 130) / 122)));
+        above = aboveUs(chat.querySelector('.mst-sk-lb'));
+        const room = Math.max(3, Math.min(6, Math.floor((chat.clientHeight - above - 130) / 122)));
         const shown = open ? list : list.slice(0, room);
         return `<h2>최근 꿈</h2><div class="mst-sk-lblist">${shown.map(plateHtml).join('')}</div>${open ? extra : ''}<button type="button" class="mst-sk-lbmore" aria-label="${open ? '접기' : '더 보기'}">${icon(open ? 'up' : 'down', 20)}</button>`;
     }
@@ -80,11 +81,20 @@ export function startLobby(ctx, go) {
     const nobody = (win) => `${win ? `<div class="mst-sk-lbwin" aria-hidden="true"><i class="mst-sk-lbsky"></i>${windowSvg()}</div>` : '<h2>최근 꿈</h2>'}
         <div class="mst-sk-lbnone"><p>아직 이어 갈 대화가 없어요.<br>서재에서 만나고 싶은 이름을 골라 보세요.</p><button type="button" class="main" data-do="library">서재 열기</button><button type="button" data-do="temporary">임시 대화</button></div>`;
 
+    /** What another extension put above the lobby (a clock) takes its share of the screen. */
+    const aboveUs = (box) => (box ? Math.max(0, Math.round(box.getBoundingClientRect().top - chat.getBoundingClientRect().top + chat.scrollTop)) : 0);
+    let above = 0;
+    const size = new ResizeObserver(() => measure()); // the input grew, the screen turned, a clock came above
     /** The window gives way when the input is tall or the screen is short, so the three small ones stay in sight. */
     function measure() {
         const box = chat.querySelector('.mst-sk-lb');
         if (!box) return;
-        box.style.setProperty('--lb-h', `${Math.round(chat.clientHeight)}px`);
+        const now = aboveUs(box);
+        if (shape() === 'plates' && !open && Math.abs(now - above) > 30) { draw(); return; } // fewer plates fit, or more
+        above = now;
+        const h = `${Math.round(chat.clientHeight) - above}px`;
+        if (box.style.getPropertyValue('--lb-h') !== h) box.style.setProperty('--lb-h', h);
+        box.classList.toggle('mst-sk-lbunder', above > 30);
     }
 
     function draw() {
@@ -103,6 +113,7 @@ export function startLobby(ctx, go) {
         box.dataset.shape = shape();
         box.innerHTML = !list.length ? nobody(shape() === 'window') : shape() === 'window' ? windowHtml(list) : platesHtml(list);
         measure();
+        size.observe(panel);
         if (keepScroll) { chat.scrollTop = keepScroll; keepScroll = 0; }
     }
 
@@ -111,6 +122,8 @@ export function startLobby(ctx, go) {
         const panel = chat.querySelector(':scope > .welcomePanel');
         if (!panel) root.classList.remove('mst-sk-lbwindow');
         else if (!panel.querySelector(':scope > .mst-sk-lb')) draw();
+        else measure();
+        if (panel) for (const el of chat.children) if (el !== panel && !el.classList.contains('mes')) size.observe(el);
     };
     look();
     ctx.observe(chat, look, { childList: true });
@@ -149,7 +162,6 @@ export function startLobby(ctx, go) {
     // a picture that cannot be loaded gives way to the first letter
     ctx.listen(chat, 'error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.mst-sk-lbface')) e.target.remove(); }, true);
 
-    const size = new ResizeObserver(measure); // the input grew, the screen turned
     size.observe(chat);
     ctx.cleanup(() => size.disconnect());
     // index.js calls startLobby before it hands out watchOption

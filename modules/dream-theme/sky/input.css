@@ -96,6 +96,7 @@ html.mst-sky #mst-dc-row .mst-dc-round {
     width: 38px;
     height: 44px;
     margin: 0;
+    margin-inline: inherit; /* a gap another extension gives the icons arrives on the row around ours */
     padding: 0;
     border: 0;
     border-radius: 12px;
@@ -103,6 +104,10 @@ html.mst-sky #mst-dc-row .mst-dc-round {
     color: var(--sk-ink);
     font-size: 17px;
     cursor: pointer;
+}
+
+html.mst-sky #leftSendForm {
+    align-items: center;
 }
 
 /* SillyTavern's ≡ and wand, the same size as ours */
@@ -122,6 +127,28 @@ html.mst-sky.mst-qr-open #mst-dc-row .mst-sk-quick {
     color: #FFFFFF;
 }
 
+/* more icons than the line holds at full width: all of them a little narrower (inputrow.js) */
+html.mst-sky #send_form.mst-sk-tight :is(#leftSendForm, #rightSendForm) > :not(#mst-dc-row, #mst-sk-menu, #send_but, .mes_stop, .mst-sk-wide),
+html.mst-sky #send_form.mst-sk-tight #mst-dc-row > * {
+    width: var(--sk-iw);
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+html.mst-sky.mst-qr-open #send_form.mst-sk-tight #mst-dc-row .mst-sk-quick {
+    height: var(--sk-iw);
+    margin-top: calc((44px - var(--sk-iw)) / 2);
+    margin-bottom: calc((44px - var(--sk-iw)) / 2);
+    border-radius: 50%;
+    background: var(--sk-main);
+    box-shadow: 0 0 0 4px var(--sk-main);
+}
+
+html.mst-sky #send_form.mst-sk-busy #mst-dc-row > :is([data-act="regen"], [data-act="cont"]) {
+    display: none;
+}
+
 /* one line whatever is in it: while a reply comes, the stop button used to push the menu to a line of its own */
 html.mst-sky #rightSendForm {
     flex: none;
@@ -137,6 +164,7 @@ html.mst-sky #rightSendForm > * {
 }
 
 html.mst-sky #mst-sk-menu {
+    order: 1; /* the last one, also after icons that arrive later */
     margin: 0;
     padding: 0;
     border: 0;

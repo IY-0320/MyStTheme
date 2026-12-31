@@ -17,6 +17,7 @@ import { api, barSets, face, folderParts, setNames, topItems, widthOf } from './
 
 const LONG_MS = 500;
 const ROW = 44; // height of a name on the moon
+const STEPS = 40; // points of the moon's edge a scrolling name passes
 const SHAPES = ['pills', 'moon', 'cards'];
 const LOOSE = 'loose'; // the page of the buttons outside folders
 const f1 = (n) => +n.toFixed(1);
@@ -315,7 +316,8 @@ export function startQuick(ctx) {
 
     /* ---------- shape 2: the big moon ---------- */
 
-    let moon = null; // { box, rows, r, cx, cy, last }
+    let moon = null; // { box, rows, reach, cx, cy, free, h, self }
+    let bends = []; // the animations that keep the names on the edge while the list scrolls
 
     function drawMoon(d) {
         const p = page(d, d.plain.length > 0);
@@ -336,6 +338,8 @@ export function startQuick(ctx) {
     function moonPlace() {
         const box = inner.querySelector('.mst-sk-qnames');
         const orb = inner.querySelector('.mst-sk-qorb');
+        bends.forEach((a) => a.cancel());
+        bends = [];
         if (!box) { moon = null; return; }
         const h = box.clientHeight;
         const rows = [...box.firstElementChild.children];
@@ -346,9 +350,22 @@ export function startQuick(ctx) {
         box.firstElementChild.style.paddingTop = `${free}px`;
         box.firstElementChild.style.setProperty('--room', `${Math.round(width - (cx + r + 34) - 16)}px`);
         orb.innerHTML = `<i style="left:${f1(cx - r)}px;top:${f1(cy - r)}px;width:${f1(r * 2)}px;height:${f1(r * 2)}px"></i><svg width="${width}" height="${h}" fill="none" stroke="currentColor"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r + 12)}" opacity=".8"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r + 20)}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray=".1 9" opacity=".8"/></svg>`;
-        moon = { box, rows, reach: (r + 34) ** 2, cx, cy, free, h };
+        moon = { box, rows, reach: (r + 34) ** 2, cx, cy, free, h, self: false };
         moonNames();
+        // A fast flick scrolls before the script can answer, and the names ran into the moon. Tied to the scroll
+        // itself they move together with it; browsers without view timelines keep the script.
+        if (typeof ViewTimeline !== 'function' || box.scrollHeight <= box.clientHeight + 1) return;
+        const transform = Array.from({ length: STEPS + 1 }, (_, i) => onEdge((h + ROW) * (0.5 - i / STEPS)));
+        try {
+            bends = rows.map((el) => el.animate({ transform }, { timeline: new ViewTimeline({ subject: el, axis: 'block' }), fill: 'both' }));
+            moon.self = true;
+        } catch {
+            bends.forEach((a) => a.cancel());
+            bends = [];
+        }
     }
+    /** Where a name stands whose middle is y below the middle of the moon. */
+    const onEdge = (y) => `translate3d(${f1(Math.max(26, moon.cx + Math.sqrt(Math.max(0, moon.reach - y * y))))}px,0,0)`;
     let frame = 0;
     /** Only scrollTop is read and only transforms are written: nothing is laid out while scrolling. */
     function moonNames() {
@@ -358,13 +375,11 @@ export function startQuick(ctx) {
         const from = Math.max(0, Math.floor((top - moon.free) / ROW) - 1);
         const to = Math.min(moon.rows.length - 1, Math.ceil((top + moon.h - moon.free) / ROW));
         for (let i = from; i <= to; i++) {
-            const y = moon.free + i * ROW + ROW / 2 - top - moon.cy;
-            const x = moon.cx + Math.sqrt(Math.max(0, moon.reach - y * y));
-            moon.rows[i].style.transform = `translate3d(${f1(Math.max(26, x))}px,0,0)`;
+            moon.rows[i].style.transform = onEdge(moon.free + i * ROW + ROW / 2 - top - moon.cy);
         }
     }
     ctx.listen(layer, 'scroll', (e) => {
-        if (moon && e.target === moon.box && !frame) frame = requestAnimationFrame(moonNames);
+        if (moon && !moon.self && e.target === moon.box && !frame) frame = requestAnimationFrame(moonNames);
     }, { capture: true, passive: true });
     ctx.cleanup(() => cancelAnimationFrame(frame));
 

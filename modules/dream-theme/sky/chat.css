@@ -111,6 +111,26 @@ html.mst-sky #chat .mes .timestamp {
     opacity: 1;
 }
 
+/* the short date and time (stamp.js). Too little room: the time goes to a second line, out of sight, so
+   nothing is ever cut in the middle of a word */
+html.mst-sky #chat .mes .timestamp[data-sk-day] {
+    display: flex;
+    flex-wrap: wrap;
+    height: 16px;
+    font-size: 0;
+}
+
+html.mst-sky #chat .mes .timestamp[data-sk-day]::before {
+    content: attr(data-sk-day);
+    margin-right: 5px;
+    font-size: 12px;
+}
+
+html.mst-sky #chat .mes .timestamp[data-sk-day]::after {
+    content: attr(data-sk-hm);
+    font-size: 12px;
+}
+
 /* the person's own words */
 html.mst-sky #chat .mes[is_user="true"] {
     justify-content: flex-end;
@@ -142,13 +162,23 @@ html.mst-sky #chat .mes[is_user="true"] .name_text {
 
 html.mst-sky #chat .mes[is_user="true"] .timestamp {
     position: absolute;
-    right: calc(62px + var(--sk-pins, 0) * 32px);
-    bottom: 22px;
+    right: 14px;
+    bottom: 20px;
+    max-width: 124px;
+}
+
+/* the time stands at the edge and stays there; the buttons come out beside it */
+html.mst-sky #chat .mes[is_user="true"] > .mst-dc-more {
+    right: 138px;
+}
+
+html.mst-sky #chat .mes[is_user="true"] > .mst-dc-pins {
+    right: 174px;
 }
 
 /* ---------- the character's words in a bubble (option skyReply; "open" is the plain look above) ----------
  * bubble: round, the mirror of the person's. band: the first sky corridor's, a pale band with a line above
- * and below across the whole screen. The time, the ⋯ and the buttons beside it stand under it, on the left. */
+ * and below across the whole screen. Under it: the time on the left, the buttons on the right. */
 
 html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]) {
     padding-left: 10px;
@@ -184,29 +214,40 @@ html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]):not(.mst-dc-e
 
 html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]) .timestamp {
     position: absolute;
-    left: calc(56px + var(--sk-pins, 0) * 32px);
-    bottom: 22px;
-    max-width: calc(100% - 200px - var(--sk-pins, 0) * 32px);
+    left: 14px;
+    bottom: 20px;
+    max-width: calc(100% - 70px - var(--sk-pins, 0) * 32px);
+}
+
+/* the last one has the swipes there: the buttons stand before them */
+html.mst-sky:not(.mst-reply-open):not(.mst-dream-noswipe) #chat .last_mes:not([is_user="true"]) {
+    --sk-swipes: 124px;
+}
+
+html.mst-sky:not(.mst-reply-open):not(.mst-dream-noswipe) #chat .last_mes:not([is_user="true"]) .timestamp {
+    max-width: calc(100% - 194px - var(--sk-pins, 0) * 32px);
+}
+
+html.mst-sky.mst-reply-band #chat .mes:not([is_user="true"]) .timestamp {
+    left: 20px;
 }
 
 html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]) > :is(.mst-dc-more, .mst-dc-pins) {
     top: auto;
-    bottom: 13px;
+    bottom: 11px;
     margin-top: 0;
 }
 
 html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]) > .mst-dc-more {
-    right: auto;
-    left: 12px;
+    right: calc(10px + var(--sk-swipes, 0px));
 }
 
 html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]) > .mst-dc-pins {
-    right: auto;
-    left: 50px;
+    right: calc(46px + var(--sk-swipes, 0px));
 }
 
 html.mst-sky:not(.mst-reply-open) #chat .mes:not([is_user="true"]) :is(.swipe_left, .swipeRightBlock) {
-    bottom: 12px;
+    bottom: 10px;
 }
 
 html.mst-sky.mst-dream-group:not(.mst-reply-open) #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
@@ -732,9 +773,16 @@ html.mst-sky #chat .mes_reasoning_actions :is(.mes_button, .menu_button) {
 }
 
 html.mst-sky #chat .mes_reasoning {
+    /* a fixed size, however much was thought: more is scrolled inside. The last lines fade out at the edge;
+       the space below the words is what fades once the end is reached. */
+    overflow: hidden auto;
+    max-height: 270px;
     margin: 0;
-    padding: 2px 24px 18px;
+    padding: 2px 24px 24px;
     border: 0;
+    mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+    scrollbar-width: none;
     background: none;
     color: inherit;
     font-size: 15px;
@@ -760,8 +808,13 @@ html.mst-sky #chat .mes_reasoning_details[open] .mes_reasoning_actions {
     bottom: 8px;
 }
 
-html.mst-sky #chat .mes_reasoning_details[open] .mes_reasoning {
-    padding-bottom: 46px;
+html.mst-sky #chat .mes_reasoning::-webkit-scrollbar {
+    display: none;
+}
+
+/* the row for those buttons, below the words */
+html.mst-sky #chat .mes_reasoning_details[open] {
+    padding-bottom: 40px;
 }
 
 /* 1. name plate */
@@ -793,7 +846,11 @@ html.mst-sky.mst-think-orbit #chat .mes_reasoning_summary::after {
 }
 
 html.mst-sky.mst-think-orbit #chat .mes_reasoning {
-    padding: 8px 12px 66px;
+    padding: 8px 12px 24px;
+}
+
+html.mst-sky.mst-think-orbit #chat .mes_reasoning_details[open] {
+    padding-bottom: 58px;
     background: var(--sk-orbitend) 0 100% / 100% 34px no-repeat;
 }
 
@@ -832,5 +889,5 @@ html.mst-sky.mst-think-moonlit #chat .mes_reasoning_summary::before {
 }
 
 html.mst-sky.mst-think-moonlit #chat .mes_reasoning {
-    padding: 4px 20px 46px;
+    padding: 4px 20px 24px;
 }
