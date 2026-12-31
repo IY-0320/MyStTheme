@@ -123,7 +123,7 @@ export function startInputRow(ctx, go) {
         wait = 0;
         const room = holder?.clientWidth;
         if (!form || !words || !room) return; // put away (a message is being edited): keep what fitted
-        form.classList.remove('mst-sk-tight', 'mst-sk-busy');
+        form.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two');
         if (words.offsetWidth < room * 0.9) return; // the words share the line: it is not ours to fill
         const icons = () => forms.flatMap((f) => (f ? [...f.children] : [])).filter((el) => el.getClientRects().length);
         /** Measured, not added up: gaps and margins belong to whoever laid the line out. */
@@ -151,7 +151,29 @@ export function startInputRow(ctx, go) {
             if (over()) high = w; else low = w;
         }
         set(low);
-        if (over()) form.classList.remove('mst-sk-tight'); // no use: two lines, but in full size
+        if (!over()) return;
+        form.classList.remove('mst-sk-tight'); // no use: two lines, but in full size
+        lastToEdge(icons());
+    }
+    /** Two lines after all, both groups laid out as one row by another extension: a line fills from the left, so a send
+     *  button put last would stand at the lower left. An empty box just before the last button takes it
+     *  to the right edge (margins are written on each button by such an extension, and it keeps ::before away). */
+    const gap = document.createElement('span');
+    gap.className = 'mst-sk-gap';
+    gap.setAttribute('aria-hidden', 'true');
+    holder?.prepend(gap); // first in the page: with the same order it stands before the button
+    function lastToEdge(els) {
+        if (getComputedStyle(forms[0]).display !== 'contents') return;
+        const at = els.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((x) => x.r.width);
+        const mid = (x) => x.r.top + x.r.height / 2;
+        const low = Math.max(...at.map(mid));
+        const lower = at.filter((x) => low - mid(x) < 14);
+        const last = lower.reduce((a, x) => (x.r.right > a.r.right ? x : a));
+        if (holder.getBoundingClientRect().right - last.r.right < 8) return; // there already
+        gap.style.order = getComputedStyle(last.el).order;
+        // alone on the lower line: as wide as the button, or the box would stay behind on the line above
+        gap.style.flexBasis = lower.length > 1 ? '0px' : `${Math.ceil(last.r.width)}px`;
+        form.classList.add('mst-sk-two');
     }
     const fitSoon = () => { wait ||= requestAnimationFrame(fit); };
     let lastWidth = 0;
@@ -169,8 +191,9 @@ export function startInputRow(ctx, go) {
     ctx.cleanup(() => {
         cancelAnimationFrame(wait);
         size.disconnect();
-        form?.classList.remove('mst-sk-tight', 'mst-sk-busy');
+        form?.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two');
         form?.style.removeProperty('--sk-iw');
+        gap.remove();
         for (const el of document.querySelectorAll('.mst-sk-wide')) el.classList.remove('mst-sk-wide');
     });
 

@@ -21,6 +21,7 @@ const setup = (page, opts) => page.evaluate(async ({ BASE, opts, PHONE }) => {
         const all = c.extensionSettings.MyStTheme.later?.length ?? 0;
         for (let i = 0; i < 100 && (laterRuns.length < all || laterRuns.some((x) => !x.end)); i++) await new Promise((ok) => setTimeout(ok, 200));
         mods['dream-theme'].enabled = false;
+        (await import('/script.js')).setOnlineStatus('Valid'); // the phone is connected: the send button takes its place
     } else for (const r of Object.values(mods)) r.enabled = false;
     await l.syncModules(); // it may be running with the other design
     mods['dream-theme'].enabled = opts !== null;

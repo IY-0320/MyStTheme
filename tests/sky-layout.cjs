@@ -108,9 +108,31 @@ const part = (n) => !process.env.PART || process.env.PART === n;
         await t.option('skyPut', null);
         await page.evaluate(() => document.getElementById('nonQRFormItems').setAttribute('data-x-input-layout', 'double-top'));
         await settle();
-        // the frame a reply starts in: never two lines, the bolt stays round, a box of buttons keeps its width
         await page.setViewportSize({ width: 384, height: 790 });
         await settle();
+        // connected, so the send button is there too, and put last: two lines, and it stands at the right edge of the lower one
+        const sent = async (extra) => { await page.evaluate((n) => {
+            const r = document.getElementById('rightSendForm'); const b = document.getElementById('send_but');
+            r.querySelectorAll('.t-more').forEach((e) => e.remove());
+            for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.id = `more_icon_${i}`; d.className = 'fa-solid fa-book interactable t-more'; d.style.setProperty('margin', '0 2px', 'important'); d.style.setProperty('order', '50', 'important'); r.append(d); }
+            b.classList.toggle('displayNone', !n); b.style.setProperty('order', '500', 'important'); b.style.setProperty('margin', '0 2px', 'important'); b.style.setProperty('display', n ? 'flex' : 'none', 'important');
+        }, extra); await settle(); await settle();
+            return page.evaluate(() => { const at = (e) => e.getBoundingClientRect(); const f = at(document.getElementById('nonQRFormItems')); const b = at(document.getElementById('send_but')); return { gap: Math.round(f.right - b.right), low: [...document.querySelectorAll('#leftSendForm > *, #rightSendForm > *')].every((e) => at(e).bottom <= b.bottom + 14), two: document.getElementById('send_form').classList.contains('mst-sk-two'), lower: [...document.querySelectorAll('#leftSendForm > *, #rightSendForm > *')].filter((e) => at(e).width && Math.abs(at(e).y + at(e).height / 2 - b.y - b.height / 2) < 14).length }; }); };
+        for (const n of [2, 3, 4, 5]) { const q = await sent(n); check(`the send button put last stands at the right edge of the lower line (${n} more icons)`, q.gap >= 0 && q.gap < 12 && q.low, JSON.stringify(q)); }
+        // every width a phone can have, so that also the send button alone on the lower line is among them
+        const off = [];
+        for (let w = 340; w <= 470; w += 10) { await page.setViewportSize({ width: w, height: 790 }); const q = await sent(1); if (q.gap < 0 || q.gap >= 12 || !q.low) off.push([w, q]); }
+        check('and at every width from 340 to 470', !off.length, JSON.stringify(off));
+        await page.setViewportSize({ width: 384, height: 790 });
+        const wide = []; // a wider button, so that it also wraps alone
+        for (const n of [1, 2, 3, 4]) for (const w of [120, 140, 160]) { await page.evaluate((w) => document.getElementById('send_but').style.setProperty('width', `${w}px`, 'important'), w); wide.push({ n, w, ...await sent(n) }); }
+        check('also when it is alone there', wide.some((q) => q.lower === 1) && wide.every((q) => q.gap >= 0 && q.gap < 12), JSON.stringify(wide));
+        await page.evaluate(() => document.getElementById('send_but').style.removeProperty('width'));
+        await shot('row-send-last', '#form_sheld');
+        check('and one line has no space in it', !(await sent(0)).two && !(await page.isVisible('.mst-sk-gap')));
+        await page.evaluate(() => { const b = document.getElementById('send_but'); for (const k of ['order', 'margin', 'display']) b.style.removeProperty(k); });
+        await settle();
+        // the frame a reply starts in: never two lines, the bolt stays round, a box of buttons keeps its width
         const seen = await page.evaluate(async () => {
             const f = document.getElementById('send_form'); const out = [];
             document.body.dataset.generating = 'true'; document.querySelector('.mes_stop').style.display = 'flex';

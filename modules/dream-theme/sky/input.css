@@ -148,6 +148,18 @@ html.mst-sky #send_form.mst-sk-tight :is(#leftSendForm, #rightSendForm) > :not(#
     padding-right: 0;
 }
 
+/* two lines: this empty box pushes the last button to the right edge of the lower one (inputrow.js) */
+html.mst-sky #nonQRFormItems > .mst-sk-gap {
+    display: none;
+    flex: 1 1 0;
+    height: 1px;
+    pointer-events: none;
+}
+
+html.mst-sky #send_form.mst-sk-two #nonQRFormItems > .mst-sk-gap {
+    display: block;
+}
+
 html.mst-sky.mst-qr-open #send_form.mst-sk-tight #leftSendForm > .mst-sk-quick {
     height: var(--sk-iw);
     margin-top: calc((44px - var(--sk-iw)) / 2);
