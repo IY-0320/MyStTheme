@@ -1,0 +1,189 @@
+/*
+ * The new sky corridor: the two larger pages of MST's settings (settings-pages.js).
+ */
+
+html.mst-sky #mst-settings .mst-sk-pick h4 {
+    margin: 20px 0 2px;
+    color: var(--sk-sub);
+    font: 700 14px/1.5 var(--mainFontFamily);
+}
+
+html.mst-sky #mst-settings .mst-sk-pick h3.mst-sk-small {
+    margin-top: 34px;
+    font-size: 24px;
+}
+
+/* what stands in the row now */
+html.mst-sky #mst-settings .mst-sk-putlist > div,
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-putadd {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 50px;
+    border-bottom: 1px solid var(--sk-line);
+    font-size: 16px;
+    text-align: left;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick :is(.mst-sk-putlist > div, .mst-sk-putadd) > :is(svg, i):first-child {
+    flex: none;
+    width: 24px;
+    text-align: center;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick :is(.mst-sk-putlist > div, .mst-sk-putadd) > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-putlist button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 46px;
+    margin-right: -4px;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick button:disabled {
+    opacity: 0.32;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-putadd > svg:last-child {
+    flex: none;
+    color: var(--sk-sub);
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-link {
+    display: block;
+    min-height: 48px;
+    margin: 14px 0 0;
+    text-decoration: underline;
+    text-decoration-color: var(--sk-line);
+    text-underline-offset: 6px;
+}
+
+/* the sample */
+html.mst-sky #mst-settings .mst-sk-inkshow {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+html.mst-sky #mst-settings .mst-sk-inkshow > div {
+    padding: 11px 15px;
+    border: 1px solid var(--sk-line);
+    border-radius: 18px 18px 18px 4px;
+}
+
+html.mst-sky #mst-settings .mst-sk-inkshow > .me {
+    align-self: flex-end;
+    border-radius: 18px 18px 4px;
+}
+
+html.mst-sky #mst-settings .mst-sk-inks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 16px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-inks button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 10px;
+    border-radius: 23px;
+    text-align: left;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-inks [aria-checked="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--sk-ink);
+}
+
+html.mst-sky #mst-settings .mst-sk-inks i {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-inkword {
+    margin: 16px 0 10px;
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-inkword.low b {
+    color: var(--sk-danger);
+}
+
+html.mst-sky #mst-settings .mst-sk-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 44px);
+    gap: 10px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-swatches :is(button, label) {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-swatches [aria-pressed="true"] {
+    outline: 2px solid var(--sk-ink);
+    outline-offset: 2px;
+}
+
+html.mst-sky #mst-settings .mst-sk-anycolor input {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+html.mst-sky #mst-settings .mst-sk-hexrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    margin-top: 16px;
+}
+
+html.mst-sky #mst-settings .mst-sk-hexrow input {
+    width: 112px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0 12px;
+    border: 1px solid var(--sk-line);
+    border-radius: 12px;
+    background: var(--sk-paper);
+    color: var(--sk-ink);
+    font: 400 16px/1 var(--mainFontFamily);
+}
+
+html.mst-sky #mst-settings .mst-sk-pick .mst-sk-inkword small {
+    display: block;
+    color: var(--sk-ink);
+    font-size: 14px;
+    opacity: 1;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-find input {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--sk-ink);
+}

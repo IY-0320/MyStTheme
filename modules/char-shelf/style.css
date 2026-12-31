@@ -8,7 +8,8 @@
     --cs-line: color-mix(in srgb, var(--cs-ink) 12%, transparent);
     --cs-dim: color-mix(in srgb, var(--cs-ink) 55%, transparent);
     position: fixed;
-    z-index: 9300;
+    /* over SillyTavern's drawers (3005), under every window opened from here: its card windows are at 4000 and up */
+    z-index: 3990;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -26,6 +27,11 @@
     transform-origin: top center;
     transition: opacity 0.14s ease, transform 0.14s ease;
     font-size: var(--mainFontSize, 15px);
+}
+
+/* SillyTavern's movable windows (author's note, CFG) lie lower than its drawers */
+html.mst-cs-open #movingDivs > .drawer-content {
+    z-index: 4000;
 }
 
 .mst-cs.mst-cs-show {

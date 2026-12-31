@@ -17,7 +17,7 @@ function keyboardUp() {
 
 /** A tap that counts: on the chat or on the bare background around it. */
 function onChat(t, chat) {
-    if (chat.contains(t)) return !t.closest('#toast-container, .popup, dialog, .mst-sk-portrait');
+    if (chat.contains(t)) return !t.closest('#toast-container, .popup, dialog, .mst-sk-portrait, .mes_reasoning_summary');
     return t === document.body || t === document.documentElement
         || t.id === 'sheld' || t.id === 'bg1' || t.id === 'bg_custom';
 }
@@ -43,11 +43,18 @@ export function startTuck(ctx) {
     // triple tap opens the editor, and tucking under it pushed the bubble off the screen).
     const editing = () => !!chat.querySelector('.edit_textarea, .reasoning_edit_textarea');
 
+    const measure = () => form.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
+    // The box can change its height while it is away (a row an extension adds or takes): measured once, the
+    // handle went off the screen with it.
+    const sized = new ResizeObserver(() => { if (root.classList.contains('mst-tuck')) measure(); });
+    sized.observe(form);
+    ctx.cleanup(() => sized.disconnect());
+
     function set(on) {
         if (on === root.classList.contains('mst-tuck')) return;
         const stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
         // on the input box itself: a variable changed on <html> restyles the whole page
-        if (on) form.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
+        if (on) measure();
         root.classList.toggle('mst-tuck', on);
         if (sheld) sheld.scrollTop = 0;
         root.classList.toggle('mst-untuck', !on);
@@ -101,5 +108,11 @@ export function startTuck(ctx) {
     // Focusing a box can scroll the outer frame even with overflow hidden: keep it in place while tucked.
     if (sheld) ctx.listen(sheld, 'scroll', () => { if (root.classList.contains('mst-tuck') && sheld.scrollTop) sheld.scrollTop = 0; });
     ctx.on(ctx.st().eventTypes.CHAT_CHANGED, () => set(false));
+    // Back from the phone's home screen the page can come up in another height, with the handle below the
+    // edge and no way to get the input back (user 2026-12-31): the input is simply there again.
+    ctx.listen(document, 'visibilitychange', () => {
+        clearTimeout(tapTimer);
+        if (document.visibilityState === 'visible') set(false);
+    });
     return { reset: () => set(false) };
 }

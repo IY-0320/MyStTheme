@@ -22,6 +22,12 @@
 // to read the quick reply sets or the world info names. /settings-part sends just that part, built the
 // same way SillyTavern builds it; the extension's 요청 줄이기 module sends those two requests here.
 
+// Step 4: its own update. POST /update (an admin only) does what install.sh does: it fetches the three files
+// below from this project's repository, whose address is written here. The request names nothing, and the
+// extension's folder is not used: a script in the page could have put any files there, and what is written
+// here runs with the server's rights. SillyTavern has to be restarted afterwards.
+
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -34,7 +40,7 @@ export const info = {
     description: 'MyStTheme helper: dream pool start screen, preset and theme stash, lighter settings reads.',
 };
 
-const VERSION = '0.1.8';
+const VERSION = '0.1.9';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(HERE, 'state.json');
 const MARK = '/* MyStTheme plugin: start screen */';
@@ -273,6 +279,56 @@ function patchServers() {
     }
 }
 
+/* ---------- its own update ---------- */
+
+const SOURCE = process.env.MST_SRC || 'https://raw.githubusercontent.com/iy-0320/MyStTheme/main/server-plugin/mst';
+const OWN_FILES = ['index.mjs', 'splash.css', 'sw.js'];
+const versionIn = (text) => text.match(/^const VERSION = '(\d+\.\d+\.\d+)';$/m)?.[1] ?? '';
+const newer = (a, b) => {
+    const x = a.split('.').map(Number), y = b.split('.').map(Number);
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+    return false;
+};
+const parses = (file) => new Promise((resolve) => execFile(process.execPath, ['--check', file], { timeout: 20000 }, (error) => resolve(!error)));
+let next = ''; // put in place, used from the next start of SillyTavern
+let updating = false;
+
+/** Fetch the plugin files and put them over the ones here. Returns { version } or { error }. */
+async function updateSelf() {
+    let texts;
+    try {
+        texts = await Promise.all(OWN_FILES.map(async (f) => {
+            const res = await fetch(`${SOURCE}/${f}`, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+            if (!res.ok) throw new Error(`${f}: ${res.status}`);
+            return Buffer.from(await res.arrayBuffer());
+        }));
+    } catch (e) {
+        console.warn(`${TAG} could not fetch the plugin files: ${e.message}`);
+        return { error: 'no download' };
+    }
+    const version = versionIn(texts[0].toString('utf8'));
+    if (!version || !newer(version, next || VERSION)) return { error: 'not newer' };
+    const fresh = OWN_FILES.map((f) => path.join(HERE, `new-${f}`));
+    const here = OWN_FILES.map((f) => path.join(HERE, f));
+    const kept = OWN_FILES.map((f) => path.join(HERE, 'backup', f));
+    try {
+        fresh.forEach((f, i) => fs.writeFileSync(f, texts[i]));
+        if (!await parses(fresh[0])) return { error: 'broken file' };
+        fs.mkdirSync(path.join(HERE, 'backup'), { recursive: true });
+        here.forEach((f, i) => { if (fs.existsSync(f)) fs.copyFileSync(f, kept[i]); });
+        try {
+            fresh.forEach((f, i) => fs.renameSync(f, here[i]));
+        } catch (e) { // all three or none
+            here.forEach((f, i) => { if (fs.existsSync(kept[i])) fs.copyFileSync(kept[i], f); });
+            throw e;
+        }
+    } finally {
+        for (const f of fresh) fs.rmSync(f, { force: true });
+    }
+    next = version;
+    return { version };
+}
+
 export async function init(router) {
     let state = readState();
     plainLocal = state.plainLocal !== false;
@@ -283,7 +339,7 @@ export async function init(router) {
 
     router.get('/ping', (_req, res) => {
         res.set('Cache-Control', 'no-store');
-        res.json({ version: VERSION, splash: state.splash, look: state.look, plainLocal });
+        res.json({ version: VERSION, splash: state.splash, look: state.look, plainLocal, next });
     });
 
     router.get('/splash.css', (_req, res) => {
@@ -297,6 +353,17 @@ export async function init(router) {
         state = { ...state, splash: body?.on !== false, look: cleanLook(body?.look) };
         writeState(state);
         res.json({ splash: state.splash, look: state.look });
+    });
+
+    router.post('/update', async (req, res) => {
+        if (!req.user?.profile?.admin) return res.status(403).json({ error: 'admin only' });
+        if (updating) return res.status(409).json({ error: 'busy' });
+        updating = true;
+        let out;
+        try { out = await updateSelf(); } catch (e) { out = { error: e.message }; } finally { updating = false; }
+        if (out.error) return res.status(400).json(out);
+        console.log(`${TAG} plugin files updated to ${out.version}; restart SillyTavern to use them`);
+        res.json(out);
     });
 
     router.get('/stash', (req, res) => {

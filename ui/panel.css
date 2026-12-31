@@ -459,3 +459,42 @@ html.mst-ios #mst-settings .mst-log {
 #mst-settings .mst-later-row input { flex: none; margin: 0; }
 #mst-settings .mst-stash-row .mst-later-note { display: block; white-space: normal; }
 #mst-settings .mst-later-note[data-good] { font-weight: 600; opacity: 1; }
+
+/* ---------- a choice under its card: the themes ---------- */
+
+#mst-settings .mst-picks {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+}
+
+#mst-settings .mst-picks b {
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+#mst-settings .mst-picks label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0;
+    cursor: pointer;
+}
+
+#mst-settings .mst-picks input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+/* in the theme's own settings the list stands in front (sky/settings.js) */
+html.mst-sky #mst-settings.mst-sk-set .mst-picks {
+    display: none;
+}
+
+/* .menu_button sets a display of its own, which beats the hidden attribute */
+#mst-settings [data-action][hidden] {
+    display: none !important;
+}

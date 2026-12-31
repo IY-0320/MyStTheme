@@ -204,8 +204,11 @@ export function restartModule(id) {
 /** Tell a running module that one of its options changed. */
 export function notifyOptionChange(id, key) {
     const state = states.get(id);
+    const other = getModuleMeta(id)?.variantKey === key;
+    // chosen again while the last choice is still loading: start over once it is there
+    if (other && state?.status === 'loading') { restartModule(id); return; }
     if (state?.status !== 'on') return;
-    if (getModuleMeta(id)?.variantKey === key) {
+    if (other) {
         restartModule(id); // another design: other files
     } else if (typeof state.mod?.onOptionChange === 'function') {
         try {

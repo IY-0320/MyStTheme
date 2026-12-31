@@ -10,6 +10,9 @@
 //     before (a drag or a selection does not count as a tap).
 //   - Group chats: a class on <html> so the CSS can show a small face by the name.
 
+/** The message buttons that go into the ⋯ menu. */
+export const EXTRA = '.extraMesButtons > *, .mes_buttons > .mes_bookmark, .mes_buttons > :not(.extraMesButtonsHint):not(.extraMesButtons):not(.mes_edit):not(.mes_bookmark)';
+
 // Parts of a bubble that keep their own tap (the ⋯ does not show for them).
 const OWN_TAP = [
     '.mes_edit_buttons', '.swipe_left', '.swipe_right', '.swipes-counter', '.mst-dc-more', '.mst-dc-pins', '.avatar',
@@ -56,6 +59,31 @@ const PINS = {
     branch: { icon: 'fa-solid fa-code-branch', label: '분기', sel: '.mes_create_branch' },
     delete: { icon: 'fa-solid fa-xmark', label: '지우기', sel: null },
 };
+
+// SillyTavern's own message buttons (its bundled extensions included), by class
+const OWN = '.mes_translate, .sd_message_gen, .mes_narrate, .mes_prompt, .mes_hide, .mes_unhide, .mes_media_gallery, .mes_media_list, .mes_embed, .mes_swipe_picker, .mes_create_bookmark, .mes_create_branch, .mes_bookmark, .mes_copy, .mes_edit';
+const FOREIGN = {
+    translate: { has: /번역|translat|翻译|翻訳/i, not: /재번역|다시|대조|비교|원문|설정|지우|삭제|re-?translat|compare|setting|delete|remove/i, best: /^(번역|translate)(?!\s*(설정|지우|삭제|setting|delete|remove))/i },
+    image: { has: /그림|이미지|삽화|장면|image|illustrat|picture/i, not: /재생성|지우|삭제|보기|설정|편집|캡션|gallery|delete|remove|setting|edit|caption/i, best: /만들|생성|그리|generat|draw/i },
+};
+
+/**
+ * The button an extension put on messages for the same job as SillyTavern's own ('translate' or 'image'):
+ * whoever installed one uses that one. Found by its words, whatever extension it comes from.
+ * @param {Iterable<HTMLElement>} buttons
+ * @returns {HTMLElement | null}
+ */
+export function foreignButton(buttons, kind) {
+    const rule = FOREIGN[kind];
+    if (!rule) return null;
+    const theirs = [...buttons].filter((b) => !b.matches(OWN) && rule.has.test(labelOf(b)));
+    const list = theirs.filter((b) => !rule.not.test(labelOf(b)));
+    const sure = list.find((b) => rule.best.test(labelOf(b)));
+    if (sure || kind === 'image') return sure ?? null; // a button that only mentions a picture may do anything
+    return list[0]
+        // "번역 / 원문 보기": starts with the job itself
+        ?? (kind === 'translate' ? theirs.find((b) => rule.best.test(labelOf(b))) : null) ?? null;
+}
 
 function isEditing(mes) {
     return !!mes.querySelector('#curEditTextarea');
@@ -281,7 +309,7 @@ export function startChat(ctx) {
     /** Message icons that are really available for this bubble right now. */
     function extraButtons(mes) {
         mes.classList.add('mst-dc-probe');
-        const list = [...mes.querySelectorAll('.extraMesButtons > *, .mes_buttons > .mes_bookmark, .mes_buttons > :not(.extraMesButtonsHint):not(.extraMesButtons):not(.mes_edit):not(.mes_bookmark)')]
+        const list = [...mes.querySelectorAll(EXTRA)]
             .filter(b => !b.matches('.mes_copy') && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden');
         mes.classList.remove('mst-dc-probe');
         return list;
@@ -301,7 +329,8 @@ export function startChat(ctx) {
         const sel = PINS[key]?.sel;
         if (!sel) return null;
         mes.classList.add('mst-dc-probe');
-        const el = [...mes.querySelectorAll(sel)].find((b) => b.getClientRects().length > 0) ?? null;
+        const seen = (b) => b.getClientRects().length > 0;
+        const el = foreignButton([...mes.querySelectorAll(EXTRA)].filter(seen), key) ?? [...mes.querySelectorAll(sel)].find(seen) ?? null;
         mes.classList.remove('mst-dc-probe');
         return el;
     }

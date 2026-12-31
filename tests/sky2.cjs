@@ -57,7 +57,7 @@ async function connect(page) {
         await page.evaluate(() => { if (document.querySelector('#mst-settings [data-body-for="dream-theme"]').hidden) document.querySelector('#mst-settings [data-more="dream-theme"]').click(); });
         await page.waitForTimeout(300);
         const one = await shown();
-        if (!process.env.CLASSIC) await page.selectOption('#mst-settings select[data-module="dream-theme"][data-key="design"]', 'sky');
+        if (!process.env.CLASSIC) await page.click('#mst-settings .mst-picks input[value="sky"]');
         await page.waitForTimeout(2500);
         // The new picker exposes colour swatches and shape rows instead of the classic selects.
         await page.waitForSelector('#mst-settings.mst-sk-set [data-shape="skyBreak"]');

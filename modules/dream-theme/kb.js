@@ -82,6 +82,8 @@ export function startKeyboard(ctx) {
         holdTimer = setTimeout(() => {
             holdUntil = 0;
             update(!typing());
+            // some phones settle later than that
+            holdTimer = setTimeout(() => update(!typing()), 1500);
         }, 1000);
     });
 

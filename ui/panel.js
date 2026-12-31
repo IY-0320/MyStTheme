@@ -101,6 +101,13 @@ function optionHtml(meta, opt, value) {
     }
 }
 
+/** An option with `list` stands under its card, always in sight: the themes to choose from. */
+function listHtml(meta, opt, value) {
+    return `<div class="mst-picks" role="radiogroup" aria-label="${esc(opt.label)} 고르기"><b>${esc(opt.label)} 고르기</b>${opt.choices.map((c) => `
+        <label><input type="radio" name="mst-pick-${esc(meta.id)}-${esc(opt.key)}" value="${esc(c.value)}" data-module="${esc(meta.id)}" data-key="${esc(opt.key)}" data-type="select" ${c.value === value ? 'checked' : ''}><span>${esc(c.label)}</span></label>`).join('')}
+        </div>`;
+}
+
 /** An option that belongs to another option's value (registry `when`) is hidden while that value is not picked. */
 const optionShown = (opt, options) => !opt.when || options[opt.when.key] === opt.when.value;
 const optionWrap = (opt, options, html) => (opt.when ? `<div data-opt-when="${esc(opt.key)}" ${optionShown(opt, options) ? '' : 'hidden'}>${html}</div>` : html);
@@ -118,7 +125,8 @@ function syncWhen(root, id) {
 function moduleHtml(meta) {
     const record = getModuleRecord(meta.id);
     const devices = DEVICE_KINDS.map((k) => `<button type="button" class="mst-chip" data-module="${esc(meta.id)}" data-device="${k}" aria-pressed="${record.devices[k]}">${DEVICE_LABELS[k]}</button>`).join('');
-    const options = (meta.options ?? []).map((opt) => optionWrap(opt, record.options, optionHtml(meta, opt, record.options[opt.key]))).join('');
+    const lists = (meta.options ?? []).filter((o) => o.list).map((opt) => listHtml(meta, opt, record.options[opt.key])).join('');
+    const options = (meta.options ?? []).filter((o) => !o.list).map((opt) => optionWrap(opt, record.options, optionHtml(meta, opt, record.options[opt.key]))).join('');
     const words = [meta.name, meta.desc, ...(meta.options ?? []).flatMap((o) => [o.label, ...(o.choices ?? []).map((c) => c.label)])].join(' ').toLowerCase();
     return `
         <div class="mst-module" data-module-row="${esc(meta.id)}" data-search="${esc(words)}">
@@ -135,6 +143,7 @@ function moduleHtml(meta) {
             <div class="mst-module-short">${esc(meta.short ?? meta.desc)}</div>
             <div class="mst-module-desc">${esc(meta.desc)}</div>
             <div class="mst-error" data-error-for="${esc(meta.id)}" hidden></div>
+            ${lists}
             <div class="mst-module-body" data-body-for="${esc(meta.id)}" hidden>
                 ${meta.internal ? '<div class="mst-internal"><i class="fa-solid fa-triangle-exclamation"></i> 실리태번 안쪽 파일을 직접 써요. 실리태번을 업데이트한 뒤 오류가 나면 이 모듈을 꺼 주세요.</div>' : ''}
                 ${meta.replaces?.length ? `<div class="mst-replaces"><b>같은 일을 하는 기능 (켜기 전에 꺼 주세요)</b><ul>${meta.replaces.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
@@ -272,6 +281,17 @@ function panelHtml({ device, safe, version }) {
                         <div class="mst-hint">실리태번은 확장을 하나씩 차례로 켜고, 다 켜질 때까지 화면이 안 떠요. 여기서 고른 확장은 화면이 먼저 뜬 뒤에 켜져요. 그 확장의 버튼은 그만큼 늦게 나타나요. 새로고침하면 적용돼요.</div>
                         <div class="mst-hint">새로고침하자마자 메시지를 보내면, 고른 확장이 다 켜질 때까지 몇 초 기다렸다가 보내요. "그대로 두는 게 좋아요"라고 적힌 확장은 처음부터 켜 두세요.</div>
                         <div class="mst-later" data-role="later"></div>
+                    </div>
+                </details>
+
+                <details class="mst-tools" data-role="plugin-box">
+                    <summary>서버 플러그인</summary>
+                    <div class="mst-tools-body">
+                        <div class="mst-hint" data-role="plugin-now">확인하는 중…</div>
+                        <div class="mst-buttons">
+                            <button type="button" class="menu_button" data-action="plugin-update" hidden>플러그인 업데이트</button>
+                            <button type="button" class="menu_button" data-action="plugin-copy" hidden>설치 명령 복사</button>
+                        </div>
                     </div>
                 </details>
 
@@ -470,12 +490,32 @@ export async function mountPanel(env) {
         }
     });
 
+    // Choosing a theme from the list means wanting to see it, also the one already marked (no change event then).
+    root.addEventListener('click', (event) => {
+        const pick = event.target.closest?.('.mst-picks input');
+        const box = pick && root.querySelector(`input[data-role="enabled"][data-module="${CSS.escape(pick.dataset.module)}"]`);
+        if (box && !box.checked) box.click();
+    });
+
     $('[data-role="later-box"]')?.addEventListener('toggle', async (e) => {
         if (!e.currentTarget.open) return;
         const { showLater, showUpdateLater } = await import('./ext-later.js');
         showUpdateLater($('[data-role="update-later"]'));
         showLater($('[data-role="later"]'));
     });
+    // 서버 플러그인: which one is installed, and what can be done about it
+    async function showPlugin() {
+        const { pluginState } = await import('../core/plugin.js');
+        const p = await pluginState();
+        $('[data-role="plugin-now"]').textContent = p.next ? `${p.next} 파일을 넣어 뒀어요. 실리태번을 껐다 켜면 바뀌어요.` : !p.now
+            ? '설치되어 있지 않아요. 첫 화면을 테마 그림으로 바꾸고, 보관함과 가벼운 설정 읽기를 쓰게 해 줘요. 아래 명령을 터묵스에 붙여넣으면 설치돼요.'
+            : !p.old ? `지금 ${p.now}, 가장 새 판이에요.`
+                : p.self ? `지금 ${p.now}, 새 판은 ${p.latest}이에요. 버튼을 누르면 깃허브에서 새 파일을 받아 와요(저장소가 공개일 때만 돼요). 그다음 실리태번을 껐다 켜면 바뀌어요.`
+                    : `지금 ${p.now}, 새 판은 ${p.latest}이에요. 이번 한 번만 아래 명령을 터묵스에 붙여넣어 주세요. 다음부터는 여기 버튼으로 바꿀 수 있어요.`;
+        $('[data-action="plugin-update"]').hidden = !(p.old && p.self) || !!p.next;
+        $('[data-action="plugin-copy"]').hidden = !(!p.now || (p.old && !p.self));
+    }
+    $('[data-role="plugin-box"]')?.addEventListener('toggle', (e) => { if (e.currentTarget.open) showPlugin(); });
     // 보관함: fill the lists when opened
     $('[data-role="stash-box"]')?.addEventListener('toggle', async (e) => {
         if (!e.currentTarget.open) return;
@@ -623,6 +663,26 @@ export async function mountPanel(env) {
             case 'speed-copy': {
                 const ok = await copyText(String($('[data-role="speed"]').value || ''));
                 toast(ok ? 'success' : 'warning', ok ? '결과를 복사했어요.' : '복사하지 못했어요. 칸을 길게 눌러 직접 복사해 주세요.');
+                break;
+            }
+            case 'plugin-update': {
+                const btn = $('[data-action="plugin-update"]');
+                btn.disabled = true;
+                try {
+                    const { updatePlugin } = await import('../core/plugin.js');
+                    const v = await updatePlugin();
+                    btn.hidden = true;
+                    $('[data-role="plugin-now"]').textContent = `${v} 파일을 넣었어요. 실리태번을 껐다 켜면 바뀌어요.`;
+                    toast('success', '플러그인을 바꿨어요. 실리태번을 껐다 켜 주세요.');
+                } finally {
+                    btn.disabled = false;
+                }
+                break;
+            }
+            case 'plugin-copy': {
+                const { INSTALL } = await import('../core/plugin.js');
+                const ok = await copyText(INSTALL);
+                toast(ok ? 'success' : 'warning', ok ? '설치 명령을 복사했어요. 터묵스에 붙여넣어 주세요.' : '복사하지 못했어요.');
                 break;
             }
             case 'safe-on':

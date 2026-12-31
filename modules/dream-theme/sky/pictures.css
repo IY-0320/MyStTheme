@@ -104,8 +104,9 @@
 .mst-sk-beside .mst-sk-photo { border-radius: 100px 100px 0 0; }
 .mst-sk-beside.small { width: min(124px, 40%); padding: 0; aspect-ratio: 124/158; margin-right: 0; }
 .mst-sk-melt {
-    width: calc(100% + 40px);
-    margin: 6px -20px 14px;
+    /* to the edges of the bubble, or of the screen without one (chat.css --sk-pad) */
+    width: calc(100% + 2 * var(--sk-pad, 20px));
+    margin: 6px calc(-1 * var(--sk-pad, 20px)) 14px;
     aspect-ratio: 390 / 452;
     mask-image: linear-gradient(transparent, black 12% 74%, transparent);
 }
@@ -113,7 +114,7 @@
     float: right;
     width: 60%;
     aspect-ratio: 232/250;
-    margin: 0 -20px 8px 0;
+    margin: 0 calc(-1 * var(--sk-pad, 20px)) 8px 0;
     mask-image: linear-gradient(90deg,transparent, black 45%),linear-gradient(transparent, black 12% 74%, transparent);
     mask-composite: intersect;
 }

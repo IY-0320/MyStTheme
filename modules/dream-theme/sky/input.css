@@ -34,7 +34,7 @@ html.mst-sky #send_form {
     box-shadow: none;
 }
 
-/* Two rows: the words on top, the icons below. ST Tailor's own layout (data-stt-input-layout) wins. */
+/* Two rows: the words on top, the icons below. A layout another extension set (its data attribute) wins. */
 html.mst-sky:not(.mst-dream-in1) #nonQRFormItems:not([data-stt-input-layout="single"], [data-stt-input-layout^="double"]) {
     flex-wrap: wrap;
     align-items: center;
@@ -74,8 +74,9 @@ html.mst-sky #send_textarea::placeholder {
     opacity: 1;
 }
 
-/* moved: ≡ is in the toolbox, continue and impersonate are icons / tools */
-html.mst-sky :is(#options_button, #mes_continue, #mes_impersonate),
+/* continue and impersonate are icons / tools here; what the person did not put out (inputrow.js) stays away */
+html.mst-sky :is(#mes_continue, #mes_impersonate),
+html.mst-sky #form_sheld .mst-sk-put-off,
 html.mst-sky.mst-dream-nosend #rightSendForm > #send_but {
     display: none !important;
 }
@@ -92,7 +93,7 @@ html.mst-sky #mst-dc-row .mst-dc-dial {
 html.mst-sky #mst-dc-row .mst-dc-round {
     display: grid;
     place-items: center;
-    width: 40px;
+    width: 38px;
     height: 44px;
     margin: 0;
     padding: 0;
@@ -102,6 +103,13 @@ html.mst-sky #mst-dc-row .mst-dc-round {
     color: var(--sk-ink);
     font-size: 17px;
     cursor: pointer;
+}
+
+/* SillyTavern's ≡ and wand, the same size as ours */
+html.mst-sky #leftSendForm > :is(#options_button, #extensionsMenuButton) {
+    width: 38px;
+    height: 44px;
+    font-size: 17px;
 }
 
 html.mst-sky #mst-dc-row .mst-dc-round:active {
@@ -114,9 +122,18 @@ html.mst-sky.mst-qr-open #mst-dc-row .mst-sk-quick {
     color: #FFFFFF;
 }
 
+/* one line whatever is in it: while a reply comes, the stop button used to push the menu to a line of its own */
 html.mst-sky #rightSendForm {
+    flex: none;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 9px;
+    gap: 7px;
+    width: auto;
+    padding: 0;
+}
+
+html.mst-sky #rightSendForm > * {
+    flex: none;
 }
 
 html.mst-sky #mst-sk-menu {

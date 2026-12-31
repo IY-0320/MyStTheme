@@ -12,7 +12,8 @@ function closeOf(content) {
     if (toggle && content.classList.contains('openDrawer')) toggle.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 }
 
-export function startDrawers(ctx) {
+/** @param {() => void} [onClosed] told right after a ✕ closed its drawer */
+export function startDrawers(ctx, onClosed) {
     const added = [];
     for (const content of document.querySelectorAll(PANELS)) {
         if (content.querySelector(':scope > .mst-dx')) continue;
@@ -24,6 +25,7 @@ export function startDrawers(ctx) {
         ctx.listen(wrap.firstElementChild, 'click', (e) => {
             e.stopPropagation();
             closeOf(content);
+            onClosed?.();
         });
     }
     ctx.cleanup(() => added.forEach(w => w.remove()));

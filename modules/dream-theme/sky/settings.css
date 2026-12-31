@@ -596,7 +596,35 @@ html.mst-sky #mst-settings.mst-sk-set .mst-stash-row {
     border-color: var(--sk-line);
 }
 
-/* ---------- 모양: the colour now ---------- */
+/* ---------- 모양: which theme, then its colour now ---------- */
+
+html.mst-sky #mst-settings .mst-sk-themes {
+    margin: 0 0 20px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-look .mst-sk-themes button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    border-bottom: 1px solid var(--sk-line);
+    font-size: 16px;
+    text-align: left;
+}
+
+html.mst-sky #mst-settings .mst-sk-themes i {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--sk-sub);
+    border-radius: 50%;
+}
+
+html.mst-sky #mst-settings .mst-sk-themes [aria-checked="true"] i {
+    border-color: var(--sk-swon);
+    background: radial-gradient(circle, var(--sk-swon) 5px, transparent 5.5px);
+}
 
 html.mst-sky #mst-settings .mst-sk-look-top {
     display: flex;
@@ -637,6 +665,7 @@ html.mst-sky #mst-settings .mst-sk-look-top > div {
 html.mst-sky #mst-settings .mst-sk-look-top small {
     color: var(--sk-sub);
     font-size: 14px;
+    opacity: 1; /* SillyTavern fades every <small> */
 }
 
 html.mst-sky #mst-settings .mst-sk-look-top b {

@@ -219,7 +219,7 @@ html.mst-sky.mst-side-closed #mst-side-tab .mst-side-face {
 }
 
 /* Hide the bar without taking the drawers and their shortcut targets off the page. */
-html.mst-sky.mst-dream-notop :is(#top-bar,#extensionsMenuButton),
+html.mst-sky.mst-dream-notop #top-bar,
 html.mst-sky.mst-dream-notop #top-settings-holder > .drawer > .drawer-toggle { display:none!important; }
 html.mst-sky.mst-dream-notop #top-settings-holder {
     height:0!important;

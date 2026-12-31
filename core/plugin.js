@@ -7,7 +7,9 @@ import { getModuleRecord } from './settings.js';
 
 const BASE = '/api/plugins/mst';
 // The plugin version this extension version ships with (server-plugin/mst/index.mjs VERSION).
-const PLUGIN_LATEST = '0.1.8';
+export const PLUGIN_LATEST = '0.1.9';
+const SELF_UPDATE = '0.1.9'; // from this one on the plugin can fetch its new files itself
+export const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/iy-0320/MyStTheme/main/server-plugin/install.sh | bash';
 let info;       // undefined: not asked yet, null: no plugin, object: { version, splash, look }
 let timer = 0;
 
@@ -77,12 +79,32 @@ const newer = (a, b) => {
     return false;
 };
 
-/** An installed plugin older than the one in this extension: say so once a day (the files are copied, not pulled). */
+/** { now, latest, old, self }: what is installed, and whether it can update itself from here. */
+export async function pluginState() {
+    const now = await pluginInfo();
+    const has = now?.version ?? '';
+    return { now: has, next: now?.next ?? '', latest: PLUGIN_LATEST, old: !!has && newer(PLUGIN_LATEST, has), self: !!has && !newer(SELF_UPDATE, has) };
+}
+
+/** Let the plugin fetch its new files from the repository. Throws with words for the user. */
+export async function updatePlugin() {
+    const res = await fetch(`${BASE}/update`, { method: 'POST', headers: SillyTavern.getContext().getRequestHeaders(), body: '{}' });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok) {
+        if (info) info = { ...info, next: out.version };
+        return out.version;
+    }
+    const why = { 'no download': '새 파일을 받지 못했어요. 인터넷과, 저장소가 공개인지 확인해 주세요.', 'not newer': '깃허브에 아직 새 파일이 안 보여요. 5분쯤 뒤에 다시 눌러 주세요.' }[out.error];
+    if (why) throw new Error(why);
+    throw new Error(res.status === 403 ? '실리태번 관리자 계정에서만 할 수 있어요.' : `플러그인을 바꾸지 못했어요. 지금 것은 그대로예요. (${out.error ?? res.status})`);
+}
+
+/** An installed plugin older than the one in this extension: say so once a day. */
 function tellIfOld(now) {
     if (!now?.version || !newer(PLUGIN_LATEST, now.version)) return;
     const key = 'mst-plugin-told';
     const day = new Date().toDateString();
     if (localStorage.getItem(key) === `${PLUGIN_LATEST}|${day}`) return;
     localStorage.setItem(key, `${PLUGIN_LATEST}|${day}`);
-    globalThis.toastr?.info(`MST 서버 플러그인 새 판(${PLUGIN_LATEST})이 있어요. 터묵스에서 설치 명령을 한 번 더 실행하고 실리태번을 껐다 켜 주세요. (지금 ${now.version})`, 'MyStTheme', { timeOut: 12000 });
+    globalThis.toastr?.info(`MST 서버 플러그인 새 판(${PLUGIN_LATEST})이 있어요. ${newer(SELF_UPDATE, now.version) ? '터묵스에서 설치 명령을 한 번 더 실행하고 실리태번을 껐다 켜 주세요.' : 'MST 설정 → 도구 → 서버 플러그인에서 바로 바꿀 수 있어요.'} (지금 ${now.version})`, 'MyStTheme', { timeOut: 12000 });
 }

@@ -6,6 +6,7 @@
 // the menu is safe, and a button another extension put on the message keeps its own words and picture.
 // The shade stays open over the message itself: one gradient, measured once when the menu opens.
 
+import { EXTRA, foreignButton } from '../chat.js';
 import { icon } from './icons.js';
 import { star } from './draw.js';
 import { esc, pin } from './shell.js';
@@ -13,7 +14,8 @@ import { esc, pin } from './shell.js';
 const GAP = 10;
 const EYE = '<svg class="mst-sk-i" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 12q9-11 18 0q-9 11-18 0Z"/><circle cx="12" cy="12" r="2.4"/></svg>';
 
-/** SillyTavern's own buttons, by class: our words, our picture, and whether it stands in the top row. */
+/** SillyTavern's own buttons, by class: our words, our picture, and whether it stands in the top row.
+ * A button an extension added for the same job takes that place, and SillyTavern's goes into the list. */
 const KNOWN = {
     mes_translate: ['번역', 'lang', true],
     sd_message_gen: ['그림', 'img', true],
@@ -57,6 +59,14 @@ export function startMessage(ctx) {
             const more = e.target instanceof Element ? e.target.closest('.mst-dc-more') : null;
             if (more) asked = more.closest('.mes');
         }, true);
+        // The whole row of the reasoning box opens it. SillyTavern only takes a tap on the words themselves and
+        // cancels one on the moon, the arrow or the space between: hand those on to the words.
+        ctx.listen(chat, 'click', (e) => {
+            const row = e.target instanceof Element ? e.target.closest('.mes_reasoning_summary') : null;
+            if (!row || e.target.closest('.mes_reasoning_header, .mes_reasoning_actions')) return;
+            e.preventDefault();
+            row.querySelector('.mes_reasoning_header')?.click();
+        });
     }
 
     /** Whose words are these? The title is split so that only the name is shortened. */
@@ -70,7 +80,8 @@ export function startMessage(ctx) {
 
     /** Which of the message's own buttons does each item press? Both lists are in the page's order. */
     function kinds(mes, items) {
-        const real = mes ? [...mes.querySelectorAll('.extraMesButtons > *, .mes_buttons > .mes_bookmark, .mes_buttons > :not(.extraMesButtonsHint):not(.extraMesButtons):not(.mes_edit):not(.mes_bookmark)')] : [];
+        const real = mes ? [...mes.querySelectorAll(EXTRA)] : [];
+        const own = { mes_translate: foreignButton(real, 'translate'), sd_message_gen: foreignButton(real, 'image') };
         let at = 0;
         const out = new Map();
         for (const it of items) {
@@ -78,8 +89,10 @@ export function startMessage(ctx) {
             const i = real.findIndex((b, k) => k >= at && labelOf(b) === words);
             if (i < 0) continue;
             at = i + 1;
-            const cls = Object.keys(KNOWN).find((k) => real[i].classList.contains(k));
-            if (cls) out.set(it, cls);
+            const took = Object.keys(own).find((k) => own[k] === real[i]);
+            const cls = took ?? Object.keys(KNOWN).find((k) => real[i].classList.contains(k));
+            // both are on the message: SillyTavern's own says so and stands in the list
+            if (cls) out.set(it, { cls, spare: !took && !!own[cls] });
         }
         return out;
     }
@@ -102,11 +115,13 @@ export function startMessage(ctx) {
         if (edit) { set(edit, '고치기', 'pen', true); top.push(edit); }
         if (copy) { set(copy, '복사', 'copy', true); top.push(copy); }
         for (const it of rest) {
-            const k = KNOWN[kind.get(it)];
-            if (k) set(it, k[0], k[1], k[2]);
-            (k?.[2] ? top : list).push(it);
+            const of = kind.get(it);
+            const k = KNOWN[of?.cls];
+            const up = !!k?.[2] && !of.spare;
+            if (k) set(it, of.spare ? `${k[0]} (기본)` : k[0], k[1], up);
+            (up ? top : list).push(it);
         }
-        const place = (it) => { const i = ORDER.indexOf(kind.get(it)); return i < 0 ? ORDER.length : i; };
+        const place = (it) => { const i = ORDER.indexOf(kind.get(it)?.cls); return i < 0 ? ORDER.length : i; };
         list.sort((a, b) => place(a) - place(b));
         for (const it of del) { set(it, '지우기', 'bin', false); list.push(it); }
 

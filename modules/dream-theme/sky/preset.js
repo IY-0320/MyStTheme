@@ -73,7 +73,7 @@ const PLACES = [
     { x: 296, y: 48, up: true },
 ];
 
-export function startPreset(ctx) {
+export function startPreset(ctx, trail) {
     const st = () => ctx.st();
     const win = makeWindow(ctx, { id: 'mst-sk-preset', title: '프리셋', open: 'preset', onClose: closed });
     const { el, body, foot } = win;
@@ -323,6 +323,7 @@ export function startPreset(ctx) {
             if (st().mainApi === 'openai') count(promptRows(st().chatCompletionSettings));
         } else if (drawer) {
             win.close();
+            trail.leave(open);
             requestAnimationFrame(() => openDrawer(drawer));
         }
     });

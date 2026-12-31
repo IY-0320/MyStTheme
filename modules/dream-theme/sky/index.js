@@ -22,6 +22,9 @@ import { startTuck } from '../tuck.js';
 import { startDrawers } from '../drawers.js';
 import { startSkyLoading } from './loading.js';
 import { startMenu } from './menu.js';
+import { startTrail } from './trail.js';
+import { startInputRow } from './inputrow.js';
+import { keepDrawers } from '../../drawer-keep/index.js';
 import { startLobby } from './lobby.js';
 import { clearGlass, makeGlass } from './glass.js';
 import { PALETTES } from './palettes.js';
@@ -29,6 +32,7 @@ import { icon, mark, meltOrbit, nightStars, orbitEnd, orbitTop, plate, sceneBrea
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap';
 const THINK = ['plate', 'orbit', 'moonlit'];
+const REPLY = ['bubble', 'band', 'open'];
 
 // parts that dress what SillyTavern shows: file -> what it exports (each is called with ctx once)
 const PARTS = { toasts: 'startToasts', wait: 'startWait', message: 'startMessage', ask: 'startAsk', drawers: 'startDrawerLooks', settings: 'startSettings', editbar: 'startEditBar' };
@@ -44,6 +48,12 @@ function variables(options) {
     const paper = night ? `color-mix(in srgb, ${p.night.lo} 72%, ${p.night.hi})` : p.paper;
     const line = `${c.sub}${night ? '55' : '66'}`;
     const starColor = night ? '#FFFFFF' : c.sub;
+    const panel = night ? `${c.lo}E0` : `${p.paper}EE`;
+    // the person's own colours for the chat (settings-pages.js), for this time of day
+    const own = (key, plain) => {
+        const x = options.skyInk?.[night ? 'night' : 'day']?.[key];
+        return typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x) ? x : plain;
+    };
     const v = {
         lo: c.lo, hi: c.hi, ink: c.ink, dlg: c.dlg, th: c.th, quo: c.quo,
         // small words sit on the lighter night panels too: a step closer to the ink there
@@ -51,7 +61,8 @@ function variables(options) {
         print: p.paper, printink: p.day.ink,
         paper,
         soft: night ? `color-mix(in srgb, ${p.night.hi} 80%, ${p.night.lo})` : `color-mix(in srgb, ${p.day.lo} 55%, ${p.paper})`,
-        bubble: night ? `${c.lo}E0` : `${p.paper}EE`,
+        cink: own('ink', c.ink), cdlg: own('dlg', c.dlg), cth: own('th', c.th), cquo: own('quo', c.quo),
+        bubble: own('me', panel), reply: own('bot', panel),
         bar: night ? `${c.lo}E6` : p.paper,
         line, star: starColor, track: `${c.sub}66`,
         main: p.accents[0], danger: night ? '#F6C9CC' : '#8E3B45',
@@ -61,7 +72,7 @@ function variables(options) {
         bg: picture(`${set}-${night ? 'night' : 'day'}`),
         sea: picture(`${set}-sea${night ? '-night' : ''}`),
         moon: picture('moon'),
-        plate: plate(night ? `${c.lo}E0` : `${p.paper}EE`, line),
+        plate: plate(panel, line),
         break: sceneBreak(options.skyBreak),
         mark: mark(c.dlg), markbad: mark(night ? '#F6C9CC' : '#8E3B45'),
     };
@@ -81,6 +92,7 @@ function applyOptions(ctx) {
     const o = ctx.options;
     root.toggle('mst-sky-night', o.skyTime === 'night');
     for (const t of THINK) root.toggle(`mst-think-${t}`, (THINK.includes(o.skyThink) ? o.skyThink : 'plate') === t);
+    for (const t of REPLY) root.toggle(`mst-reply-${t}`, (REPLY.includes(o.skyReply) ? o.skyReply : 'bubble') === t);
     root.toggle('mst-dream-noswipe', o.swipes === false);
     root.toggle('mst-dream-notop', !o.topBar);
     root.toggle('mst-dream-in1', o.inputRows === 'single');
@@ -203,7 +215,7 @@ export async function enable(ctx) {
     ctx.rootClass('mst-dream');
     ctx.rootClass('mst-sky');
     ctx.rootClass('mst-dream-still'); // nothing moves on its own (the status board follows this class too)
-    ctx.cleanup(() => document.documentElement.classList.remove('mst-sky-night', ...THINK.map((t) => `mst-think-${t}`),
+    ctx.cleanup(() => document.documentElement.classList.remove('mst-sky-night', ...THINK.map((t) => `mst-think-${t}`), ...REPLY.map((t) => `mst-reply-${t}`),
         'mst-dream-noswipe', 'mst-dream-notop', 'mst-dream-in1', 'mst-dream-nosend', 'mst-dc-gap'));
 
     const sheet = ctx.addStyle('');
@@ -228,37 +240,40 @@ export async function enable(ctx) {
     ctx.cleanup(() => font.remove());
     import('../fontwarm.js').then((m) => m.warmFonts(ctx, ['Gowun Dodum', 'Gowun Batang'])).catch(() => {});
 
+    ctx.cleanup(() => optionWatchers.clear());
+    ctx.watchOption = (fn) => optionWatchers.add(fn);
     chatApi = startChat(ctx);
     ctx.cleanup(() => { chatApi = null; });
     startTuck(ctx);
     const side = startSide(ctx, startPictures);
     pictureApi = side;
     ctx.cleanup(() => { pictureApi = null; });
-    startDrawers(ctx);
+    const trail = startTrail(ctx);
+    keepDrawers(ctx);
+    startDrawers(ctx, trail.closed);
     startSkyLoading(ctx);
     watchLobby(ctx);
 
     const windows = {
         quick: lazy(ctx, () => import('./quick.js'), (m) => m.startQuick(ctx)),
-        preset: lazy(ctx, () => import('./preset.js'), (m) => m.startPreset(ctx)),
-        tools: lazy(ctx, () => import('./tools.js'), (m) => m.startTools(ctx)),
-        library: lazy(ctx, () => import('./library.js'), (m) => m.startLibrary(ctx)),
+        preset: lazy(ctx, () => import('./preset.js'), (m) => m.startPreset(ctx, trail)),
+        tools: lazy(ctx, () => import('./tools.js'), (m) => m.startTools(ctx, trail)),
+        library: lazy(ctx, () => import('./library.js'), (m) => m.startLibrary(ctx, trail)),
     };
     /** One window at a time: opening one closes the others. */
     const show = (name) => () => {
+        trail.clear(); // the person went somewhere of their own
         for (const [k, w] of Object.entries(windows)) if (k !== name) w.close();
         return windows[name].toggle();
     };
     const go = Object.fromEntries(Object.keys(windows).map((k) => [k, show(k)]));
     if (side?.hooks) Object.assign(side.hooks, { menu: go.tools, quick: go.quick, preset: go.preset });
     startLobby(ctx, go);
-    const menu = startMenu(ctx, go);
-    dressInput(ctx, menu.toggle, go.quick);
+    const menu = startMenu(ctx, go, trail.clear);
+    if (dressInput(ctx, menu.toggle, go.quick)) startInputRow(ctx, go);
 
     makeGlass(ctx);
     ctx.cleanup(clearGlass);
-    ctx.cleanup(() => optionWatchers.clear());
-    ctx.watchOption = (fn) => optionWatchers.add(fn);
     for (const [file, start] of Object.entries(PARTS)) {
         import(`./${file}.js`).then((m) => { if (paint) m[start](ctx); }).catch((err) => ctx.log.error(`Part "${file}" did not start`, err));
     }

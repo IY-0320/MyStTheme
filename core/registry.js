@@ -55,8 +55,9 @@ export const MODULES = [
         devices: Object.freeze({ pc: false, tablet: false, phone: true }),
         options: [
             {
-                key: 'design', type: 'select', label: '디자인', default: 'classic',
-                choices: [{ value: 'classic', label: '지금까지 쓰던 디자인' }, { value: 'sky', label: '새 하늘복도 (만드는 중)' }],
+                // list: shown under the card itself (ui/panel.js); a new theme only needs another line here
+                key: 'design', type: 'select', label: '테마', default: 'classic', list: true,
+                choices: [{ value: 'classic', label: '예전 하늘복도' }, { value: 'sky', label: '새 하늘복도 (만드는 중)' }],
             },
             {
                 key: 'skyColor', type: 'select', label: '색', default: 'dawn', when: SKY,
@@ -66,6 +67,10 @@ export const MODULES = [
                 key: 'skyPortrait', type: 'select', label: '그림 배치', default: 'album', when: SKY,
                 choices: [{ value: 'album', label: '앨범' }, { value: 'beside', label: '옆 사람' },
                     { value: 'stage', label: '무대' }, { value: 'melt', label: '녹아듦' }],
+            },
+            {
+                key: 'skyReply', type: 'select', label: '상대 말풍선', default: 'bubble', when: SKY,
+                choices: [{ value: 'bubble', label: '둥근 말풍선' }, { value: 'band', label: '위아래 선 (예전 하늘복도)' }, { value: 'open', label: '말풍선 없이' }],
             },
             { key: 'skyTime', type: 'select', label: '낮과 밤', default: 'day', when: SKY, choices: [{ value: 'day', label: '낮' }, { value: 'night', label: '밤' }] },
             {
@@ -107,6 +112,9 @@ export const MODULES = [
                 key: 'inputRows', type: 'select', label: '입력창 모양', default: 'double',
                 choices: [{ value: 'double', label: '두 줄 (위: 글 쓰는 칸, 아래: 아이콘 줄)' }, { value: 'single', label: '한 줄' }],
             },
+            // made in the theme's own settings pages (sky/settings-pages.js)
+            { key: 'skyPut', type: 'own', label: '입력칸 버튼', default: null, when: SKY },
+            { key: 'skyInk', type: 'own', label: '글자와 말풍선 색', default: null, when: SKY },
             { key: 'loading', type: 'bool', label: '로딩 화면 (처음 켤 때, 다른 채팅으로 옮길 때)', default: true },
             { key: 'sendBtn', type: 'bool', label: '입력창 보내기 버튼(↑) 보이기 (꺼도 → 버튼·엔터로 보내요)', default: true },
             {
@@ -645,6 +653,15 @@ export const MODULES = [
                 ],
             },
         ],
+    },
+    {
+        id: 'drawer-keep',
+        name: '창 위의 창을 닫으면 원래 창으로',
+        short: '위에 뜬 창을 만져도 아래 창이 안 닫혀요',
+        desc: '실리태번 설정 창(확장, AI 응답 등)에서 다른 확장의 창을 띄우고 만지면, 실리태번이 아래에 있던 설정 창을 닫아 버려서 나올 때 채팅 화면으로 가요. 켜 두면 아래 창이 그대로 있어서, 위의 창을 닫으면 원래 보던 창이 보여요. 새 하늘복도 디자인에는 이미 들어 있어서 따로 안 켜도 돼요.',
+        category: 'convenience',
+        enabled: false,
+        devices: ALL_DEVICES,
     },
     {
         id: 'char-shelf',

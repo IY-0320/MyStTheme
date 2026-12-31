@@ -11,6 +11,7 @@
 // A script that clicks the character button (SillyTavern does, for a pinned
 // drawer) still opens SillyTavern's drawer: only a person's click is taken.
 
+import { inLayer } from '../drawer-keep/index.js';
 import * as D from './data.js';
 import * as V from './view.js';
 import * as T from './tags.js';
@@ -973,13 +974,13 @@ function onButton(e) {
     else open();
 }
 
-// windows SillyTavern opens from the editor sit outside ours
-const OURS_TOO = 'dialog, .popup, #toast-container, #shadow_popup, #character_popup, .ui-autocomplete, .select2-container, .select2-dropdown, #export_format_popup, .list-group, .ctx-menu, #dialogue_popup';
+// Windows that SillyTavern or an extension opens over ours lie outside it: only a touch on the page itself
+// (chat, background, top bar) is a touch outside.
 
 function onOutside(e) {
     if (!isOpen()) return;
     const t = e.target;
-    if (s.win.contains(t) || buttonEl()?.contains(t) || t.closest?.(OURS_TOO)) return;
+    if (s.win.contains(t) || buttonEl()?.contains(t) || (t instanceof Element && inLayer(t))) return;
     close();
 }
 

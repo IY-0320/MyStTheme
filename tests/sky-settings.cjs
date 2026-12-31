@@ -50,7 +50,7 @@ const { boot, option } = require('./sky-kit.cjs');
         }));
         return { count: new Set(files).size, missing };
     });
-    check('all shape previews load', previews.count === 24 && !previews.missing.length, JSON.stringify(previews));
+    check('all shape previews load', previews.count === 27 && !previews.missing.length, JSON.stringify(previews));
     await shot('look');
     await page.click('[data-color="mist"]');
     await page.click('[data-time="night"]');
@@ -78,7 +78,7 @@ const { boot, option } = require('./sky-kit.cjs');
     check('the list shows the new choice', (await page.textContent('[data-shape="skyBreak"] em')) === '덩굴');
     await page.click('[data-shape="more"]');
     await shot('more');
-    check('the rest of the theme is reachable', await page.locator('#mst-opt-dream-theme-design').isVisible());
+    check('the rest of the theme is reachable', await page.locator('[data-module="dream-theme"][data-key="tapHide"]').first().isVisible());
     await page.click('.mst-sk-set-back');
 
     await page.click('.mst-tab[data-tab="tools"]');

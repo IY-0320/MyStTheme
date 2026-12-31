@@ -7,13 +7,14 @@
 import { PALETTES } from './palettes.js';
 import { sceneBreak } from './draw.js';
 import { icon } from './icons.js';
-import { esc } from './shell.js';
+import { esc, loadSheet } from './shell.js';
 
 const ID = 'dream-theme';
 // option -> [name in the list, one line on its page]
 const SHAPES = [
     ['skyLobby', '로비', '실리태번을 켰을 때 처음 보는 화면이에요.'],
     ['skyPortrait', '그림 놓는 곳', '답에 붙는 그림을 어디에 둘지 골라요.'],
+    ['skyReply', '상대 말풍선', '상대의 답을 담는 모양이에요. 색은 "글자와 말풍선 색"에서 바꿔요.'],
     ['skyThink', '추론칸', '답을 쓰기 전에 한 생각이 담기는 칸이에요.'],
     ['skyBreak', '장면 나누는 선', '답 안의 *** 자리에 그려지는 선이에요.'],
     ['skyQuick', '퀵리플', '번개 버튼을 눌렀을 때 뜨는 창이에요.'],
@@ -23,6 +24,8 @@ const SHAPES = [
     ['skyAsk', '확인창', '지우기 전처럼 한 번 물어볼 때 떠요.'],
     ['skyGauge', 'AI 응답', '온도와 길이를 맞추는 모양이에요.'],
 ];
+// pages of their own (settings-pages.js): what, name, the words at the right end
+const PAGES = [['put', '입력칸 버튼', '고르기'], ['ink', '글자와 말풍선 색', '고르기']];
 const previewUrl = (key, value) => new URL(`./img/preview/${key}-${value}.webp`, import.meta.url).href;
 
 export function startSettings(ctx) {
@@ -85,12 +88,15 @@ function dress(ctx, root) {
     function drawFront() {
         const color = value('skyColor');
         const night = value('skyTime') === 'night';
-        front.innerHTML = `<div class="mst-sk-look-top">
+        const designs = [...root.querySelectorAll('input[data-key="design"]')];
+        front.innerHTML = `<div class="mst-sk-themes" role="radiogroup" aria-label="테마">${designs.map((d) => `<button type="button" role="radio" data-design="${esc(d.value)}" aria-checked="${d.checked}"><i></i><span>${esc(d.parentElement.textContent.trim())}</span></button>`).join('')}</div>
+            <div class="mst-sk-look-top">
                 <i class="mst-sk-pv" style="--pv:url('${previewUrl('skyLobby', value('skyLobby'))}')"></i>
                 <div><small>지금 색</small><b>${esc(label('skyColor'))}</b>
                     <div class="mst-sk-colors" role="radiogroup" aria-label="색">${Object.entries(PALETTES).map(([k, p]) => `<button type="button" role="radio" data-color="${k}" aria-checked="${k === color}" aria-label="${esc([...meta.skyColor.options].find((o) => o.value === k)?.textContent)}"><i style="background:linear-gradient(115deg,${p.accents[0]} 50%,${p.accents[1]} 50%)"></i></button>`).join('')}</div>
                     <div class="mst-sk-time" role="radiogroup" aria-label="낮과 밤"><button type="button" role="radio" data-time="day" aria-checked="${!night}">낮</button><button type="button" role="radio" data-time="night" aria-checked="${night}">밤</button></div>
                 </div></div>
+            ${PAGES.map(([k, name, word]) => `<button type="button" class="mst-sk-row" data-page="${k}"><span>${name}</span><em>${word}</em>${icon('r', 17)}</button>`).join('')}
             ${SHAPES.filter(([k]) => meta[k]).map(([k, name]) => `<button type="button" class="mst-sk-row" data-shape="${k}"><span>${name}</span><em>${esc(label(k).replace(/ \(.*\)$/, ''))}</em>${icon('r', 17)}</button>`).join('')}
             <button type="button" class="mst-sk-row" data-shape="more"><span>그 밖의 설정</span><em>자판, 입력창, 로딩</em>${icon('r', 17)}</button>`;
     }
@@ -133,6 +139,20 @@ function dress(ctx, root) {
             }, 140);
         }, { passive: true });
     }
+    /** A page drawn by settings-pages.js; it comes when it is first asked for. */
+    let leavePage = null;
+    async function openOwn(kind) {
+        picking = kind;
+        root.classList.add('mst-sk-pick-open');
+        title.textContent = '모양';
+        page.innerHTML = '';
+        body.scrollTop = 0;
+        const [m] = await Promise.all([import('./settings-pages.js'), loadSheet(ctx, 'settings-pages')]).catch((err) => { ctx.log.error('A settings page did not load', err); return []; });
+        if (picking !== kind) return; // left in the meantime
+        if (!m) { toastr.warning('화면을 불러오지 못했어요. 다시 눌러 주세요.'); goBack(); return; }
+        leavePage?.();
+        leavePage = m.openPage(ctx, kind, page);
+    }
     function pick(v, move) {
         if (move) page.goTo?.(v);
         choose(picking, v);
@@ -167,6 +187,8 @@ function dress(ctx, root) {
         }
         if (picking) {
             picking = '';
+            leavePage?.();
+            leavePage = null;
             page.replaceChildren();
             root.classList.remove('mst-sk-pick-open');
         }
@@ -188,6 +210,10 @@ function dress(ctx, root) {
         const t = /** @type {HTMLElement} */ (e.target);
         if (t.closest('.mst-tab')) { if (one || picking) goBack(); requestAnimationFrame(drawSum); return; }
         if (t.closest('[data-action="close"]')) { goBack(); finding(false); return; }
+        const design = t.closest('[data-design]');
+        if (design) { root.querySelector(`input[data-key="design"][value="${design.dataset.design}"]:not(:checked)`)?.click(); return; }
+        const own = t.closest('[data-page]');
+        if (own) { openOwn(own.dataset.page); return; }
         const color = t.closest('[data-color]');
         if (color) { choose('skyColor', color.dataset.color); return; }
         const time = t.closest('[data-time]');

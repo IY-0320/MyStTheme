@@ -15,8 +15,9 @@ const ITEMS = [
 /**
  * @param {any} ctx
  * @param {Record<'tools'|'quick'|'preset'|'library', () => void>} go panels of the theme
+ * @param {() => void} [onOpen] told when the pills open
  */
-export function startMenu(ctx, go) {
+export function startMenu(ctx, go, onOpen) {
     const root = document.documentElement;
     const layer = document.createElement('div');
     layer.id = 'mst-sk-pills';
@@ -63,6 +64,7 @@ export function startMenu(ctx, go) {
     }
     function open(button) {
         opener = button;
+        onOpen?.();
         document.activeElement?.blur?.(); // the keyboard goes away; the resize below places the pills again
         $('#options').hide();
         layer.hidden = false;

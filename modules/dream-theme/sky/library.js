@@ -20,7 +20,7 @@ const FILTERS = { fav: ['즐겨찾기', '즐겨찾기만'], group: ['그룹', '�
 const PIECE = 30;
 const HOLD = 480;
 
-export function startLibrary(ctx) {
+export function startLibrary(ctx, trail) {
     const win = makeWindow(ctx, {
         id: 'mst-sk-library', title: '서재', open: 'dial', onClose: leave,
         tools: VIEWS.map(([v, name]) => `<button type="button" data-view="${v}" aria-label="${name}" title="${name}">${icon(`view${v}`, 21)}</button>`).join(''),
@@ -252,6 +252,7 @@ export function startLibrary(ctx) {
     }
 
     const card = () => {
+        trail.leave(open);
         openDrawer('rightNavHolder');
         $('#rm_button_selected_ch').trigger('click');
     };
@@ -264,6 +265,7 @@ export function startLibrary(ctx) {
             return;
         }
         win.close();
+        trail.leave(open);
         frame(() => {
             if (what === 'folders') {
                 const ask = new CustomEvent('mst:char-shelf-open', { detail: { handled: false } });
