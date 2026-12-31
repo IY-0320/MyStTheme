@@ -85,13 +85,16 @@ function dress(ctx, root) {
         sum.textContent = `${rows.length}개 가운데 ${rows.filter((r) => r.checked).length}개를 켜 뒀어요. 꺼 둔 것은 불러오지 않아요.`;
     }
 
+    const toggle = (key, name, on) => `<button type="button" class="mst-sk-row" role="switch" aria-checked="${on}" data-toggle="${key}"><span>${name}</span><i class="mst-sk-sw"></i></button>`;
+
     function drawFront() {
         const color = value('skyColor');
         const night = value('skyTime') === 'night';
         const designs = [...root.querySelectorAll('input[data-key="design"]')];
         // the panel may have been made while the other design was still the saved one
         designs.forEach((d) => { d.checked = d.value === ctx.options.design; });
-        front.innerHTML = `<div class="mst-sk-themes" role="radiogroup" aria-label="테마">${designs.map((d) => `<button type="button" role="radio" data-design="${esc(d.value)}" aria-checked="${d.checked}"><i></i><span>${esc(d.parentElement.textContent.trim())}</span></button>`).join('')}</div>
+        front.innerHTML = `${toggle('on', '테마 켜기', true)}
+            <div class="mst-sk-themes" role="radiogroup" aria-label="테마">${designs.map((d) => `<button type="button" role="radio" data-design="${esc(d.value)}" aria-checked="${d.checked}"><i></i><span>${esc(d.parentElement.textContent.trim())}</span></button>`).join('')}</div>
             <div class="mst-sk-look-top">
                 <i class="mst-sk-pv" style="--pv:url('${previewUrl('skyLobby', value('skyLobby'))}')"></i>
                 <div><small>지금 색</small><b>${esc(label('skyColor'))}</b>
@@ -99,6 +102,7 @@ function dress(ctx, root) {
                     <div class="mst-sk-time" role="radiogroup" aria-label="낮과 밤"><button type="button" role="radio" data-time="day" aria-checked="${!night}">낮</button><button type="button" role="radio" data-time="night" aria-checked="${night}">밤</button></div>
                 </div></div>
             ${PAGES.map(([k, name, word]) => `<button type="button" class="mst-sk-row" data-page="${k}"><span>${name}</span><em>${esc(meta[word] ? label(word).replace(/ \(.*\)$/, '') : word)}</em>${icon('r', 17)}</button>`).join('')}
+            ${toggle('st', '입력창의 ≡ 버튼 보이기', value('skyStMenu') === true)}
             ${SHAPES.filter(([k]) => meta[k]).map(([k, name]) => `<button type="button" class="mst-sk-row" data-shape="${k}"><span>${name}</span><em>${esc(label(k).replace(/ \(.*\)$/, ''))}</em>${icon('r', 17)}</button>`).join('')}
             <button type="button" class="mst-sk-row" data-shape="more"><span>그 밖의 설정</span><em>자판, 입력창, 로딩</em>${icon('r', 17)}</button>`;
     }
@@ -224,6 +228,10 @@ function dress(ctx, root) {
         if (t.closest('[data-action="close"]')) { goBack(); finding(false); return; }
         const design = t.closest('[data-design]');
         if (design) { root.querySelector(`input[data-key="design"][value="${design.dataset.design}"]:not(:checked)`)?.click(); return; }
+        const flip = t.closest('[data-toggle]')?.dataset.toggle;
+        // both press the panel's own box: it saves, and says so to the rest
+        if (flip === 'on') { root.querySelector(`[data-role="enabled"][data-module="${ID}"]`)?.click(); return; }
+        if (flip === 'st') { root.querySelector('input[data-key="skyStMenu"]')?.click(); return; }
         const own = t.closest('[data-page]');
         if (own) { openOwn(own.dataset.page); return; }
         const color = t.closest('[data-color]');

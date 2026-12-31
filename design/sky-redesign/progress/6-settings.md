@@ -7,6 +7,7 @@
 - [x] 다른 확장 창 칸들: 규칙은 `drawers.css`(실리태번 창 공통)에 같이 있음. 이미지 생성, 빠른 답장, 채팅 번역, STATUS.exe 0.1.1을 열고 낮밤을 확인했어요.
 - [x] MST 창들(층 관리기, 프리셋 정리함, 연결 목록, 문단 다시 쓰기 등) 새 모양 (`mst-windows.css`에서 직접 꾸밈, 시험 `tests/sky-mstwin.cjs`)
 - [x] 캐릭터 창(`.mst-cs`)과 지난 대화 창은 `5-st-windows-2.md`에서
+- [x] 0.1.166: 모양 탭에 테마 켜기·≡ 보이기 스위치, 마법봉 창(`wand.css`), 전송과 이어 쓰기 나눔
 
 알아낸 것
 - 예전 디자인(`deco9.css`, `windows.css`)과 `ui/panel.css`가 `#mst-settings`로 규칙을 걸어서, 새 규칙은 `html.mst-sky #mst-settings.mst-sk-set …`로 써야 이김.

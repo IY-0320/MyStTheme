@@ -1,8 +1,10 @@
 // The new sky corridor: which buttons stand in the input's icon row, and in what order (option skyPut).
 //
 // Three kinds, one list:
-//   ours          regen, cont, quick (made by chat.js / index.js)
-//   SillyTavern's st (≡), wand; only shown, hidden and ordered, never replaced
+//   ours          regen, more (continue), cont (→, send), quick (made by chat.js / index.js). → used to do both, and
+//                 its id stays: extensions that arrange the input remember its place by that
+//   SillyTavern's st (≡), wand; only shown, hidden and ordered, never replaced. Whether ≡ is seen is the option
+//                 skyStMenu alone (its switch stands with the theme's own); the list keeps its place
 //   tools         { key, label, fa }: anything ../tools.js can press, or a window of the theme ("go:<name>");
 //                 these get a button of ours that presses the original
 // Icons that other extensions put beside the input are always there unless the person takes them out
@@ -16,11 +18,13 @@ import { labelled } from './icons.js';
 import { esc } from './shell.js';
 import { TOOL_ICONS } from './tool-icons.js';
 
-const START = ['regen', 'cont', 'quick', 'st', 'wand'];
+const START = ['regen', 'more', 'cont', 'quick', 'st', 'wand'];
+export const PUT_V = 2; // skyPut.v: lists saved before "continue" had a button of its own have none
 const START_ONE = ['quick', 'wand']; // option inputRows "single": the words need the room
 export const OURS = {
     regen: ['다시 생성', '#mst-in-regen', 'again'],
-    cont: ['전송 · 이어 쓰기', '#mst-in-cont', 'go'],
+    more: ['이어 쓰기', '#mst-in-more', 'goon'],
+    cont: ['전송', '#mst-in-cont', 'go'],
     quick: ['퀵리플', '#mst-in-quick', 'bolt'],
     st: ['실리태번 메뉴 (≡)', '#options_button', 'menu'],
     wand: ['마법봉 (확장 기능)', '#extensionsMenuButton', 'star'],
@@ -40,7 +44,11 @@ export function readPut(options) {
     const raw = options.skyPut;
     const good = (it) => (typeof it === 'string' ? Object.hasOwn(OURS, it) : typeof it?.key === 'string');
     const seen = new Set();
-    const list = (Array.isArray(raw?.list) ? raw.list : options.inputRows === 'single' ? START_ONE : START).filter((it) => good(it) && !seen.has(keyOf(it)) && seen.add(keyOf(it)));
+    const st = options.skyStMenu === true;
+    const list = (Array.isArray(raw?.list) ? raw.list : options.inputRows === 'single' ? START_ONE : START).filter((it) => good(it) && !seen.has(keyOf(it)) && seen.add(keyOf(it)) && (it !== 'st' || st));
+    if (st && !seen.has('st')) list.push('st');
+    // a list of the time when → did both: "continue" stands beside it, unless its tool is there already
+    if (Array.isArray(raw?.list) && raw.v !== PUT_V && seen.has('cont') && !seen.has('more') && !seen.has('st:option_continue')) list.splice(list.indexOf('cont'), 0, 'more');
     return { list, off: Array.isArray(raw?.off) ? raw.off.filter((k) => typeof k === 'string') : [] };
 }
 
@@ -64,6 +72,7 @@ export function startInputRow(ctx, go) {
     const holder = document.getElementById('nonQRFormItems');
     const forms = ['leftSendForm', 'rightSendForm'].map((id) => document.getElementById(id));
     const left = forms[0];
+    const form = document.getElementById('send_form');
     const touched = new Map(); // element -> the order written on it
     let made = [];
 
@@ -110,7 +119,7 @@ export function startInputRow(ctx, go) {
             made.push(b);
         }
         // and in the page in the same order (moved only when it is not so already: others watch this group)
-        const byKey = new Map([...['regen', 'cont', 'quick'].map((k) => [k, document.querySelector(OURS[k][1])]), ...made.map((b) => [b.dataset.put, b])]);
+        const byKey = new Map([...['regen', 'more', 'cont', 'quick'].map((k) => [k, document.querySelector(OURS[k][1])]), ...made.map((b) => [b.dataset.put, b])]);
         const want = [...new Set([...list.map((it) => byKey.get(keyOf(it))), ...byKey.values()])].filter(Boolean);
         const now = [...(left?.children ?? [])].filter((el) => el.matches(LEFT));
         if (orderedByOthers()) left?.append(...want.filter((el) => !el.isConnected)); // the others stand where share() put them
@@ -138,8 +147,31 @@ export function startInputRow(ctx, go) {
         if (menu.length) { moved.add(menu[0]); if (send) send.before(menu[0]); else forms[1]?.append(menu[0]); }
     }
 
+    /**
+     * "Continue" is newer than a list the person made over there, and what such a list does not hold goes to its very
+     * end: past a → they had put last, where a thumb expects "send". Until the list holds it, it stands before the →.
+     */
+    function beside() {
+        const [more, cont] = ['#mst-in-more', '#mst-in-cont'].map((sel) => document.querySelector(sel));
+        if (!more || !cont || !form) return;
+        let on = false;
+        if (orderedByOthers()) {
+            try {
+                const list = window.__ST_TAILOR__?.getSettings?.()?.areas?.input?.order;
+                on = Array.isArray(list) && list.includes('id:mst-in-cont') && !list.includes('id:mst-in-more');
+            } catch { /* no list to read: it stays where it is put */ }
+        }
+        if (more.classList.contains('mst-sk-beside') !== on) more.classList.toggle('mst-sk-beside', on);
+        if (!on) return;
+        const at = getComputedStyle(cont).order;
+        if (form.style.getPropertyValue('--sk-beside') !== at) form.style.setProperty('--sk-beside', at);
+        // the same number: the one that is first in the page stands first
+        if (more.parentElement === cont.parentElement && more.compareDocumentPosition(cont) & Node.DOCUMENT_POSITION_PRECEDING) { moved.add(more); cont.before(more); }
+    }
+
     function share() {
         if (!forms[0] || !forms[1] || moves > 6 || !orderedByOthers() || document.body.dataset.generating === 'true') return;
+        beside();
         const all = forms.flatMap((f, side) => [...f.children].filter((el) => !el.matches('.mes_stop, .mst-sk-gap') && el.getClientRects().length).map((el) => {
             const n = Number(getComputedStyle(el).order) || 0;
             const right = n >= HALF ? 1 : 0;
@@ -175,7 +207,6 @@ export function startInputRow(ctx, go) {
     }
 
     // ---------- all icons on one line ----------
-    const form = document.getElementById('send_form');
     const words = document.getElementById('send_textarea');
     const SMALLEST = 24;
     let wait = 0;
@@ -184,7 +215,7 @@ export function startInputRow(ctx, go) {
         wait = 0;
         const room = holder?.clientWidth;
         if (!form || !words || !room) return; // put away (a message is being edited): keep what fitted
-        form.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two');
+        form.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two', 'mst-sk-lines');
         if (words.offsetWidth < room * 0.9) return; // the words share the line: it is not ours to fill
         const icons = () => forms.flatMap((f) => (f ? [...f.children] : [])).filter((el) => el.getClientRects().length);
         /** Measured, not added up: gaps and margins belong to whoever laid the line out. */
@@ -214,7 +245,9 @@ export function startInputRow(ctx, go) {
         set(low);
         if (!over()) return;
         form.classList.remove('mst-sk-tight'); // no use: two lines, but in full size
-        lastToEdge(icons());
+        // two groups: each takes a line, or the left one would be squeezed into a column beside the right one
+        if (getComputedStyle(forms[0]).display !== 'contents') form.classList.add('mst-sk-lines');
+        else lastToEdge(icons());
     }
     /** Two lines after all, both groups laid out as one row by another extension: a line fills from the left, so a send
      *  button put last would stand at the lower left. An empty box just before the last button takes it
@@ -224,7 +257,6 @@ export function startInputRow(ctx, go) {
     gap.setAttribute('aria-hidden', 'true');
     holder?.prepend(gap); // first in the page: with the same order it stands before the button
     function lastToEdge(els) {
-        if (getComputedStyle(forms[0]).display !== 'contents') return;
         const at = els.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((x) => x.r.width);
         const mid = (x) => x.r.top + x.r.height / 2;
         const low = Math.max(...at.map(mid));
@@ -252,8 +284,9 @@ export function startInputRow(ctx, go) {
     ctx.cleanup(() => {
         cancelAnimationFrame(wait);
         size.disconnect();
-        form?.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two');
+        form?.classList.remove('mst-sk-tight', 'mst-sk-busy', 'mst-sk-two', 'mst-sk-lines');
         form?.style.removeProperty('--sk-iw');
+        form?.style.removeProperty('--sk-beside');
         gap.remove();
         for (const el of document.querySelectorAll('.mst-sk-wide')) el.classList.remove('mst-sk-wide');
     });
@@ -282,7 +315,7 @@ export function startInputRow(ctx, go) {
             if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches(LEFT) && !moved.delete(n)))) draw();
         }, { childList: true });
     }
-    ctx.watchOption((key) => { if (key === 'skyPut' || key === 'inputRows' || key === 'sendBtn') { draw(); fitSoon(); } });
+    ctx.watchOption((key) => { if (key === 'skyPut' || key === 'skyStMenu' || key === 'inputRows' || key === 'sendBtn') { draw(); fitSoon(); } });
     ctx.cleanup(() => {
         made.forEach((b) => b.remove());
         goHome();

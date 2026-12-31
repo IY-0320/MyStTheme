@@ -1,0 +1,273 @@
+/*
+ * The new sky corridor: SillyTavern's wand menu (#extensionsMenu), where the extensions put their entries.
+ * Only its look: the rows stay SillyTavern's and the extensions' own, wherever they come from. The box keeps
+ * SillyTavern's place (a popper written on it, above the wand button) and is made to fit the screen.
+ * The known fa-* icons become the theme's line icons (names and pictures in ../icons.css); a picture an
+ * extension brings itself stays as it is.
+ */
+
+html.mst-sky #extensionsMenu {
+    box-sizing: border-box;
+    translate: -9px -6px; /* the popper sets it against the edge of the screen and the button; it writes transform */
+    min-width: 212px;
+    max-width: min(300px, calc(100vw - 24px));
+    max-height: calc(var(--mst-app-h, 100dvh) - var(--bottomFormBlockSize, 120px) - 110px);
+    padding: 8px 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 22px;
+    background: var(--sk-paper) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 0 0 1px var(--sk-line), 0 10px 28px color-mix(in srgb, var(--sk-nlo) 26%, transparent) !important;
+    color: var(--sk-ink);
+    font: 400 15px/1.4 var(--mainFontFamily);
+}
+
+html.mst-sky #extensionsMenu > .extension_container {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/* a row: an icon column of one width, the words in full ink, a thin line before the next one */
+html.mst-sky #extensionsMenu > .extension_container > div:not([style*="display: none"], .displayNone, [hidden]),
+html.mst-sky #extensionsMenu > div:not(.extension_container, [style*="display: none"], .displayNone, [hidden]) {
+    position: relative;
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 20px 6px 18px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--sk-ink);
+    font-size: 15px;
+    text-align: left;
+    opacity: 1;
+}
+
+html.mst-sky #extensionsMenu > .extension_container > div::after,
+html.mst-sky #extensionsMenu > div:not(.extension_container)::after {
+    content: "";
+    position: absolute;
+    left: 53px;
+    right: 18px;
+    top: auto;
+    bottom: 0;
+    height: 1px;
+    background: var(--sk-line);
+    pointer-events: none;
+}
+
+html.mst-sky #extensionsMenu > :last-child::after,
+html.mst-sky #extensionsMenu > .extension_container:last-child > div:last-child::after {
+    display: none;
+}
+
+html.mst-sky #extensionsMenu > .extension_container > div:active,
+html.mst-sky #extensionsMenu > div:not(.extension_container):active {
+    background: color-mix(in srgb, var(--sk-main) 22%, transparent);
+}
+
+html.mst-sky #extensionsMenu :is(span, small, b, label, a) {
+    color: inherit;
+    opacity: 1;
+}
+
+html.mst-sky #extensionsMenu > .extension_container > div > span,
+html.mst-sky #extensionsMenu > div:not(.extension_container) > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* the icon column; a picture of an extension's own fills the same place */
+html.mst-sky #extensionsMenu .extensionsMenuExtensionButton,
+html.mst-sky #extensionsMenu > .extension_container > div > :is(i, img, svg):first-child,
+html.mst-sky #extensionsMenu > div:not(.extension_container) > :is(i, img, svg):first-child {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--sk-ink);
+    font-size: 17px;
+    line-height: 1;
+    opacity: 1;
+}
+
+html.mst-sky #extensionsMenu > * :is(
+    .fa-1, .fa-ad, .fa-address-book, .fa-address-card, .fa-align-left, .fa-angle-down, .fa-angle-up, .fa-angles-down, .fa-angles-up,
+    .fa-arrow-left, .fa-arrow-right, .fa-arrow-right-arrow-left, .fa-arrow-up, .fa-arrows-rotate, .fa-bars, .fa-bell, .fa-bolt,
+    .fa-bolt-lightning, .fa-book, .fa-book-atlas, .fa-book-bookmark, .fa-book-open, .fa-book-open-reader, .fa-bookmark, .fa-brain,
+    .fa-brush, .fa-bug, .fa-calendar, .fa-camera, .fa-chart-bar, .fa-chart-column, .fa-chart-pie, .fa-chart-simple,
+    .fa-check, .fa-chevron-down, .fa-chevron-left, .fa-chevron-right, .fa-chevron-up, .fa-circle-info, .fa-circle-play, .fa-circle-question,
+    .fa-circle-stop, .fa-clipboard, .fa-clock, .fa-clock-rotate-left, .fa-cloud, .fa-code, .fa-code-compare, .fa-cog,
+    .fa-cogs, .fa-coins, .fa-comment, .fa-comment-dots, .fa-comments, .fa-compress, .fa-copy, .fa-cube,
+    .fa-cubes, .fa-database, .fa-dice, .fa-dice-d20, .fa-download, .fa-ellipsis, .fa-ellipsis-vertical, .fa-eraser,
+    .fa-expand, .fa-eye, .fa-eye-slash, .fa-face-smile, .fa-feather, .fa-feather-pointed, .fa-file, .fa-file-arrow-down,
+    .fa-file-export, .fa-file-lines, .fa-filter, .fa-flag, .fa-flask, .fa-floppy-disk, .fa-folder, .fa-folder-open,
+    .fa-font, .fa-gear, .fa-gears, .fa-globe, .fa-hashtag, .fa-headphones, .fa-heart, .fa-history,
+    .fa-house, .fa-id-badge, .fa-id-card, .fa-id-card-clip, .fa-image, .fa-image-portrait, .fa-images, .fa-key,
+    .fa-keyboard, .fa-language, .fa-layer-group, .fa-left-long, .fa-lightbulb, .fa-link, .fa-list, .fa-list-check,
+    .fa-list-ul, .fa-lock, .fa-magic, .fa-magic-wand-sparkles, .fa-magnifying-glass, .fa-map, .fa-masks-theater, .fa-message,
+    .fa-microphone, .fa-moon, .fa-music, .fa-note-sticky, .fa-paintbrush, .fa-palette, .fa-panorama, .fa-paper-plane,
+    .fa-paperclip, .fa-pen, .fa-pen-to-square, .fa-pencil, .fa-people-arrows, .fa-photo-film, .fa-pie-chart, .fa-play,
+    .fa-plug, .fa-plus, .fa-puzzle-piece, .fa-radio, .fa-rectangle-ad, .fa-redo, .fa-repeat, .fa-right-left,
+    .fa-robot, .fa-rotate, .fa-rotate-left, .fa-rotate-right, .fa-save, .fa-scale-balanced, .fa-scissors, .fa-screwdriver-wrench,
+    .fa-scroll, .fa-sd-card, .fa-share-nodes, .fa-shirt, .fa-sliders, .fa-square, .fa-star, .fa-star-half-stroke,
+    .fa-sticky-note, .fa-stop, .fa-stop-circle, .fa-sun, .fa-sync, .fa-table, .fa-table-list, .fa-tag,
+    .fa-tags, .fa-terminal, .fa-theater-masks, .fa-thumbtack, .fa-times, .fa-toolbox, .fa-tower-broadcast, .fa-trash,
+    .fa-trash-can, .fa-user, .fa-user-pen, .fa-user-secret, .fa-users, .fa-video, .fa-volume-high, .fa-volume-low,
+    .fa-volume-up, .fa-wand-magic, .fa-wand-magic-sparkles, .fa-wand-sparkles, .fa-wrench, .fa-xmark
+)::before {
+    content: "" !important;
+    display: block;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: var(--mst-ic) center / contain no-repeat;
+    mask: var(--mst-ic) center / contain no-repeat;
+}
+
+html.mst-sky #extensionsMenu .fa-sliders::before { --mst-ic: var(--mst-ic-sliders-horizontal); }
+html.mst-sky #extensionsMenu .fa-plug::before { --mst-ic: var(--mst-ic-plug); }
+html.mst-sky #extensionsMenu :is(.fa-bolt, .fa-bolt-lightning)::before { --mst-ic: var(--mst-ic-zap); }
+html.mst-sky #extensionsMenu :is(.fa-chevron-down, .fa-angle-down)::before { --mst-ic: var(--mst-ic-chevron-down); }
+html.mst-sky #extensionsMenu :is(.fa-chevron-up, .fa-angle-up)::before { --mst-ic: var(--mst-ic-chevron-up); }
+html.mst-sky #extensionsMenu .fa-arrow-up::before { --mst-ic: var(--mst-ic-arrow-up); }
+html.mst-sky #extensionsMenu .fa-paper-plane::before { --mst-ic: var(--mst-ic-send); }
+html.mst-sky #extensionsMenu .fa-language::before { --mst-ic: var(--mst-ic-languages); }
+html.mst-sky #extensionsMenu :is(.fa-wand-magic-sparkles, .fa-wand-magic, .fa-magic, .fa-magic-wand-sparkles, .fa-wand-sparkles)::before { --mst-ic: var(--mst-ic-wand-sparkles); }
+html.mst-sky #extensionsMenu :is(.fa-image, .fa-panorama, .fa-image-portrait)::before { --mst-ic: var(--mst-ic-image); }
+html.mst-sky #extensionsMenu :is(.fa-images, .fa-photo-film)::before { --mst-ic: var(--mst-ic-images); }
+html.mst-sky #extensionsMenu .fa-microphone::before { --mst-ic: var(--mst-ic-mic); }
+html.mst-sky #extensionsMenu .fa-book::before { --mst-ic: var(--mst-ic-book); }
+html.mst-sky #extensionsMenu :is(.fa-book-open, .fa-book-atlas, .fa-book-open-reader)::before { --mst-ic: var(--mst-ic-book-open); }
+html.mst-sky #extensionsMenu .fa-bars::before { --mst-ic: var(--mst-ic-menu); }
+html.mst-sky #extensionsMenu .fa-ellipsis::before { --mst-ic: var(--mst-ic-ellipsis); }
+html.mst-sky #extensionsMenu .fa-ellipsis-vertical::before { --mst-ic: var(--mst-ic-ellipsis-vertical); }
+html.mst-sky #extensionsMenu .fa-comments::before { --mst-ic: var(--mst-ic-messages-square); }
+html.mst-sky #extensionsMenu :is(.fa-comment, .fa-message, .fa-comment-dots)::before { --mst-ic: var(--mst-ic-message-square); }
+html.mst-sky #extensionsMenu :is(.fa-circle-stop, .fa-stop, .fa-square, .fa-stop-circle)::before { --mst-ic: var(--mst-ic-square); }
+html.mst-sky #extensionsMenu .fa-cubes::before { --mst-ic: var(--mst-ic-boxes); }
+html.mst-sky #extensionsMenu .fa-cube::before { --mst-ic: var(--mst-ic-box); }
+html.mst-sky #extensionsMenu .fa-puzzle-piece::before { --mst-ic: var(--mst-ic-puzzle); }
+html.mst-sky #extensionsMenu :is(.fa-gear, .fa-gears, .fa-cog, .fa-cogs)::before { --mst-ic: var(--mst-ic-settings); }
+html.mst-sky #extensionsMenu :is(.fa-feather, .fa-feather-pointed)::before { --mst-ic: var(--mst-ic-feather); }
+html.mst-sky #extensionsMenu :is(.fa-pen, .fa-pencil)::before { --mst-ic: var(--mst-ic-pencil); }
+html.mst-sky #extensionsMenu .fa-pen-to-square::before { --mst-ic: var(--mst-ic-square-pen); }
+html.mst-sky #extensionsMenu .fa-arrow-right::before { --mst-ic: var(--mst-ic-arrow-right); }
+html.mst-sky #extensionsMenu .fa-rotate-right::before { --mst-ic: var(--mst-ic-rotate-cw); }
+html.mst-sky #extensionsMenu :is(.fa-rotate, .fa-sync, .fa-arrows-rotate)::before { --mst-ic: var(--mst-ic-refresh-cw); }
+html.mst-sky #extensionsMenu .fa-redo::before { --mst-ic: var(--mst-ic-redo); }
+html.mst-sky #extensionsMenu .fa-repeat::before { --mst-ic: var(--mst-ic-repeat); }
+html.mst-sky #extensionsMenu .fa-cloud::before { --mst-ic: var(--mst-ic-cloud); }
+html.mst-sky #extensionsMenu .fa-face-smile::before { --mst-ic: var(--mst-ic-smile); }
+html.mst-sky #extensionsMenu .fa-user::before { --mst-ic: var(--mst-ic-user); }
+html.mst-sky #extensionsMenu .fa-user-pen::before { --mst-ic: var(--mst-ic-user-pen); }
+html.mst-sky #extensionsMenu .fa-link::before { --mst-ic: var(--mst-ic-link); }
+html.mst-sky #extensionsMenu .fa-globe::before { --mst-ic: var(--mst-ic-globe); }
+html.mst-sky #extensionsMenu .fa-paperclip::before { --mst-ic: var(--mst-ic-paperclip); }
+html.mst-sky #extensionsMenu .fa-file::before { --mst-ic: var(--mst-ic-file); }
+html.mst-sky #extensionsMenu :is(.fa-file-lines, .fa-align-left)::before { --mst-ic: var(--mst-ic-file-text); }
+html.mst-sky #extensionsMenu .fa-font::before { --mst-ic: var(--mst-ic-type); }
+html.mst-sky #extensionsMenu :is(.fa-address-card, .fa-id-card, .fa-id-badge)::before { --mst-ic: var(--mst-ic-id-card); }
+html.mst-sky #extensionsMenu .fa-palette::before { --mst-ic: var(--mst-ic-palette); }
+html.mst-sky #extensionsMenu .fa-brain::before { --mst-ic: var(--mst-ic-brain); }
+html.mst-sky #extensionsMenu .fa-robot::before { --mst-ic: var(--mst-ic-bot); }
+html.mst-sky #extensionsMenu .fa-music::before { --mst-ic: var(--mst-ic-music); }
+html.mst-sky #extensionsMenu :is(.fa-volume-high, .fa-volume-up, .fa-volume-low)::before { --mst-ic: var(--mst-ic-volume-2); }
+html.mst-sky #extensionsMenu .fa-code::before { --mst-ic: var(--mst-ic-code); }
+html.mst-sky #extensionsMenu :is(.fa-list, .fa-table-list, .fa-list-ul, .fa-list-check)::before { --mst-ic: var(--mst-ic-list); }
+html.mst-sky #extensionsMenu .fa-scroll::before { --mst-ic: var(--mst-ic-scroll-text); }
+html.mst-sky #extensionsMenu :is(.fa-star, .fa-star-half-stroke)::before { --mst-ic: var(--mst-ic-star); }
+html.mst-sky #extensionsMenu .fa-heart::before { --mst-ic: var(--mst-ic-heart); }
+html.mst-sky #extensionsMenu .fa-house::before { --mst-ic: var(--mst-ic-house); }
+html.mst-sky #extensionsMenu .fa-flag::before { --mst-ic: var(--mst-ic-flag); }
+html.mst-sky #extensionsMenu .fa-plus::before { --mst-ic: var(--mst-ic-plus); }
+html.mst-sky #extensionsMenu :is(.fa-xmark, .fa-times)::before { --mst-ic: var(--mst-ic-x); }
+html.mst-sky #extensionsMenu .fa-eye::before { --mst-ic: var(--mst-ic-eye); }
+html.mst-sky #extensionsMenu .fa-camera::before { --mst-ic: var(--mst-ic-camera); }
+html.mst-sky #extensionsMenu .fa-user-secret::before { --mst-ic: var(--mst-ic-venetian-mask); }
+html.mst-sky #extensionsMenu :is(.fa-masks-theater, .fa-theater-masks)::before { --mst-ic: var(--mst-ic-drama); }
+html.mst-sky #extensionsMenu :is(.fa-dice, .fa-dice-d20)::before { --mst-ic: var(--mst-ic-dices); }
+html.mst-sky #extensionsMenu .fa-clock::before { --mst-ic: var(--mst-ic-clock); }
+html.mst-sky #extensionsMenu .fa-calendar::before { --mst-ic: var(--mst-ic-calendar); }
+html.mst-sky #extensionsMenu :is(.fa-note-sticky, .fa-sticky-note)::before { --mst-ic: var(--mst-ic-sticky-note); }
+html.mst-sky #extensionsMenu :is(.fa-trash-can, .fa-trash)::before { --mst-ic: var(--mst-ic-trash-2); }
+html.mst-sky #extensionsMenu .fa-angles-up::before { --mst-ic: var(--mst-ic-chevrons-up); }
+html.mst-sky #extensionsMenu .fa-angles-down::before { --mst-ic: var(--mst-ic-chevrons-down); }
+html.mst-sky #extensionsMenu .fa-chevron-left::before { --mst-ic: var(--mst-ic-chevron-left); }
+html.mst-sky #extensionsMenu .fa-chevron-right::before { --mst-ic: var(--mst-ic-chevron-right); }
+tag::before { --mst-ic: var(--mst-ic-hash); }
+html.mst-sky #extensionsMenu .fa-eye-slash::before { --mst-ic: var(--mst-ic-eye-off); }
+html.mst-sky #extensionsMenu .fa-eraser::before { --mst-ic: var(--mst-ic-eraser); }
+html.mst-sky #extensionsMenu .fa-magnifying-glass::before { --mst-ic: var(--mst-ic-search); }
+html.mst-sky #extensionsMenu .fa-rotate-left::before { --mst-ic: var(--mst-ic-rotate-ccw); }
+html.mst-sky #extensionsMenu :is(.fa-ad, .fa-rectangle-ad)::before { --mst-ic: var(--mst-ic-ad); }
+html.mst-sky #extensionsMenu .fa-layer-group::before { --mst-ic: var(--mst-ic-layers); }
+html.mst-sky #extensionsMenu .fa-toolbox::before { --mst-ic: var(--mst-ic-toolbox); }
+html.mst-sky #extensionsMenu .fa-code-compare::before { --mst-ic: var(--mst-ic-git-compare); }
+html.mst-sky #extensionsMenu .fa-scissors::before { --mst-ic: var(--mst-ic-scissors); }
+html.mst-sky #extensionsMenu .fa-id-card-clip::before { --mst-ic: var(--mst-ic-id-card-lanyard); }
+html.mst-sky #extensionsMenu :is(.fa-right-left, .fa-arrow-right-arrow-left)::before { --mst-ic: var(--mst-ic-arrow-right-left); }
+html.mst-sky #extensionsMenu .fa-terminal::before { --mst-ic: var(--mst-ic-terminal); }
+html.mst-sky #extensionsMenu :is(.fa-radio, .fa-tower-broadcast)::before { --mst-ic: var(--mst-ic-radio); }
+html.mst-sky #extensionsMenu :is(.fa-people-arrows, .fa-users)::before { --mst-ic: var(--mst-ic-users); }
+html.mst-sky #extensionsMenu .fa-scale-balanced::before { --mst-ic: var(--mst-ic-scale); }
+html.mst-sky #extensionsMenu .fa-keyboard::before { --mst-ic: var(--mst-ic-keyboard); }
+html.mst-sky #extensionsMenu :is(.fa-paintbrush, .fa-brush)::before { --mst-ic: var(--mst-ic-brush); }
+html.mst-sky #extensionsMenu .fa-coins::before { --mst-ic: var(--mst-ic-coins); }
+html.mst-sky #extensionsMenu :is(.fa-pie-chart, .fa-chart-pie)::before { --mst-ic: var(--mst-ic-chart-pie); }
+html.mst-sky #extensionsMenu .fa-circle-play::before { --mst-ic: var(--mst-ic-circle-play); }
+html.mst-sky #extensionsMenu .fa-play::before { --mst-ic: var(--mst-ic-play); }
+html.mst-sky #extensionsMenu .fa-address-book::before { --mst-ic: var(--mst-ic-contact); }
+html.mst-sky #extensionsMenu .fa-bookmark::before { --mst-ic: var(--mst-ic-bookmark); }
+html.mst-sky #extensionsMenu .fa-map::before { --mst-ic: var(--mst-ic-map); }
+html.mst-sky #extensionsMenu .fa-book-bookmark::before { --mst-ic: var(--mst-ic-book-marked); }
+html.mst-sky #extensionsMenu :is(.fa-wrench, .fa-screwdriver-wrench)::before { --mst-ic: var(--mst-ic-wrench); }
+html.mst-sky #extensionsMenu :is(.fa-history, .fa-clock-rotate-left)::before { --mst-ic: var(--mst-ic-history); }
+html.mst-sky #extensionsMenu :is(.fa-download, .fa-file-export, .fa-file-arrow-down)::before { --mst-ic: var(--mst-ic-download); }
+html.mst-sky #extensionsMenu :is(.fa-floppy-disk, .fa-save)::before { --mst-ic: var(--mst-ic-save); }
+html.mst-sky #extensionsMenu :is(.fa-folder, .fa-folder-open)::before { --mst-ic: var(--mst-ic-folder); }
+html.mst-sky #extensionsMenu :is(.fa-chart-column, .fa-chart-simple, .fa-chart-bar)::before { --mst-ic: var(--mst-ic-chart-column); }
+html.mst-sky #extensionsMenu .fa-bug::before { --mst-ic: var(--mst-ic-bug); }
+html.mst-sky #extensionsMenu .fa-flask::before { --mst-ic: var(--mst-ic-flask-conical); }
+html.mst-sky #extensionsMenu .fa-shirt::before { --mst-ic: var(--mst-ic-shirt); }
+html.mst-sky #extensionsMenu :is(.fa-left-long, .fa-arrow-left)::before { --mst-ic: var(--mst-ic-arrow-left); }
+html.mst-sky #extensionsMenu .fa-bell::before { --mst-ic: var(--mst-ic-bell); }
+html.mst-sky #extensionsMenu .fa-lock::before { --mst-ic: var(--mst-ic-lock); }
+html.mst-sky #extensionsMenu .fa-key::before { --mst-ic: var(--mst-ic-key); }
+html.mst-sky #extensionsMenu .fa-circle-question::before { --mst-ic: var(--mst-ic-circle-question-mark); }
+html.mst-sky #extensionsMenu .fa-circle-info::before { --mst-ic: var(--mst-ic-info); }
+html.mst-sky #extensionsMenu .fa-lightbulb::before { --mst-ic: var(--mst-ic-lightbulb); }
+html.mst-sky #extensionsMenu .fa-moon::before { --mst-ic: var(--mst-ic-moon); }
+html.mst-sky #extensionsMenu .fa-sun::before { --mst-ic: var(--mst-ic-sun); }
+html.mst-sky #extensionsMenu .fa-thumbtack::before { --mst-ic: var(--mst-ic-pin); }
+html.mst-sky #extensionsMenu .fa-video::before { --mst-ic: var(--mst-ic-video); }
+html.mst-sky #extensionsMenu .fa-headphones::before { --mst-ic: var(--mst-ic-headphones); }
+html.mst-sky #extensionsMenu .fa-copy::before { --mst-ic: var(--mst-ic-copy); }
+html.mst-sky #extensionsMenu .fa-clipboard::before { --mst-ic: var(--mst-ic-clipboard); }
+html.mst-sky #extensionsMenu :is(.fa-tag, .fa-tags)::before { --mst-ic: var(--mst-ic-tag); }
+html.mst-sky #extensionsMenu .fa-table::before { --mst-ic: var(--mst-ic-table); }
+html.mst-sky #extensionsMenu .fa-expand::before { --mst-ic: var(--mst-ic-maximize); }
+html.mst-sky #extensionsMenu .fa-compress::before { --mst-ic: var(--mst-ic-minimize); }
+html.mst-sky #extensionsMenu .fa-check::before { --mst-ic: var(--mst-ic-check); }
+html.mst-sky #extensionsMenu .fa-share-nodes::before { --mst-ic: var(--mst-ic-share-2); }
+html.mst-sky #extensionsMenu .fa-filter::before { --mst-ic: var(--mst-ic-filter); }
+html.mst-sky #extensionsMenu .fa-database::before { --mst-ic: var(--mst-ic-database); }
+html.mst-sky #extensionsMenu .fa-sd-card::before { --mst-ic: var(--mst-ic-memory-stick); }
+html.mst-sky #extensionsMenu .fa-1::before { --mst-ic: var(--mst-ic-hash); }
+/* SillyTavern's gallery: pictures, not a memory card */
+html.mst-sky #extensionsMenu #show_gallery_wand_button .fa-sd-card::before { --mst-ic: var(--mst-ic-images); }

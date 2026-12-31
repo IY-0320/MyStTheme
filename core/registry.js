@@ -119,6 +119,7 @@ export const MODULES = [
             },
             // made in the theme's own settings pages (sky/settings-pages.js)
             { key: 'skyPut', type: 'own', label: '입력칸 버튼', default: null, when: SKY },
+            { key: 'skyStMenu', type: 'bool', label: '입력창의 ≡ 버튼(실리태번 메뉴) 보이기 (꺼도 도구판에 같은 기능이 다 있어요)', default: false, when: SKY },
             { key: 'skyMenu', type: 'own', label: '메뉴 버튼', default: null, when: SKY },
             { key: 'skyInk', type: 'own', label: '글자와 말풍선 색', default: null, when: SKY },
             { key: 'loading', type: 'bool', label: '로딩 화면 (처음 켤 때, 다른 채팅으로 옮길 때)', default: true },

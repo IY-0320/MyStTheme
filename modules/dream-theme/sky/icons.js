@@ -26,6 +26,7 @@ const ICONS = {
     get: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 15v5h16v-5"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17c-5-5-5-12 0-17Z"/>',
     go: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    goon: '<path d="M4 6h16M4 12h6M4 18h6M13.5 15H20M17 12l3 3-3 3"/>',
     grid: '<path d="M4 4h6.5v6.5H4ZM13.5 4H20v6.5h-6.5ZM4 13.5h6.5V20H4ZM13.5 13.5H20V20h-6.5Z"/>',
     grip: '<path d="M5 9h14M5 15h14"/>',
     home: '<path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4Z"/>',

@@ -91,8 +91,8 @@ const part = (n) => !process.env.PART || process.env.PART === n;
             }
         }
         // each of our buttons is one direct child with an id and a name, so such an extension can list, order and hide it
-        const own = await page.evaluate(() => ['mst-in-regen', 'mst-in-cont', 'mst-in-quick'].map((id) => { const b = document.getElementById(id); return [b?.parentElement.id, b?.title]; }));
-        check('our buttons stand by themselves, with names', JSON.stringify(own) === JSON.stringify([['leftSendForm', '다시 생성'], ['leftSendForm', '전송 · 이어 쓰기'], ['leftSendForm', '퀵리플']]), JSON.stringify(own));
+        const own = await page.evaluate(() => ['mst-in-regen', 'mst-in-more', 'mst-in-cont', 'mst-in-quick'].map((id) => { const b = document.getElementById(id); return [b?.parentElement.id, b?.title]; }));
+        check('our buttons stand by themselves, with names', JSON.stringify(own) === JSON.stringify([['leftSendForm', '다시 생성'], ['leftSendForm', '이어 쓰기'], ['leftSendForm', '전송'], ['leftSendForm', '퀵리플']]), JSON.stringify(own));
         // An extension that arranges the input keeps the two groups apart (order numbers from 10 and from 20000, then the
         // place in its list). A button of ours put past the border changes the group, so the row is that list.
         const listed = async (list) => {
@@ -101,26 +101,26 @@ const part = (n) => !process.env.PART || process.env.PART === n;
             const seen = (await row()).sort((a, b) => Math.round(a.mid / 20) - Math.round(b.mid / 20) || a.x - b.x).map((x) => x.n);
             return [seen.join() === list.filter((n) => seen.includes(n)).join(), seen.join()];
         };
-        const [st, wand, dots, quick, regen, cont, menu, pf, cl, tr] = ['options_button', 'extensionsMenuButton', 'other_icon_0', 'mst-in-quick', 'mst-in-regen', 'mst-in-cont', 'mst-sk-menu', 'other_icon_1', 'other_icon_2', 'other_icon_3'];
-        for (const [name, list] of [['the arrow last', [st, wand, dots, quick, regen, menu, pf, cl, tr, cont]], ['the menu first', [menu, st, wand, dots, quick, regen, cont, pf, cl, tr]], ['mixed', [st, wand, dots, menu, cont, pf, regen, cl, tr, quick]], ['as it was made', [regen, cont, quick, st, wand, dots, pf, cl, tr, menu]]]) {
+        const [more, wand, dots, quick, regen, cont, menu, pf, cl, tr] = ['mst-in-more', 'extensionsMenuButton', 'other_icon_0', 'mst-in-quick', 'mst-in-regen', 'mst-in-cont', 'mst-sk-menu', 'other_icon_1', 'other_icon_2', 'other_icon_3'];
+        for (const [name, list] of [['the arrow last', [more, wand, dots, quick, regen, menu, pf, cl, tr, cont]], ['the menu first', [menu, more, wand, dots, quick, regen, cont, pf, cl, tr]], ['mixed', [more, wand, dots, menu, cont, pf, regen, cl, tr, quick]], ['as it was made', [regen, more, cont, quick, wand, dots, pf, cl, tr, menu]]]) {
             const [ok, seen] = await listed(list);
             check(`past the border: ${name}`, ok, seen);
         }
         check('back in their first groups', await page.evaluate(() => document.getElementById('mst-in-cont').parentElement.id === 'leftSendForm' && document.getElementById('mst-sk-menu').parentElement.id === 'rightSendForm'));
-        await listed([st, wand, dots, quick, regen, menu, pf, cl, tr, cont]);
+        await listed([more, wand, dots, quick, regen, menu, pf, cl, tr, cont]);
         await page.evaluate(() => { document.querySelectorAll('#leftSendForm > *, #rightSendForm > *').forEach((e) => e.style.removeProperty('order')); document.getElementById('nonQRFormItems').removeAttribute('data-x-input-layout'); });
         await settle();
         check('without that extension they go home by themselves', await page.evaluate(() => document.getElementById('mst-in-cont').parentElement.id === 'leftSendForm' && document.getElementById('mst-sk-menu').parentElement.id === 'rightSendForm'));
         await page.evaluate(() => document.getElementById('nonQRFormItems').setAttribute('data-x-input-layout', 'double-top')); await settle();
-        await page.evaluate(() => ['extensionsMenuButton', 'mst-in-quick', 'options_button', 'mst-in-regen', 'mst-in-cont'].forEach((id, i) => document.getElementById(id).style.setProperty('order', String(i - 200), 'important')));
+        await page.evaluate(() => ['extensionsMenuButton', 'mst-in-quick', 'mst-in-more', 'mst-in-regen', 'mst-in-cont'].forEach((id, i) => document.getElementById(id).style.setProperty('order', String(i - 200), 'important')));
         await settle();
         const inRow = async () => (await row()).sort((a, b) => Math.round(a.mid / 20) - Math.round(b.mid / 20) || a.x - b.x);
         const placed = (await inRow()).slice(0, 5).map((x) => x.n).join();
-        check('an order made by another extension counts for ours too', placed === 'extensionsMenuButton,mst-in-quick,options_button,mst-in-regen,mst-in-cont', JSON.stringify(await inRow()));
+        check('an order made by another extension counts for ours too', placed === 'extensionsMenuButton,mst-in-quick,mst-in-more,mst-in-regen,mst-in-cont', JSON.stringify(await inRow()));
         await t.option('skyPut', { list: ['quick', 'regen', { key: 'go:library', label: '서재' }], off: [] });
         await settle();
         check('and is kept when the person puts another button out', await page.evaluate(() => document.getElementById('mst-in-regen').style.order === '-197' && !!document.getElementById('mst-in-go-library')));
-        await page.evaluate(() => { for (const id of ['extensionsMenuButton', 'mst-in-quick', 'options_button', 'mst-in-regen', 'mst-in-cont']) document.getElementById(id).style.removeProperty('order'); document.getElementById('nonQRFormItems').removeAttribute('data-x-input-layout'); });
+        await page.evaluate(() => { for (const id of ['extensionsMenuButton', 'mst-in-quick', 'mst-in-more', 'mst-in-regen', 'mst-in-cont']) document.getElementById(id).style.removeProperty('order'); document.getElementById('nonQRFormItems').removeAttribute('data-x-input-layout'); });
         await settle();
         const back = (await inRow()).slice(0, 3).map((x) => x.n).join();
         check('without that extension our own order is back', back === 'mst-in-quick,mst-in-regen,mst-in-go-library', back);

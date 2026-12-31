@@ -143,7 +143,7 @@ function keepThemeColor(ctx) {
 }
 
 /**
- * The icons inside the input: again and continue (made by chat.js), quick replies, and the black menu button.
+ * The icons inside the input: again and send (→, made by chat.js), continue, quick replies, and the black menu button.
  * Each stands by itself in SillyTavern's own group, with an id and a short name: extensions that arrange the
  * input see, name, order and hide its direct children only (a box around ours was one nameless item to them).
  */
@@ -157,12 +157,17 @@ function dressInput(ctx, onMenu, onQuick, press) {
     quick.type = 'button';
     quick.className = 'mst-sk-quick';
     quick.innerHTML = labelled('bolt', 21, 'fa-solid fa-bolt');
-    for (const [b, id, name] of [[again, 'regen', '다시 생성'], [on, 'cont', '전송 · 이어 쓰기'], [quick, 'quick', '퀵리플']]) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.innerHTML = labelled('goon', 21, 'fa-solid fa-forward');
+    more.dataset.act = 'more';
+    on.dataset.act = 'send'; // here → only sends, "continue" has its own
+    for (const [b, id, name] of [[again, 'regen', '다시 생성'], [more, 'more', '이어 쓰기'], [on, 'cont', '전송'], [quick, 'quick', '퀵리플']]) {
         b.id = `mst-in-${id}`;
         b.title = name;
         b.classList.add('mst-dc-round', 'mst-sk-ib');
     }
-    left.prepend(again, on, quick);
+    left.prepend(again, more, on, quick);
     const menu = document.createElement('button');
     menu.type = 'button';
     menu.id = 'mst-sk-menu';
@@ -170,10 +175,10 @@ function dressInput(ctx, onMenu, onQuick, press) {
     menu.setAttribute('aria-label', '메뉴');
     menu.innerHTML = labelled('menu', 20, 'fa-solid fa-bars-staggered');
     send.before(menu);
-    for (const b of [again, on]) ctx.listen(b, 'click', (e) => { e.stopPropagation(); press(b); });
+    for (const b of [again, more, on]) ctx.listen(b, 'click', (e) => { e.stopPropagation(); press(b); });
     ctx.listen(quick, 'click', (e) => { e.stopPropagation(); onQuick(); });
     ctx.listen(menu, 'click', (e) => { e.stopPropagation(); onMenu(menu); });
-    ctx.cleanup(() => { for (const b of [again, on, quick, menu]) b.remove(); });
+    ctx.cleanup(() => { for (const b of [again, more, on, quick, menu]) b.remove(); });
     return menu;
 }
 

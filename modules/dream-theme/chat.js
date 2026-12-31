@@ -140,6 +140,8 @@ export function startChat(ctx) {
             const act = btn.dataset.act;
             if (act === 'regen') $('#option_regenerate').trigger('click');
             else if (act === 'cont') continueOrSend();
+            else if (act === 'send') $('#send_but').trigger('click');
+            else if (act === 'more') continueReply();
             else if (act === 'dial') (hooks.onDial ? hooks.onDial(btn) : openStMenu(btn));
         };
         ctx.listen(row, 'click', (e) => {
@@ -159,6 +161,14 @@ export function startChat(ctx) {
         const last = c.chat?.[c.chat.length - 1];
         const typed = String($('#send_textarea').val() ?? '').trim();
         if (typed || !last || last.is_user || last.is_system) $('#send_but').trigger('click');
+        else $('#option_continue').trigger('click');
+    }
+
+    /** The new design's own "continue": only that. A text in the input would be sent along with it by SillyTavern. */
+    function continueReply() {
+        const last = ctx.st().chat?.at(-1);
+        if (String($('#send_textarea').val() ?? '').trim()) toastr.info('입력칸에 글이 있어요. 보내려면 전송(→)을 누르고, 이어 쓰려면 글을 비워 주세요.');
+        else if (!last || last.is_user || last.is_system) toastr.info('이어 쓸 답이 없어요. 새 답을 받으려면 전송(→)을 눌러 주세요.');
         else $('#option_continue').trigger('click');
     }
 

@@ -7,7 +7,7 @@
 
 import { notifyOptionChange } from '../../../core/loader.js';
 import { collectTools } from '../tools.js';
-import { OURS, PLACES, foreignIcons, keyOf, orderedByOthers, readPut } from './inputrow.js';
+import { OURS, PLACES, PUT_V, foreignIcons, keyOf, orderedByOthers, readPut } from './inputrow.js';
 import { OWN, SAME, readPills } from './menu.js';
 import { PALETTES } from './palettes.js';
 import { icon } from './icons.js';
@@ -34,7 +34,7 @@ const put = {
     // key -> [name, icon]; saved as a word
     plain: Object.fromEntries(Object.entries(OURS).map(([k, [name, , line]]) => [k, [name, line]])),
     places: PLACES,
-    same: {},
+    same: { 'st:option_continue': 'more' },
 };
 const pills = {
     option: 'skyMenu',
@@ -105,6 +105,8 @@ function drawPut(ctx, page, kind) {
         if (!b) return;
         const { list, off } = kind.read(ctx.options);
         const { up, down, out, add, ext, reset } = b.dataset;
+        // ≡ has a switch of its own: taking it out or putting it in here is the same as pressing that
+        const st = kind === put && (add === 'st' || (out !== undefined && list[out] === 'st') || (reset !== undefined && list.includes('st')));
         if (reset !== undefined) save(ctx, kind.option, null);
         else {
             if (up !== undefined) list.splice(up - 1, 0, ...list.splice(up, 1));
@@ -117,8 +119,9 @@ function drawPut(ctx, page, kind) {
             } else if (ext !== undefined) {
                 if (off.includes(ext)) off.splice(off.indexOf(ext), 1); else off.push(ext);
             } else return;
-            save(ctx, kind.option, kind === put ? { list, off } : { list });
+            save(ctx, kind.option, kind === put ? { list, off, v: PUT_V } : { list });
         }
+        if (st) save(ctx, 'skyStMenu', add === 'st');
         draw();
     }
     return () => { page.removeEventListener('input', onInput); page.removeEventListener('click', onClick); };

@@ -52,6 +52,7 @@ const { boot } = require('./sky-kit.cjs');
             await shut(); await gone(name);
         }
     }
+    await t.option('skyStMenu', true); await page.waitForTimeout(300);
     // SillyTavern's own small menus: where they meet, the menu is in front
     await drag(420);
     for (const [name, button, menu] of [['the ≡ menu', '#options_button', '#options'], ['the wand menu', '#extensionsMenuButton', '#extensionsMenu']]) {

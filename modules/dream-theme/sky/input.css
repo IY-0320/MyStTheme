@@ -148,6 +148,12 @@ html.mst-sky #send_form.mst-sk-tight :is(#leftSendForm, #rightSendForm) > :not(#
     padding-right: 0;
 }
 
+/* "continue" beside the arrow, whatever number it was given (inputrow.js, beside).
+   The ids stand twice to outweigh the rule that gives the numbers. */
+html.mst-sky #send_form#send_form #nonQRFormItems#nonQRFormItems #mst-in-more#mst-in-more.mst-sk-beside {
+    order: var(--sk-beside) !important;
+}
+
 /* two lines: this empty box pushes the last button to the right edge of the lower one (inputrow.js) */
 html.mst-sky #nonQRFormItems > .mst-sk-gap {
     display: none;
@@ -169,7 +175,7 @@ html.mst-sky.mst-qr-open #send_form.mst-sk-tight :is(#leftSendForm, #rightSendFo
     box-shadow: 0 0 0 4px var(--sk-main);
 }
 
-html.mst-sky #send_form.mst-sk-busy :is(#leftSendForm, #rightSendForm) > :is(#mst-in-regen, #mst-in-cont) {
+html.mst-sky #send_form.mst-sk-busy :is(#leftSendForm, #rightSendForm) > :is(#mst-in-regen, #mst-in-more, #mst-in-cont) {
     display: none;
 }
 
@@ -185,6 +191,18 @@ html.mst-sky #rightSendForm {
 
 html.mst-sky #rightSendForm > * {
     flex: none;
+}
+
+/* too many for one line: the left group on one, the right group on the next, at the right edge (inputrow.js) */
+html.mst-sky #send_form.mst-sk-lines #nonQRFormItems > #leftSendForm {
+    flex: 1 0 100% !important;
+}
+
+html.mst-sky #send_form.mst-sk-lines #nonQRFormItems > #rightSendForm {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    margin-left: auto;
 }
 
 html.mst-sky #mst-sk-menu {

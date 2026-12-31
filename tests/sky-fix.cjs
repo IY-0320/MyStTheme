@@ -100,6 +100,7 @@ const part = (name) => !only || only === name;
     if (part('input')) {
         const row = () => page.evaluate(() => [...document.querySelectorAll('#leftSendForm > *, #rightSendForm > *')].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'contents').map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.put || e.dataset.act || e.id || e.className.toString().slice(0, 24), x: Math.round(r.x), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; }).sort((a, b) => a.x - b.x));
         const names = (list) => list.map((x) => x.n);
+        await t.option('skyStMenu', true); await page.waitForTimeout(300);
         let now = await row();
         check('≡ and the wand stand in the input', names(now).includes('options_button') && names(now).includes('extensionsMenuButton'), JSON.stringify(now));
         await shot('row');
@@ -114,6 +115,7 @@ const part = (name) => !only || only === name;
         await page.locator('#extensionsMenuButton').tap();
         await page.waitForTimeout(300);
         // order, tools, places
+        await t.option('skyStMenu', false);
         await t.option('skyPut', { list: ['quick', 'wand', { key: 'go:library', label: '서재' }, 'regen'], off: [] });
         await page.waitForTimeout(300);
         now = await row();
