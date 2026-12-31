@@ -8,10 +8,6 @@ html.mst-sky.mst-lobby .welcomePanel > :not(.mst-sk-lb) {
     display: none !important;
 }
 
-html.mst-sky #mst-side.mst-side-me :is(.mst-side-change, button[data-short="char"]) {
-    display: none !important;
-}
-
 html.mst-sky.mst-lobby .welcomePanel {
     margin: 0;
     padding: 0;
@@ -480,7 +476,3 @@ html.mst-sky #chat .mst-sk-lb :is(.mst-sk-lbnow, .mst-sk-lbdoors) small {
     background: var(--sk-main);
     color: var(--sk-nink);
 }
-
-/* The glass menu also reaches personas. The old lobby rail must not narrow the open window. */
-html.mst-sky.mst-lobby :is(#mst-side, #mst-side-tab) { display:none!important; }
-html.mst-sky.mst-lobby.mst-side-open #sheld { padding-left:0!important; }

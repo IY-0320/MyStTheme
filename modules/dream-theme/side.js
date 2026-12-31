@@ -102,7 +102,10 @@ export function startSide(ctx, mountPictures = null) {
     tab.setAttribute('aria-label', '세로창 열기');
     tab.title = '세로창 열기';
     tab.innerHTML = '<span class="mst-side-face"></span><span>›</span>';
-    sheld.prepend(panel, tab);
+    // The other design (mountPictures) shows the pictures in the chat and its own menu: there the panel stays out of the
+    // page. It used to be put in and hidden on the start screen, and flashed each time a chat opened from there.
+    const docked = !mountPictures;
+    if (docked) sheld.prepend(panel, tab);
     ctx.cleanup(() => {
         panel.remove();
         tab.remove();
@@ -120,23 +123,25 @@ export function startSide(ctx, mountPictures = null) {
 
     function setOpen(open) {
         side.open = open;
-        root.classList.toggle('mst-side-open', open);
-        root.classList.toggle('mst-side-closed', !open);
+        showOpen();
         ctx.saveData();
         requestAnimationFrame(placeTabs);
     }
-    root.classList.toggle('mst-side-open', side.open);
-    root.classList.toggle('mst-side-closed', !side.open);
+    function showOpen() {
+        root.classList.toggle('mst-side-open', docked && side.open);
+        root.classList.toggle('mst-side-closed', docked && !side.open);
+    }
+    showOpen();
     ctx.cleanup(() => root.classList.remove('mst-side-open', 'mst-side-closed'));
 
     // both tabs (closed face tab, open ‹ handle) sit at one height: just above the bottom row (↻ dial →)
     const formSheld = document.getElementById('form_sheld');
     function placeTabs() {
-        if (!formSheld) return;
+        if (!formSheld || !docked) return;
         const top = formSheld.getBoundingClientRect().top - sheld.getBoundingClientRect().top - 64;
         if (top > 120) sheld.style.setProperty('--mst-tab-c', `${Math.round(top - 8 - 42)}px`);
     }
-    if (formSheld && typeof ResizeObserver === 'function') {
+    if (docked && formSheld && typeof ResizeObserver === 'function') {
         const ro = new ResizeObserver(placeTabs);
         ro.observe(formSheld);
         ro.observe(sheld);
@@ -252,17 +257,9 @@ export function startSide(ctx, mountPictures = null) {
         clearTimeout(retry);
         const who = speaker();
         if (pictures) {
-            root.classList.toggle('mst-side-open', !who && side.open);
-            root.classList.toggle('mst-side-closed', !who && !side.open);
-            if (who) {
-                panel.remove();
-                tab.remove();
-                photo.replaceChildren();
-                photo.dataset.src = '';
-                return pictures.refresh(who);
-            }
+            if (who) return pictures.refresh(who);
             pictures.clear();
-            if (!panel.isConnected) sheld.prepend(panel, tab);
+            return;
         }
         if (!who) {
             const me = persona();
