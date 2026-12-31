@@ -88,36 +88,67 @@ html.mst-sky #top-settings-holder .mst-sk-own {
     border-bottom: 1px solid currentColor;
 }
 
-/* a bar of buttons that stays at the bottom of the window */
+/* a page as tall as the window, with its buttons at the very bottom; SillyTavern's own settings start below it */
+html.mst-sky .mst-sk-paged {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--dw-h) - 64px);
+}
+
+html.mst-sky.mst-sky .mst-sk-paged > * { flex: none; }
+
 .mst-sk-bar {
     position: sticky;
     bottom: -28px;
     z-index: 20;
     display: flex;
     flex: none;
+    align-items: center;
     justify-content: space-around;
-    margin: 20px -20px -28px;
-    padding: 22px 14px 12px;
-    background: linear-gradient(transparent, var(--dw-foot) 24px);
+    gap: 4px;
+    margin: auto -20px 0;
+    padding: 26px 14px 12px;
+    background: linear-gradient(transparent, var(--dw-foot) 26px);
 }
 
-.mst-sk-bar button {
+.mst-sk-face .mst-sk-bar button {
     display: grid;
-    flex: 1;
+    flex: 1 1 0;
     justify-items: center;
     align-content: center;
     gap: 3px;
     min-width: 0;
     min-height: 48px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
     color: var(--sk-ink);
     font: 400 14px/1.4 var(--mainFontFamily);
-    cursor: pointer;
+    white-space: nowrap;
 }
 
+.mst-sk-face .mst-sk-bar button.pr {
+    flex: 1.6 1 0;
+    min-height: 46px;
+    border-radius: 23px;
+    background: var(--sk-main);
+    color: #FFFFFF;
+    font-size: 15px;
+}
+
+/* ‹  everything  › */
+.mst-sk-turn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 6px 0;
+}
+
+.mst-sk-face .mst-sk-turn button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 15px;
+}
 html.mst-sky .mst-sk-face .mst-sk-all {
     display: block;
     margin: 16px auto;
@@ -146,16 +177,11 @@ html.mst-sky section.mst-sk-face small { font-size:14px; line-height:1.5; color:
 .mst-sk-phase {
     display:inline-block; flex:none; width:var(--size,26px); height:var(--size,26px);
     border:1px solid currentColor; border-radius:50%; color:var(--sk-sub);
-    background:radial-gradient(ellipse at 20% 30%,transparent, currentColor 115%),var(--sk-soft);
+    background:var(--sk-moon) center/106%,var(--dw-moon); background-blend-mode:multiply;
     position:relative; overflow:hidden; vertical-align:middle;
 }
-.mst-sk-phase::before {
-    content:""; position:absolute; inset:0; opacity:.65;
-    background:radial-gradient(ellipse at 40% 55%,currentColor 11%,transparent 38%),
-        radial-gradient(circle at 20% 25%,currentColor 10%,transparent 28%),
-        radial-gradient(circle at 70% 30%,currentColor 15%,transparent 35%),
-        radial-gradient(circle at 60% 80%,currentColor 9%,transparent 23%);
-}
+html.mst-sky { --dw-moon:color-mix(in srgb,var(--sk-sub) 82%,var(--sk-paper)); }
+html.mst-sky.mst-sky-night { --dw-moon:var(--sk-print); }
 .mst-sk-phase::after {
     content:""; position:absolute; inset:-1px; border-radius:50%;
     background:var(--dw-page); transform:translateX(var(--phase,100%));
@@ -173,10 +199,12 @@ html.mst-sky section.mst-sk-face small { font-size:14px; line-height:1.5; color:
     clip-path:polygon(0 45%,0 0,100% 0,100% 40%,98% 40%,98% 51%,100% 51%,100% 100%,0 100%,0 58%,2% 58%,2% 45%);
 }
 .mst-sk-door small { display:block; margin:0 auto 32px; }
-.mst-sk-door .mst-sk-row { min-height:56px; }
+.mst-sk-door .mst-sk-row { min-height:52px; text-align:left; }
+.mst-sk-door .mst-sk-row > span { flex:1 0 auto; }
+.mst-sk-door .mst-sk-row > em { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mst-sk-door .mst-sk-centerline { margin-top:18px; }
 .mst-sk-door > svg { position:absolute; left:calc(50% - 24px); bottom:-17px; background:var(--dw-page); color:var(--sk-star); }
-.mst-sk-clock { position:relative; margin:-30px -20px 12px; }
+.mst-sk-clock { position:relative; margin:-6px -20px 12px; }
 .mst-sk-clock .mst-sk-phase {
     --size:18%; position:absolute; top:13%; left:21%; width:var(--size); height:auto; aspect-ratio:1;
 }
@@ -212,9 +240,9 @@ html.mst-sky section.mst-sk-face small { font-size:14px; line-height:1.5; color:
 .mst-sk-cardframe button[aria-pressed]::before { content:"✧"; display:block; font-size:20px; }
 .mst-sk-cardframe button[aria-pressed=true]::before { content:"✦"; }
 html.mst-sky #Backgrounds.openDrawer { overflow-y:auto!important; display:block!important; }
-.mst-sk-horizon {
-    isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end;
-    height:clamp(560px,calc(var(--dw-h) - 65px),960px); text-align:center;
+html.mst-sky .mst-sk-horizon {
+    isolation:isolate; justify-content:flex-end;
+    text-align:center;
 }
 .mst-sk-scenery {
     position:absolute; inset:0 -20px; width:calc(100% + 40px); height:85%; object-fit:cover; opacity:.75; z-index:-2;
@@ -234,4 +262,5 @@ html.mst-sky #Backgrounds.openDrawer { overflow-y:auto!important; display:block!
 .mst-sk-hill button[aria-pressed=true] { width:78px; height:78px; outline:1px solid var(--sk-star); outline-offset:4px; }
 .mst-sk-clear-bg { display:block; background:var(--sk-bg) center / cover no-repeat; }
 .mst-sk-hill :is(img,.mst-sk-clear-bg) { width:100%; height:100%; border-radius:50%; object-fit:cover; }
-.mst-sk-horizon .mst-sk-bigword { font-size:28px; }
+.mst-sk-horizon .mst-sk-bigword { font-size:28px; align-self:center; }
+.mst-sk-horizon .mst-sk-bar { margin-top:0; }

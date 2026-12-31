@@ -33,7 +33,7 @@ const LINES = {
     recycle: 'back', 'clock-rotate-left': 'back', sync: 'again', 'arrows-rotate': 'again', 'magnifying-glass': 'find', search: 'find',
     clone: 'copy', paste: 'copy', copy: 'copy', globe: 'globe', image: 'img', 'folder-plus': 'folder', folder: 'folder', link: 'fork', 'circle-info': 'info',
     'triangle-exclamation': 'alert', expand: 'expand', maximize: 'expand', compress: 'compress', xmark: 'x', check: 'check', 'power-off': 'power', bolt: 'bolt',
-    lock: 'lock', unlock: 'unlock', 'lock-open': 'unlock', key: 'key', 'table-cells-large': 'grid', gear: 'gear', 'arrow-down-9-1': 'sort', 'notes-medical': 'note', crown: 'crown',
+    lock: 'lock', unlock: 'unlock', 'lock-open': 'unlock', key: 'key', 'table-cells-large': 'grid', gear: 'gear', 'arrow-down-9-1': 'sort', 'notes-medical': 'note', crown: 'crown', 'file-lines': 'note', cubes: 'grid',
     'user-plus': 'me', users: 'many', 'users-gear': 'many', star: 'star', eye: 'eye', 'chevron-up': 'up', 'chevron-down': 'down', 'arrow-left': 'l',
 };
 // a few pictures only these windows need
@@ -52,7 +52,7 @@ const MORE = {
 function lineIcons(ctx) {
     const rules = {};
     for (const [fa, name] of Object.entries(LINES)) (rules[name] ??= []).push(fa);
-    const pre = 'html.mst-sky #top-settings-holder .drawer-content .fa-solid';
+    const pre = 'html.mst-sky :is(#top-settings-holder .drawer-content, #select_chat_popup) .fa-solid';
     const all = Object.keys(LINES).map((fa) => `.fa-${fa}`).join(',');
     ctx.addStyle(`${pre}:is(${all})::before{content:"";display:inline-block;width:1.25em;height:1.25em;min-width:20px;min-height:20px;vertical-align:-.25em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}`
         + Object.entries(rules).map(([name, list]) => {

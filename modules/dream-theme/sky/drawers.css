@@ -80,7 +80,7 @@ html.mst-sky #top-settings-holder :is(#left-nav-panel, #right-nav-panel) > .scro
     width: 100%;
     height: auto;
     min-height: 0;
-    max-height: none;
+    max-height: none !important; /* SillyTavern's phone style leaves 90px for its bars */
     margin: 0;
     padding: 0 20px 28px;
 }

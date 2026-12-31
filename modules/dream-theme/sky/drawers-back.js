@@ -1,5 +1,5 @@
 // A view over the selected sky, with neighbours above the horizon.
-import { action, esc, jump, overview } from './drawers-kit.js';
+import { action, bar, esc, jump, overview } from './drawers-kit.js';
 
 export function dressBack(ctx, content) {
     const list = () => [...content.querySelectorAll('.bg_example[bgfile]')];
@@ -25,7 +25,8 @@ export function dressBack(ctx, content) {
           <div class="mst-sk-hill">${moons}</div>
           <b class="mst-sk-bigword">${current ? esc(title(current)) : '배경'}</b>
           <div class="mst-sk-centerline">${action('global', '모든 대화')}${action('chat', '이 대화만')}</div>
-          <div class="mst-sk-centerline">${action('add_background_button_top', '올리기','plus')}${action('bg_add_folder_button','폴더','folder')}${action('gallery', all.length + '장 보기','grid')}</div>`;
+          <div class="mst-sk-turn">${action('gallery', all.length + '장 모두 보기')}</div>
+          ${bar(['add_background_button_top', '올리기', 'plus'], ['bg_add_folder_button', '폴더', 'folder'], ['background_fitting', '화면 맞춤', 'img'])}`;
     }, {
         watch: ['#bg_tabs'],
         click(b, at, later) {

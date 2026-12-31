@@ -399,7 +399,8 @@ html.mst-sky #mst-sk-library[data-view="photo"] .mst-sk-body {
 }
 
 #mst-sk-library .mst-sk-hero p b {
-    min-width: 0;
+    flex: none;
+    max-width: 76%;
     overflow: hidden;
     font-size: 22px;
     text-overflow: ellipsis;
@@ -407,7 +408,12 @@ html.mst-sky #mst-sk-library[data-view="photo"] .mst-sk-body {
 }
 
 #mst-sk-library .mst-sk-hero small {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 14px;
 }
 

@@ -122,12 +122,15 @@ export function hearAll(ctx, names, fn) {
 /** A summary at the head of a drawer. Keep the original controls alive below it. */
 export function overview(ctx, content, kind, render, extra = {}) {
     const box = document.createElement('section');
-    box.className = 'mst-sk-face mst-sk-' + kind;
+    box.className = 'mst-sk-face mst-sk-paged mst-sk-' + kind;
     content.querySelector(':scope > .mst-dx').after(box);
     const at = id => document.getElementById(id);
     const { later } = keepDrawn(ctx, content, box, draw);
     function draw() {
-        put(box, render(at) + '<button type="button" class="mst-sk-link mst-sk-all" data-act="all"><span>세부 설정 모두 보기</span></button>');
+        const page = render(at);
+        const cut = page.lastIndexOf('<div class="mst-sk-bar'); // the bar stays last: it sticks to the bottom
+        const all = '<button type="button" class="mst-sk-link mst-sk-all" data-act="all"><span>세부 설정 모두 보기</span></button>';
+        put(box, cut < 0 ? page + all : page.slice(0, cut) + all + page.slice(cut));
     }
     ctx.listen(box, 'click', e => {
         const b = e.target.closest('button');
@@ -160,6 +163,8 @@ export function overview(ctx, content, kind, render, extra = {}) {
 }
 
 export const action = (id, label, pic = '') => `<button type="button" class="mst-sk-link" data-act="${id}" data-press>${pic ? icon(pic, 20) : ''}<span>${esc(label)}</span></button>`;
+/** The buttons at the bottom of a window: [act, name, picture]. A name without a picture is a filled pill. */
+export const bar = (...list) => `<div class="mst-sk-bar">${list.filter(Boolean).map(([act, name, pic]) => `<button type="button" data-act="${act}" data-press class="${pic ? '' : 'pr'}">${pic ? icon(pic, 20) : ''}<span>${esc(name)}</span></button>`).join('')}</div>`;
 export const toggle = (id, label) => row(id, label, '', 'sw', document.getElementById(id)?.checked);
 export const edgeStar = (x, y, r) => star(x, y, r, 'fill="var(--dw-page)" stroke="currentColor"');
 export const art = (w, h, svg, cls = '') => `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" class="mst-sk-art ${cls}">${svg}</svg>`;

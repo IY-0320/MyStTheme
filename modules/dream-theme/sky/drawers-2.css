@@ -15,10 +15,8 @@ html.mst-sky #rm_extensions_block .mst-sk-eclipse b { font:inherit; }
 html.mst-sky #rm_extensions_block .mst-sk-eclipse::before {
     content:""; position:absolute; pointer-events:none; left:9px; top:calc(50% - 18px);
     width:36px; height:36px; border-radius:50%; border:1px solid var(--sk-sub);
-    background:
-        radial-gradient(circle at calc(50% + var(--phase)) 50%,var(--dw-page) 17px,transparent 18px),
-        radial-gradient(ellipse at 64% 31%,var(--sk-sub),transparent 45%),
-        radial-gradient(circle at 22% 75%,var(--sk-star),var(--sk-paper));
+    background:radial-gradient(circle at calc(50% + var(--phase)) 50%,var(--dw-page) 17px,transparent 18px),var(--sk-moon) center/106%,var(--dw-moon);
+    background-blend-mode:normal,multiply,normal;
     box-shadow:0 0 0 4px var(--dw-page); z-index:1;
 }
 html.mst-sky #rm_extensions_block .mst-sk-eclipse::after {
@@ -27,10 +25,11 @@ html.mst-sky #rm_extensions_block .mst-sk-eclipse::after {
 }
 html.mst-sky #rm_extensions_block .inline-drawer-content { overflow-wrap:anywhere; min-width:0; }
 html.mst-sky #rm_extensions_block .inline-drawer-content :where(select,textarea,input:not([type="checkbox"])) { max-width:100%; }
-html.mst-sky .mst-sk-user { position:relative; padding-top:34px; }
-.mst-sk-user > svg { position:absolute; right:-20px; top:-55px; width:46%; }
+html.mst-sky .mst-sk-user { padding-top:46px; }
+.mst-sk-user > .mst-sk-art { position:absolute; z-index:31; right:-20px; top:-64px; width:390px; }
 .mst-sk-user > .mst-sk-bigword { font-size:30px; margin-bottom:6px; }
 html.mst-sky #user-settings-block { --dw-title:""; }
+.mst-sk-user > small { max-width:74%; }
 html.mst-sky .mst-sk-user .mst-sk-find {
     margin:16px 0 12px; padding:8px 14px; width:100%; min-height:46px; border-radius:28px;
     background:var(--sk-paper); border:1px solid var(--sk-line); color:var(--sk-sub);
@@ -38,56 +37,105 @@ html.mst-sky .mst-sk-user .mst-sk-find {
 .mst-sk-user .mst-sk-centerline { margin-top:24px; }
 html.mst-sky #right-nav-panel:has(#rm_group_chats_block:not([style*="display: none"])) { --dw-title:"그룹"; }
 html.mst-sky :is(#rm_ch_create_block,#rm_group_chats_block) > section.mst-sk-face {
-    margin:0 auto 20px; max-width:460px; text-align:center;
+    margin:0 0 20px; text-align:center;
 }
+/* the panel scrolls as one page, so the buttons can stay at its bottom */
+html.mst-sky #right-nav-panel :is(#rm_ch_create_block,#rm_group_chats_block) { overflow:visible!important; height:auto!important; max-height:none!important; padding:0!important; }
+html.mst-sky #right-nav-panel.mst-sk-greet { --dw-title:"첫 인사"; }
+html.mst-sky #right-nav-panel:is(.mst-sk-in-card,.mst-sk-in-group) > :is(#CharListButtonAndHotSwaps,#rm_PinAndTabs) { display:none; }
+.mst-sk-dxx { order:1; display:flex; pointer-events:auto; }
+.mst-sk-dxx[hidden] { display:none; }
+.mst-sk-dxx button { width:42px; height:44px; padding:0; border:0; background:none; color:var(--sk-ink); display:grid; place-items:center; cursor:pointer; }
+.mst-sk-dxx[data-fav=true] [data-do=fav] svg { fill:currentColor; }
+html.mst-sky .mst-dx .mst-dx-b { order:2; }
 html.mst-sky .mst-sk-character .mst-sk-row,
 html.mst-sky .mst-sk-group .mst-sk-row { min-height:50px; text-align:left; }
 html.mst-sky :is(.mst-sk-character,.mst-sk-group) .mst-sk-centerline { margin:14px auto; }
 html.mst-sky :is(.mst-sk-character,.mst-sk-group) .mst-sk-link {
     display:grid; justify-items:center; gap:4px; align-content:center; font-size:14px;
 }
-.mst-sk-bough { position:relative; width:min(94%,350px); margin:0 auto 8px; }
+.mst-sk-bough { position:relative; width:350px; max-width:100%; margin:0 auto; }
 .mst-sk-bough img {
-    position:absolute; width:58%; height:86%; left:21%; top:8%; object-fit:cover;
-    object-position:50% 15%; border-radius:100vw 100vw 0 0;
+    position:absolute; left:23.14%; top:7.2%; width:53.72%; height:87.2%; object-fit:cover;
+    object-position:50% 6%; border-radius:100vw 100vw 0 0;
 }
 .mst-sk-bough svg { position:relative; z-index:1; }
-.mst-sk-character > b { margin-bottom:16px; }
-.mst-sk-wreath { display:grid; align-items:center; justify-items:center; margin:8px auto; }
+.mst-sk-character > b { margin:8px auto 0; font-size:36px; }
+.mst-sk-character > small { display:block; margin:2px 0 6px; }
+.mst-sk-wreath { display:grid; align-items:center; justify-items:center; width:350px; max-width:100%; margin:4px auto 14px; }
 .mst-sk-wreath > * { grid-area:1 / 1; }
-.mst-sk-wreath > button { max-width:65%; }
-.mst-sk-group [data-member] img { border-radius:50%; width:44px; height:44px; object-fit:cover; }
-.mst-sk-group [data-member] span { flex:1; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+.mst-sk-face .mst-sk-wreath > button { max-width:62%; text-align:center; }
+.mst-sk-member { display:flex; align-items:center; min-height:66px; border-bottom:1px solid var(--sk-line); text-align:left; }
+.mst-sk-member img { flex:none; border-radius:50%; width:48px; height:48px; object-fit:cover; }
+.mst-sk-member[data-off=true] img { filter:grayscale(1); opacity:.65; }
+.mst-sk-face .mst-sk-member button { display:flex; align-items:center; justify-content:center; gap:12px; min-width:42px; min-height:48px; }
+.mst-sk-face .mst-sk-member button:first-child { flex:1; min-width:0; justify-content:flex-start; }
+.mst-sk-member span { display:grid; min-width:0; }
+.mst-sk-member b { font-weight:400; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* a frame that comes apart where the stars are; it grows with the words */
 .mst-sk-greeting article {
-    text-align:left; min-height:min(470px,56dvh); position:relative; border:1px solid var(--sk-star);
-    border-radius:18px; padding:56px 24px 12px; margin:18px 8px 26px;
+    position:relative; min-height:min(500px,62dvh); margin:4px 6px 0; padding:92px 26px 40px 28px; text-align:left;
 }
-.mst-sk-greeting article::before,.mst-sk-greeting article::after {
-    position:absolute; content:""; background:var(--dw-page); width:54px; height:3px; left:30%; bottom:-2px;
-}
-.mst-sk-greeting article::after { left:auto; right:-2px; top:33%; width:3px; height:18%; }
-.mst-sk-greeting .mst-sk-art {
-    position:absolute; width:86px; left:-12px; top:-16px; color:var(--sk-ink);
-    background:radial-gradient(ellipse at top left,var(--dw-page) 48%,transparent 72%);
-}
-.mst-sk-greeting p { font:400 17px/1.9 var(--sk-serif); overflow-wrap:anywhere; white-space:pre-wrap; }
-html.mst-sky .mst-sk-greeting button { min-width:44px; min-height:44px; }
+.mst-sk-greeting article > i { position:absolute; border:0 solid var(--sk-star); pointer-events:none; }
+.mst-sk-greeting article > i:nth-of-type(1) { left:54%; right:0; top:20px; height:46%; border-width:1.4px 1.4px 0 0; border-top-right-radius:24px; }
+.mst-sk-greeting article > i:nth-of-type(2) { left:46%; right:0; bottom:0; height:36%; border-width:0 1.4px 1.4px 0; border-bottom-right-radius:24px; }
+.mst-sk-greeting article > i:nth-of-type(3) { left:0; width:32%; bottom:0; top:196px; border-width:0 0 1.4px 1.4px; border-bottom-left-radius:24px; }
+.mst-sk-greeting article::before { content:""; position:absolute; left:0; top:128px; height:42px; width:1.4px; background:var(--sk-star); }
+.mst-sk-greeting article::after { content:""; position:absolute; left:32%; top:20px; width:12%; height:1.4px; background:var(--sk-star); }
+.mst-sk-greeting .mst-sk-art { position:absolute; left:-20px; top:0; width:110px; color:var(--sk-star); }
+.mst-sk-gs { position:absolute; left:calc(49% - 8px); top:13px; color:var(--sk-star); }
+.mst-sk-greeting p { font:400 17px/1.9 var(--mainFontFamily); margin:8px 0 0; overflow-wrap:anywhere; white-space:pre-wrap; }
 
 /* Different tails for consecutive shooting stars. Leave ST's own file buttons and multi-select intact. */
 html.mst-sky #shadow_select_chat_popup { background:var(--dw-page); }
 html.mst-sky #select_chat_popup {
-    box-sizing:border-box; width:100vw!important; min-width:0; max-width:none;
+    box-sizing:border-box; display:flex; flex-direction:column; width:100vw!important; min-width:0; max-width:none;
     height:var(--dw-h)!important; max-height:var(--dw-h)!important; top:0; left:0; margin:0;
-    padding:16px; color:var(--sk-ink); background:var(--sk-edge) var(--sk-bg) center/cover;
-    border:none; border-radius:0; text-shadow:none; box-shadow:none;
+    padding:0 20px; color:var(--sk-ink); background:var(--sk-edge) var(--sk-bg) 50% var(--dw-by)/var(--dw-bw) auto no-repeat;
+    border:none; border-radius:0; text-shadow:none; box-shadow:none; overflow:hidden;
 }
+html.mst-sky .mst-sk-pt { flex:none; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; width:calc(100% + 12px); height:60px; margin:0; }
+.mst-sk-pt b { font:700 18px/1.4 var(--mainFontFamily); }
+.mst-sk-pt button,.mst-sk-pm { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; background:none; color:var(--sk-ink); cursor:pointer; }
+/* SillyTavern's own buttons are pressed by the ones at the bottom */
+html.mst-sky #select_chat_popup :is(#selectChatPopupHeaderText,#newChatFromManageScreenButton,#chat_import_button,#select_chat_cross,button.menu_button:has(.fa-box-open)) { display:none; }
+html.mst-sky #select_chat_popup > [name="selectChatPopupHeader"] { flex:none; padding:0; }
 html.mst-sky #select_chat_popup #select_chat_search {
-    flex-basis:75%; border-radius:24px; min-height:44px; padding:0 16px;
-    border:1px solid var(--sk-line); background:var(--sk-paper); color:var(--sk-ink);
+    flex:1 1 100%; box-sizing:border-box; height:46px; min-height:46px; margin:0; padding:0 18px 0 46px; border-radius:23px;
+    border:1px solid var(--sk-line); background:var(--sk-paper); color:var(--sk-ink); font-size:16px; box-shadow:none;
 }
-html.mst-sky #select_chat_popup :is(.mst-cf-btn,.mst-cf-sort,.menu_button,.mst-cf-note,.mst-cf-now) {
+html.mst-sky #select_chat_popup > [name="selectChatPopupHeader"] { position:relative; }
+html.mst-sky #select_chat_popup > [name="selectChatPopupHeader"]::after {
+    content:""; position:absolute; left:17px; top:calc(50% - 6px); width:20px; height:20px; background:var(--sk-sub); pointer-events:none;
+    mask:var(--dw-find) center/contain no-repeat;
+}
+html.mst-sky { --dw-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E"); }
+html.mst-sky #select_chat_popup :is(#select_chat_div,#mst-cf-trash) { flex:1 1 0; min-height:0; height:auto; max-height:none; margin:14px -20px 0; padding:0 20px 20px; overflow:hidden auto; }
+html.mst-sky #select_chat_popup .chatBackupsList.open { flex:none; max-height:40%; overflow:auto; margin-top:10px; border-bottom:1px solid var(--sk-line); }
+html.mst-sky #select_chat_popup .chatBackupsList :is(.right_menu_button,.chatBackupsListItemInfo) { color:var(--sk-ink); opacity:1; }
+html.mst-sky .mst-sk-ptfoot { flex:none; }
+html.mst-sky .mst-sk-ptfoot .mst-sk-bar { position:relative; bottom:auto; margin-top:-14px; }
+html.mst-sky #select_chat_popup :is(.mst-cf-selecting,.mst-cf-trash-open) .mst-sk-ptfoot { display:none; }
+html.mst-sky #select_chat_popup:is(.mst-cf-selecting,.mst-cf-trash-open) .mst-sk-ptfoot { display:none; }
+html.mst-sky #select_chat_popup :is(.mst-cf-btn,.mst-cf-sort,.mst-cf-note,.mst-cf-now) {
     color:var(--sk-ink); background:var(--sk-soft); border-color:var(--sk-line); min-height:36px;
 }
+html.mst-sky #select_chat_popup.mst-cf-selecting .select_chat_block::before { position:absolute; right:4px; top:8px; margin:0; }
+html.mst-sky #select_chat_popup.mst-cf-on :is(.renameChatButton) { height:30px; width:36px; }
+html.mst-sky #select_chat_popup:not(.mst-cf-selecting) .mst-cf-bar [data-cf="select"] { display:none; }
+.mst-sk-pm { position:absolute; right:-6px; top:6px; }
+html.mst-sky #select_chat_popup:not(.mst-cf-on) .select_chat_block { position:relative; padding-right:44px; }
+html.mst-sky #select_chat_popup:not(.mst-cf-on) :is(.select_chat_actions,.renameChatButton) { display:none; }
+html.mst-sky #select_chat_popup:not(.mst-cf-on) .mst-sk-opened .select_chat_actions { display:flex; width:100%; gap:0; margin:4px 0; }
+html.mst-sky #select_chat_popup:not(.mst-cf-on) .mst-sk-opened .renameChatButton { display:inline-flex; }
+html.mst-sky #select_chat_popup .select_chat_actions > div { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding-right:14px; opacity:1; font-size:0; white-space:nowrap; width:auto; color:var(--sk-ink); }
+html.mst-sky #select_chat_popup .select_chat_actions > div::before { font-size:15px; }
+html.mst-sky #select_chat_popup .select_chat_actions > div::after { font:400 14px/1.4 var(--mainFontFamily); content:"내보내기"; }
+html.mst-sky #select_chat_popup .select_chat_actions > .exportChatButton::after { content:"글로 받기"; }
+html.mst-sky #select_chat_popup .select_chat_actions > .PastChat_cross::after { content:"지우기"; }
+html.mst-sky #select_chat_popup .select_chat_actions > .PastChat_cross { color:var(--sk-danger); }
+html.mst-sky #select_chat_popup:not(.mst-cf-on) #select_chat_name_wrapper { flex-direction:column; align-items:flex-start; }
+html.mst-sky #select_chat_popup .renameChatButton { align-items:center; justify-content:center; width:44px; height:40px; opacity:1; font-size:15px; }
 html.mst-sky #select_chat_div .select_chat_block_wrapper {
     --start:9px; content-visibility:auto; contain-intrinsic-size:auto 126px;
     position:relative; margin:0; padding:16px 0 10px var(--start); border:none;
@@ -117,8 +165,6 @@ html.mst-sky #rm_extensions_block .extensions_block > div:first-child .menu_butt
 html.mst-sky #select_chat_div :is(.select_chat_block_filename_item, .select_chat_actions, .select_chat_info) {
     opacity:1; color:var(--sk-ink); overflow-wrap:anywhere;
 }
-html.mst-sky #select_chat_popup :is(.menu_button, #select_chat_cross) { min-height:44px; min-width:44px; }
-html.mst-sky #select_chat_cross { display:grid; place-items:center; opacity:1; }
 html.mst-sky #select_chat_div .select_chat_block_filename {
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
@@ -137,3 +183,18 @@ html.mst-sky #rm_extensions_block #myst-status-settings .myst-st-ver {
     margin-inline-end:10px;
     min-height:32px;
 }
+
+/* the few words of SillyTavern's own at the head of the extensions window */
+html.mst-sky #rm_extensions_block .extensions_block > div:first-child :is(label,.menu_button) > span { font-size:0; }
+html.mst-sky #rm_extensions_block .extensions_block > div:first-child :is(label,.menu_button) > span::after { font-size:15px; content:"새 버전이 나오면 알리기"; }
+html.mst-sky #extensions_details > span::after { content:"확장 관리"!important; }
+html.mst-sky #third_party_extension_button > span::after { content:"새로 설치"!important; }
+html.mst-sky #rm_extensions_block .extensions_block > div:first-child label { gap:10px!important; min-height:44px; }
+
+.mst-sk-connect .mst-sk-row[data-profile] { gap:12px; }
+.mst-sk-connect .mst-sk-row[data-profile] > span { flex:1; }
+.mst-sk-connect .mst-sk-row[aria-pressed=true] > span { font-weight:700; }
+.mst-sk-lore .mst-sk-centerline { gap:0; }
+.mst-sk-lore .mst-sk-centerline button:not(:first-child) { width:44px; display:grid; place-items:center; }
+.mst-sk-horizon .mst-sk-centerline { justify-content:center; gap:22px; }
+.mst-sk-tarot .mst-sk-cardframe { margin-bottom:6px; }

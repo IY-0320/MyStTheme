@@ -90,7 +90,8 @@ const { boot } = require('./sky-kit.cjs');
                     await pause();
                     await shot('hello' + width);
                     await p.click('.mst-sk-greeting [data-act="next"]');
-                    await p.click('.mst-sk-greeting [data-act="return"]');
+                    await p.click('.mst-sk-character .mst-sk-bar [data-act="return"]');
+                    await pause(100);
                     check('back to character', await p.isVisible('.mst-sk-bough'));
                     await p.evaluate(() => document.getElementById('rm_button_group_chats').click());
                     await pause();
@@ -140,7 +141,22 @@ const { boot } = require('./sky-kit.cjs');
             await pause();
             check('search in history', await p.isVisible('#select_chat_div .select_chat_block'));
             await p.fill('#select_chat_search', '');
-            await p.click('#select_chat_cross');
+            const past = await p.evaluate(() => {
+                const pop = document.getElementById('select_chat_popup'), bar = pop.querySelector('.mst-sk-ptfoot').getBoundingClientRect(), rows = document.getElementById('select_chat_div').getBoundingClientRect();
+                return { bar: Math.round(innerHeight - bar.bottom), wide: document.getElementById('select_chat_div').scrollWidth <= innerWidth, rows: rows.height > 300 };
+            });
+            check('history: buttons at the bottom, room for the rows', past.bar === 0 && past.wide && past.rows, JSON.stringify(past));
+            await pause();
+            const more = p.locator('.mst-sk-pm').first();
+            if (await more.count()) {
+                await more.click();
+                check('⋯ shows the file buttons and does not open the chat', await p.isVisible('.mst-sk-opened .PastChat_cross') && await p.isVisible('#select_chat_popup'));
+                await shot('pastmore' + width);
+                await more.click();
+            }
+            const low = await words('#select_chat_popup');
+            check('history readable', !low.length, JSON.stringify(low));
+            await p.click('.mst-sk-pt [data-act="close"]');
             await pause();
         }
     }

@@ -211,6 +211,11 @@ html.mst-sky.mst-sk-lbwindow #form_sheld::before {
     white-space: nowrap;
 }
 
+/* on the dark strip under the window: the strip's own pale words, not the theme's grey */
+html.mst-sky #chat .mst-sk-lb :is(.mst-sk-lbnow, .mst-sk-lbdoors) small {
+    color: inherit;
+}
+
 .mst-sk-lbnow small {
     flex: 0 1 auto;
     min-width: 0;
