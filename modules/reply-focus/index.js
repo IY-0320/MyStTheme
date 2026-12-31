@@ -16,10 +16,11 @@ const HOLD_MS = 3000;
 const DRIFT_PX = 24;
 const PRESS_MS = 1200;
 
-/** @type {null | { ctx: any, armed: boolean, manual: boolean, waiting: boolean, hold: any }} */
+/** @type {null | { ctx: any, armed: boolean, manual: boolean, waiting: boolean, hold: any, pressed: any }} */
 let s = null;
 
 const chatEl = () => document.getElementById('chat');
+const gapOf = (chat) => chat.scrollHeight - chat.clientHeight - chat.scrollTop;
 
 function onUserScroll() {
     onUserInput();
@@ -38,6 +39,7 @@ function onStart(type, _options, dryRun) {
     // place before the reply does not matter; only touching the chat during it does.
     s.armed = !!chat;
     s.manual = false;
+    s.pressed = null;
 }
 
 function target(chat) {
@@ -108,7 +110,7 @@ function onUserInput() {
 }
 
 export async function enable(ctx) {
-    s = { ctx, armed: false, manual: false, waiting: false, hold: null };
+    s = { ctx, armed: false, manual: false, waiting: false, hold: null, pressed: null };
     const t = ctx.st().eventTypes;
     ctx.on(t.GENERATION_STARTED, onStart);
     ctx.on(t.GENERATION_ENDED, onEnd);
@@ -120,17 +122,18 @@ export async function enable(ctx) {
         for (const type of ['wheel', 'touchstart', 'touchmove', 'pointerdown']) ctx.listen(chat, type, onUserScroll, { passive: true });
         // Buttons outside the chat can move it too (one message up, to the top, ...): a press ends the hold,
         // or the chat went straight back. While the reply still comes, only a press that really took the chat
-        // up counts, so typing the next message meanwhile changes nothing.
-        let pressed = null;
+        // up counts (further from its end too: a closing keyboard or a shorter text also lowers scrollTop), so
+        // typing the next message meanwhile changes nothing. The press that sent the message does not count.
         ctx.listen(document, 'pointerdown', (e) => {
             if (!s || chat.contains(e.target)) return;
-            pressed = { top: chat.scrollTop, until: Date.now() + PRESS_MS };
+            s.pressed = { top: chat.scrollTop, gap: gapOf(chat), until: Date.now() + PRESS_MS };
             s.waiting = false;
             stopHold();
         }, { capture: true, passive: true });
         ctx.listen(chat, 'scroll', () => {
-            if (!s?.armed || !pressed || Date.now() > pressed.until) return;
-            if (chat.scrollTop < pressed.top - DRIFT_PX) s.manual = true;
+            const p = s?.armed ? s.pressed : null;
+            if (!p || Date.now() > p.until) return;
+            if (chat.scrollTop < p.top - DRIFT_PX && gapOf(chat) > p.gap + DRIFT_PX) s.manual = true;
         }, { passive: true });
     }
     ctx.listen(document, 'keydown', onKeyScroll, true);
