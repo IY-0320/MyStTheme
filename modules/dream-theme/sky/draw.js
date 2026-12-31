@@ -20,7 +20,7 @@ export function plate(fill, line) {
 /** The moon's path over the reasoning box, and the line that closes it when it is open. */
 export const orbitTop = (c) => svgUrl(390, 56, `<path d="M-8 44C84 6 270 2 398 36" fill="none" stroke="${c}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${star(318, 18, 9, `fill="${c}"`)}${star(338, 27, 5, `fill="${c}"`)}`, 'preserveAspectRatio="none"');
 export const orbitEnd = (c) => svgUrl(390, 34, `<path d="M-8 6C120 34 300 32 398 2" fill="none" stroke="${c}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${star(76, 20, 8, `fill="${c}"`)}`, 'preserveAspectRatio="none"');
-export const nightStars = () => svgUrl(50, 52, star(10, 17, 5, 'fill="#fff"') + star(23, 36, 3.5, 'fill="#fff"') + star(40, 13, 3.5, 'fill="#fff"'));
+export const nightStars = (c) => svgUrl(50, 52, star(10, 17, 5, `fill="${c}"`) + star(23, 36, 3.5, `fill="${c}"`) + star(40, 13, 3.5, `fill="${c}"`));
 
 /** The star at the start of a notice. */
 export const mark = (c) => svgUrl(24, 24, star(12, 12, 11, `fill="${c}"`));

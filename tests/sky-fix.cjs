@@ -36,6 +36,15 @@ const part = (name) => !only || only === name;
             const d = await box(`${last} .mes_reasoning_details`);
             check(`the thought box stands on the words' column (${think})`, Math.abs(d.x - txt.x) < 6 && Math.abs(d.r - txt.r) < 6, JSON.stringify([d, txt, r]));
         }
+        for (const color of ['dawn', 'film', 'mist']) {
+            await t.option('skyColor', color);
+            await page.evaluate((s) => { const d = document.querySelector(`${s} .mes_reasoning_details`); d.open = true; d.scrollIntoView({ block: 'center' }); }, last);
+            await page.waitForTimeout(300);
+            const low = await t.words(`${last} .mes_reasoning_details`);
+            check(`the day colour of the thought box reads well (${color})`, !low.length, JSON.stringify(low));
+            await shot(`daybreak-${color}`);
+        }
+        await t.option('skyColor', 'dawn');
         for (const reply of ['bubble', 'band', 'open']) {
             await t.option('skyReply', reply);
             await t.option('dcPins', ['edit', 'copy']);

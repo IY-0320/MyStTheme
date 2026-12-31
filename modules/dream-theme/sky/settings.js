@@ -15,7 +15,7 @@ const SHAPES = [
     ['skyLobby', '로비', '실리태번을 켰을 때 처음 보는 화면이에요.'],
     ['skyPortrait', '그림 놓는 곳', '답에 붙는 그림을 어디에 둘지 골라요.'],
     ['skyReply', '상대 말풍선', '상대의 답을 담는 모양이에요. 색은 "글자와 말풍선 색"에서 바꿔요.'],
-    ['skyThink', '추론칸', '답을 쓰기 전에 한 생각이 담기는 칸이에요.'],
+    ['skyThink', '추론칸', '답을 쓰기 전에 한 생각이 담기는 칸이에요. 색 입힌 달밤은 낮에는 밝은 하늘색으로 바뀌어요.'],
     ['skyBreak', '장면 나누는 선', '답 안의 *** 자리에 그려지는 선이에요.'],
     ['skyQuick', '퀵리플', '번개 버튼을 눌렀을 때 뜨는 창이에요.'],
     ['skyTools', '도구판', '모든 기능을 모아 둔 창이에요.'],
@@ -89,6 +89,8 @@ function dress(ctx, root) {
         const color = value('skyColor');
         const night = value('skyTime') === 'night';
         const designs = [...root.querySelectorAll('input[data-key="design"]')];
+        // the panel may have been made while the other design was still the saved one
+        designs.forEach((d) => { d.checked = d.value === ctx.options.design; });
         front.innerHTML = `<div class="mst-sk-themes" role="radiogroup" aria-label="테마">${designs.map((d) => `<button type="button" role="radio" data-design="${esc(d.value)}" aria-checked="${d.checked}"><i></i><span>${esc(d.parentElement.textContent.trim())}</span></button>`).join('')}</div>
             <div class="mst-sk-look-top">
                 <i class="mst-sk-pv" style="--pv:url('${previewUrl('skyLobby', value('skyLobby'))}')"></i>

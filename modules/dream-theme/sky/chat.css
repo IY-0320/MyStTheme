@@ -802,13 +802,19 @@ html.mst-sky.mst-think-orbit #chat .mes_reasoning_details[open] .mes_reasoning_a
     bottom: 28px;
 }
 
-/* 3. a strip of the night in the chosen colour */
+/* 3. a strip of the sky in the chosen colour: the same clouds, moon and stars by night and by day */
 html.mst-sky.mst-think-moonlit #chat .mes_reasoning_details {
     overflow: hidden;
     border-radius: 24px;
-    background: var(--sk-night) 50% 0 / 390px 800px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sk-nink) 22%, transparent);
-    color: var(--sk-nink);
+    background: var(--sk-sky) 50% 0 / 390px 800px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sk-ink) 22%, transparent);
+    color: var(--sk-ink);
+}
+
+/* by day only the colour is another one (twice the picture: its clouds are very pale) */
+html.mst-sky.mst-think-moonlit:not(.mst-sky-night) #chat .mes_reasoning_details {
+    background: var(--sk-sky) 50% 0 / 390px 800px, var(--sk-sky) 50% 0 / 390px 800px, var(--sk-daybreak);
+    background-blend-mode: multiply;
 }
 
 html.mst-sky.mst-think-moonlit #chat .mes_reasoning_summary {

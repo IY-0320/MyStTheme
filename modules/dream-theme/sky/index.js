@@ -78,7 +78,7 @@ function variables(options) {
     };
     if (options.skyPortrait === 'melt') v['melt-orbit'] = meltOrbit(p.paper);
     if (options.skyThink === 'orbit') Object.assign(v, { orbit: orbitTop(starColor), orbitend: orbitEnd(starColor) });
-    if (options.skyThink === 'moonlit') Object.assign(v, { night: picture(`${set}-night`), stars: nightStars() });
+    if (options.skyThink === 'moonlit') Object.assign(v, { sky: picture(`${set}-${night ? 'night' : 'day'}`), stars: nightStars(starColor), daybreak: p.daybreak });
     return { v, edge: c.lo, night };
 }
 
