@@ -10,10 +10,11 @@
 // Quiet (background) generations and dry runs are ignored.
 // For a few seconds afterwards the start is held in place: SillyTavern and
 // other extensions finish their own work after the reply (re-render, scroll to
-// the bottom, ...). Any touch / wheel / key / pointer press on the chat ends this.
+// the bottom, ...). Any touch / wheel / key on the chat, or a press anywhere, ends this.
 
 const HOLD_MS = 3000;
 const DRIFT_PX = 24;
+const PRESS_MS = 1200;
 
 /** @type {null | { ctx: any, armed: boolean, manual: boolean, waiting: boolean, hold: any }} */
 let s = null;
@@ -117,6 +118,20 @@ export async function enable(ctx) {
     const chat = chatEl();
     if (chat) {
         for (const type of ['wheel', 'touchstart', 'touchmove', 'pointerdown']) ctx.listen(chat, type, onUserScroll, { passive: true });
+        // Buttons outside the chat can move it too (one message up, to the top, ...): a press ends the hold,
+        // or the chat went straight back. While the reply still comes, only a press that really took the chat
+        // up counts, so typing the next message meanwhile changes nothing.
+        let pressed = null;
+        ctx.listen(document, 'pointerdown', (e) => {
+            if (!s || chat.contains(e.target)) return;
+            pressed = { top: chat.scrollTop, until: Date.now() + PRESS_MS };
+            s.waiting = false;
+            stopHold();
+        }, { capture: true, passive: true });
+        ctx.listen(chat, 'scroll', () => {
+            if (!s?.armed || !pressed || Date.now() > pressed.until) return;
+            if (chat.scrollTop < pressed.top - DRIFT_PX) s.manual = true;
+        }, { passive: true });
     }
     ctx.listen(document, 'keydown', onKeyScroll, true);
     ctx.cleanup(stopHold);

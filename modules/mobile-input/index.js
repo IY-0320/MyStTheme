@@ -75,7 +75,7 @@ function stopHold() {
     clearTimeout(h.timer);
     h.chat.removeEventListener('scroll', h.fix);
     window.visualViewport?.removeEventListener('resize', h.fix);
-    for (const type of ['touchstart', 'wheel', 'pointerdown']) h.chat.removeEventListener(type, stopHold, true);
+    for (const type of ['touchstart', 'wheel', 'pointerdown']) document.removeEventListener(type, stopHold, true);
 }
 
 function visibleTop(chat) {
@@ -108,7 +108,7 @@ function startHold(mes) {
     // The pencil press itself is over; only new touches end the hold.
     setTimeout(() => {
         if (!s?.hold || s.hold.chat !== chat) return;
-        for (const type of ['touchstart', 'wheel', 'pointerdown']) chat.addEventListener(type, stopHold, { capture: true, passive: true });
+        for (const type of ['touchstart', 'wheel', 'pointerdown']) document.addEventListener(type, stopHold, { capture: true, passive: true });
     }, 0);
 }
 

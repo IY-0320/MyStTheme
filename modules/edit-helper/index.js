@@ -23,8 +23,11 @@
 //                 press is held, the edit is confirmed first, then the press is
 //                 replayed.
 
+import { guardEdits } from '../../core/edit-rescue.js';
+
 const SKIP_TAP = 'a, button, input, textarea, select, label, summary, details > summary, iframe, .menu_button, .mes_buttons, .mes_edit_buttons, .mst-eh-buttons, pre .code-copy, .code-copy, [onclick], .mst-lc-toggle';
 const TAP_MS = 450;
+const OPEN_WAIT_MS = 12000;
 const TAP_PX = 30;
 const SEND_BUTTONS = '#send_but, #option_regenerate, #option_continue, #mes_continue, #mes_impersonate, #option_impersonate';
 const DELETE_WAIT_MS = 8000;
@@ -130,14 +133,22 @@ function onBottomButton(event) {
     mes?.querySelector(which)?.click();
 }
 
-/** The edit box opens a moment after the pencil / hotkey: look for it for a short while. */
+/**
+ * The edit box opens a moment after the pencil / hotkey: look for it for a while. With another message still
+ * open SillyTavern finishes that one first, and a translator can make it wait for seconds.
+ */
 function watchForEditor() {
     if (!s?.ctx.options.bottomButtons) return;
-    let tries = 0;
+    const mine = s.watch = {};
+    const before = editor();
+    const started = performance.now();
     const look = () => {
-        if (!s) return;
-        if (editor()) return addBottomButtons();
-        if (++tries < 40) requestAnimationFrame(look);
+        if (s?.watch !== mine) return;
+        const box = editor();
+        if (box) addBottomButtons();
+        const past = performance.now() - started;
+        if ((box && box !== before) || past > OPEN_WAIT_MS) return;
+        if (past < 700) requestAnimationFrame(look); else setTimeout(look, 100);
     };
     requestAnimationFrame(look);
 }
@@ -242,6 +253,7 @@ function onHotkey(event) {
 }
 
 export async function enable(ctx) {
+    guardEdits();
     s = { ctx, taps: { mes: null, n: 0, t: 0, x: 0, y: 0 }, deleting: false, deleteTimer: 0, queued: null, replaying: null };
     ctx.listen(window, 'click', onDeleteConfirm, true);
     ctx.listen(window, 'click', onPencil, true);

@@ -10,13 +10,15 @@
 //     before (a drag or a selection does not count as a tap).
 //   - Group chats: a class on <html> so the CSS can show a small face by the name.
 
-/** The message buttons that go into the ⋯ menu. */
+import { guardEdits } from '../../core/edit-rescue.js';
+
 /** Buttons in the order they are shown: an extension may have set CSS `order` on them. Without that, as they are. */
 export function inShownOrder(list) {
     const at = new Map(list.map((b) => [b, b.closest('.extraMesButtons') ? parseInt(getComputedStyle(b).order, 10) || 0 : Infinity]));
     if (![...at.values()].some((n) => n && n !== Infinity)) return list;
     return [...list].sort((a, b) => (at.get(a) === at.get(b) ? 0 : at.get(a) - at.get(b)));
 }
+/** The message buttons that go into the ⋯ menu. */
 export const EXTRA = '.extraMesButtons > *, .mes_buttons > .mes_bookmark, .mes_buttons > :not(.extraMesButtonsHint):not(.extraMesButtons):not(.mes_edit):not(.mes_bookmark)';
 
 // Parts of a bubble that keep their own tap (the ⋯ does not show for them).
@@ -96,6 +98,7 @@ function isEditing(mes) {
 }
 
 export function startChat(ctx) {
+    guardEdits();
     const root = document.documentElement;
     const st = () => ctx.st();
 

@@ -41,7 +41,15 @@ export function startTuck(ctx) {
     const sheld = document.getElementById('sheld');
     // A message (or its reasoning) is open for editing: never tuck then (user 2026-12-19: a
     // triple tap opens the editor, and tucking under it pushed the bubble off the screen).
-    const editing = () => !!chat.querySelector('.edit_textarea, .reasoning_edit_textarea');
+    // One left open somewhere off the screen does not count: it kept the input from ever going away.
+    const editing = () => {
+        const { top, bottom } = chat.getBoundingClientRect();
+        return [...chat.querySelectorAll('.edit_textarea, .reasoning_edit_textarea')].some((box) => {
+            if (box === document.activeElement) return true;
+            const r = box.getBoundingClientRect();
+            return r.height > 0 && r.bottom > top && r.top < bottom;
+        });
+    };
 
     const measure = () => form.style.setProperty('--mst-tuck-h', `${Math.max(0, form.offsetHeight - HANDLE)}px`);
     // The box can change its height while it is away (a row an extension adds or takes): measured once, the

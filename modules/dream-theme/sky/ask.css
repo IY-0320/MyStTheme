@@ -91,8 +91,8 @@ html.mst-sky dialog.popup.mst-sk-ask[closing] { animation-name: mst-sk-win-out; 
     overflow: hidden auto;
     overscroll-behavior: contain;
     color: inherit;
-    font-size: 16px;
-    line-height: 1.8;
+    font-size: 14px;
+    line-height: 1.7;
     text-align: center;
     text-wrap: pretty;
     word-break: keep-all;
@@ -112,7 +112,7 @@ html.mst-sky dialog.popup.mst-sk-ask[closing] { animation-name: mst-sk-win-out; 
     padding: 0;
     background: none;
     color: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-style: normal;
 }
 
@@ -123,13 +123,13 @@ html.mst-sky dialog.popup.mst-sk-ask[closing] { animation-name: mst-sk-win-out; 
 .popup.mst-sk-ask .popup-content .mst-sk-q {
     display: block;
     color: inherit;
-    font: 400 34px/1.4 var(--sk-serif);
+    font: 400 21px/1.45 var(--sk-serif);
     text-wrap: balance;
 }
 
-.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="1"] { font-size: 28px; }
-.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="2"] { font-size: 23px; line-height: 1.5; }
-.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="3"] { font-size: 19px; line-height: 1.55; }
+.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="1"] { font-size: 19px; }
+.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="2"] { font-size: 17px; line-height: 1.55; }
+.popup.mst-sk-ask .popup-content .mst-sk-q[data-long="3"] { font-size: 15.5px; line-height: 1.6; }
 
 /* breaks SillyTavern puts between the title and the words would leave a hole beside the line */
 .popup.mst-sk-ask .popup-content .mst-sk-qline + br,
@@ -138,15 +138,15 @@ html.mst-sky dialog.popup.mst-sk-ask[closing] { animation-name: mst-sk-win-out; 
 }
 
 .popup.mst-sk-ask .popup-content.mst-sk-onlywords {
-    font-size: 17px;
+    font-size: 15px;
 }
 
 .mst-sk-qline {
     display: block;
     width: 100%;
-    max-width: 300px;
-    height: 26px;
-    margin: 25px auto 21px;
+    max-width: 240px;
+    height: 20px;
+    margin: 16px auto 14px;
     fill: currentColor;
     pointer-events: none;
 }
@@ -164,7 +164,7 @@ html.mst-sky dialog.popup.mst-sk-ask[closing] { animation-name: mst-sk-win-out; 
     justify-content: stretch;
     align-self: stretch;
     gap: 2px 0;
-    margin: 22px 0 0;
+    margin: 16px 0 0;
 }
 
 .popup.mst-sk-ask.mst-sk-two[class] .popup-controls {
@@ -182,7 +182,7 @@ html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class] {
     gap: 8px;
     width: auto;
     max-width: none;
-    min-height: 56px;
+    min-height: 48px;
     margin: 0;
     padding: 4px 6px;
     border: 0;
@@ -190,7 +190,7 @@ html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class] {
     background: none;
     box-shadow: none;
     color: color-mix(in srgb, var(--sk-main) 32%, var(--sk-askink));
-    font: 400 23px/1.35 var(--sk-serif);
+    font: 400 16px/1.4 var(--sk-serif);
     filter: none;
     transform: none;
     white-space: normal;
@@ -198,8 +198,8 @@ html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class] {
 }
 
 html.mst-sky dialog.popup.mst-sk-ask:not(.mst-sk-two) .popup-controls .menu_button[class] {
-    min-height: 50px;
-    font-size: 20px;
+    min-height: 46px;
+    font-size: 15.5px;
 }
 
 html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button.mst-sk-no[class] {
@@ -232,8 +232,8 @@ html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class]:active 
 .popup.mst-sk-ask .popup-inputs {
     flex: none;
     width: 100%;
-    margin: 16px 0 0;
-    font-size: 15px;
+    margin: 14px 0 0;
+    font-size: 14px;
 }
 
 .popup.mst-sk-ask .popup-inputs label span {
@@ -247,12 +247,12 @@ html.mst-sky dialog.popup.mst-sk-ask .popup-controls .menu_button[class]:active 
     gap: 10px;
     min-height: 44px;
     margin: 0;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.5;
 }
 
 .popup.mst-sk-ask .checkbox_label small {
-    font-size: 15px;
+    font-size: 14px;
 }
 
 html.mst-sky .popup.mst-sk-ask .checkbox_label input[type="checkbox"] {
@@ -283,14 +283,14 @@ html.mst-sky dialog.popup.mst-sk-ask .popup-content :is(textarea, select, input[
     box-sizing: border-box;
     width: 100%;
     max-width: none;
-    min-height: 50px;
+    min-height: 46px;
     margin: 0;
-    padding: 12px 18px;
+    padding: 10px 16px;
     border: 1px solid color-mix(in srgb, #FFFFFF 38%, transparent);
-    border-radius: 25px;
+    border-radius: 23px;
     background-color: color-mix(in srgb, #FFFFFF 9%, var(--sk-nlo));
     color: var(--sk-askink);
-    font: 400 17px/1.45 var(--mainFontFamily);
+    font: 400 16px/1.45 var(--mainFontFamily);
     text-align: left;
 }
 
@@ -312,12 +312,12 @@ html.mst-sky dialog.popup.mst-sk-ask :is(.popup-input, .text_pole):focus {
 }
 
 @media (max-width: 374px) {
-    .popup.mst-sk-ask .popup-content .mst-sk-q { font-size: 32px; }
+    .popup.mst-sk-ask .popup-content .mst-sk-q { font-size: 20px; }
 }
 
 /* little height (the keyboard is up): everything closer together */
 @media (max-height: 520px) {
-    .popup.mst-sk-ask .popup-content .mst-sk-q { font-size: 24px; }
+    .popup.mst-sk-ask .popup-content .mst-sk-q { font-size: 18px; }
 }
 
 .popup.mst-sk-hasfield .mst-sk-qline {
@@ -329,7 +329,7 @@ html.mst-sky dialog.popup.mst-sk-ask :is(.popup-input, .text_pole):focus {
 }
 
 .popup.mst-sk-hasfield .popup-content .mst-sk-q[data-long="0"] {
-    font-size: 28px;
+    font-size: 19px;
 }
 
 /* ---------- the ticket ---------- */
@@ -380,13 +380,13 @@ html.mst-sky.mst-sky-night .popup.mst-sk-ticket {
     width: calc(var(--tk-w) - 2 * var(--tk-s) - 16px);
     padding: 0;
     overflow: hidden;
-    font-size: 14.5px;
+    font-size: 13.5px;
     line-height: 1.6;
 }
 
 .popup.mst-sk-ticket[class] .popup-content .mst-sk-q {
-    font-size: 27px;
-    line-height: 1.35;
+    font-size: 19px;
+    line-height: 1.4;
 }
 
 .popup.mst-sk-ticket .mst-sk-qline {
@@ -416,8 +416,8 @@ html.mst-sky dialog.popup.mst-sk-ticket.mst-sk-two .popup-controls .menu_button[
     height: var(--tk-h);
     border-radius: 10px;
     color: #FFFFFF;
-    font: 400 20px/1.2 var(--sk-serif);
-    letter-spacing: 4px;
+    font: 400 16px/1.2 var(--sk-serif);
+    letter-spacing: 3px;
     writing-mode: vertical-rl;
     white-space: nowrap;
     pointer-events: auto;
