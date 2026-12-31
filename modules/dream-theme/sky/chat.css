@@ -102,7 +102,7 @@ html.mst-sky #chat .mes .timestamp {
     overflow: hidden;
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 170px;
+    max-width: 200px;
     color: var(--sk-sub);
     font-size: 12px;
     line-height: 16px;

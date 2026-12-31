@@ -157,7 +157,7 @@ function dressInput(ctx, onMenu, onQuick, press) {
     quick.type = 'button';
     quick.className = 'mst-sk-quick';
     quick.innerHTML = labelled('bolt', 21, 'fa-solid fa-bolt');
-    for (const [b, id, name] of [[again, 'regen', '다시 생성'], [on, 'cont', '이어 쓰기'], [quick, 'quick', '퀵리플']]) {
+    for (const [b, id, name] of [[again, 'regen', '다시 생성'], [on, 'cont', '전송 · 이어 쓰기'], [quick, 'quick', '퀵리플']]) {
         b.id = `mst-in-${id}`;
         b.title = name;
         b.classList.add('mst-dc-round', 'mst-sk-ib');

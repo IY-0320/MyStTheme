@@ -575,3 +575,11 @@ html.mst-side-drawing.mst-side-open #toast-container > .toast:has(.action-loader
 }
 #mst-side-pick .mst-side-delbar .mst-side-delgo { background: #D9708F; border-color: #D9708F; color: #FFFFFF; }
 #mst-side-pick .mst-side-delbar .mst-side-delgo:disabled { opacity: .5; }
+
+/* the quick replies, the preset sheet and this panel lie inside the chat's own layer: the floating status window
+   (just above that layer on a phone) steps aside while one of them is open */
+@media (max-width: 1000px) {
+    html.mst-dream:is(.mst-qr-open, .mst-preset-open, .mst-side-open) .mst-sb-float {
+        visibility: hidden;
+    }
+}

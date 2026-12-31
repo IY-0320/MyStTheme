@@ -3,7 +3,18 @@
 // is, so anything that reads it finds what SillyTavern wrote.
 // Also here: the thought box has a fixed height, and keeps its newest line in sight while it is written.
 
+// How they are written is the person's choice: options skyDate and skyClock (settings page "날짜와 시간").
 const DAY = { ko: ['M월 D일', 'YYYY년 M월 D일'], ja: ['M月D日', 'YYYY年M月D日'], zh: ['M月D日', 'YYYY年M月D日'] };
+
+/** The day of a moment, written the chosen way. */
+export function dayWords(m, style) {
+    if (style === 'words' || style === 'near') {
+        const [near, far] = DAY[String(m.locale()).slice(0, 2)] ?? ['MMM D', 'MMM D, YYYY'];
+        return m.format(style === 'near' && m.year() === new Date().getFullYear() ? near : far);
+    }
+    return m.format(style === 'short' ? 'YY.MM.DD' : 'YYYY.MM.DD');
+}
+export const clockWords = (m, style) => (style === 'none' ? '' : m.format(style === 'full' ? 'HH:mm' : 'LT'));
 
 export function startStamp(ctx) {
     const chat = document.getElementById('chat');
@@ -16,9 +27,8 @@ export function startStamp(ctx) {
         const m = el && msg?.send_date ? timestampToMoment?.(msg.send_date) : null;
         if (!el) return;
         if (!m?.isValid?.()) { delete el.dataset.skDay; delete el.dataset.skHm; return; }
-        const [near, far] = DAY[String(m.locale()).slice(0, 2)] ?? ['MMM D', 'MMM D, YYYY'];
-        const day = m.format(m.year() === new Date().getFullYear() ? near : far);
-        const hm = m.format('LT');
+        const day = dayWords(m, ctx.options.skyDate);
+        const hm = clockWords(m, ctx.options.skyClock);
         if (el.dataset.skDay !== day) el.dataset.skDay = day;
         if (el.dataset.skHm !== hm) el.dataset.skHm = hm;
     }
@@ -34,6 +44,8 @@ export function startStamp(ctx) {
         if (eventTypes[name]) ctx.on(eventTypes[name], () => requestAnimationFrame(latest));
     }
     if (eventTypes.MESSAGE_UPDATED) ctx.on(eventTypes.MESSAGE_UPDATED, all);
+    // index.js hands watchOption out after the parts have started
+    ctx.timeout(() => ctx.watchOption?.((key) => { if (key === 'skyDate' || key === 'skyClock') all(); }), 0);
     ctx.cleanup(() => chat.querySelectorAll('.timestamp[data-sk-day]').forEach((el) => { delete el.dataset.skDay; delete el.dataset.skHm; }));
 
     /* ---------- the thought box follows the newest line, until the person scrolls up in it ---------- */

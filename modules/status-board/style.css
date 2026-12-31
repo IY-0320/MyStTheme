@@ -16,6 +16,10 @@
     pointer-events: none;
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
 }
+/* where SillyTavern's windows fill the screen: just above the chat, so menus and windows open over it, never under it */
+@media (max-width: 1000px) {
+    .mst-sb-float { z-index: 40; }
+}
 /* the bar and the empty note wear the theme's popup colours (theme-colors.js) */
 .mst-sb-head, .mst-sb-empty {
     border: 1px solid color-mix(in srgb, var(--sb-ink, #eee) 16%, transparent);

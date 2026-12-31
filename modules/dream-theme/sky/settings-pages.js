@@ -1,6 +1,7 @@
 // The new sky corridor: the pages of MST's settings that hold more than one choice (settings.js opens them).
 //   put   which buttons stand in the input's icon row, and their order (option skyPut, inputrow.js)
 //   menu  which pills stand in the menu beside "send", and their order (option skyMenu, menu.js)
+//   date  how the day and the time under a message are written (options skyDate and skyClock, stamp.js)
 //   ink   the colours of the chat's words and bubbles, for day and for night (option skyInk)
 // Each page draws itself into `page` and saves at once; the chat under the window follows.
 
@@ -11,6 +12,7 @@ import { OWN, SAME, readPills } from './menu.js';
 import { PALETTES } from './palettes.js';
 import { icon } from './icons.js';
 import { esc } from './shell.js';
+import { clockWords, dayWords } from './stamp.js';
 import { TOOL_ICONS } from './tool-icons.js';
 
 function save(ctx, key, value) {
@@ -212,6 +214,36 @@ function drawInk(ctx, page) {
 }
 
 /** @returns {() => void} stop: call it before the page is emptied */
-export function openPage(ctx, kind, page) {
+/* ---------- the day and the time under a message ---------- */
+
+const DATES = [['dots', '점으로'], ['short', '짧게'], ['words', '글로'], ['near', '올해는 연도 빼기']];
+const CLOCKS = [['half', '오전, 오후'], ['full', '24시간'], ['none', '안 보이기']];
+
+function drawDate(ctx, page, choose) {
+    const { chat, timestampToMoment } = ctx.st();
+    const last = chat?.findLast?.((x) => x?.send_date);
+    const read = last && timestampToMoment(last.send_date);
+    const m = read?.isValid?.() ? read : timestampToMoment(new Date().toISOString());
+    const list = (key, names, words) => `<div class="mst-sk-breaks mst-sk-dates" role="radiogroup">${names.map(([v, name]) => `<button type="button" role="radio" data-date-key="${key}" data-v="${v}" aria-checked="${v === ctx.options[key]}"><span>${name}</span><b>${esc(words(m, v))}</b></button>`).join('')}</div>`;
+    const draw = () => {
+        const o = ctx.options;
+        page.innerHTML = `<h3>날짜와 시간</h3><p>답과 내 말 아래에 적히는 날짜예요. 바로 바뀌어요.</p>
+            <p class="mst-sk-date-now">${esc(`${dayWords(m, o.skyDate)} ${clockWords(m, o.skyClock)}`.trim())}</p>
+            <h4>날짜</h4>${list('skyDate', DATES, dayWords)}<h4>시간</h4>${list('skyClock', CLOCKS, clockWords)}`;
+    };
+    const onClick = (e) => {
+        const b = e.target.closest('[data-date-key]');
+        if (!b) return;
+        choose(b.dataset.dateKey, b.dataset.v);
+        draw();
+        page.querySelector(`[data-date-key="${b.dataset.dateKey}"][data-v="${b.dataset.v}"]`)?.focus({ preventScroll: true });
+    };
+    page.addEventListener('click', onClick);
+    draw();
+    return () => page.removeEventListener('click', onClick);
+}
+
+export function openPage(ctx, kind, page, choose) {
+    if (kind === 'date') return drawDate(ctx, page, choose);
     return kind === 'ink' ? drawInk(ctx, page) : drawPut(ctx, page, kind === 'menu' ? pills : put);
 }

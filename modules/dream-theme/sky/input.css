@@ -86,7 +86,7 @@ html.mst-sky #mst-dc-row {
     display: none;
 }
 
-html.mst-sky #leftSendForm > .mst-sk-ib {
+html.mst-sky :is(#leftSendForm, #rightSendForm) > .mst-sk-ib {
     display: grid;
     place-items: center;
     width: 38px;
@@ -102,7 +102,7 @@ html.mst-sky #leftSendForm > .mst-sk-ib {
 }
 
 /* as large as the letters: an icon size set by another extension counts for ours too (17px -> 21px) */
-html.mst-sky #leftSendForm > .mst-sk-ib > .mst-sk-fi > svg {
+html.mst-sky :is(#leftSendForm, #rightSendForm) > .mst-sk-ib > .mst-sk-fi > svg {
     width: 1.235em;
     height: 1.235em;
 }
@@ -130,11 +130,11 @@ html.mst-sky #leftSendForm > :is(#options_button, #extensionsMenuButton) {
     font-size: 17px;
 }
 
-html.mst-sky #leftSendForm > .mst-sk-ib:active {
+html.mst-sky :is(#leftSendForm, #rightSendForm) > .mst-sk-ib:active {
     background: var(--sk-soft);
 }
 
-html.mst-sky.mst-qr-open #leftSendForm > .mst-sk-quick {
+html.mst-sky.mst-qr-open :is(#leftSendForm, #rightSendForm) > .mst-sk-quick {
     border-radius: 50%;
     background: var(--sk-main);
     color: #FFFFFF;
@@ -160,7 +160,7 @@ html.mst-sky #send_form.mst-sk-two #nonQRFormItems > .mst-sk-gap {
     display: block;
 }
 
-html.mst-sky.mst-qr-open #send_form.mst-sk-tight #leftSendForm > .mst-sk-quick {
+html.mst-sky.mst-qr-open #send_form.mst-sk-tight :is(#leftSendForm, #rightSendForm) > .mst-sk-quick {
     height: var(--sk-iw);
     margin-top: calc((44px - var(--sk-iw)) / 2);
     margin-bottom: calc((44px - var(--sk-iw)) / 2);
@@ -169,7 +169,7 @@ html.mst-sky.mst-qr-open #send_form.mst-sk-tight #leftSendForm > .mst-sk-quick {
     box-shadow: 0 0 0 4px var(--sk-main);
 }
 
-html.mst-sky #send_form.mst-sk-busy #leftSendForm > :is(#mst-in-regen, #mst-in-cont) {
+html.mst-sky #send_form.mst-sk-busy :is(#leftSendForm, #rightSendForm) > :is(#mst-in-regen, #mst-in-cont) {
     display: none;
 }
 

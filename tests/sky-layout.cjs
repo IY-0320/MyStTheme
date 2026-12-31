@@ -92,7 +92,26 @@ const part = (n) => !process.env.PART || process.env.PART === n;
         }
         // each of our buttons is one direct child with an id and a name, so such an extension can list, order and hide it
         const own = await page.evaluate(() => ['mst-in-regen', 'mst-in-cont', 'mst-in-quick'].map((id) => { const b = document.getElementById(id); return [b?.parentElement.id, b?.title]; }));
-        check('our buttons stand by themselves, with names', JSON.stringify(own) === JSON.stringify([['leftSendForm', '다시 생성'], ['leftSendForm', '이어 쓰기'], ['leftSendForm', '퀵리플']]), JSON.stringify(own));
+        check('our buttons stand by themselves, with names', JSON.stringify(own) === JSON.stringify([['leftSendForm', '다시 생성'], ['leftSendForm', '전송 · 이어 쓰기'], ['leftSendForm', '퀵리플']]), JSON.stringify(own));
+        // An extension that arranges the input keeps the two groups apart (order numbers from 10 and from 20000, then the
+        // place in its list). A button of ours put past the border changes the group, so the row is that list.
+        const listed = async (list) => {
+            const give = () => page.evaluate((list) => { for (const f of ['leftSendForm', 'rightSendForm']) for (const el of document.getElementById(f).children) { const i = list.indexOf(el.id); if (i >= 0) el.style.setProperty('order', String((f === 'leftSendForm' ? 10 : 20000) + i), 'important'); } }, list);
+            await give(); await settle(); await give(); await settle(); // it answers a changed group by numbering again
+            const seen = (await row()).sort((a, b) => Math.round(a.mid / 20) - Math.round(b.mid / 20) || a.x - b.x).map((x) => x.n);
+            return [seen.join() === list.filter((n) => seen.includes(n)).join(), seen.join()];
+        };
+        const [st, wand, dots, quick, regen, cont, menu, pf, cl, tr] = ['options_button', 'extensionsMenuButton', 'other_icon_0', 'mst-in-quick', 'mst-in-regen', 'mst-in-cont', 'mst-sk-menu', 'other_icon_1', 'other_icon_2', 'other_icon_3'];
+        for (const [name, list] of [['the arrow last', [st, wand, dots, quick, regen, menu, pf, cl, tr, cont]], ['the menu first', [menu, st, wand, dots, quick, regen, cont, pf, cl, tr]], ['mixed', [st, wand, dots, menu, cont, pf, regen, cl, tr, quick]], ['as it was made', [regen, cont, quick, st, wand, dots, pf, cl, tr, menu]]]) {
+            const [ok, seen] = await listed(list);
+            check(`past the border: ${name}`, ok, seen);
+        }
+        check('back in their first groups', await page.evaluate(() => document.getElementById('mst-in-cont').parentElement.id === 'leftSendForm' && document.getElementById('mst-sk-menu').parentElement.id === 'rightSendForm'));
+        await listed([st, wand, dots, quick, regen, menu, pf, cl, tr, cont]);
+        await page.evaluate(() => { document.querySelectorAll('#leftSendForm > *, #rightSendForm > *').forEach((e) => e.style.removeProperty('order')); document.getElementById('nonQRFormItems').removeAttribute('data-x-input-layout'); });
+        await settle();
+        check('without that extension they go home by themselves', await page.evaluate(() => document.getElementById('mst-in-cont').parentElement.id === 'leftSendForm' && document.getElementById('mst-sk-menu').parentElement.id === 'rightSendForm'));
+        await page.evaluate(() => document.getElementById('nonQRFormItems').setAttribute('data-x-input-layout', 'double-top')); await settle();
         await page.evaluate(() => ['extensionsMenuButton', 'mst-in-quick', 'options_button', 'mst-in-regen', 'mst-in-cont'].forEach((id, i) => document.getElementById(id).style.setProperty('order', String(i - 200), 'important')));
         await settle();
         const inRow = async () => (await row()).sort((a, b) => Math.round(a.mid / 20) - Math.round(b.mid / 20) || a.x - b.x);

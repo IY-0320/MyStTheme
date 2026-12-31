@@ -24,8 +24,8 @@ const SHAPES = [
     ['skyAsk', '확인창', '지우기 전처럼 한 번 물어볼 때 떠요.'],
     ['skyGauge', 'AI 응답', '온도와 길이를 맞추는 모양이에요.'],
 ];
-// pages of their own (settings-pages.js): what, name, the words at the right end
-const PAGES = [['put', '입력칸 버튼', '고르기'], ['menu', '메뉴 버튼', '고르기'], ['ink', '글자와 말풍선 색', '고르기']];
+// pages of their own (settings-pages.js): what, name, the words at the right end (or the option they come from)
+const PAGES = [['put', '입력칸 버튼', '고르기'], ['menu', '메뉴 버튼', '고르기'], ['ink', '글자와 말풍선 색', '고르기'], ['date', '날짜와 시간', 'skyDate']];
 const previewUrl = (key, value) => new URL(`./img/preview/${key}-${value}.webp`, import.meta.url).href;
 
 export function startSettings(ctx) {
@@ -98,7 +98,7 @@ function dress(ctx, root) {
                     <div class="mst-sk-colors" role="radiogroup" aria-label="색">${Object.entries(PALETTES).map(([k, p]) => `<button type="button" role="radio" data-color="${k}" aria-checked="${k === color}" aria-label="${esc([...meta.skyColor.options].find((o) => o.value === k)?.textContent)}"><i style="background:linear-gradient(115deg,${p.accents[0]} 50%,${p.accents[1]} 50%)"></i></button>`).join('')}</div>
                     <div class="mst-sk-time" role="radiogroup" aria-label="낮과 밤"><button type="button" role="radio" data-time="day" aria-checked="${!night}">낮</button><button type="button" role="radio" data-time="night" aria-checked="${night}">밤</button></div>
                 </div></div>
-            ${PAGES.map(([k, name, word]) => `<button type="button" class="mst-sk-row" data-page="${k}"><span>${name}</span><em>${word}</em>${icon('r', 17)}</button>`).join('')}
+            ${PAGES.map(([k, name, word]) => `<button type="button" class="mst-sk-row" data-page="${k}"><span>${name}</span><em>${esc(meta[word] ? label(word).replace(/ \(.*\)$/, '') : word)}</em>${icon('r', 17)}</button>`).join('')}
             ${SHAPES.filter(([k]) => meta[k]).map(([k, name]) => `<button type="button" class="mst-sk-row" data-shape="${k}"><span>${name}</span><em>${esc(label(k).replace(/ \(.*\)$/, ''))}</em>${icon('r', 17)}</button>`).join('')}
             <button type="button" class="mst-sk-row" data-shape="more"><span>그 밖의 설정</span><em>자판, 입력창, 로딩</em>${icon('r', 17)}</button>`;
     }
@@ -153,7 +153,7 @@ function dress(ctx, root) {
         if (picking !== kind) return; // left in the meantime
         if (!m) { toastr.warning('화면을 불러오지 못했어요. 다시 눌러 주세요.'); goBack(); return; }
         leavePage?.();
-        leavePage = m.openPage(ctx, kind, page);
+        leavePage = m.openPage(ctx, kind, page, choose);
     }
     function pick(v, move) {
         if (move) page.goTo?.(v);

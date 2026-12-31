@@ -124,7 +124,11 @@ async function runCase(browser, { name, context }) {
     }, SB_PORT);
     let st0 = await setModules(page, { 'status-board': true }, { 'status-board': { auto: true, place: 'below', float: true, memoria: true } });
     // modules start a little after SillyTavern does; a reply sent before that gets no status
-    await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css && (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', '/scripts/extensions/third-party/MyStTheme', { timeout: 20000, polling: 200 }).catch(() => {});
+    // (asked in a loop: waitForFunction takes an async function's promise for a yes and does not wait)
+    for (let i = 0; i < 100; i++) {
+        if (await page.evaluate(async (B) => (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on' && !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css, BASE)) break;
+        await page.waitForTimeout(200);
+    }
     st0 = [await page.evaluate(async (B) => (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status, BASE)];
     check('module on', st0[0] === 'enabled' || st0[0] === 'on', st0.join());
     await openChat(page);

@@ -187,3 +187,24 @@ html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-find input {
     box-shadow: none;
     color: var(--sk-ink);
 }
+
+/* ---------- the day and the time ---------- */
+
+html.mst-sky #mst-settings .mst-sk-date-now {
+    margin: 6px 0 14px;
+    color: var(--sk-ink);
+    font-size: 20px;
+}
+
+html.mst-sky #mst-settings.mst-sk-set .mst-sk-pick .mst-sk-dates button {
+    min-height: 52px;
+}
+
+html.mst-sky #mst-settings .mst-sk-dates span {
+    flex: 1;
+    width: auto;
+}
+
+html.mst-sky #mst-settings .mst-sk-dates b {
+    font-weight: 400;
+}

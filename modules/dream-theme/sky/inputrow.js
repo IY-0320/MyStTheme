@@ -8,7 +8,8 @@
 // Icons that other extensions put beside the input are always there unless the person takes them out
 // (skyPut.off). The places are CSS `order`. When another extension orders the input itself, its order is kept.
 // Our own buttons (class mst-sk-ib, id mst-in-*) are direct children of #leftSendForm, and also stand there in the
-// chosen order: that is the order such an extension starts from.
+// chosen order: that is the order such an extension starts from. Such an extension keeps the two groups (left, right)
+// apart: a button dragged past the border stops at it. Ours change the group then, so they stand where they were put.
 
 import { runTool } from '../tools.js';
 import { labelled } from './icons.js';
@@ -19,13 +20,18 @@ const START = ['regen', 'cont', 'quick', 'st', 'wand'];
 const START_ONE = ['quick', 'wand']; // option inputRows "single": the words need the room
 export const OURS = {
     regen: ['다시 생성', '#mst-in-regen', 'again'],
-    cont: ['이어 쓰기', '#mst-in-cont', 'go'],
+    cont: ['전송 · 이어 쓰기', '#mst-in-cont', 'go'],
     quick: ['퀵리플', '#mst-in-quick', 'bolt'],
     st: ['실리태번 메뉴 (≡)', '#options_button', 'menu'],
     wand: ['마법봉 (확장 기능)', '#extensionsMenuButton', 'star'],
 };
 export const PLACES = { 'go:lobby': ['로비', 'home', 'fa-house'], 'go:library': ['서재', 'book', 'fa-book'], 'go:preset': ['프리셋', 'list', 'fa-list'], 'go:tools': ['도구판', 'star', 'fa-star'] };
 const KNOWN = '#options_button, #extensionsMenuButton, .mst-sk-ib, #mst-sk-menu, #send_but, .mes_stop, .stscript_btn, #mes_continue, #mes_impersonate, #dialogue_del_mes';
+
+/** MST's buttons in the input, and the group each starts in. */
+const LEFT = '.mst-sk-ib';
+const RIGHT = '#mst-sk-menu, #mst-pf-button, #mst-cl-button';
+const HALF = 20000; // the order numbers of the right group start here, those of the left one at 10; then the place in its list
 
 export const keyOf = (it) => (typeof it === 'string' ? it : it?.key);
 
@@ -106,13 +112,68 @@ export function startInputRow(ctx, go) {
         // and in the page in the same order (moved only when it is not so already: others watch this group)
         const byKey = new Map([...['regen', 'cont', 'quick'].map((k) => [k, document.querySelector(OURS[k][1])]), ...made.map((b) => [b.dataset.put, b])]);
         const want = [...new Set([...list.map((it) => byKey.get(keyOf(it))), ...byKey.values()])].filter(Boolean);
-        const now = [...(left?.children ?? [])].filter((el) => el.matches('.mst-sk-ib'));
-        if (want.some((el, i) => el !== now[i])) left?.prepend(...want);
+        const now = [...(left?.children ?? [])].filter((el) => el.matches(LEFT));
+        if (orderedByOthers()) left?.append(...want.filter((el) => !el.isConnected)); // the others stand where share() put them
+        else {
+            if (want.some((el, i) => el !== now[i])) left?.prepend(...want);
+            goHome();
+        }
         for (const { key, el } of foreignIcons()) {
             // on the right they stay before the menu button (order 1 in input.css)
             put(el, el.parentElement.id === 'rightSendForm' ? 0 : 60, off.includes(key));
         }
     }
+    // ---------- past the border between the two groups ----------
+    const moved = new WeakSet();
+    const waiting = new Set(); // moved, and not numbered for the new group yet: until then the numbers say nothing
+    let moves = 0; // a brake, should someone else keep moving them back
+    const move = (els, form, how) => { if (!els.length) return; els.forEach((el) => moved.add(el)); form[how](...els); };
+
+    /** The buttons that start on the right go back there (before the send button, as they were made). */
+    function goHome() {
+        const away = [...(left?.querySelectorAll(`:scope > :is(${RIGHT})`) ?? [])];
+        const menu = away.filter((el) => el.id === 'mst-sk-menu');
+        move(away.filter((el) => el.id !== 'mst-sk-menu'), forms[1], 'prepend');
+        const send = document.getElementById('send_but');
+        if (menu.length) { moved.add(menu[0]); if (send) send.before(menu[0]); else forms[1]?.append(menu[0]); }
+    }
+
+    function share() {
+        if (!forms[0] || !forms[1] || moves > 6 || !orderedByOthers() || document.body.dataset.generating === 'true') return;
+        const all = forms.flatMap((f, side) => [...f.children].filter((el) => !el.matches('.mes_stop, .mst-sk-gap') && el.getClientRects().length).map((el) => {
+            const n = Number(getComputedStyle(el).order) || 0;
+            const right = n >= HALF ? 1 : 0;
+            // a side chosen for this very button in that extension stays as chosen
+            return { el, side, right, at: right ? n - HALF : n - 10, home: el.matches(LEFT) ? 0 : el.matches(RIGHT) ? 1 : -1, free: right === side && el.matches(`${LEFT}, ${RIGHT}`) };
+        })).sort((a, b) => a.at - b.at);
+        if (!all.some((x) => x.right)) return; // it gives no order
+        for (const x of all) if (x.right === x.side) waiting.delete(x.el);
+        if (waiting.size) return;
+        // ours before the cut go left, the rest right: the cut with the fewest buttons out of the chosen order,
+        // then the one that leaves most of ours in the group they start in
+        const goes = (x, i, cut) => (x.free ? Number(i >= cut) : x.right);
+        let best = null;
+        for (let cut = 0; cut <= all.length; cut++) {
+            let wrong = 0; let rights = 0; let away = 0;
+            all.forEach((x, i) => {
+                const to = goes(x, i, cut);
+                if (to) rights++; else wrong += rights;
+                if (x.free && to !== x.home) away++;
+            });
+            if (!best || wrong < best.wrong || (wrong === best.wrong && away < best.away)) best = { cut, wrong, away };
+        }
+        const go = (side) => all.filter((x, i) => x.free && x.side !== side && goes(x, i, best.cut) === side).map((x) => x.el);
+        const [toLeft, toRight] = [go(0), go(1)];
+        if (!toLeft.length && !toRight.length) return;
+        moves++;
+        for (const el of [...toLeft, ...toRight]) waiting.add(el);
+        ctx.timeout(() => { waiting.clear(); }, 1200); // never numbered anew: its side was chosen over there, leave it
+        ctx.timeout(() => { moves = 0; }, 3000);
+        // at the border side of the new group: buttons that extension does not know yet keep their place in its list
+        move(toLeft, forms[0], 'append');
+        move(toRight, forms[1], 'prepend');
+    }
+
     // ---------- all icons on one line ----------
     const form = document.getElementById('send_form');
     const words = document.getElementById('send_textarea');
@@ -181,7 +242,7 @@ export function startInputRow(ctx, go) {
     if (holder) size.observe(holder);
     const seen = { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true };
     // these already run once a frame, before it is painted: fit at once, so two lines are never seen
-    for (const f of forms) if (f) ctx.observe(f, fit, seen);
+    for (const f of forms) if (f) ctx.observe(f, () => { share(); fit(); }, seen);
     let others = orderedByOthers();
     if (holder) ctx.observe(holder, () => {
         if (others !== orderedByOthers()) { others = !others; draw(); } // an extension took the order over, or gave it back
@@ -198,10 +259,11 @@ export function startInputRow(ctx, go) {
     });
 
     draw();
+    share();
     fitSoon();
 
-    if (left) {
-        ctx.listen(left, 'click', (e) => {
+    for (const form of forms) {
+        if (form) ctx.listen(form, 'click', (e) => {
             const key = e.target.closest('[data-put]')?.dataset.put;
             if (!key) return;
             e.stopPropagation();
@@ -217,12 +279,13 @@ export function startInputRow(ctx, go) {
     for (const side of forms) {
         if (!side) continue;
         ctx.observe(side, (records) => {
-            if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches('.mst-sk-ib')))) draw();
+            if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.matches(LEFT) && !moved.delete(n)))) draw();
         }, { childList: true });
     }
     ctx.watchOption((key) => { if (key === 'skyPut' || key === 'inputRows' || key === 'sendBtn') { draw(); fitSoon(); } });
     ctx.cleanup(() => {
         made.forEach((b) => b.remove());
+        goHome();
         for (const [el, at] of touched) if (el.style.order === at) el.style.order = '';
         for (const el of document.querySelectorAll('.mst-sk-put-off')) el.classList.remove('mst-sk-put-off');
     });

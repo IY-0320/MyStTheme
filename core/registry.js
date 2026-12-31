@@ -85,6 +85,11 @@ export const MODULES = [
                     { value: 'vine', label: '덩굴' }, { value: 'fall', label: '별똥별' },
                 ],
             },
+            {
+                key: 'skyDate', type: 'select', label: '답 아래 날짜', default: 'dots', when: SKY,
+                choices: [{ value: 'dots', label: '2026.12.31' }, { value: 'short', label: '26.12.31' }, { value: 'words', label: '2026년 12월 31일' }, { value: 'near', label: '12월 31일 (올해가 아니면 연도도)' }],
+            },
+            { key: 'skyClock', type: 'select', label: '답 아래 시간', default: 'half', when: SKY, choices: [{ value: 'half', label: '오후 11:47' }, { value: 'full', label: '23:47' }, { value: 'none', label: '안 보이기' }] },
             { key: 'skyLobby', type: 'select', label: '로비', default: 'window', when: SKY, choices: [{ value: 'window', label: '열린 창문' }, { value: 'plates', label: '이름표 목록' }] },
             { key: 'skyQuick', type: 'select', label: '퀵리플 창', default: 'pills', when: SKY, choices: [{ value: 'pills', label: '유리 알약' }, { value: 'moon', label: '큰 달' }, { value: 'cards', label: '겹친 카드' }] },
             { key: 'skyPreset', type: 'select', label: '프리셋 창', default: 'title', when: SKY, choices: [{ value: 'title', label: '큰 제목' }, { value: 'stars', label: '별자리' }] },

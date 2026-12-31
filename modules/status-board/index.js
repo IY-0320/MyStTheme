@@ -589,7 +589,11 @@ function clampFloat(el) {
     const vh = window.innerHeight;
     let x = d.x < 0 ? vw - w - 10 : d.x;
     x = Math.max(4, Math.min(x, vw - w - 4));
-    const y = Math.max(4, Math.min(d.y, vh - Math.min(h, 120) - 4));
+    // on a phone it stands under the top bar (style.css), so its own bar has to stay below that
+    const top = window.matchMedia('(max-width: 1000px)').matches ? document.getElementById('top-bar') : null;
+    const seen = top?.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ? top.getBoundingClientRect() : null;
+    const under = seen && seen.top < 40 ? Math.max(0, seen.bottom) : 0;
+    const y = Math.max(under + 4, Math.min(d.y, vh - Math.min(h, 120) - 4));
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
 }

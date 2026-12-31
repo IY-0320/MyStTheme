@@ -266,7 +266,7 @@
 }
 
 /* message box button */
-#rightSendForm > .mst-pf-button {
+:is(#leftSendForm, #rightSendForm) > .mst-pf-button {
     display: grid;
     place-items: center;
     cursor: pointer;

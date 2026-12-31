@@ -19,7 +19,7 @@ const { boot } = require('./sky-kit.cjs');
     const YEAR = String(new Date().getFullYear());
 
     const a = await foot('last');
-    check('the day and the time are shown whole, without this year', a.both && !!a.hm && !a.day.includes(YEAR), JSON.stringify(a));
+    check('the day is written with its year, 2026.12.31, and the time is there', a.both && !!a.hm && new RegExp(`^"${YEAR}\\.\\d\\d\\.\\d\\d"$`).test(a.day), JSON.stringify(a));
     check('SillyTavern\'s own words stay in the page', a.text.includes(YEAR), a.text);
     check('the time stands at the edge of the bubble', a.time.x - a.bx >= 0 && a.time.x - a.bx <= 8, JSON.stringify(a));
     await shot('quiet');
@@ -51,6 +51,28 @@ const { boot } = require('./sky-kit.cjs');
     await shot('korean');
     const ko = await page.evaluate(() => { const m = SillyTavern.getContext().timestampToMoment(new Date(2026, 11, 31, 13, 47).toISOString()).clone().locale('ko-kr'); return [m.locale(), m.format('M월 D일 LT')]; });
     check('the Korean calendar gives these words', ko[0].startsWith('ko') && ko[1] === '12월 31일 오후 1:47', JSON.stringify(ko));
+
+    // every choice, with the longest day and a Korean clock: the day is always whole, on every kind of message
+    const ways = await page.evaluate(async () => {
+        const { dayWords, clockWords } = await import('/scripts/extensions/third-party/MyStTheme/modules/dream-theme/sky/stamp.js');
+        const m = SillyTavern.getContext().timestampToMoment(new Date(new Date().getFullYear(), 11, 31, 23, 47).toISOString()).clone().locale('ko');
+        const was = m.clone().subtract(2, 'years');
+        return { day: Object.fromEntries(['dots', 'short', 'words', 'near', undefined].map((k) => [k, dayWords(m, k)])), old: dayWords(was, 'near'), clock: Object.fromEntries(['half', 'full', 'none', undefined].map((k) => [k, clockWords(m, k)])) };
+    });
+    check('the words', JSON.stringify([ways.day, ways.clock]) === JSON.stringify([{ dots: `${YEAR}.12.31`, short: `${YEAR.slice(2)}.12.31`, words: `${YEAR}년 12월 31일`, near: '12월 31일', undefined: `${YEAR}.12.31` }, { half: '오후 11:47', full: '23:47', none: '', undefined: '오후 11:47' }]) && ways.old.startsWith(String(YEAR - 2)), JSON.stringify(ways));
+    for (const [k, day] of Object.entries(ways.day).slice(0, 4)) {
+        await page.evaluate(({ day, hm }) => document.querySelectorAll('#chat .timestamp').forEach((e) => { e.dataset.skDay = day; e.dataset.skHm = hm; }), { day, hm: ways.clock.half });
+        for (const who of ['last', 'other', 'user']) {
+            const f = await page.evaluate((who) => { const all = [...document.querySelectorAll('#chat .mes')]; const m = who === 'last' ? all.at(-1) : who === 'user' ? all.findLast((x) => x.getAttribute('is_user') === 'true') : all.findLast((x) => x.getAttribute('is_user') !== 'true' && !x.classList.contains('last_mes'));
+                const el = m.querySelector('.timestamp'); const c = document.createElement('span'); c.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${getComputedStyle(el, '::before').font}`; c.textContent = el.dataset.skDay; document.body.append(c); const need = c.getBoundingClientRect().width; c.remove();
+                return { need: Math.round(need), has: Math.round(el.clientWidth), time: el.scrollHeight <= 17 }; }, who);
+            check(`${k}: the whole day fits (${who})`, f.has >= f.need, JSON.stringify(f));
+            if (k !== 'words') check(`${k}: and the time (${who})`, f.time, JSON.stringify(f));
+        }
+    }
+    await t.option('skyDate', 'short'); await t.option('skyClock', 'none'); await page.waitForTimeout(200);
+    check('a choice changes the chat at once', await page.evaluate(() => { const d = document.querySelector('#chat .last_mes .timestamp').dataset; return /^\d\d\.\d\d\.\d\d$/.test(d.skDay) && d.skHm === ''; }));
+    await t.option('skyDate', 'dots'); await t.option('skyClock', 'half'); await page.waitForTimeout(200);
 
     // another year is written out; another swipe has its own time
     const old = await page.evaluate(async () => {
