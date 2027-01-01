@@ -298,6 +298,11 @@ html.mst-sky.mst-tuck #form_sheld {
     animation: mst-sk-tuck-down 0.22s ease-out;
 }
 
+/* the tap itself moved it down (tuck.js) */
+html.mst-sky.mst-tuck.mst-tuck-slid #form_sheld {
+    animation: none;
+}
+
 html.mst-sky.mst-untuck #form_sheld {
     animation: mst-sk-tuck-up 0.22s ease-out;
 }

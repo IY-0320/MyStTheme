@@ -42,13 +42,15 @@ async function theme(t) {
         Element.prototype.getBoundingClientRect = real;
         return n;
     });
+    const size = () => page.evaluate(() => ['mst-sk-lines', 'mst-sk-two'].filter((c) => document.querySelector('#send_form').classList.contains(c)).join(' '));
+    const wide = await size(); // with many extensions the row may take lines of its own from the start
     await page.evaluate(() => { for (let i = 0; i < 9; i++) { const b = document.createElement('div'); b.className = 'zz-more interactable fa-solid fa-star'; b.id = `zz${i}`; document.getElementById('rightSendForm').prepend(b); } });
     await wait(700);
     const one = await cost(); const two = await cost(); const three = await cost();
     check('the input row is not measured again for a state it knows', one > 0 && two === 0 && three === 0, `${one}, ${two}, ${three}`);
     await page.evaluate(() => document.querySelectorAll('.zz-more').forEach((e) => e.remove()));
     await wait(500);
-    check('and its size comes back when the buttons go', await page.evaluate(() => !document.querySelector('#send_form').matches('.mst-sk-lines, .mst-sk-two')));
+    check('and its size comes back when the buttons go', (await size()) === wide, `${wide} / ${await size()}`);
 
     // the loading screen only for a chat that opens
     const cover = () => page.evaluate(async () => { let seen = false; for (let i = 0; i < 12; i++) { seen ||= !!document.querySelector('.mst-sk-cover'); await new Promise((r) => setTimeout(r, 100)); } return seen; });

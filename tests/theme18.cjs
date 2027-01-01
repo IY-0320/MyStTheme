@@ -74,7 +74,8 @@ async function run(browser) {
     await setModules(page, { 'dream-theme': true });
     await setOption(page, 'tapHide', true);
     await openChat(page);
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => document.querySelector('#chat .last_mes')?.textContent.includes('One more.'), null, { timeout: 20000 });
+    await page.waitForTimeout(2500);
     const a = await state(page);
     const aw = await page.evaluate(() => Math.round(document.querySelector('#chat .last_mes').getBoundingClientRect().width));
     // empty space: the chat's top-left padding area below the last message

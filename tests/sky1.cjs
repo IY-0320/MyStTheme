@@ -152,6 +152,8 @@ const contrast = (page) => page.evaluate(async () => {
         await page.evaluate(() => document.querySelector('.last_mes .mes_edit_cancel').click()); await page.waitForTimeout(400);
 
         /* tap hides the input, the handle brings it back */
+        // the press that closed the editor sent it away already
+        await page.evaluate(() => { if (document.documentElement.classList.contains('mst-tuck')) document.querySelector('#mst-tuck-handle').click(); }); await page.waitForTimeout(600);
         const formTop = () => page.evaluate(() => Math.round(document.getElementById('send_form').getBoundingClientRect().top));
         const before = await formTop();
         await page.evaluate(() => document.querySelector('.last_mes .mes_text p').click()); await page.waitForTimeout(900);

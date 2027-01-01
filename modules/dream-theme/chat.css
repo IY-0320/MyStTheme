@@ -897,6 +897,11 @@ html.mst-dream.mst-tuck #form_sheld {
     animation: mst-tuck-down 0.22s ease-out;
 }
 
+/* the tap itself moved it down (tuck.js) */
+html.mst-dream.mst-tuck.mst-tuck-slid #form_sheld {
+    animation: none;
+}
+
 html.mst-dream.mst-untuck #form_sheld {
     animation: mst-tuck-up 0.22s ease-out;
 }

@@ -17,6 +17,46 @@ html.mst-sky.mst-sky-night #chat > .mst-sk-wait {
     color: var(--sk-ink);
 }
 
+/* the person's own words until SillyTavern has saved the chat and draws them: the same sizes as in chat.css */
+html.mst-sky #chat > .mst-sk-sent {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 4px 20px 46px;
+    color: var(--sk-ink);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+html.mst-sky #chat > .mst-sk-sent > div {
+    max-width: min(300px, 86%);
+    padding: 6px 16px 9px;
+    border: 1px solid var(--sk-line);
+    border-radius: 18px 18px 4px;
+    background: var(--sk-bubble);
+}
+
+html.mst-sky #chat > .mst-sk-sent b {
+    display: block;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--sk-cink) 78%, transparent);
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+html.mst-sky #chat > .mst-sk-sent .mst-sk-mywords {
+    font-weight: 500;
+    line-height: 1.65;
+}
+
+/* the marks are in the words already */
+html.mst-sky #chat > .mst-sk-sent q::before,
+html.mst-sky #chat > .mst-sk-sent q::after {
+    content: "";
+}
+
 .mst-sk-wait svg {
     width: min(320px, 90%);
     height: auto;

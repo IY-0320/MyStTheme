@@ -37,18 +37,18 @@ html.mst-sky #chat .mes_block {
     overflow: visible;
 }
 
-html.mst-sky #chat .mes_text {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) {
     padding: 0;
     line-height: inherit;
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
 
-html.mst-sky #chat .mes_text p {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) p {
     margin: 0 0 11px;
 }
 
-html.mst-sky #chat .mes_text > p:last-child {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) > p:last-child {
     margin-bottom: 0;
 }
 
@@ -284,23 +284,23 @@ html.mst-sky #chat .mes[is_system="true"] .mes_block {
     opacity: 0.72;
 }
 
-/* ---------- inside a message ---------- */
+/* ---------- inside a message (.mst-sk-mywords: the person's words before SillyTavern draws them, wait.js) ---------- */
 
-html.mst-sky #chat .mes_text q,
-html.mst-sky #chat .mes_text q :is(em, i) {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) q,
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) q :is(em, i) {
     color: var(--sk-cdlg);
 }
 
-html.mst-sky #chat .mes_text {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) {
     color: var(--sk-cink);
 }
 
-html.mst-sky #chat .mes_text :is(em, i) {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) :is(em, i) {
     color: var(--sk-cth);
     font-style: normal;
 }
 
-html.mst-sky #chat .mes_text blockquote {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) blockquote {
     margin: 12px 0;
     padding: 9px 4px;
     border: solid var(--sk-line);
@@ -310,7 +310,7 @@ html.mst-sky #chat .mes_text blockquote {
     color: var(--sk-cquo);
 }
 
-html.mst-sky #chat .mes_text hr {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) hr {
     width: min(300px, 100%);
     height: 48px;
     margin: 14px auto;
@@ -321,23 +321,23 @@ html.mst-sky #chat .mes_text hr {
     opacity: 1;
 }
 
-html.mst-sky #chat .mes_text :is(h1, h2, h3) {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) :is(h1, h2, h3) {
     font-family: var(--sk-serif);
     color: var(--sk-ink);
 }
 
-html.mst-sky #chat .mes_text pre,
-html.mst-sky #chat .mes_text :not(pre) > code {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) pre,
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) :not(pre) > code {
     border: 1px solid var(--sk-line);
     background: var(--sk-soft);
     color: var(--sk-ink);
 }
 
-html.mst-sky #chat .mes_text pre {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) pre {
     border-radius: 10px;
 }
 
-html.mst-sky #chat .mes_text :is(th, td) {
+html.mst-sky #chat :is(.mes_text, .mst-sk-mywords) :is(th, td) {
     border-color: var(--sk-line);
 }
 
