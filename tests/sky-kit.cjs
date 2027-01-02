@@ -101,6 +101,27 @@ const wordContrast = async (page, selector) => {
     }, { words, png });
 };
 
+/**
+ * The phone never switches the theme on by hand: it starts with the page, before SillyTavern is ready. Switched on
+ * later, things are made in another order, which hid a fault from every test (0.1.169). So: saved, loaded again.
+ */
+async function restart(page) {
+    await page.evaluate(() => SillyTavern.getContext().saveSettings?.());
+    await page.waitForTimeout(1500);
+    await page.reload({ timeout: 120000 });
+    await start(page);
+    const on = await page.evaluate(async ({ BASE }) => {
+        const c = SillyTavern.getContext();
+        const { laterRuns } = await import(`${BASE}/core/ext-later.js`);
+        const all = c.extensionSettings.MyStTheme.later?.length ?? 0;
+        for (let i = 0; i < 100 && (laterRuns.length < all || laterRuns.some((x) => !x.end)); i++) await new Promise((ok) => setTimeout(ok, 200));
+        (await import('/script.js')).setOnlineStatus('Valid');
+        return (await import(`${BASE}/core/loader.js`)).getModuleState('dream-theme')?.status;
+    }, { BASE });
+    await page.waitForTimeout(1200);
+    return on;
+}
+
 /** Open a page with the design on. Returns the page, a check function and finish(). */
 async function boot(name, opts = {}) {
     const browser = await chromium.launch();
@@ -115,6 +136,7 @@ async function boot(name, opts = {}) {
     await start(page);
     check('starts', await setup(page, { ...PLAIN, ...opts }) === 'on');
     await page.waitForTimeout(1200);
+    if (PHONE) check('starts by itself after a reload', await restart(page) === 'on');
     const finish = async () => {
         check('no page errors', !errors.length, errors.join(' | ').slice(0, 400));
         await setup(page, null);
@@ -126,4 +148,4 @@ async function boot(name, opts = {}) {
     return { page, check, shot, finish, errors, option: (k, v) => option(page, k, v), openChat: () => openChat(page), words: (sel) => wordContrast(page, sel) };
 }
 
-module.exports = { boot, start, setup, option, openChat, wordContrast, PLAIN, SHOTS, URL_, BASE, FILE };
+module.exports = { boot, start, restart, setup, option, openChat, wordContrast, PLAIN, SHOTS, URL_, BASE, FILE };

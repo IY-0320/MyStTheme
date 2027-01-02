@@ -64,8 +64,9 @@ export function startTuck(ctx) {
 
     // The words never move when the input goes or comes (user 2027-01-02). SillyTavern keeps the lower edge of
     // the chat in place whenever its height changes, which pushed everything by the height of the input, and
-    // near the end there is not enough below to fill the freed room. Its observer is older than this one, so
-    // the place is put right after it, before anything is painted.
+    // near the end there is not enough below to fill the freed room. The place is put right after that, before
+    // anything is painted. Observers run in the order they were made, and at a real start SillyTavern makes its
+    // own several seconds after the theme: so ours is made anew for every change and is always the last one.
     let keep = null; // the scroll position to hold through the change of height
     let room = 0; // empty space under the last words, only as much as holding still needs
     function setRoom(px) {
@@ -74,17 +75,30 @@ export function startTuck(ctx) {
         room = px;
         if (px) chat.style.setProperty('padding-bottom', `${(parseFloat(getComputedStyle(chat).paddingBottom) || 0) + px}px`, 'important');
     }
-    const settled = new ResizeObserver(() => {
-        if (keep === null) return;
-        setRoom(Math.max(0, Math.ceil(keep + chat.clientHeight - (chat.scrollHeight - room))));
-        chat.scrollTop = keep;
-    });
-    settled.observe(chat);
+    let settled = null;
+    function hold() {
+        keep = chat.scrollTop;
+        settled?.disconnect();
+        settled = new ResizeObserver(() => {
+            if (keep === null) return;
+            setRoom(Math.max(0, Math.ceil(keep + chat.clientHeight - (chat.scrollHeight - room))));
+            chat.scrollTop = keep;
+        });
+        settled.observe(chat);
+        // two frames on, the new height has been dealt with
+        const mine = settled;
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (settled === mine) letGo(); }));
+    }
+    function letGo() {
+        keep = null;
+        settled?.disconnect();
+        settled = null;
+    }
     // Reading upwards: the empty space is out of sight and not needed any more.
     ctx.listen(chat, 'scroll', () => {
         if (room && keep === null && chat.scrollHeight - chat.scrollTop - chat.clientHeight >= room) setRoom(0);
     }, { passive: true });
-    ctx.cleanup(() => { settled.disconnect(); setRoom(0); });
+    ctx.cleanup(() => { letGo(); setRoom(0); });
 
     /** The input goes down at once. Only a picture of it moves: the words under the finger stay where they are for a second tap. */
     function slideDown() {
@@ -101,9 +115,7 @@ export function startTuck(ctx) {
         if (!on) slideBack();
         if (!still) setRoom(0);
         if (on === root.classList.contains('mst-tuck')) return;
-        keep = still ? chat.scrollTop : null;
-        // two frames on, the new height has been dealt with
-        if (still) requestAnimationFrame(() => requestAnimationFrame(() => { keep = null; }));
+        if (still) hold(); else letGo();
         // on the input box itself: a variable changed on <html> restyles the whole page
         if (on) measure();
         root.classList.toggle('mst-tuck', on);
