@@ -39,14 +39,15 @@ Files are in `modules/dream-theme/` unless noted. "ST" = the SillyTavern 1.20.1 
 **Trigger**: `MESSAGE_RECEIVED(id, type)`, side.js:490-496.
 - Skipped when `side.naiAuto` is false or the type is in SKIP_TYPES (489): quiet, impersonate, first_message, continue, command.
 - `draw(id, manual)` (431) also stops when:
-  - `cannotDraw`: no `/imagine`, or `extensionSettings.sd.source !== 'novel'`. Auto shows this notice once.
+  - `cannotDraw`: only without SceneBook+ settings: no `/imagine`, or `extensionSettings.sd.source !== 'novel'`. Auto shows this notice once.
   - already drawing: keeps only the LAST request in `pending` (439-442).
   - no message, user/system message, or no character (443-446).
 
 **Request**
 - `buildPortrait` makes one AI call for expression tags, plus one for the look if there is no SceneBook+ person and no `looks[avatar]`. It uses SceneBook+'s profile, else `generateRaw`. SceneBook+ settings (`extensionSettings.autopic2`) are read only.
-- `drawPicture` calls `SlashCommandParser.commands.imagine.callback({quiet:'true', width, height, negative, extend:'false'}, prompt)`.
-- Size follows the panel frame, else the last ratio, else 88/300 → 576×1728.
+- The picture itself is drawn by SceneBook+'s server plugin (`draw-scenebook.js`, 0.1.169); `/imagine` only when there are no SceneBook+ settings. The two take turns, because the plugin refuses a second picture at a time.
+- Without SceneBook+ settings `drawPicture` calls `SlashCommandParser.commands.imagine.callback({quiet:'true', width, height, negative, extend:'false'}, prompt)`.
+- Size follows the panel frame, else the last ratio, never narrower than 832×1216 (0.1.169); narrower frames show its middle.
 
 **Busy state**: `.mst-side-busy` on the photo, `html.mst-side-drawing` (450-453). Tapping `.mst-side-busytag` clicks ST's toast stop button (121-124).
 

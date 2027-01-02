@@ -100,31 +100,31 @@ async function run(browser) {
     const generated = await page.evaluate(async () => {
         const c = SillyTavern.getContext();
         const opts = c.extensionSettings;
-        const prev = opts.sd, sb = opts.autopic2, cm = opts.connectionManager;
+        const sb = opts.autopic2, cm = opts.connectionManager;
         const calls = [];
-        const cmd = c.SlashCommandParser.commands.imagine;
-        const orig = cmd.callback, send = c.ConnectionManagerRequestService.sendRequest;
+        const orig = window.fetch, send = c.ConnectionManagerRequestService.sendRequest;
         const side = opts.MyStTheme.modules['dream-theme'].data.side;
         try {
-            opts.sd = { ...prev, source: 'novel' };
             opts.autopic2 = { profileId: 'test', library: [{ name: 'Seraphina', appearance: 'pink hair' }] };
             opts.connectionManager = { profiles: [{ id: 'test' }] };
             c.ConnectionManagerRequestService.sendRequest = async () => ({ content: 'smile' });
-            cmd.callback = async args => {
-                calls.push([args.width, args.height]);
-                return '/characters/default_Seraphina.png?generated';
+            window.fetch = async (url, init) => {
+                if (url === '/api/images/upload') return Response.json({}); // no copy: the address of the drawn one is used
+                if (url !== '/api/plugins/autopic2/generate') return orig.call(window, url, init);
+                const { config } = JSON.parse(init.body);
+                calls.push([config.width, config.height]);
+                return Response.json({ status: 'done', url: '/characters/default_Seraphina.png?generated' });
             };
             const emit = type => c.eventSource.emit(c.eventTypes.MESSAGE_RECEIVED, 2, type);
             await emit('normal');
             side.naiAuto = true;
             for (const type of ['continue', 'appendFinal', 'extension', 'command', 'normal']) await emit(type);
-            await new Promise(resolve => setTimeout(resolve, 300));
+            await new Promise(resolve => setTimeout(resolve, 3600)); // SceneBook is let in first
             return { calls, url: c.chat[2].extra.mst_portrait?.url };
         } finally {
             side.naiAuto = false;
-            cmd.callback = orig;
+            window.fetch = orig;
             c.ConnectionManagerRequestService.sendRequest = send;
-            opts.sd = prev;
             opts.connectionManager = cm;
             opts.autopic2 = sb;
         }

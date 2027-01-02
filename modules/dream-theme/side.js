@@ -334,7 +334,7 @@ export function startSide(ctx, mountPictures = null) {
         const c = st();
         const sb = sceneBook(c);
         const naiNote = cannotDraw(c) || (sb
-            ? (findPerson(sb.library, ch.name) ? `씬북+ 인물 "${findPerson(sb.library, ch.name).name}" 외형과 씬북+ 그림체로 그려요.` : '씬북+ 인물 목록에 이 캐릭터가 없어서, 외형은 카드 설명에서 한 번 뽑아 써요.')
+            ? (findPerson(sb.library, ch.name) ? `씬북+ 인물 "${findPerson(sb.library, ch.name).name}" 외형과 그림체로, 씬북+를 통해 그려요.` : '씬북+를 통해 그려요. 씬북+ 인물 목록에 이 캐릭터가 없어서, 외형은 카드 설명에서 한 번 뽑아 써요.')
             : '씬북+ 설정이 없어서 카드 설명으로 그려요.');
         shadeEl = document.createElement('div');
         shadeEl.id = 'mst-side-shade';

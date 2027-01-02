@@ -7,10 +7,12 @@
 //     No person there: the look is asked once from the card description and kept.
 //   - Expression and pose: the latest reply is turned into a few English tags by
 //     the connection profile SceneBook+ uses for its scene analysis (else the chat).
-// The picture is made by SillyTavern's own image generation (/imagine quiet=true),
-// so it is not posted to the chat, uses the NovelAI key saved in SillyTavern, and
-// lands in the character's gallery. Its address is kept on the message (extra),
-// so each reply / swipe keeps its own picture.
+// The picture is drawn by SceneBook's server plugin with SceneBook's model settings
+// (draw-scenebook.js); without SceneBook, by SillyTavern's own image generation
+// (/imagine quiet=true). Either way it is not posted to the chat and a copy lands in
+// the character's gallery. Its address is kept on the message (extra), so each
+// reply / swipe keeps its own picture.
+import { drawWithSceneBook, withLook } from './draw-scenebook.js';
 
 const SB = 'autopic2';
 // NovelAI Opus draws for free up to 1024×1024 pixels and 28 steps: stay inside that
@@ -18,15 +20,19 @@ const MAX_PIXELS = 1024 * 1024;
 const FREE_STEPS = 28;
 let frameRatio = 88 / 300;
 
-/** A size in the shape of the side panel's picture frame, sides in steps of 64, never past the free pixel count. */
+// NovelAI draws a head and shoulders well on its usual tall page. On a page as narrow as the tall frames it
+// draws the whole body with a small face, so those frames show the middle of a usual page instead.
+const NARROWEST = 832 / 1216;
+
+/** A size for the picture frame, sides in steps of 64, never past the free pixel count. */
 export function pictureSize(targetRatio) {
     if (!targetRatio) {
         const r = document.querySelector('#mst-side .mst-side-photo')?.getBoundingClientRect();
         if (r && r.width > 20 && r.height > 20) frameRatio = r.width / r.height;
     }
-    const ratio = Math.min(1, Math.max(1 / 3, targetRatio || frameRatio));
+    const ratio = Math.min(1, Math.max(NARROWEST, targetRatio || frameRatio));
     let height = Math.floor(Math.sqrt(MAX_PIXELS / ratio) / 64) * 64;
-    let width = Math.floor((height * ratio) / 64) * 64;
+    let width = Math.floor((height * ratio) / 64 + 0.001) * 64;
     while (width * height > MAX_PIXELS) height -= 64;
     width = Math.max(320, width);
     return { width, height };
@@ -35,7 +41,9 @@ export function pictureSize(targetRatio) {
 const EXPRESSION_SYSTEM = [
     'You turn a roleplay reply into image tags for a single character portrait.',
     'Write only Danbooru-style English tags, comma separated, on one line.',
-    'Describe the named character only: facial expression, eyes and gaze, mouth, blush or tears, head tilt, body pose, arms and hands, what they hold.',
+    'The picture shows the head and chest only, with the face large and clearly visible.',
+    'Describe the named character only: facial expression, eyes and gaze, mouth, blush or tears, head tilt, and a hand or a held thing only if it is near the face.',
+    'No legs, no whole-body pose, no camera or framing tags, nothing that covers or turns away the face.',
     'At most 14 tags. No hair, eye color, body type or clothing unless the reply changes them. No names, no sentences, no explanations.',
     'End with one background tag: a single plain color that fits the mood of the reply (for example orange background, light blue background, pastel pink background).',
     'Only if the reply clearly names a place, use one short simple place tag instead (for example classroom, kitchen, park).',
@@ -45,6 +53,10 @@ const EXPRESSION_SYSTEM = [
 // Background words in the shared art style would fight the plain background asked for above.
 const BACKGROUND_WORDS = /\b(background|backdrop|scenery|landscape|foliage|bokeh)\b/i;
 const noBackground = (text) => String(text ?? '').split(',').filter(t => !BACKGROUND_WORDS.test(t)).join(',');
+// Another framing than ours pulls the face small or out of the picture.
+const FRAMING_WORDS = /\b(full body|cowboy shot|upper body|lower body|wide shot|very wide shot|close-?up|portrait|from behind|back turned|head out of frame|multiple views|4koma)\b/i;
+const noFraming = (text) => String(text ?? '').split(',').filter(t => !FRAMING_WORDS.test(t)).join(',');
+const FRAMING = 'solo, upper body, face focus, simple background';
 
 const LOOK_SYSTEM = [
     'You turn a character description into image tags for a portrait.',
@@ -85,6 +97,7 @@ export function sceneBook(c) {
     const chatVisual = c.chatMetadata?.[SB]?.visual;
     if (chatVisual && Array.isArray(chatVisual.library)) library = chatVisual.library;
     return {
+        look: typeof acc.look === 'string' ? acc.look : '',
         style: typeof acc.style === 'string' ? acc.style : '',
         negative: typeof acc.negative === 'string' ? acc.negative : '',
         library,
@@ -121,7 +134,8 @@ async function ask(ctx, profileId, system, user, signal) {
  */
 export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
     const c = ctx.st();
-    const sb = sceneBook(c);
+    const book = sceneBook(c);
+    const sb = book && await withLook(book);
     const person = sb ? findPerson(sb.library, ch.name) : null;
     let look = '';
     let from = 'card';
@@ -143,8 +157,8 @@ export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
         ? cleanTags(await ask(ctx, sb?.profileId, EXPRESSION_SYSTEM, `Character: ${ch.name}\n\nLatest reply:\n${reply}\n\nTags:`, signal), 15)
         : '';
     return {
-        prompt: join(noBackground(sb?.style), look, tags, 'solo, cowboy shot, simple background'),
-        negative: join(sb?.negative, person?.negative, 'multiple people, text, speech bubble, watermark, detailed background, dark background, horror, chaotic background'),
+        prompt: join(noFraming(noBackground(sb?.style)), look, noFraming(tags), FRAMING),
+        negative: join(sb?.negative, person?.negative, 'multiple people, full body, head out of frame, text, speech bubble, watermark, detailed background, dark background, horror, chaotic background'),
         look,
         tags,
         from,
@@ -153,6 +167,7 @@ export async function buildPortrait(ctx, { ch, msg, looks, signal }) {
 
 /** Why a picture cannot be made right now, or '' when it can. */
 export function cannotDraw(c) {
+    if (sceneBook(c)) return '';
     if (!c.SlashCommandParser?.commands?.imagine) return '실리태번 이미지 생성 확장이 꺼져 있어요.';
     if (c.extensionSettings.sd?.source !== 'novel') return '실리태번 이미지 생성 설정에서 소스를 NovelAI로 골라 주세요.';
     return '';
@@ -160,10 +175,42 @@ export function cannotDraw(c) {
 
 let warnedSteps = false;
 
-/** SillyTavern's /imagine without posting to the chat. Returns the picture's address. */
-export async function drawPicture(c, prompt, negative, ratio, signal) {
-    const cmd = c.SlashCommandParser.commands.imagine;
+/** A small copy in the character's gallery, so the chat loads light and the picture stays when SceneBook's own list is tidied. */
+async function keepCopy(c, url, folder) {
+    try {
+        const image = await createImageBitmap(await (await fetch(url)).blob());
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        image.close();
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+        const data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+        const res = await fetch('/api/images/upload', {
+            method: 'POST',
+            headers: c.getRequestHeaders(),
+            body: JSON.stringify({ image: data, format: blob.type.split('/')[1], ch_name: folder, filename: `mst-${url.split('/').pop().split('.')[0]}` }),
+        });
+        const { path } = await res.json();
+        return path ? path.split('/').map(encodeURIComponent).join('/') : url;
+    } catch {
+        return url;
+    }
+}
+
+/** One picture, not posted to the chat. Returns its address, '' when stopped. */
+export async function drawPicture(c, { prompt, negative, ratio, signal, manual, folder }) {
     const { width, height } = pictureSize(ratio);
+    if (sceneBook(c)) {
+        const url = await drawWithSceneBook(c, { prompt, negative, width, height, signal, manual });
+        return url && !signal?.aborted ? keepCopy(c, url, folder) : '';
+    }
+    const cmd = c.SlashCommandParser.commands.imagine;
     const steps = Number(c.extensionSettings.sd?.steps);
     if (steps > FREE_STEPS && !c.extensionSettings.sd?.novel_anlas_guard && !warnedSteps) {
         warnedSteps = true;

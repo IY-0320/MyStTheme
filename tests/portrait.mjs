@@ -107,5 +107,7 @@ test('each requested aspect ratio stays within the pixel cap', () => {
     for (const ratio of [0.94, 118 / 326, 1, 0.93]) {
         const { width, height } = pictureSize(ratio);
         assert.ok(width % 64 === 0 && height % 64 === 0 && width * height <= 1024 * 1024);
+        // a page too narrow gets a whole body with a small face
+        assert.ok(width / height > 0.68);
     }
 });

@@ -1,6 +1,7 @@
 // Status board next to the real SceneBook extension (third-party folder "SceneBook-add", its picture server
 // is faked here): the hidden Memoria line must wait for the analysis and the drawing, and the picture must
 // still be there afterwards, also when the status is made again and after a reload.
+// PART=theme: the sky theme is on as well and draws a portrait through the same server, as on the phone.
 // Usage: ST_URL=http://127.0.0.1:8000/ node tests/scenebook1.cjs   (SceneBook has to be installed there)
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -16,6 +17,7 @@ const check = (label, ok, extra = '') => {
 };
 
 // SceneBook's helper model: slow, always one scene after paragraph 2
+const THEME = process.env.PART === 'theme';
 let analyses = 0;
 const helper = http.createServer((req, res) => {
     let body = '';
@@ -23,6 +25,7 @@ const helper = http.createServer((req, res) => {
     req.on('end', () => {
         const json = (x, ms = 0) => setTimeout(() => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(x)); }, ms);
         if (req.url.endsWith('/models')) return json({ object: 'list', data: [{ id: 'fake-model', object: 'model' }] });
+        if (/image tags for a single character portrait/.test(body)) return json({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: 'smile, looking at viewer, pink background' }, finish_reason: 'stop' }] }, 300);
         analyses++;
         json({ id: 'x', object: 'chat.completion', model: 'fake-model', choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify({ scenes: [{ title: 'rain', after: 2, evidence: 'The rain kept falling', prompt: 'no humans, train station, rain, night, street lamp', negative: '', characters: [] }] }) }, finish_reason: 'stop' }] }, 4000);
     });
@@ -55,15 +58,23 @@ const info = (page) => page.evaluate(() => {
         page.on('pageerror', (e) => errors.push(String(e)));
         const all = [];
         let drawn = 0;
+        const order = [];
+        let busy = 0;
+        let refused = 0;
         const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
         await page.route('**/user/images/autopic2/**', (r) => r.fulfill({ contentType: 'image/png', body: png }));
         await page.route('**/api/plugins/autopic2/**', async (r) => {
             const route = r.request().url().split('/autopic2/')[1];
             if (route.startsWith('health')) return r.fulfill({ json: { ok: true, version: '0.6.0', hasKey: true, schema: 1 } });
             if (route.startsWith('generate')) {
-                drawn++;
                 const b = r.request().postDataJSON();
+                if (busy) { refused++; return r.fulfill({ status: 409, json: { error: '다른 이미지가 생성 중입니다.', code: 'BUSY' } }); }
+                busy++;
+                const mine = b.scene.title === 'MST 그림';
+                order.push(mine ? 'portrait' : 'scene');
+                if (!mine) drawn++;
                 await new Promise((x) => setTimeout(x, 4000));
+                busy--;
                 return r.fulfill({ json: { id: b.id, url: `/user/images/autopic2/${b.id}.png`, scene: b.scene, config: b.config, seed: 1 } });
             }
             return r.fulfill({ json: { references: [], jobs: [], items: [] } });
@@ -73,7 +84,7 @@ const info = (page) => page.evaluate(() => {
         await page.waitForFunction(() => document.getElementById('ap2-status'), null, { timeout: 15000 }).catch(() => {});
         await page.waitForTimeout(1500);
         check('SceneBook is running', await page.evaluate(() => !!document.getElementById('ap2-status')));
-        await page.evaluate(async (BASE) => {
+        await page.evaluate(async ({ BASE, THEME }) => {
             const c = SillyTavern.getContext();
             const cm = c.extensionSettings.connectionManager;
             cm.profiles = (cm.profiles || []).filter((p) => !/^mst-sb/.test(p.id));
@@ -85,6 +96,11 @@ const info = (page) => page.evaluate(() => {
             mods['edit-helper'].enabled = true;
             Object.assign(mods['edit-helper'].options, { bottomButtons: true });
             Object.assign(mods['status-board'].options, { auto: true, float: false, memoria: true });
+            if (THEME) {
+                mods['dream-theme'].enabled = true;
+                Object.assign(mods['dream-theme'].options ??= {}, { design: 'sky', skyPortrait: 'beside' });
+                ((mods['dream-theme'].data ??= {}).side ??= {}).naiAuto = true;
+            }
             await (await import(`${BASE}/core/loader.js`)).syncModules();
             $('#main_api').val('openai').trigger('change');
             $('#chat_completion_source').val('custom').trigger('change');
@@ -92,7 +108,7 @@ const info = (page) => page.evaluate(() => {
             $('#custom_model_id').val('fake-model').trigger('input');
             $('#stream_toggle').prop('checked', true).trigger('change');
             $('#api_button_openai').trigger('click');
-        }, BASE);
+        }, { BASE, THEME });
         await page.waitForFunction(() => SillyTavern.getContext().onlineStatus === 'Valid', null, { timeout: 20000 });
         // modules start a little after SillyTavern does; a reply sent before that gets no status
         await page.waitForFunction(async (B) => !!(await import(`${B}/modules/status-board/index.js`))._test.state()?.css && (await import(`${B}/core/loader.js`)).getModuleState('status-board')?.status === 'on', BASE, { timeout: 20000, polling: 200 });
@@ -129,6 +145,12 @@ const info = (page) => page.evaluate(() => {
         x = await info(page);
         check('SceneBook still knows the picture', x.current && x.views === 1 && x.autoSame && x.infoSame, JSON.stringify([x.views, x.autoSame, x.infoSame]));
         check('no "reply changed" notice', !all.some((t) => /변경|바뀌/.test(t)), [...new Set(all)].join(' | ').slice(0, 200));
+        if (THEME) {
+            const rec = () => page.evaluate(() => SillyTavern.getContext().chat.at(-1).extra?.mst_portrait?.url);
+            for (let i = 0; i < 60 && !(await rec()); i++) await page.waitForTimeout(250);
+            check('the scene is drawn first, then the portrait, none refused', order.join() === 'scene,portrait' && !refused, `${order} ${refused}`);
+            check('the portrait is kept although the hidden line came meanwhile', !!(await rec()) && await page.evaluate(() => !!document.querySelector('#chat > .mes:last-child .mst-sk-beside img')), await rec());
+        }
         // 🔄 on the status: the line changes, the picture stays
         const old = await page.evaluate(() => SillyTavern.getContext().chat.at(-1).mes);
         await page.evaluate(async (BASE) => { (await import(`${BASE}/modules/status-board/index.js`))._test.make(SillyTavern.getContext().chat.length - 1); }, BASE);

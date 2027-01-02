@@ -40,7 +40,7 @@ await l.syncModules(); l.getModuleState(id).status   // 'on'
 ## 3. Fake AI
 - **Real generation:** `tests/fake-ai.cjs`, OpenAI-compatible. Env: `PORT` (default 5005; tests use 5006), `STEP_MS` per chunk, `FIRST_MS` delay before the first word. Reply: 14 "Paragraph N…" paragraphs. `/v1/last` and `/v1/lastany` return the last task / any chat request.
 - theme2.cjs:310 spawns it, `connect()` (:42) wires SillyTavern: main_api openai, source custom, `#custom_api_url_text`, `#custom_model_id`, `#stream_toggle` off, `#api_button_openai`, wait for `onlineStatus==='Valid'`. conv3.cjs covers streaming.
-- **NAI:** theme4 `stub()` replaces `ConnectionManagerRequestService.sendRequest` and the `/imagine` callback. Nothing paid is called. Reuse it.
+- **NAI:** theme4 `stub()` replaces `ConnectionManagerRequestService.sendRequest` the `/imagine` callback and SceneBook+'s plugin (`/api/plugins/autopic2/generate`); `sky-nai.cjs` has a stand-in plugin that takes one picture at a time. Nothing paid is called. Reuse it.
 - **Fixed chats:** POST `/api/chats/save`, then `selectCharacterById`, `openCharacterChat`.
 
 ## 4. The tests

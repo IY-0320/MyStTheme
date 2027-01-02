@@ -1,4 +1,5 @@
 // A single owner for the chat/swipe records and the generation listener.
+import { takeTurns } from './draw-scenebook.js';
 import { buildPortrait, cannotDraw, drawPicture } from './nai.js';
 
 const TAG_RE = /\{\{img::\s*([^}]+?)\s*\}\}/gi;
@@ -10,6 +11,9 @@ function fileOf(path) {
         return String(path).split('?')[0].split('/').pop();
     }
 }
+
+/** Still the same reply: what is added at its end meanwhile (a hidden line, a continued answer) does not count. */
+const sameReply = (a, b) => typeof a === 'string' && typeof b === 'string' && a.slice(0, 60).trim() === b.slice(0, 60).trim();
 
 export function startPortrait(ctx, side, { changed, busy, ratio }) {
     const st = () => ctx.st();
@@ -170,6 +174,8 @@ export function startPortrait(ctx, side, { changed, busy, ratio }) {
 
     /* ---------- NovelAI picture ---------- */
 
+    if (globalThis.window) takeTurns(ctx);
+
     function characterOf(c, msg) {
         if (c.groupId) return c.characters.find(x => x.avatar === msg.original_avatar) ?? c.characters.find(x => x.name === msg.name) ?? null;
         return c.characters?.[c.characterId] ?? null;
@@ -201,13 +207,13 @@ export function startPortrait(ctx, side, { changed, busy, ratio }) {
         try {
             const look = side.looks[ch.avatar];
             const p = await buildPortrait(ctx, { ch, msg, looks: side.looks, signal });
-            if (signal.aborted || !current() || msg.mes !== text || (msg.swipe_id ?? 0) !== swipe) return;
+            if (signal.aborted || !current() || !sameReply(msg.mes, text) || (msg.swipe_id ?? 0) !== swipe) return;
             if (side.looks[ch.avatar] !== look) ctx.saveData();
-            const url = await drawPicture(st(), p.prompt, p.negative, ratio?.(id), signal);
+            const url = await drawPicture(st(), { ...p, ratio: ratio?.(id), signal, manual, folder: galleryFolder(ch) });
             if (signal.aborted || !current()) return;
             if (!url) throw new Error('그림 주소를 받지 못했어요');
             const now = st();
-            if ((msg.swipe_id ?? 0) === swipe ? msg.mes !== text : msg.swipes?.[swipe] !== text) return;
+            if (!sameReply((msg.swipe_id ?? 0) === swipe ? msg.mes : msg.swipes?.[swipe], text)) return;
             const rec = { url, prompt: p.prompt, at: Date.now() };
             const info = Array.isArray(msg.swipe_info) ? msg.swipe_info[swipe] : null;
             if (info) {
@@ -223,6 +229,9 @@ export function startPortrait(ctx, side, { changed, busy, ratio }) {
         } catch (err) {
             if (signal.aborted) return;
             ctx.log.error('NAI picture failed', err);
+            // the same answer after every reply until it is installed: said once
+            if (err.code === 'NO_PLUGIN' && !manual && warned) return;
+            if (err.code === 'NO_PLUGIN') warned = true;
             toastr.warning(String(err?.message ?? err), 'NAI 그림을 못 그렸어요');
         } finally {
             drawing = null;

@@ -1,10 +1,10 @@
 // Dreamcore theme stage 2-3: NovelAI picture in the side panel, on a phone.
-// SillyTavern's /imagine and the connection profile request are replaced with
+// SceneBook's server plugin, SillyTavern's /imagine and the connection profile request are replaced with
 // stand-ins, so nothing is really drawn and no AI is called.
 // Checks: the prompt uses SceneBook+ style + person look (read only) + expression
 // tags from SceneBook+'s profile; auto drawing after a reply; the picture is kept
 // on the message and shown first; manual "지금 그리기"; removing it; card look when
-// no SceneBook+ person; auto off; source not NovelAI -> a notice, nothing drawn.
+// no SceneBook+ person; auto off; without SceneBook+: /imagine, and a notice when its source is not NovelAI.
 // Usage: ST_URL=http://127.0.0.1:8000/ ST_DATA=<SillyTavern>/data/default-user node tests/theme4.cjs
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -80,7 +80,8 @@ const stub = (page, { person }) => page.evaluate(({ person }) => {
         c.extensionSettings.connectionManager.profiles.push({ id: 'mst-t4-prof', name: 'MST test profile' });
     }
     c.extensionSettings.autopic2 = {
-        style: 'masterpiece, pastel dreamcore, intricate forest background',
+        model: 'nai-diffusion-4-5-full', steps: 40, scale: 5, references: [{ id: 'x' }],
+        style: 'masterpiece, pastel dreamcore, full body, intricate forest background',
         negative: 'lowres',
         profileId: 'mst-t4-prof',
         library: person ? [{ id: 'p1', name: 'Seraphina', appearance: '1girl, pink hair, amber eyes', outfit: 'white dress', negative: 'short hair' }] : [],
@@ -92,9 +93,21 @@ const stub = (page, { person }) => page.evaluate(({ person }) => {
         return { content: 'smile, waving, looking at viewer, smile' };
     };
     const fake = async (args, prompt) => {
-        w.__mstT4.draws.push({ args, prompt });
+        w.__mstT4.draws.push({ args, prompt, by: 'imagine' });
         await new Promise(r => setTimeout(r, 300));
         return `user/images/Seraphina/mst-nai-${w.__mstT4.draws.length}.png`;
+    };
+    w.__mstT4.fetch ??= window.fetch;
+    window.fetch = async (url, init) => {
+        const json = (x) => new Response(JSON.stringify(x), { headers: { 'Content-Type': 'application/json' } });
+        if (url === '/api/plugins/autopic2/generate') {
+            const b = JSON.parse(init.body);
+            w.__mstT4.draws.push({ args: { width: b.config.width, height: b.config.height, negative: b.scene.negative }, prompt: b.scene.prompt, config: b.config, by: 'scenebook' });
+            await new Promise(r => setTimeout(r, 300));
+            return json({ id: b.id, status: 'done', url: 'user/images/Seraphina/mst-nai-1.png' });
+        }
+        if (url === '/api/images/upload') return json({ path: `user/images/Seraphina/mst-nai-${w.__mstT4.draws.length}.png` });
+        return w.__mstT4.fetch.call(window, url, init);
     };
     if (c.SlashCommandParser.commands.imagine) c.SlashCommandParser.commands.imagine.callback = fake;
     else c.SlashCommandParser.commands.imagine = { callback: fake };
@@ -107,6 +120,7 @@ const unstub = (page) => page.evaluate(() => {
     if (s.sd) c.extensionSettings.sd = s.sd; else delete c.extensionSettings.sd;
     if (s.sb === undefined) delete c.extensionSettings.autopic2; else c.extensionSettings.autopic2 = s.sb;
     c.extensionSettings.connectionManager = s.cm;
+    window.fetch = s.fetch;
     c.ConnectionManagerRequestService.sendRequest = s.send;
     if (s.hadCmd) c.SlashCommandParser.commands.imagine.callback = s.cb;
     else delete c.SlashCommandParser.commands.imagine;
@@ -166,9 +180,9 @@ async function run(browser) {
     let s = await state(page);
     const d = s.draws[0];
     check('one picture drawn', s.draws.length === 1, String(s.draws.length));
-    check('quiet, frame-shaped size inside the free limit, no extend', d && d.args.quiet === 'true' && Number(d.args.width) % 64 === 0 && Number(d.args.height) % 64 === 0 && Number(d.args.height) > Number(d.args.width) * 2 && d.args.width * d.args.height <= 1024 * 1024 && d.args.extend === 'false', JSON.stringify(d?.args));
+check('drawn by SceneBook, its model and scale, never past the free steps and size, no references', d && d.by === 'scenebook' && d.config.model === 'nai-diffusion-4-5-full' && d.config.scale === 5 && d.config.steps === 28 && !d.config.references.length && d.args.width === 832 && d.args.height === 1216, JSON.stringify(d));
     check('prompt = SceneBook+ style + person look + tags + framing',
-        d && d.prompt === 'masterpiece, pastel dreamcore, 1girl, pink hair, amber eyes, white dress, smile, waving, looking at viewer, solo, cowboy shot, simple background', d?.prompt);
+        d && d.prompt === 'masterpiece, pastel dreamcore, 1girl, pink hair, amber eyes, white dress, smile, waving, looking at viewer, solo, upper body, face focus, simple background', d?.prompt);
     check('negative = SceneBook+ + person + ours', d && /^lowres, short hair, multiple people/.test(d.args.negative), d?.args.negative);
     check('tags asked with SceneBook+ profile, reply included', s.asks.length === 1 && s.asks[0].id === 'mst-t4-prof' && s.asks[0].kind === 'expr' && /waves at you/.test(s.asks[0].user), JSON.stringify(s.asks));
     check('picture kept on the message', s.rec?.url === 'user/images/Seraphina/mst-nai-1.png', JSON.stringify(s.rec));
@@ -235,7 +249,7 @@ async function run(browser) {
     await stub(page, { person: true });
     await receive(page);
     await receive(page);
-    await page.waitForTimeout(200);
+    await page.waitForFunction(() => window.__mstT4.draws.length, null, { timeout: 8000, polling: 20 });
     const one = (await state(page)).draws.length;
     await waitDraws(page, 2);
     s = await state(page);
@@ -252,7 +266,8 @@ async function run(browser) {
     s = await state(page);
     check('auto off: nothing drawn', s.draws.length === 0, String(s.draws.length));
 
-    // 7. source not NovelAI: notice, nothing drawn
+    // 7. without SceneBook+: SillyTavern's own way; source not NovelAI: notice, nothing drawn
+    await page.evaluate(() => { delete SillyTavern.getContext().extensionSettings.autopic2; });
     await page.evaluate(() => { SillyTavern.getContext().extensionSettings.sd.source = 'comfy'; });
     await page.click('#mst-side .mst-side-change');
     await page.waitForSelector('#mst-side-pick .mst-side-draw');

@@ -2,7 +2,7 @@
 //
 // A tap anywhere on the chat (a message, a button in it, or the empty space) slides the input
 // and the row of round buttons down, leaving a thin handle at the bottom; the chat grows into
-// the freed room. Only the handle (or focusing the text box) brings them back. Taps on the
+// the freed room, and the words on the screen stay exactly where they are. Only the handle (or focusing the text box) brings them back. Taps on the
 // quick replies, the dial, the preset panel, drawers, the side panel or popups never tuck,
 // and nothing happens while one of those or the keyboard is open. The option tapHide turns it off.
 
@@ -62,6 +62,30 @@ export function startTuck(ctx) {
     sized.observe(form);
     ctx.cleanup(() => sized.disconnect());
 
+    // The words never move when the input goes or comes (user 2027-01-02). SillyTavern keeps the lower edge of
+    // the chat in place whenever its height changes, which pushed everything by the height of the input, and
+    // near the end there is not enough below to fill the freed room. Its observer is older than this one, so
+    // the place is put right after it, before anything is painted.
+    let keep = null; // the scroll position to hold through the change of height
+    let room = 0; // empty space under the last words, only as much as holding still needs
+    function setRoom(px) {
+        if (px === room) return;
+        chat.style.removeProperty('padding-bottom');
+        room = px;
+        if (px) chat.style.setProperty('padding-bottom', `${(parseFloat(getComputedStyle(chat).paddingBottom) || 0) + px}px`, 'important');
+    }
+    const settled = new ResizeObserver(() => {
+        if (keep === null) return;
+        setRoom(Math.max(0, Math.ceil(keep + chat.clientHeight - (chat.scrollHeight - room))));
+        chat.scrollTop = keep;
+    });
+    settled.observe(chat);
+    // Reading upwards: the empty space is out of sight and not needed any more.
+    ctx.listen(chat, 'scroll', () => {
+        if (room && keep === null && chat.scrollHeight - chat.scrollTop - chat.clientHeight >= room) setRoom(0);
+    }, { passive: true });
+    ctx.cleanup(() => { settled.disconnect(); setRoom(0); });
+
     /** The input goes down at once. Only a picture of it moves: the words under the finger stay where they are for a second tap. */
     function slideDown() {
         if (slide || root.classList.contains('mst-tuck') || !form.animate) return;
@@ -73,10 +97,13 @@ export function startTuck(ctx) {
         slide = null;
     }
 
-    function set(on) {
+    function set(on, still = true) {
         if (!on) slideBack();
+        if (!still) setRoom(0);
         if (on === root.classList.contains('mst-tuck')) return;
-        const stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+        keep = still ? chat.scrollTop : null;
+        // two frames on, the new height has been dealt with
+        if (still) requestAnimationFrame(() => requestAnimationFrame(() => { keep = null; }));
         // on the input box itself: a variable changed on <html> restyles the whole page
         if (on) measure();
         root.classList.toggle('mst-tuck', on);
@@ -87,7 +114,6 @@ export function startTuck(ctx) {
         root.classList.toggle('mst-untuck', !on);
         clearTimeout(untuckTimer);
         if (!on) untuckTimer = setTimeout(() => root.classList.remove('mst-untuck'), 300);
-        if (stick) requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
     }
     ctx.cleanup(() => {
         clearTimeout(untuckTimer);
@@ -139,12 +165,12 @@ export function startTuck(ctx) {
     });
     // Focusing a box can scroll the outer frame even with overflow hidden: keep it in place while tucked.
     if (sheld) ctx.listen(sheld, 'scroll', () => { if (root.classList.contains('mst-tuck') && sheld.scrollTop) sheld.scrollTop = 0; });
-    ctx.on(ctx.st().eventTypes.CHAT_CHANGED, () => set(false));
+    ctx.on(ctx.st().eventTypes.CHAT_CHANGED, () => set(false, false));
     // Back from the phone's home screen the page can come up in another height, with the handle below the
     // edge and no way to get the input back (user 2026-12-31): the input is simply there again.
     ctx.listen(document, 'visibilitychange', () => {
         if (document.visibilityState !== 'visible') slideBack();
         if (document.visibilityState === 'visible') set(false);
     });
-    return { reset: () => set(false) };
+    return { reset: () => set(false, false) };
 }
